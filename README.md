@@ -32,6 +32,10 @@ Consulta la [guía de GitHub Pages](https://docs.github.com/es/pages/getting-sta
 
 El informe semanal conserva la edición de muestra del prototipo. Las fichas enlazan con las fuentes de sus mediciones y las ilustraciones de zapatillas representan su segmento.
 
+## Inicio y buscador
+
+La portada (`#inicio`) muestra las novedades de la semana y las próximas cuatro carreras. A la izquierda hay un buscador de zapatillas (en móvil se pliega en el botón **Buscar zapatilla**): busca por modelo o marca entre las zapatillas analizadas de `data.js` y enseña los resultados en la misma página. La versión (hombre/mujer) y la talla no filtran: añaden avisos para probarse la zapatilla.
+
 ## Calendario de carreras
 
 La sección **Calendario** (`#calendario`) lee `carreras.js`, agrupa las carreras por semanas (de lunes a domingo, hora de Madrid) y oculta sola las que ya se han celebrado. El botón **Inscripción** siempre lleva a la web del organizador.
