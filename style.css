@@ -19,3 +19,8 @@
 .embedded .footer-links a[href="#diseno"]{display:none}
 @media(min-width:800px){.hero h1{font-size:clamp(3.35rem,6.1vw,6.05rem)}.hero-visual{max-height:475px}.device-tools{grid-template-columns:1fr auto}}
 @media(max-width:559px){.device-shell iframe[width="390"]{width:min(390px,100%)}}
+
+/* Calendario de carreras */
+.race-week{margin:0 0 2rem}.race-week h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:.3rem .7rem;font-size:clamp(1.3rem,2.4vw,1.7rem);padding-bottom:.5rem;margin:0 0 .8rem;border-bottom:2px solid var(--ink)}.race-week h2 small{font-family:var(--body);letter-spacing:normal;font-size:.8125rem;font-weight:650;color:var(--muted)}.race-week.current h2{border-color:var(--orange)}
+.race{display:grid;grid-template-columns:3.6rem 1fr;gap:.9rem 1rem;align-items:center;margin-bottom:.7rem}.race-date{text-align:center;font-family:var(--head);line-height:1}.race-date b{display:block;font-size:2rem;font-weight:800}.race-date span{font-size:.8125rem;text-transform:uppercase;color:var(--warm);font-weight:750}.race-body h3{margin:0 0 .2rem}.race-meta{margin:0 0 .45rem;color:var(--muted);font-size:.9rem}.race-tags{display:flex;flex-wrap:wrap;gap:.35rem}.race-body .small{margin:.5rem 0 0;color:var(--muted)}.race .button{grid-column:1/-1}.race-soon{cursor:default;color:var(--muted)}
+@media(min-width:620px){.race{grid-template-columns:4.2rem 1fr auto}.race .button{grid-column:auto;white-space:nowrap}}

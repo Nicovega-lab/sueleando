@@ -3,8 +3,8 @@ const main = document.querySelector('main');
 const nav = document.querySelector('#nav');
 const menu = document.querySelector('.menu');
 const learnTitle = 'Aprende de Running';
-const routes = {inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',espumas:'Biblioteca de espumas',aprende:learnTitle,diseno:'Sistema de diseño'};
-const views = [['Inicio','inicio'],['Novedades','novedades'],['Ficha','ficha/nike-pegasus-41'],['Modelos','modelos'],['Espumas','espumas'],[learnTitle,'aprende']];
+const routes = {inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',espumas:'Biblioteca de espumas',aprende:learnTitle,calendario:'Calendario de carreras',diseno:'Sistema de diseño'};
+const views = [['Inicio','inicio'],['Novedades','novedades'],['Ficha','ficha/nike-pegasus-41'],['Modelos','modelos'],['Espumas','espumas'],[learnTitle,'aprende'],['Calendario','calendario']];
 const number = new Intl.NumberFormat('es-ES');
 const segmentImages = ['diario','amortiguacion','estabilidad','ritmo','competicion','trail'];
 const imageCaption = 'Ilustración de Sueleando · Representa el segmento.';
@@ -15,7 +15,7 @@ const parts = [
   {name:'Contrafuerte',x:20,y:53,desc:'La pieza posterior que rodea el talón puede dar estructura. Pruébala con tus calcetines habituales y comprueba si te roza.'},
   {name:'Puntera',x:81,y:56,desc:'La parte delantera deja espacio para los dedos. Al probar la talla, comprueba el ancho y la altura con el pie en carga.'}
 ];
-const state = {segment:'all',brand:'all',part:0};
+const state = {segment:'all',brand:'all',part:0,region:'all',dist:'all'};
 const fmt = (n,unit) => n == null ? '—' : number.format(n) + (unit === '%' ? ' %' : ' ' + unit);
 const modelLink = s => '#modelos/' + s.id;
 const brands = [...new Set(shoes.map(s => s.brand))].sort((a,b) => a.localeCompare(b,'es'));
@@ -28,6 +28,11 @@ const chip = (label,css='') => `<span class="chip ${css}">${label}</span>`;
 const estimate = '<span class="tag estimate">Estimación orientativa</span>';
 const dateFormatter = new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeZone:'UTC'});
 const issue = {name:'Edición de muestra', ids:shoes.map(s=>s.id)};
+function madridToday(){
+  const local = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const part = key => Number(local.find(x=>x.type===key).value);
+  return new Date(Date.UTC(part('year'),part('month')-1,part('day')));
+}
 function madridMonday(){
   const local = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const part = key => Number(local.find(x=>x.type===key).value);
@@ -186,7 +191,50 @@ function design(){
   <div class="chips" aria-label="Tamaño de pantalla"><button type="button" class="chip" data-size="390" aria-pressed="true">Móvil · 390 px</button><button type="button" class="chip" data-size="1280" aria-pressed="false">Escritorio · 1280 px</button></div></div>
   <div class="device-shell" id="device-shell"><iframe id="device-view" width="390" height="760" title="Sueleando en móvil · Inicio" src="?vista=1#inicio" loading="lazy"></iframe></div></section>`;
 }
-const screens = {inicio:home,novedades:news,modelos:models,espumas:foamPage,aprende:learn,diseno:design};
+const races = (typeof calendario!=='undefined'&&calendario.carreras)||[];
+const regions = [...new Set(races.map(r=>r.comunidad))].sort((a,b)=>a.localeCompare(b,'es'));
+const raceDate = iso => {const [y,m,d]=iso.split('-').map(Number);return new Date(Date.UTC(y,m-1,d));};
+const shortDate = new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',timeZone:'UTC'});
+const monthName = new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric',timeZone:'UTC'});
+const weekStart = d => {const x=new Date(d);x.setUTCDate(x.getUTCDate()-(x.getUTCDay()+6)%7);return x;};
+const distLabel = k => k>=42?'Maratón':k>=21?'Media maratón':number.format(k)+' km';
+const distGroups = [['all','Todas'],['10','Hasta 10 km'],['21','Media maratón'],['42','Maratón']];
+const escapeHtml = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function raceMatches(r){
+  if(state.region!=='all'&&r.comunidad!==state.region) return false;
+  if(state.dist==='all') return true;
+  return r.distancias_km.some(k=>state.dist==='10'?k<=10:state.dist==='21'?k>=21&&k<42:k>=42);
+}
+function calendar(){
+  const updated = calendario?.actualizado ? dateFormatter.format(raceDate(calendario.actualizado)) : '';
+  return `${pageHeading('Calendario','Carreras de la semana','Las grandes carreras de ruta de España, semana a semana, con el enlace directo a la inscripción del organizador.')}`
+    + `<section class="wrap" aria-label="Calendario y filtros"><p class="edition"><b>Carreras top de ruta</b> · Fechas comprobadas el ${updated}. Confirma siempre en la web oficial antes de inscribirte.</p><div class="panel filterbar"><fieldset><legend>Distancia</legend><div class="chips">
+    ${distGroups.map(([value,label])=>`<button type="button" class="chip" data-dist="${value}" aria-pressed="${value===state.dist}">${label}</button>`).join('')}</div></fieldset><div class="filter-controls"><label><span class="input-label">Comunidad</span><select id="race-region"><option value="all">Toda España</option>${regions.map(r=>`<option value="${escapeHtml(r)}" ${state.region===r?'selected':''}>${escapeHtml(r)}</option>`).join('')}</select></label></div></div>
+    <p id="race-count" class="statline" aria-live="polite"></p><div id="race-results"></div></section>`;
+}
+function raceCard(r){
+  const d = r.fecha ? raceDate(r.fecha) : null;
+  const [day,month] = d ? shortDate.format(d).split(' ') : ['¿?',monthName.format(raceDate(r.mes_aprox+'-01')).split(' ')[0].slice(0,3)];
+  const closes = r.cierre_inscripcion ? `<span class="tag">Inscripción hasta el ${shortDate.format(raceDate(r.cierre_inscripcion))}</span>` : '';
+  const pending = r.fecha_confirmada ? '' : '<span class="tag estimate">Fecha por confirmar</span>';
+  const link = r.inscripcion_url ? `<a class="button primary" href="${escapeHtml(r.inscripcion_url)}" target="_blank" rel="noopener${r.afiliado?' sponsored':''}">Inscripción<span class="sr-only"> en ${escapeHtml(r.nombre)} (web oficial, se abre en otra pestaña)</span> ↗</a>` : '<span class="button race-soon">Enlace pronto</span>';
+  return `<article class="race panel"><div class="race-date" aria-hidden="true"><b>${day}</b><span>${month.replace('.','')}</span></div><div class="race-body"><h3>${escapeHtml(r.nombre)}</h3><p class="race-meta">${d?`<span class="sr-only">${dateFormatter.format(d)} · </span>`:''}${escapeHtml(r.ciudad)} · ${escapeHtml(r.comunidad)}${r.hora?' · '+escapeHtml(r.hora)+' h':''}</p><div class="race-tags">${r.distancias_km.map(k=>`<span class="tag">${distLabel(k)}</span>`).join('')}${pending}${closes}</div>${r.nota?`<p class="small">${escapeHtml(r.nota)}</p>`:''}</div>${link}</article>`;
+}
+function showRaces(){
+  const today = madridToday(), thisWeek = weekStart(today).getTime();
+  const upcoming = races.filter(r=>(!r.fecha||raceDate(r.fecha)>=today)&&raceMatches(r))
+    .sort((a,b)=>(a.fecha||a.mes_aprox+'-99').localeCompare(b.fecha||b.mes_aprox+'-99'));
+  const groups = new Map();
+  upcoming.forEach(r=>{const key=r.fecha?'s'+weekStart(raceDate(r.fecha)).getTime():'m'+r.mes_aprox;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);});
+  document.querySelector('#race-count').textContent = upcoming.length===1?'1 carrera':upcoming.length+' carreras';
+  document.querySelector('#race-results').innerHTML = upcoming.length ? [...groups].map(([key,list])=>{
+    let title,sub,current=false;
+    if(key[0]==='m'){const m=monthName.format(raceDate(key.slice(1)+'-01'));title=m[0].toUpperCase()+m.slice(1);sub='Día por confirmar';}
+    else{const start=new Date(Number(key.slice(1))),end=new Date(start);end.setUTCDate(end.getUTCDate()+6);current=start.getTime()===thisWeek;title=current?'Esta semana':'Semana del '+shortDate.format(start);sub=`Del ${shortDate.format(start)} al ${shortDate.format(end)} de ${end.getUTCFullYear()}`;}
+    return `<section class="race-week${current?' current':''}"><h2>${title} <small>${sub}</small></h2>${list.map(raceCard).join('')}</section>`;
+  }).join('') : '<p class="empty">No hay carreras con esa combinación. Prueba otra distancia o comunidad.</p>';
+}
+const screens = {inicio:home,novedades:news,modelos:models,espumas:foamPage,aprende:learn,calendario:calendar,diseno:design};
 const embedded = new URLSearchParams(location.search).has('vista');
 if(embedded) document.body.classList.add('embedded');
 function render(focus=false){
@@ -204,6 +252,7 @@ function render(focus=false){
     main.dataset.param=param||'';
     document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(page==='ficha'&&shoe?shoe.name:routes[page])+' · Sueleando';
     if(page==='novedades') showResults();
+    if(page==='calendario') showRaces();
   }
   nav.querySelectorAll('a').forEach(a=>{
     const active=a.hash==='#'+(page==='ficha'?'modelos':page);
@@ -233,6 +282,7 @@ document.addEventListener('keydown',event=>{if(event.key==='Escape'&&nav.classLi
 window.addEventListener('hashchange',()=>{closeMenu();render(true);});
 main.addEventListener('change',event=>{
   if(event.target.id==='brand-filter'){state.brand=event.target.value;showResults();}
+  if(event.target.id==='race-region'){state.region=event.target.value;showRaces();}
 });
 main.addEventListener('click',event=>{
   const button=event.target.closest('button');
@@ -242,6 +292,11 @@ main.addEventListener('click',event=>{
     if(button.id==='reset-filter'){state.brand='all';document.querySelector('#brand-filter').value='all';}
     main.querySelectorAll('[data-segment]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.segment===state.segment)));
     showResults();
+  }
+  if(button.dataset.dist!==undefined){
+    state.dist=button.dataset.dist;
+    main.querySelectorAll('[data-dist]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.dist===state.dist)));
+    showRaces();
   }
   if(button.dataset.part!==undefined){
     state.part=Number(button.dataset.part);

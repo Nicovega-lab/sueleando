@@ -1,0 +1,25 @@
+name: Revisión semanal del calendario de carreras
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # cada lunes a las 6:00 UTC (7:00 en Madrid en invierno, 8:00 en verano)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  revisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Revisar carreras y enlaces
+        run: node scripts/revisar-carreras.mjs
+      - name: Abrir el aviso de la semana
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --repo "$GITHUB_REPOSITORY" --title "Calendario de carreras · revisión del $(TZ=Europe/Madrid date +%d/%m/%Y)" --body-file informe-carreras.md
