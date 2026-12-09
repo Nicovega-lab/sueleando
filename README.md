@@ -49,3 +49,7 @@ Cada lunes, GitHub Actions ejecuta `scripts/revisar-carreras.mjs` y abre un avis
 - las carreras ya celebradas que se pueden quitar.
 
 La automatización no cambia la web: las correcciones se hacen a mano en `carreras.js`. También se puede lanzar en **Actions → Revisión semanal del calendario de carreras → Run workflow**.
+
+## Fuentes de las fichas
+
+Cada ficha toma datos técnicos sueltos, nunca textos: mediciones de laboratorio de RunRepeat, datos anunciados por la marca y, cuando existe, el peso y el drop que lista Solereview. Si las fuentes no coinciden, la ficha enseña el rango y quién da cada dato ("Contraste de fuentes"). El análisis está escrito desde cero. Los kilómetros salen del método de la biblioteca de espumas: rango de la familia de espuma × factor de suela.

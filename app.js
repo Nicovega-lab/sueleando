@@ -4,7 +4,7 @@ const nav = document.querySelector('#nav');
 const menu = document.querySelector('.menu');
 const learnTitle = 'Aprende de Running';
 const routes = {inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',espumas:'Biblioteca de espumas',aprende:learnTitle,calendario:'Calendario de carreras',diseno:'Sistema de diseño'};
-const views = [['Inicio','inicio'],['Novedades','novedades'],['Ficha','ficha/nike-pegasus-41'],['Modelos','modelos'],['Espumas','espumas'],[learnTitle,'aprende'],['Calendario','calendario']];
+const views = [['Inicio','inicio'],['Novedades','novedades'],['Ficha','ficha/nike-pegasus-42'],['Modelos','modelos'],['Espumas','espumas'],[learnTitle,'aprende'],['Calendario','calendario']];
 const number = new Intl.NumberFormat('es-ES');
 const segmentImages = ['diario','amortiguacion','estabilidad','ritmo','competicion','trail'];
 const imageCaption = 'Ilustración de Sueleando · Representa el segmento.';
@@ -108,11 +108,18 @@ function compare(a,b,{highlightLatest=false}={}){
 }
 function technicalSummary(s){
   const l=s.lab;
-  const fields=l?[
+  const sp=s.spec, sr=s.sr;
+  const span=(vals,unit)=>{const v=vals.filter(x=>x!=null);if(!v.length)return '—';const lo=Math.min(...v),hi=Math.max(...v);return lo===hi?fmt(lo,unit):number.format(lo)+'–'+fmt(hi,unit);};
+  const who=(pairs,unit)=>pairs.filter(([,v])=>v!=null).map(([n,v])=>n+' '+fmt(v,unit)).join(' · ');
+  const fields=l?(sp?[
+    ['Peso',span([l[0],sp.w,sr&&sr.w],'g'),who([['RunRepeat',l[0]],['Marca',sp.w],['Solereview',sr&&sr.w]],'g')],
+    ['Drop',span([l[1],sp.drop],'mm'),who([['Medido',l[1]],['Marca',sp.drop]],'mm')],
+    ['Altura',number.format(l[3])+' / '+number.format(l[4])+' mm','Talón / antepié medidos · marca '+number.format(sp.heel)+' / '+number.format(sp.fore)+' mm']
+  ]:[
     ['Peso',fmt(l[0],'g'),'Laboratorio'],
     ['Drop medido',fmt(l[1],'mm'),fmt(l[2],'mm')+' anunciados'],
     ['Altura',number.format(l[3])+' / '+number.format(l[4])+' mm','Talón / antepié']
-  ]:[];
+  ]):[];
   fields.push(['Espuma',s.foam],['Placa o varillas',s.plate]);
   return `<aside class="shoe-specs" aria-labelledby="shoe-specs-title">
     <h2 id="shoe-specs-title">Datos clave</h2>
@@ -137,7 +144,8 @@ function cutawayFigure(){
 }
 function detail(s){
   const previous=older.find(x=>x.id===s.prev);
-  if(!previous){
+  const isCurrent=shoes.includes(s);
+  if(!isCurrent){
     const family=shoes.find(x=>x.family===s.family);
     return `<article class="wrap shoe-page">
       ${shoeHeading(s)}
@@ -151,15 +159,15 @@ function detail(s){
   return `<article class="wrap shoe-page">
     ${shoeHeading(s)}
     <nav class="shoe-jump" aria-label="Secciones de la ficha"><a href="${detailLink(s)}/version">Versiones</a><a href="${detailLink(s)}/sensaciones">Sensaciones</a><a href="${detailLink(s)}/laboratorio">Laboratorio</a><a href="${detailLink(s)}/duracion">Vida útil</a><a href="${detailLink(s)}/fuentes">Fuentes</a></nav>
-    <div class="shoe-grid">${versionSection(s,previous)}${technicalSummary(s)}</div>
+    <div class="shoe-grid">${previous?versionSection(s,previous):`<section class="shoe-versions" id="version"><h2>Versiones</h2><p>${s.change}</p></section>`}${technicalSummary(s)}</div>
     <div class="shoe-grid shoe-analysis">
     <div class="detail-main">
       <section class="panel" id="sensaciones"><h2>Cómo se siente</h2><p>${s.feel}</p><h3>Ajuste y empeine</h3><p>${s.fit}</p>${cutawayFigure()}<div class="pros"><div><h3>A favor</h3><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>A tener en cuenta</h3><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
       <section class="panel" id="laboratorio"><h2>Datos de laboratorio</h2><p>Mediciones publicadas por RunRepeat sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
       <div class="table-scroll"><table><caption class="sr-only">Mediciones de laboratorio</caption><thead><tr><th scope="col">Medición</th><th scope="col">Resultado</th></tr></thead><tbody>
-      ${[['Absorción de impacto · talón',fmt(lab[5],'SA')],['Retorno de energía · antepié',fmt(lab[6],'%')],['Drop real en la muestra',fmt(lab[1],'mm')],['Drop anunciado',fmt(lab[2],'mm')],['Peso medido',fmt(lab[0],'g')]].map(([label,value])=>`<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}
-      </tbody></table></div></section>
-      <section class="panel" id="fuentes"><h2>Fuentes</h2><ol class="refs">${s.official?`<li>${outbound(s.official,'Nike España · ficha oficial de Pegasus 41')} · construcción y drop anunciado.</li>`:''}<li>${outbound(labBase+s.id,'RunRepeat · '+s.name)} · mediciones y observaciones de ajuste.</li>${previous.lab?`<li>${outbound(labBase+previous.id,'RunRepeat · '+previous.name)} · datos de la edición anterior.</li>`:''}</ol></section>
+      ${[['Absorción de impacto · talón',fmt(lab[5],'SA')],['Retorno de energía · antepié',fmt(lab[6],'%')],['Drop real en la muestra',fmt(lab[1],'mm')],['Drop anunciado',fmt(lab[2],'mm')],['Peso medido',fmt(lab[0],'g')],...(s.extra?[['Blandura de la mediasuela (más bajo = más blanda)',fmt(s.extra[0],'AC')],['Ancho de la puntera',fmt(s.extra[1],'mm')],['Rigidez al doblarla',fmt(s.extra[2],'N')],['Rigidez a la torsión',fmt(s.extra[3],'Nm')],['Grosor de la suela',fmt(s.extra[4],'mm')]]:[])].map(([label,value])=>`<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}
+      </tbody></table></div>${s.contrast?`<div style="margin-top:1.5rem"><h3>Contraste de fuentes</h3><p>${s.contrast}</p></div>`:''}</section>
+      <section class="panel" id="fuentes"><h2>Fuentes</h2><ol class="refs">${s.official?`<li>${outbound(s.official,s.brand+' España · ficha oficial')} · construcción y drop anunciado.</li>`:''}<li>${outbound(labBase+s.id,'RunRepeat · '+s.name)} · mediciones de laboratorio${s.spec?' y datos anunciados por la marca':''}.</li>${s.sr?`<li>${outbound(solereviewList,'Solereview · lista de análisis')} · peso y drop de su análisis.</li>`:''}${previous&&previous.lab?`<li>${outbound(labBase+previous.id,'RunRepeat · '+previous.name)} · datos de la edición anterior.</li>`:''}</ol></section>
     </div>
     <aside class="detail-aside" aria-label="Criterio y uso">
       <section class="panel criterion"><p class="kicker">Criterio del kinesiólogo</p><h2>Lo que conviene probar</h2><p>${s.criterion}</p></section>
@@ -183,7 +191,7 @@ function brandCollection(brand, selectedBrand){
       const previous=older.find(x=>x.id===s.prev);
       return `<article><a class="news-row" href="${modelLink(s)}">
         ${segmentVisual(s,{caption:true})}
-        <div><p class="news-row-meta">${segmentNames[s.segment]}</p><h3>${s.family}</h3><p class="news-row-desc">${previous.year}–${s.year} · 2 versiones</p></div>
+        <div><p class="news-row-meta">${segmentNames[s.segment]}</p><h3>${s.family}</h3><p class="news-row-desc">${previous?`${previous.year}–${s.year} · 2 versiones`:`${s.year} · 1 versión`}</p></div>
         <span class="news-row-action" aria-hidden="true">Ver versiones</span>
       </a></article>`;
     }).join('')}</div>
@@ -204,12 +212,12 @@ function models(param){
     ${compactHeading(segmentNames[current.segment],current.family,current.desc)}
     <div class="shoe-grid family-detail">
       <section class="flat-section shoe-versions"><h2>Versiones cara a cara</h2><p>${current.change}</p>
-        ${compare(previous,current,{highlightLatest:true})}
-        ${previous.lab?'':'<p class="small">El guion indica que el dato de la versión anterior no está en la biblioteca.</p>'}
+        ${previous?compare(previous,current,{highlightLatest:true}):''}
+        ${previous&&!previous.lab?'<p class="small">El guion indica que el dato de la versión anterior no está en la biblioteca.</p>':''}
         <a class="text-link small" href="${detailLink(current)}/fuentes">Ver fuentes de la comparación</a>
       </section>
       <section class="flat-section"><h2>Línea de tiempo</h2>
-        <ol class="timeline family-versions">${[previous,current].map(s=>`<li><time datetime="${s.year}">${s.year}</time><h3>${s.name}</h3><p>${s.desc}</p><a class="text-link small" href="${detailLink(s)}">Ver ${s.name}</a></li>`).join('')}</ol>
+        <ol class="timeline family-versions">${[previous,current].filter(Boolean).map(s=>`<li><time datetime="${s.year}">${s.year}</time><h3>${s.name}</h3><p>${s.desc}</p><a class="text-link small" href="${detailLink(s)}">Ver ${s.name}</a></li>`).join('')}</ol>
       </section>
     </div>
   </div>`;
