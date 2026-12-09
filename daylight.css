@@ -327,3 +327,8 @@
 .material-layer + .material-layer { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid rgba(20,24,27,.12); }
 .material-layer h3 { margin-bottom: .4rem; }
 .material-layer table small { opacity: .7; }
+
+/* Aprende de Running: el diagrama de partes ocupa todo el ancho */
+.learn-page .learn-parts { grid-template-columns: 1fr; max-width: 960px; }
+.learn-page .drawing img { object-fit: contain; }
+.learn-page .learn-parts .drawing { max-width: 46rem; }
