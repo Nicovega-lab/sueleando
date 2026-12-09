@@ -322,3 +322,8 @@
   .front-cover > img { width:100%; height:74%; }
   .front-race-cover::after { background:linear-gradient(0deg,#fff0df 28%,#fff0dfeb 56%,#fff0df00 100%); }
 }
+
+/* Materiales por capa en la ficha */
+.material-layer + .material-layer { margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid rgba(20,24,27,.12); }
+.material-layer h3 { margin-bottom: .4rem; }
+.material-layer table small { opacity: .7; }
