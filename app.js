@@ -65,15 +65,6 @@ function icon(key){
   const paths={models:'M3 19h18M5 15h3V9H5zm5 0h3V5h-3zm5 0h4V8h-4z',foams:'m3 9 9-5 9 5-9 5zm0 4 9 5 9-5m-18 4 9 5 9-5',learn:'M3 5h6c2 0 3 2 3 3v12c0-2-2-3-4-3H3zm18 0h-6c-2 0-3 2-3 3v12c0-2 2-3 4-3h5z'};
   return `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
 }
-function home(){
-  return `<div class="hero-band"><section class="wrap hero">
-    <div><p class="kicker">Running · Biomecánica · España</p><h1>Entiende lo que <em>llevas puesto.</em></h1><p class="lead">Zapatillas de running explicadas con datos y criterio de kinesiólogo. Descubre cómo se sienten, qué cambia entre versiones y para qué tipo de salida tienen sentido.</p><div class="actions"><a class="button primary" href="#modelos">Explorar modelos</a><a class="button" href="#novedades">Ver novedades</a></div></div>
-    <figure class="hero-visual"><img src="media/carrera-atardecer.webp" alt="Corredores en una carrera popular al atardecer, con público animando a ambos lados" width="1440" height="960" fetchpriority="high"></figure></section></div>
-    <div class="strip"><div class="wrap"><div class="strip-item"><i aria-hidden="true">◎</i><b>Datos contrastados</b><span>Marca y laboratorio</span></div><div class="strip-item"><i aria-hidden="true">≋</i><b>Confort y uso</b><span>Prioridades del corredor</span></div><div class="strip-item"><i aria-hidden="true">◷</i><b>Cada lunes</b><span>Informe de lanzamientos</span></div></div></div>
-    <section class="wrap section"><div class="section-head"><div><p class="kicker">Informe semanal</p><h2>Novedades de la semana</h2><p>Qué propone cada zapatilla y qué cambia al correr con ella.</p></div><a class="text-link" href="#novedades">Ver informe semanal</a></div>${issueLabel()}<div class="news-list">${shoes.slice(0,3).map(newsRow).join('')}</div></section>
-    <section class="wrap section"><div class="section-head"><div><p class="kicker">Biblioteca técnica</p><h2>De la suela al ajuste</h2></div></div><div class="grid triple">
-    ${[['models','Modelos','Sigue la evolución de cada línea y compara sus versiones.','modelos'],['foams','Espumas','Explora materiales, tacto y retorno de energía.','espumas'],['learn',learnTitle,'Identifica las partes de una zapatilla y entiende tu pisada.','aprende']].map(([key,title,copy,ref])=>`<article class="panel nav-panel">${icon(key)}<h3>${title}</h3><p>${copy}</p><a class="text-link" href="#${ref}">${key==='learn'?'Ir a la guía':'Explorar '+title.toLowerCase()}</a></article>`).join('')}</div></section>`;
-}
 function compactHeading(label,title,desc){
   return `<header class="compact-heading"><p class="kicker">${label}</p><h1>${title}</h1><p class="compact-intro">${desc}</p></header>`;
 }
@@ -320,6 +311,74 @@ function showRaces(){
     return `<section class="race-week${current?' current':''}"><h2>${title} <small>${sub}</small></h2>${list.map(raceCard).join('')}</section>`;
   }).join('') : '<p class="empty">No hay carreras con esa combinación. Prueba otra distancia o comunidad.</p>';
 }
+const sizes = Array.from({length:27},(_,i)=>35+i/2);
+const allShoes = () => [...shoes,...older];
+const plain = v => String(v??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const finder = {q:'',size:'',gender:''};
+function homeIntro(){
+  return `<header class="home-intro"><p class="kicker">Running · Biomecánica · España</p><h1>Entiende lo que <em>llevas puesto.</em></h1><p>Zapatillas explicadas con datos y criterio de kinesiólogo, y las carreras que vienen.</p></header>`;
+}
+function homeRaces(){
+  const today=madridToday();
+  const next=races.filter(r=>r.fecha&&raceDate(r.fecha)>=today).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,4);
+  return next.length?next.map(raceCard).join(''):'<p class="empty">No hay carreras próximas en el calendario. Vuelve el lunes.</p>';
+}
+function homeFeed(){
+  return `${homeIntro()}
+    <section class="home-block" aria-labelledby="home-news"><div class="section-head"><div><p class="kicker">Informe semanal</p><h2 id="home-news">Novedades de la semana</h2></div><a class="text-link" href="#novedades">Ver todas</a></div>${issueLabel()}<div class="news-list">${shoes.slice(0,4).map(newsRow).join('')}</div></section>
+    <section class="home-block" aria-labelledby="home-races"><div class="section-head"><div><p class="kicker">Calendario</p><h2 id="home-races">Próximas carreras</h2></div><a class="text-link" href="#calendario">Ver calendario</a></div><div class="home-races">${homeRaces()}</div></section>
+    <section class="home-block"><div class="grid triple">
+    ${[['models','Modelos','Sigue la evolución de cada línea y compara sus versiones.','modelos'],['foams','Espumas','Explora materiales, tacto y retorno de energía.','espumas'],['learn',learnTitle,'Identifica las partes de una zapatilla y entiende tu pisada.','aprende']].map(([key,title,copy,ref])=>`<article class="panel nav-panel">${icon(key)}<h3>${title}</h3><p>${copy}</p><a class="text-link" href="#${ref}">${key==='learn'?'Ir a la guía':'Explorar '+title.toLowerCase()}</a></article>`).join('')}</div></section>`;
+}
+function finderPanel(){
+  const names=allShoes().map(s=>`<option value="${s.brand} ${s.name}"></option>`).join('');
+  return `<aside class="finder" aria-label="Buscador de zapatillas">
+    <button class="finder-toggle" type="button" aria-expanded="false" aria-controls="finder-form"><span>Buscar zapatilla</span><span aria-hidden="true">⌕</span></button>
+    <form id="finder-form" class="finder-form" role="search">
+      <h2>Busca tu zapatilla</h2>
+      <label for="finder-q" class="input-label">Modelo o marca</label>
+      <input id="finder-q" class="input" type="search" list="finder-names" placeholder="Ej.: Pegasus, Bondi, ASICS" autocomplete="off" value="${escapeHtml(finder.q)}">
+      <datalist id="finder-names">${names}</datalist>
+      <fieldset class="finder-gender"><legend class="input-label">Versión</legend>
+        ${[['','Cualquiera'],['hombre','Hombre'],['mujer','Mujer']].map(([v,l])=>`<label><input type="radio" name="finder-gender" value="${v}" ${finder.gender===v?'checked':''}> ${l}</label>`).join('')}
+      </fieldset>
+      <label for="finder-size" class="input-label">Talla (EU)</label>
+      <select id="finder-size"><option value="">Sin indicar</option>${sizes.map(n=>`<option value="${n}" ${String(n)===finder.size?'selected':''}>${number.format(n)}</option>`).join('')}</select>
+      <button class="button primary" type="submit">Ver análisis</button>
+      <p class="small finder-note">${shoes.length} modelos analizados y ${older.length} versiones anteriores. La talla y la versión no cambian el análisis: sirven para darte avisos al probarla.</p>
+    </form>
+  </aside>`;
+}
+function home(){
+  return `<div class="wrap home-layout">${finderPanel()}<div class="home-main" id="home-main" tabindex="-1">${homeFeed()}</div></div>`;
+}
+function finderNotes(){
+  const notes=[];
+  if(finder.gender==='mujer') notes.push('La versión de mujer suele tener su propia horma y pesar algo menos. Las mediciones de laboratorio corresponden a la muestra que midió la fuente, que puede ser la de hombre.');
+  if(finder.gender==='hombre') notes.push('Las mediciones de laboratorio corresponden a la muestra que midió la fuente. El peso cambia con la talla.');
+  if(finder.size) notes.push(`Talla ${number.format(Number(finder.size))}: las tallas no son iguales entre marcas. Pruébala por la tarde, con tu calcetín de correr, y deja un dedo de espacio delante del dedo más largo.`);
+  return notes.length?`<div class="edition finder-tips">${notes.map(n=>`<p>${n}</p>`).join('')}</div>`:'';
+}
+function finderResults(){
+  const q=plain(finder.q).trim();
+  const words=q.split(/\s+/).filter(Boolean);
+  const found=allShoes().filter(s=>{const text=plain([s.brand,s.name,s.family,s.foam,segmentNames[s.segment]].join(' '));return words.every(w=>text.includes(w));})
+    .sort((a,b)=>b.year-a.year);
+  const title=q?`Resultados para «${escapeHtml(finder.q.trim())}»`:'Todas las zapatillas analizadas';
+  const body=found.length
+    ?`<p class="statline">${found.length===1?'1 zapatilla':found.length+' zapatillas'}</p>${finderNotes()}<div class="news-list">${found.map(newsRow).join('')}</div>`
+    :`<div class="empty"><h3>Todavía no hemos analizado «${escapeHtml(finder.q.trim())}»</h3><p>La biblioteca crece cada semana. Mientras tanto, estas son las zapatillas analizadas:</p><ul class="refs">${shoes.map(s=>`<li><a href="${detailLink(s)}">${s.brand} ${s.name}</a> · ${segmentNames[s.segment]}</li>`).join('')}</ul></div>`;
+  return `<section class="home-block finder-results" aria-labelledby="finder-title"><div class="section-head"><div><p class="kicker">Buscador</p><h2 id="finder-title">${title}</h2></div><button type="button" class="text-link finder-clear" id="finder-clear">Volver a novedades</button></div>${body}</section>`;
+}
+function runFinder(){
+  const form=document.querySelector('#finder-form');
+  finder.q=form.querySelector('#finder-q').value;
+  finder.size=form.querySelector('#finder-size').value;
+  finder.gender=form.querySelector('[name=finder-gender]:checked')?.value||'';
+  const target=document.querySelector('#home-main');
+  target.innerHTML=finderResults();
+  return target;
+}
 const screens = {inicio:home,novedades:news,modelos:models,espumas:foamPage,aprende:learn,calendario:calendar,diseno:design};
 const embedded = new URLSearchParams(location.search).has('vista');
 if(embedded) document.body.classList.add('embedded');
@@ -369,10 +428,22 @@ window.addEventListener('hashchange',()=>{closeMenu();render(true);});
 main.addEventListener('change',event=>{
   if(event.target.id==='brand-filter'){state.brand=event.target.value;showResults();}
   if(event.target.id==='race-region'){state.region=event.target.value;showRaces();}
+  if((event.target.id==='finder-size'||event.target.name==='finder-gender')&&document.querySelector('.finder-results')) runFinder();
 });
 main.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
+  if(button.classList.contains('finder-toggle')){
+    const open=document.querySelector('.finder').classList.toggle('open');
+    button.setAttribute('aria-expanded',String(open));
+    if(open) document.querySelector('#finder-q').focus();
+    return;
+  }
+  if(button.id==='finder-clear'){
+    finder.q='';document.querySelector('#finder-q').value='';
+    const target=document.querySelector('#home-main');target.innerHTML=homeFeed();target.focus({preventScroll:true});
+    return;
+  }
   if(button.dataset.segment!==undefined||button.id==='reset-filter'){
     state.segment=button.dataset.segment||'all';
     if(button.id==='reset-filter'){state.brand='all';document.querySelector('#brand-filter').value='all';}
@@ -400,5 +471,19 @@ main.addEventListener('click',event=>{
     if(type==='view') frame.src='?vista=1#'+active.dataset.view;
   }
 });
+main.addEventListener('submit',event=>{
+  if(event.target.id!=='finder-form')return;
+  event.preventDefault();
+  runFinder().focus({preventScroll:true});
+  closeFinder();
+  document.querySelector('#home-main').scrollIntoView({block:'start'});
+});
+main.addEventListener('input',event=>{
+  if(event.target.id==='finder-q'&&event.target.value.trim().length>=2) runFinder();
+});
+function closeFinder(){
+  const toggle=document.querySelector('.finder-toggle');
+  if(toggle){toggle.setAttribute('aria-expanded','false');document.querySelector('.finder').classList.remove('open');}
+}
 render();
 })();
