@@ -156,6 +156,9 @@ function learn(){
   + `<section class="wrap learn-program" id="programa"><article class="panel learn-program-panel">
     <div><p class="kicker">Programa interactivo</p><h2>Biomecánica de la carrera</h2><p>Observa un ciclo de zancada, avanza fase por fase y compara cómo cambian las fuerzas, los momentos y la carga de los tendones según el tipo de apoyo.</p></div>
     <a class="button primary" href="biomecanica.html">Abrir el programa</a>
+  </article></section><section class="wrap learn-program" id="programa-pronacion"><article class="panel learn-program-panel">
+    <div><p class="kicker">Programa interactivo</p><h2>Pronación y supinación del pie</h2><p>Compara un pie neutro, pronador y supinador: plataforma de presiones con centro de presiones, momentos en la articulación subtalar y músculos que trabajan en cada instante del apoyo.</p></div>
+    <a class="button primary" href="pronacion.html">Abrir el programa</a>
   </article></section><section class="wrap learn-grid"><article class="panel"><h2>Partes de la zapatilla</h2><p>Toca un punto del dibujo o elige una pieza.</p><div class="drawing"><img src="media/parts.svg" alt="Vista lateral dibujada de una zapatilla de running">
   ${parts.map((p,i)=>`<button class="spot" data-part="${i}" style="left:${p.x}%;top:${p.y}%" type="button" aria-label="${p.name}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${i+1}</button>`).join('')}</div>
   <div class="chips" aria-label="Partes">${parts.map((p,i)=>`<button type="button" class="chip" data-part="${i}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${p.name}</button>`).join('')}</div><div class="diagram-info" id="diagram-info" aria-live="polite">${diagramContent()}</div></article>

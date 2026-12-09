@@ -11,6 +11,7 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | `data.js` | Fichas de zapatillas, versiones, espumas y enlaces a fuentes. |
 | `style.css`, `daylight.css` | Diseño de la web. |
 | `biomecanica.html` | Programa de biomecánica. Incluye la animación, los cálculos, las siete pestañas y las fuentes. |
+| `pronacion.html` | Programa de pronación y supinación: plataforma de presiones, momentos en la articulación subtalar y músculos. |
 | `biomecanica.css`, `biomecanica-ui.js` | Estilos y navegación por teclado del programa. |
 | `media/` | Ilustraciones, diagramas, fuentes y sus licencias. |
 
