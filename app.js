@@ -1,0 +1,260 @@
+(() => {
+const main = document.querySelector('main');
+const nav = document.querySelector('#nav');
+const menu = document.querySelector('.menu');
+const learnTitle = 'Aprende de Running';
+const routes = {inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',espumas:'Biblioteca de espumas',aprende:learnTitle,diseno:'Sistema de diseño'};
+const views = [['Inicio','inicio'],['Novedades','novedades'],['Ficha','ficha/nike-pegasus-41'],['Modelos','modelos'],['Espumas','espumas'],[learnTitle,'aprende']];
+const number = new Intl.NumberFormat('es-ES');
+const segmentImages = ['diario','amortiguacion','estabilidad','ritmo','competicion','trail'];
+const imageCaption = 'Ilustración de Sueleando · Representa el segmento.';
+const parts = [
+  {name:'Corte superior',x:52,y:44,desc:'La malla y los refuerzos envuelven el pie. Sujeción, ventilación y espacio para el empeine dependen de cómo se combinan con los cordones.'},
+  {name:'Mediasuela',x:55,y:68,desc:'La capa entre el pie y la suela aporta gran parte del tacto. Importan la espuma, la altura y la forma de la base.'},
+  {name:'Suela exterior',x:73,y:80,desc:'Es la capa en contacto con el suelo. Dibujo, compuesto y tacos influyen en la tracción según la superficie.'},
+  {name:'Contrafuerte',x:20,y:53,desc:'La pieza posterior que rodea el talón puede dar estructura. Pruébala con tus calcetines habituales y comprueba si te roza.'},
+  {name:'Puntera',x:81,y:56,desc:'La parte delantera deja espacio para los dedos. Al probar la talla, comprueba el ancho y la altura con el pie en carga.'}
+];
+const state = {segment:'all',brand:'all',part:0};
+const fmt = (n,unit) => n == null ? '—' : number.format(n) + (unit === '%' ? ' %' : ' ' + unit);
+const modelLink = s => '#modelos/' + s.id;
+const brands = [...new Set(shoes.map(s => s.brand))].sort((a,b) => a.localeCompare(b,'es'));
+const brandId = brand => 'marca-' + brand.toLowerCase();
+const brandLink = brand => '#modelos/' + brandId(brand);
+const detailLink = s => '#ficha/' + s.id;
+const outbound = (url,label,rel='noopener noreferrer') => `<a href="${url}" target="_blank" rel="${rel}">${label}</a>`;
+const pageHeading = (label,title,desc) => `<header class="wrap page-head"><p class="kicker">${label}</p><h1>${title}</h1><p class="lead">${desc}</p></header>`;
+const chip = (label,css='') => `<span class="chip ${css}">${label}</span>`;
+const estimate = '<span class="tag estimate">Estimación orientativa</span>';
+const dateFormatter = new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeZone:'UTC'});
+const issue = {name:'Edición de muestra', ids:shoes.map(s=>s.id)};
+function madridMonday(){
+  const local = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const part = key => Number(local.find(x=>x.type===key).value);
+  const day = new Date(Date.UTC(part('year'),part('month')-1,part('day')));
+  day.setUTCDate(day.getUTCDate()-(day.getUTCDay()+6)%7);
+  return dateFormatter.format(day);
+}
+const issueLabel = () => `<p class="edition"><b>${issue.name}</b> · Semana del lunes ${madridMonday()}. Modelos de archivo para probar el informe. La edición editorial se publica los lunes.</p>`;
+function segmentVisual(s,{badge=false,caption=false}={}){
+  const segment=segmentNames[s.segment];
+  return `<div class="card-media segment-media" data-segment-image="${segmentImages[s.segment]}"><img src="media/segmentos/${segmentImages[s.segment]}.webp" alt="Ilustración de una zapatilla del segmento ${segment.toLowerCase()}" loading="lazy">${badge?chip(segment):''}${caption?'':'<span class="image-label">Imagen ilustrativa</span>'}</div>`;
+}
+function card(s, layout = ''){
+  const link=detailLink(s);
+  return `<article class="card ${layout}"><a class="card-media-link" href="${link}" aria-label="Ficha de ${s.brand} ${s.name}">${segmentVisual(s,{badge:true})}</a><div class="card-body"><span class="brand-label">${s.brand} · ${s.surface}</span><h3><a href="${link}">${s.name}</a></h3><p>${s.desc}</p><a class="text-link" href="${link}">Ver ficha<span class="sr-only"> de ${s.name}</span></a></div></article>`;
+}
+function icon(key){
+  const paths={models:'M3 19h18M5 15h3V9H5zm5 0h3V5h-3zm5 0h4V8h-4z',foams:'m3 9 9-5 9 5-9 5zm0 4 9 5 9-5m-18 4 9 5 9-5',learn:'M3 5h6c2 0 3 2 3 3v12c0-2-2-3-4-3H3zm18 0h-6c-2 0-3 2-3 3v12c0-2 2-3 4-3h5z'};
+  return `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[key]}"/></svg>`;
+}
+function home(){
+  return `<div class="hero-band"><section class="wrap hero">
+    <div><p class="kicker">Running · Biomecánica · España</p><h1>Entiende lo que <em>llevas puesto.</em></h1><p class="lead">Zapatillas de running explicadas con datos y criterio de kinesiólogo. Descubre cómo se sienten, qué cambia entre versiones y para qué tipo de salida tienen sentido.</p><div class="actions"><a class="button primary" href="#modelos">Explorar modelos</a><a class="button" href="#novedades">Ver novedades</a></div></div>
+    <figure class="hero-visual"><img src="media/carrera-atardecer.webp" alt="Corredores en una carrera popular al atardecer, con público animando a ambos lados" width="1440" height="960" fetchpriority="high"></figure></section></div>
+    <div class="strip"><div class="wrap"><div class="strip-item"><i aria-hidden="true">◎</i><b>Datos contrastados</b><span>Marca y laboratorio</span></div><div class="strip-item"><i aria-hidden="true">≋</i><b>Confort y uso</b><span>Prioridades del corredor</span></div><div class="strip-item"><i aria-hidden="true">◷</i><b>Cada lunes</b><span>Informe de lanzamientos</span></div></div></div>
+    <section class="wrap section"><div class="section-head"><div><p class="kicker">Informe semanal</p><h2>Novedades de la semana</h2><p>Qué propone cada zapatilla y qué cambia al correr con ella.</p></div><a class="text-link" href="#novedades">Ver informe semanal</a></div>${issueLabel()}<div class="news-list">${shoes.slice(0,3).map(s=>card(s,'news-card')).join('')}</div></section>
+    <section class="wrap section"><div class="section-head"><div><p class="kicker">Biblioteca técnica</p><h2>De la suela al ajuste</h2></div></div><div class="grid triple">
+    ${[['models','Modelos','Sigue la evolución de cada línea y compara sus versiones.','modelos'],['foams','Espumas','Explora materiales, tacto y retorno de energía.','espumas'],['learn',learnTitle,'Identifica las partes de una zapatilla y entiende tu pisada.','aprende']].map(([key,title,copy,ref])=>`<article class="panel nav-panel">${icon(key)}<h3>${title}</h3><p>${copy}</p><a class="text-link" href="#${ref}">${key==='learn'?'Ir a la guía':'Explorar '+title.toLowerCase()}</a></article>`).join('')}</div></section>`;
+}
+function news(){
+  return `${pageHeading('Informe semanal','Novedades','Una edición cada lunes para revisar los lanzamientos de running y situarlos dentro de su gama.')}`
+    + `<section class="wrap" aria-label="Informe y filtros">${issueLabel()}<div class="panel filterbar"><fieldset><legend>Segmento</legend><div class="chips">
+    ${[['all','Todos'],...segmentNames.map((x,i)=>[i,x])].map(([value,label])=>`<button type="button" class="chip" data-segment="${value}" aria-pressed="${String(value)===state.segment}">${label}</button>`).join('')}</div></fieldset><div class="filter-controls"><label><span class="input-label">Marca</span><select id="brand-filter"><option value="all">Todas las marcas</option>${brands.map(b=>`<option value="${b}" ${state.brand===b?'selected':''}>${b}</option>`).join('')}</select></label><button class="button" id="reset-filter" type="button">Restablecer filtros</button></div></div>
+    <p id="result-count" class="statline" aria-live="polite"></p><div class="news-list" id="results"></div></section>`;
+}
+function showResults(){
+  const selected=shoes.filter(s=>issue.ids.includes(s.id)&&(state.segment==='all'||String(s.segment)===state.segment)&&(state.brand==='all'||s.brand===state.brand));
+  document.querySelector('#result-count').textContent=selected.length===1?'1 zapatilla':selected.length+' zapatillas';
+  document.querySelector('#results').innerHTML=selected.length?selected.map(s=>card(s,'news-card')).join(''):'<p class="empty">No hay zapatillas con esa combinación. Prueba otro segmento o marca.</p>';
+}
+function km(k,includeMethod=true){
+  const [lo,hi,s0,s1]=k;
+  return `<div class="km-top">${estimate}</div><p class="km-value">${lo}–${hi} km</p><div class="km-chart" role="img" aria-label="Vida útil orientativa de ${lo} a ${hi} kilómetros. Ventana ilustrativa de rebote óptimo de ${s0} a ${s1} kilómetros."><div class="track"><span class="life" style="left:0;width:100%"></span><span class="spring" style="left:${s0/hi*100}%;width:${(s1-s0)/hi*100}%"></span></div><div class="range-keys" aria-hidden="true"><span>Intervalo orientativo · ${lo}–${hi} km</span><span>Rebote óptimo · ${s0}–${s1} km</span></div></div><p class="small">Ejemplo visual pendiente de validación en campo.</p>${includeMethod?'<a class="text-link small" href="#aprende/metodo">Cómo estimamos los kilómetros</a>':''}`;
+}
+function compare(a,b){
+  const lab=(s,index,unit)=>fmt(s.lab?.[index],unit);
+  const fields=[['Año',s=>s.year],['Espuma',s=>s.foam],['Placa o varillas',s=>s.plate],['Peso medido',s=>lab(s,0,'g')],['Drop medido',s=>lab(s,1,'mm')],['Drop anunciado',s=>lab(s,2,'mm')],['Altura med. talón / antepié',s=>s.lab?lab(s,3,'mm')+' / '+lab(s,4,'mm'):'—']];
+  return `<div class="table-scroll"><table><caption class="sr-only">Comparación de ${a.name} y ${b.name}</caption><thead><tr><th scope="col">Característica</th><th scope="col">${a.name}</th><th scope="col">${b.name}</th></tr></thead><tbody>${fields.map(([name,value])=>`<tr><th scope="row">${name}</th><td>${value(a)}</td><td>${value(b)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function metrics(s){
+  const l=s.lab;
+  if(!l)return '';
+  const fields=[['Peso',fmt(l[0],'g'),'Laboratorio'],['Drop medido',fmt(l[1],'mm'),fmt(l[2],'mm')+' anunciados'],['Altura',number.format(l[3])+' / '+number.format(l[4])+' mm','Talón / antepié'],['Espuma',s.foam,'Mediasuela'],['Placa',s.plate,'Estructura']];
+  return `<div class="stats metrics-wide">${fields.map(([label,value,detail])=>`<div class="metric"><small>${label}</small><strong>${value}</strong><span>${detail}</span></div>`).join('')}</div>`;
+}
+function cutawayFigure(){
+  return `<figure class="detail-photo cutaway-figure"><img src="media/zapatilla-en-corte.webp" alt="Vista lateral de una zapatilla cortada a lo largo, con el pie dentro y la plantilla, la mediasuela y la suela a la vista" width="1200" height="800" loading="lazy"><figcaption>Ilustración de Sueleando · Corte longitudinal de una zapatilla genérica.</figcaption></figure>`;
+}
+function detail(s){
+  const previous=older.find(x=>x.id===s.prev);
+  if(!previous){
+    const family=shoes.find(x=>x.family===s.family);
+    return `${pageHeading(s.brand+' · Archivo',s.name,s.desc)}<section class="wrap section"><div class="detail-grid"><figure class="detail-photo">${segmentVisual(s,{caption:true})}<figcaption>${imageCaption}</figcaption></figure><article class="panel"><h2>Ficha de archivo</h2><p>${s.year} · ${s.foam} · ${s.plate}</p>${metrics(s)}<div class="actions"><a class="button primary" href="${modelLink(family)}">Comparar con ${family.name}</a><a class="text-link" href="${detailLink(family)}">Ver análisis de ${family.name}</a></div></article></div></section>`;
+  }
+  const lab=s.lab;
+  const alternatives=shoes.filter(x=>x.id!==s.id&&x.surface===s.surface).sort((a,b)=>Math.abs(a.segment-s.segment)-Math.abs(b.segment-s.segment)).slice(0,2);
+  if(!alternatives.length) alternatives.push(shoes[0]);
+  return `<header class="wrap detail-header"><div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="${brandLink(s.brand)}">${s.brand}</a> / <a href="${modelLink(s)}">${s.family}</a> / ${s.year}</div><div class="detail-intro"><div><p class="kicker">${s.brand} · ${segmentNames[s.segment]}</p><h1>${s.name}</h1><p class="lead">${s.desc}</p>${metrics(s)}</div><figure class="detail-photo">${segmentVisual(s,{caption:true})}<figcaption>${imageCaption}</figcaption></figure></div>
+    <nav class="jump" aria-label="Secciones de la ficha"><a class="chip" href="${detailLink(s)}/sensaciones">Sensaciones</a><a class="chip" href="${detailLink(s)}/version">Qué cambia</a><a class="chip" href="${detailLink(s)}/laboratorio">Laboratorio</a><a class="chip" href="${detailLink(s)}/duracion">Vida útil</a><a class="chip" href="${detailLink(s)}/fuentes">Fuentes</a></nav></header>
+    <div class="wrap detail-grid">
+    <div class="detail-main">
+      <section class="panel" id="sensaciones"><h2>Cómo se siente</h2><p>${s.feel}</p><h3>Ajuste y empeine</h3><p>${s.fit}</p>${cutawayFigure()}<div class="pros"><div><h3>A favor</h3><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>A tener en cuenta</h3><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
+      <section class="panel" id="version"><h2>Qué cambia frente a ${previous.name}</h2><p>${s.change}</p>${compare(s,previous)}<a class="text-link small" href="${modelLink(s)}">Ver línea de tiempo</a></section>
+      <section class="panel" id="laboratorio"><h2>Datos de laboratorio</h2><p>Mediciones publicadas por RunRepeat sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
+      <div class="table-scroll"><table><caption class="sr-only">Mediciones de laboratorio</caption><thead><tr><th scope="col">Medición</th><th scope="col">Resultado</th></tr></thead><tbody>
+      ${[['Absorción de impacto · talón',fmt(lab[5],'SA')],['Retorno de energía · antepié',fmt(lab[6],'%')],['Drop real en la muestra',fmt(lab[1],'mm')],['Drop anunciado',fmt(lab[2],'mm')],['Peso medido',fmt(lab[0],'g')]].map(([label,value])=>`<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}
+      </tbody></table></div></section>
+      <section class="panel" id="fuentes"><h2>Fuentes</h2><ol class="refs">${s.official?`<li>${outbound(s.official,'Nike España · ficha oficial de Pegasus 41')} · construcción y drop anunciado.</li>`:''}<li>${outbound(labBase+s.id,'RunRepeat · '+s.name)} · mediciones y observaciones de ajuste.</li>${previous.lab?`<li>${outbound(labBase+previous.id,'RunRepeat · '+previous.name)} · datos de la edición anterior.</li>`:''}</ol></section>
+    </div>
+    <aside class="detail-aside" aria-label="Criterio y uso">
+      <section class="panel criterion"><p class="kicker">Criterio del kinesiólogo</p><h2>Lo que conviene probar</h2><p>${s.criterion}</p></section>
+      <section class="panel"><h2>¿Encaja contigo?</h2><h3>Encaja con</h3><p>${s.yes}</p><h3>Mejor otra si</h3><p>${s.no}</p></section>
+      <section class="panel" id="duracion"><h2>Vida útil orientativa</h2>${km(s.km)}</section>
+      <section class="panel"><h2>Alternativas</h2><ul class="refs">${alternatives.map(x=>`<li><a href="${detailLink(x)}">${x.brand} ${x.name}</a> · ${segmentNames[x.segment]}</li>`).join('')}</ul></section>
+      <section class="panel buy"><span class="tag">Enlaces de afiliado · por activar</span><h2>Dónde comprar</h2><p>Los enlaces afiliados podrán generar una comisión para Sueleando. En esta maqueta, el enlace lleva a la web oficial de la marca y no genera comisión.</p><div class="actions"><a class="button" href="${s.official||s.store}" target="_blank" rel="noopener noreferrer">Ver en ${s.brand}</a></div></section>
+    </aside></div>`;
+}
+function brandNav(selected){
+  return `<nav class="model-tabs" aria-label="Marcas de zapatillas"><a class="chip chip-button" ${selected?'':'aria-current="true"'} href="#modelos">Todas las marcas</a>${brands.map(brand=>`<a class="chip chip-button" ${brand===selected?'aria-current="true"':''} href="${brandLink(brand)}">${brand}</a>`).join('')}</nav>`;
+}
+function brandCollection(brand, selectedBrand){
+  const families=shoes.filter(s=>s.brand===brand);
+  return `<section class="panel brand-group" aria-labelledby="${brandId(brand)}"><div class="brand-group-head"><div><h2 id="${brandId(brand)}">${brand}</h2><p>${families.length===1?'1 línea de zapatillas':families.length+' líneas de zapatillas'}</p></div>${selectedBrand?'':`<a class="text-link" href="${brandLink(brand)}">Ver ${brand}</a>`}</div>
+  <div class="grid family-grid">${families.map(s=>{
+    const previous=older.find(x=>x.id===s.prev);
+    return `<article class="family-card"><a class="card-media-link" href="${modelLink(s)}" aria-label="Versiones de ${s.family}">${segmentVisual(s)}</a><div class="family-copy"><p class="family-segment">${segmentNames[s.segment]}</p><h3><a href="${modelLink(s)}">${s.family}</a></h3><p class="small">${previous.year}–${s.year} · 2 versiones</p><a class="text-link small" href="${modelLink(s)}">Ver versiones<span class="sr-only"> de ${s.family}</span></a></div></article>`;
+  }).join('')}</div></section>`;
+}
+function models(param){
+  const current=shoes.find(x=>x.id===param);
+  if(!current){
+    const brand=brands.find(value=>brandId(value)===param);
+    const visibleBrands=brand?[brand]:brands;
+    return `${pageHeading('Biblioteca técnica',brand||'Modelos por marca','Elige una marca, explora sus líneas y compara cómo ha cambiado cada zapatilla entre versiones.')}
+    <div class="wrap">${brandNav(brand)}<div class="brand-list">${visibleBrands.map(value=>brandCollection(value,brand)).join('')}</div></div>`;
+  }
+  const previous=older.find(x=>x.id===current.prev);
+  return `${pageHeading(current.brand+' · Biblioteca técnica',current.family,'Recorre las versiones de esta línea y compara los cambios de construcción y de laboratorio.')}
+  <section class="wrap"><div class="breadcrumbs"><a href="#modelos">Todas las marcas</a> / <a href="${brandLink(current.brand)}">${current.brand}</a> / ${current.family}</div>
+  <article class="panel"><div class="model-head"><div><p class="kicker">${current.brand} · ${segmentNames[current.segment]}</p><h2>${current.name}</h2><p>${current.desc}</p><a class="text-link" href="${detailLink(current)}">Ver análisis de ${current.name}</a></div><div class="model-portrait">${segmentVisual(current)}</div></div>
+  <div class="model-timeline"><h3>Línea de tiempo</h3><ol class="timeline">${[previous,current].map(s=>`<li><time datetime="${s.year}">${s.year}</time><h3>${s.name}</h3><p>${s.desc}</p><a class="text-link small" href="${detailLink(s)}">Ver ${s.name}</a></li>`).join('')}</ol></div></article>
+  <section class="section"><div class="section-head"><div><h2>Versiones cara a cara</h2><p>${current.change}</p></div></div><div class="panel">${compare(current,previous)}<p class="small"><a class="text-link" href="${detailLink(current)}/fuentes">Ver fuentes de la comparación</a>. Guion indica que el dato no está disponible en esta biblioteca.</p></div></section></section>`;
+}
+function foamPage(){
+  return `${pageHeading('Biblioteca técnica','Espumas','Material, tacto y retorno: tres formas de entender qué llevas bajo el pie.')}`
+  + `<section class="wrap"><p class="edition">Cada cifra de retorno corresponde a la zapatilla completa en el ensayo. La ventana de kilómetros corresponde al modelo de ejemplo.</p>
+  <div class="grid foam-grid">${foams.map(f=>`<article class="panel foam"><p class="material">${f.material}</p><h2>${f.name}</h2><dl><dt>Tacto</dt><dd>${f.feel}</dd><dt>Rebote</dt><dd>${f.spring}</dd></dl><a class="text-link small" href="${detailLink(f.model)}/laboratorio">Ver muestra · ${f.model.name}</a><div class="foam-range">${km(f.model.km)}</div></article>`).join('')}</div>
+  <section class="panel prose" id="metodo-espuma"><h2>Cómo leemos el rebote</h2><p>El laboratorio comprime el conjunto y mide la energía que devuelve. La geometría, los insertos y la suela también intervienen, así que este dato describe el modelo ensayado.</p><a href="#aprende/metodo">Ver el método de vida útil</a></section></section>`;
+}
+function diagramContent(){
+  const p=parts[state.part];
+  return `<h3>${p.name}</h3><p>${p.desc}</p>`;
+}
+function learn(){
+  return `${pageHeading('Guía de running',learnTitle,'Conoce la anatomía de las zapatillas y aprende a leer sus datos al elegir calzado para tus salidas.')}`
+  + `<section class="wrap learn-program" id="programa"><article class="panel learn-program-panel">
+    <div><p class="kicker">Programa interactivo</p><h2>Biomecánica de la carrera</h2><p>Observa un ciclo de zancada, avanza fase por fase y compara cómo cambian las fuerzas, los momentos y la carga de los tendones según el tipo de apoyo.</p></div>
+    <a class="button primary" href="biomecanica.html">Abrir el programa</a>
+  </article></section><section class="wrap learn-grid"><article class="panel"><h2>Partes de la zapatilla</h2><p>Toca un punto del dibujo o elige una pieza.</p><div class="drawing"><img src="media/parts.svg" alt="Vista lateral dibujada de una zapatilla de running">
+  ${parts.map((p,i)=>`<button class="spot" data-part="${i}" style="left:${p.x}%;top:${p.y}%" type="button" aria-label="${p.name}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${i+1}</button>`).join('')}</div>
+  <div class="chips" aria-label="Partes">${parts.map((p,i)=>`<button type="button" class="chip" data-part="${i}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${p.name}</button>`).join('')}</div><div class="diagram-info" id="diagram-info" aria-live="polite">${diagramContent()}</div></article>
+  <article class="panel prose"><h2>Biomecánica de la pisada</h2><p>Durante el apoyo, el pie se adapta al suelo y luego colabora en el impulso. La forma de hacerlo cambia con la persona, el ritmo y la superficie.</p>
+  <details class="accordion" open><summary>¿Qué significa pronar?</summary><p>Es parte del movimiento habitual de muchos pies durante el apoyo. En un estudio de corredores principiantes con zapatillas neutras, la pronación moderada no se asoció a mayor riesgo de lesión.</p><p>${outbound('https://pubmed.ncbi.nlm.nih.gov/23766439/','Nielsen et al. · British Journal of Sports Medicine')}</p></details>
+  <details class="accordion"><summary>¿Debería cambiar cómo apoyo el pie?</summary><p>El apoyo puede variar con la velocidad, el terreno y la fatiga. Al comparar dos zapatillas, fíjate en cómo te sientes en tu salida habitual.</p></details>
+  <details class="accordion"><summary>¿Qué me dice el drop?</summary><p>Es la diferencia de altura entre el talón y el antepié. Mira también la flexión, la curvatura y cómo te queda el calzado.</p></details>
+  <details class="accordion"><summary>¿Cómo pruebo el confort?</summary><p>Usa tu calcetín habitual, comprueba el espacio de los dedos con el pie en carga y, si puedes, trota a tu ritmo cómodo. Revisa si aparecen roces o presión en el empeine.</p></details></article></section>
+  <section class="wrap section" id="corte"><article class="panel cutaway-lesson"><div><h2>El pie dentro de la zapatilla</h2><p>El corte longitudinal deja ver cómo se apoya el pie sobre la plantilla y cómo lo rodea el tejido en el talón, el empeine y la puntera.</p><p>Bajo la plantilla se distinguen la espuma de la mediasuela y la goma exterior, que toca el suelo.</p></div>${cutawayFigure()}</article></section>
+  <section class="wrap section" id="metodo"><article class="panel prose"><p class="kicker">Metodología</p><h2>Cómo estimamos la vida útil</h2><p>Las barras muestran ejemplos de diseño. Un rango editorial validado requiere seguimiento de pares reales y registro de uso.</p>
+  <ol><li><b>Registrar el contexto.</b> Anotar modelo, versión, talla, kilómetros, superficies y rotación de calzado.</li><li><b>Observar la evolución.</b> Repetir un recorrido comparable y registrar tracción, deformación, ajuste y sensación de rebote con el uso. Usar mediciones repetidas si están disponibles.</li><li><b>Publicar un intervalo.</b> La ventana de rebote óptimo resume el periodo con respuesta más consistente según el registro. El rango de vida útil comunica la variabilidad observada entre pares, con muestra y límites de la estimación.</li></ol><p>Si faltan datos de seguimiento, la ficha debe mantener la estimación como pendiente de validación. Cada corredor puede revisar su par cuando note cambios persistentes de tracción, ajuste o confort.</p></article></section>`;
+}
+function design(){
+  return `${pageHeading('Guía visual','Sistema de diseño','Paleta, tipografía y componentes de Sueleando. Revisa las seis pantallas en sus dos formatos.')}`
+  + `<section class="wrap grid"><article class="panel"><h2>Color</h2><div class="swatches">${[['Fondo','#FAF9F5'],['Superficie','#FFFFFF'],['Cielo','#DDEDF1'],['Texto','#202B30'],['Acción','#FF6A3D'],['Criterio','#0E5E5B']].map(([label,hex])=>`<div class="swatch"><span style="background:${hex}"></span><strong>${label}<br>${hex}</strong></div>`).join('')}</div></article>
+  <article class="panel"><h2>Tipografía</h2><div class="wordmark-sample">Bricolage Grotesque</div><p>700–800 para titulares y cifras destacadas.</p><strong>Inter</strong><p>400–750 para lectura, filtros y datos. Base de 16 px.</p></article></section>
+  <section class="wrap section"><div class="section-head"><div><h2>Componentes</h2><p>Tarjetas, estados, tablas y bloques editoriales. En Novedades, cada zapatilla ocupa todo el ancho de la columna.</p></div></div><div class="grid triple">${card(shoes[0])}
+  <article class="panel"><h3>Kilómetros y estimación</h3>${km(shoes[0].km)}</article>
+  <article class="panel"><h3>Filtros y acciones</h3><div class="sample-row">${chip('Diario','sample-selected')}${chip('Trail')}</div><div class="sample-row"><a href="#modelos" class="button primary">Explorar marcas</a><a href="#novedades" class="button">Ver novedades</a></div></article>
+  <article class="panel"><h3>Línea de versiones</h3><ol class="timeline"><li><time>2023</time><h4>Pegasus 40</h4></li><li><time>2024</time><h4>Pegasus 41</h4></li></ol></article>
+  <article class="panel"><h3>Tabla comparativa</h3><table><thead><tr><th scope="col">Drop</th><th scope="col">Pegasus 40</th><th scope="col">Pegasus 41</th></tr></thead><tbody><tr><th scope="row">Medido</th><td>9,7 mm</td><td>11,4 mm</td></tr><tr><th scope="row">Anunciado</th><td>10 mm</td><td>10 mm</td></tr></tbody></table></article>
+  <article class="panel buy"><span class="tag">Aviso de afiliado</span><h3>Dónde comprar</h3><p>Bloque comercial con su propio aviso y separado de la ficha técnica.</p></article>
+  </div></section>
+  <section class="wrap section"><div class="section-head"><div><h2>Pantallas en móvil y escritorio</h2><p>Escoge una pantalla y un formato. Las vistas tienen navegación y desplazamiento propios.</p></div></div><div class="device-tools"><div class="chips" aria-label="Pantalla">${views.map(([label,route],i)=>`<button type="button" class="chip" data-view="${route}" aria-pressed="${i===0}">${label}</button>`).join('')}</div>
+  <div class="chips" aria-label="Tamaño de pantalla"><button type="button" class="chip" data-size="390" aria-pressed="true">Móvil · 390 px</button><button type="button" class="chip" data-size="1280" aria-pressed="false">Escritorio · 1280 px</button></div></div>
+  <div class="device-shell" id="device-shell"><iframe id="device-view" width="390" height="760" title="Sueleando en móvil · Inicio" src="?vista=1#inicio" loading="lazy"></iframe></div></section>`;
+}
+const screens = {inicio:home,novedades:news,modelos:models,espumas:foamPage,aprende:learn,diseno:design};
+const embedded = new URLSearchParams(location.search).has('vista');
+if(embedded) document.body.classList.add('embedded');
+function render(focus=false){
+  const [requested,param,anchor] = (location.hash.slice(1)||'inicio').split('/');
+  if(requested==='contenido'){main.focus();return;}
+  const page=Object.hasOwn(routes,requested)?requested:'inicio';
+  if(embedded && page==='diseno'){location.replace('#inicio');return;}
+  const priorPage=main.dataset.page;
+  const priorParam=main.dataset.param;
+  const changed=priorPage!==page || (page!=='aprende'&&priorParam!==(param||''));
+  if(changed){
+    const shoe=[...shoes,...older].find(s=>s.id===param);
+    main.innerHTML=page==='ficha'?(shoe?detail(shoe):pageHeading('Biblioteca','Ficha no encontrada','Puedes explorar los modelos disponibles en la biblioteca de Sueleando.')+'<div class="wrap"><a class="button primary" href="#modelos">Ver biblioteca</a></div>'):screens[page](param);
+    main.dataset.page=page;
+    main.dataset.param=param||'';
+    document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(page==='ficha'&&shoe?shoe.name:routes[page])+' · Sueleando';
+    if(page==='novedades') showResults();
+  }
+  nav.querySelectorAll('a').forEach(a=>{
+    const active=a.hash==='#'+(page==='ficha'?'modelos':page);
+    if(active) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  });
+  const destination=page==='aprende'?param:anchor;
+  if(destination && /^[a-z-]+$/.test(destination)){
+    const section=document.getElementById(destination);
+    if(section){
+      section.setAttribute('tabindex','-1');
+      if(focus)section.focus({preventScroll:true});
+      section.scrollIntoView();
+    }
+  }else if(changed||focus){
+    if(focus) main.focus({preventScroll:true});
+    window.scrollTo({top:0,behavior:'instant'});
+  }
+}
+function closeMenu(){
+  nav.classList.remove('open');
+  menu.setAttribute('aria-expanded','false');
+}
+menu.addEventListener('click',()=>menu.setAttribute('aria-expanded',String(nav.classList.toggle('open'))));
+nav.addEventListener('click',event=>{if(event.target.closest('a')) closeMenu();});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&nav.classList.contains('open')){closeMenu();menu.focus();}});
+window.addEventListener('hashchange',()=>{closeMenu();render(true);});
+main.addEventListener('change',event=>{
+  if(event.target.id==='brand-filter'){state.brand=event.target.value;showResults();}
+});
+main.addEventListener('click',event=>{
+  const button=event.target.closest('button');
+  if(!button)return;
+  if(button.dataset.segment!==undefined||button.id==='reset-filter'){
+    state.segment=button.dataset.segment||'all';
+    if(button.id==='reset-filter'){state.brand='all';document.querySelector('#brand-filter').value='all';}
+    main.querySelectorAll('[data-segment]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.segment===state.segment)));
+    showResults();
+  }
+  if(button.dataset.part!==undefined){
+    state.part=Number(button.dataset.part);
+    main.querySelectorAll('[data-part]').forEach(x=>x.setAttribute('aria-pressed',String(Number(x.dataset.part)===state.part)));
+    document.querySelector('#diagram-info').innerHTML=diagramContent();
+  }
+  if(button.dataset.view || button.dataset.size){
+    const type=button.dataset.view?'view':'size';
+    main.querySelectorAll('[data-'+type+']').forEach(x=>x.setAttribute('aria-pressed',String(x===button)));
+    const width=main.querySelector('[data-size][aria-pressed=true]').dataset.size;
+    const active=main.querySelector('[data-view][aria-pressed=true]');
+    const frame=document.querySelector('#device-view');
+    frame.width=width;
+    frame.title='Sueleando · '+active.textContent+' · '+(width==='390'?'Móvil':'Escritorio');
+    if(type==='view') frame.src='?vista=1#'+active.dataset.view;
+  }
+});
+render();
+})();

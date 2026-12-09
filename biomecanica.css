@@ -1,0 +1,92 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("media/bricolage.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Inter;
+  src: url("media/inter.woff2") format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+:root:root {
+  color-scheme: light;
+  --bg: #faf9f5;
+  --card: #fff;
+  --ink: #202b30;
+  --mut: #4e6169;
+  --line: #d8dfe0;
+  --sw: #f0f3f2;
+  --st: #e0edf7;
+  --action: #ff6a3d;
+  --rust: #a93e25;
+  --heading: "Bricolage Grotesque", system-ui, sans-serif;
+  --body: Inter, system-ui, sans-serif;
+}
+body.biomechanics-page { font-family: var(--body); }
+.biomechanics-page :where(h1,h2,h3) { font-family: var(--heading); letter-spacing: -.035em; }
+.biomechanics-page h1,
+.biomechanics-page h2,
+.biomechanics-page h3,
+.biomechanics-page .hud b,
+.biomechanics-page .lv { font-family: var(--heading); }
+.biomechanics-page button,
+.biomechanics-page select { font-family: var(--body); font-size: .875rem; }
+.course-nav { background: #fffdf9; border-bottom: 1px solid var(--line); }
+.course-nav-inner {
+  min-height: 67px;
+  padding-inline: max(4vw,16px);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .55rem;
+}
+.course-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .55rem;
+  color: var(--ink);
+  text-decoration: none;
+  font: 800 1.65rem/.9 var(--heading);
+  letter-spacing: -.065em;
+}
+.course-dot { color: var(--rust); }
+.course-back,.course-footer a { color: var(--rust); font-size: .9rem; font-weight: 700; text-underline-offset: .2em; }
+.course-skip {
+  position: absolute;
+  top: .7rem;
+  left: .7rem;
+  z-index: 3;
+  padding: .5rem 1rem;
+  background: var(--action);
+  color: var(--ink);
+  transform: translateY(-160%);
+}
+.course-skip:focus { transform: none; }
+.biomechanics-page .course-hero { padding-block: clamp(1.7rem,4vw,3rem); background: linear-gradient(124deg,#e5f1f3 4%,#f3f5ef 54%,#ffe3cc 100%); }
+.course-hero h1 { max-width: 24ch; }
+.biomechanics-page .course-kicker { color: var(--rust); text-transform: uppercase; font-weight: 750; letter-spacing: .1em; font-size: .875rem; margin: 0 0 .55rem; }
+.course-hero .tag { background: #fffcf8; line-height: 1.45; }
+.biomechanics-page .stage,
+.biomechanics-page .lc,
+.biomechanics-page .panel,
+.biomechanics-page .chart { border-radius: 18px; }
+.biomechanics-page button.pri { color: var(--ink); background: var(--action); border-color: var(--action); }
+.biomechanics-page button.pri:hover { background: #ff936f; }
+.biomechanics-page .tabs button[aria-selected="true"] { box-shadow: inset 0 -3px 0 var(--action); }
+.biomechanics-page .course-analysis { padding-top: 0; }
+.biomechanics-page .scroll { overflow-x: auto; }
+.biomechanics-page .scroll table { min-width: 430px; }
+.biomechanics-page #sty { min-width: 620px; }
+.biomechanics-page :focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+.course-footer { background: #eaf1f2; border-top: 1px solid var(--line); padding: 1.2rem max(4vw,16px); }
+@media (max-width: 560px) {
+  .biomechanics-page .ctl { gap: .55rem; }
+  .biomechanics-page .ctl button,
+  .biomechanics-page .ctl select { padding-inline: .62rem; }
+  .biomechanics-page .seg { flex-wrap: wrap; }
+  .biomechanics-page .pane { padding-inline: .8rem; }
+  .biomechanics-page .mus div { grid-template-columns: minmax(0,1.3fr) minmax(1.35rem,1fr) minmax(0,1.1fr); overflow-wrap: anywhere; }
+}

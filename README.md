@@ -1,0 +1,30 @@
+# Sueleando
+
+Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa HTML, CSS y JavaScript, con las fuentes, imágenes y datos de demostración incluidos.
+
+## Archivos principales
+
+| Archivo | Contenido |
+| --- | --- |
+| `index.html` | Página de inicio y estructura de navegación. |
+| `app.js` | Pantallas de Inicio, Novedades, Modelos, Espumas y Aprende de Running. |
+| `data.js` | Fichas de zapatillas, versiones, espumas y enlaces a fuentes. |
+| `style.css`, `daylight.css` | Diseño de la web. |
+| `biomecanica.html` | Programa de biomecánica. Incluye la animación, los cálculos, las siete pestañas y las fuentes. |
+| `biomecanica.css`, `biomecanica-ui.js` | Estilos y navegación por teclado del programa. |
+| `media/` | Ilustraciones, diagramas, fuentes y sus licencias. |
+
+## Probar en tu ordenador
+
+Descomprime el ZIP y abre `index.html` en el navegador. También puedes abrir `biomecanica.html` directamente.
+
+## Subir a GitHub Pages
+
+1. Crea un repositorio, por ejemplo `sueleando`.
+2. En **Add file → Upload files**, sube los archivos descomprimidos con la carpeta `media/` y confirma el commit en `main`. El archivo `index.html` debe quedar en la raíz.
+3. En **Settings → Pages**, elige **Deploy from a branch**, selecciona **main** y **/(root)** y guarda.
+4. Abre la dirección que aparece en **Settings → Pages**. El programa de biomecánica está en **Aprende de Running → Abrir el programa**.
+
+Consulta la [guía de GitHub Pages](https://docs.github.com/es/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). En un repositorio público, cualquiera puede consultar tanto el código como el contenido del programa.
+
+El informe semanal conserva la edición de muestra del prototipo. Las fichas enlazan con las fuentes de sus mediciones y las ilustraciones de zapatillas representan su segmento.

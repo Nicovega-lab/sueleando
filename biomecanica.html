@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Biomecánica de la carrera · Aprende de Running · Sueleando</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+/* VOICE: clínico-docente, sobrio, preciso; para alumnos de fisioterapia
+   IDEA: la hoja de un laboratorio de biomecánica — cinta, plataforma de fuerzas y registro sincronizado
+   PICTURE: corredor sagital grande sobre la cinta con vectores de fuerza, brazos de momento y músculos activos
+   COLOUR and TYPE: papel blanco, tinta azul noche; azul = fuerzas externas, rojo = fuerzas internas (músculo); Archivo Narrow + Source Sans 3
+   LAYOUT: figura y controles a la izquierda, ficha de la fase a la derecha; gráficas sincronizadas debajo; se apila bajo 900px */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#0f141a);--card:light-dark(#ffffff,#161d25);--ink:light-dark(#15202b,#e6ebf0);--mut:light-dark(#5b6773,#9aa6b2);--line:light-dark(#dfe3e7,#2a333d);--ext:light-dark(#1c5bd0,#6ea2ff);--ext2:light-dark(#7ea4e6,#3f6fc4);--int:light-dark(#cc2e28,#ff6f62);--flesh:light-dark(#d5dbe2,#2b3540);--flesh2:light-dark(#e8ecf0,#1f2831);--bone:light-dark(#f4efe4,#c9c2b2);--boneE:light-dark(#8d8577,#6f6a60);--belt:light-dark(#2c3540,#0a0e12);--sw:light-dark(#eef2f6,#1b232c);--st:light-dark(#dfe8f5,#1d2b40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Archivo Narrow",system-ui,sans-serif;line-height:1.08;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.num{font-variant-numeric:tabular-nums}.ext{color:var(--ext)}.int{color:var(--int)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="biomecanica.css">
+</head>
+<body class="biomechanics-page">
+<a class="course-skip" href="#simulador">Saltar al simulador</a>
+<nav class="course-nav" aria-label="Navegación de Sueleando"><div class="wrap course-nav-inner">
+  <a class="course-brand" href="./#inicio" aria-label="Sueleando, inicio"><img src="icon.svg" alt="" width="34" height="34"><span>sueleando<span class="course-dot">.</span></span></a>
+  <a class="course-back" href="./#aprende/programa">Aprende de Running</a>
+</div></nav>
+<style>
+header.band{padding-bottom:8px}header h1{font-size:clamp(32px,4.6vw,50px);font-weight:700}
+header p{color:var(--mut);max-width:72ch;margin:8px 0 0}
+.leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--mut)}.leg i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+.tag{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:2px 10px;display:inline-block;margin-top:10px}
+</style>
+<header class="band course-hero"><div class="wrap">
+  <p class="course-kicker">Programa interactivo</p>
+  <h1>Biomecánica de la carrera: fuerzas, momentos y músculos</h1>
+  <p>Un ciclo de zancada completo en el plano sagital, construido con los datos medidos de 28 corredores. La fuerza de reacción del suelo (externa) se descompone en sus componentes y, desde cada articulación, su brazo de momento indica qué músculos deben responder (fuerza interna). Compara el apoyo de retropié con el de antepié.</p>
+  <div class="leg"><span><i style="background:var(--ext)"></i>Fuerza externa (reacción del suelo, peso)</span><span><i style="background:var(--ext2)"></i>Componentes vertical y horizontal</span><span><i style="background:var(--int)"></i>Momento interno y músculos activos</span><span><i style="background:var(--mut);height:2px"></i>Brazo de momento (d)</span><span><i style="background:var(--ink)"></i>Ángulo articular (grados, datos medidos)</span></div>
+  <span class="tag">Versión 3 · datos reales: Fukuchi y cols. (2017), 28 corredores en cinta a 3,5 m/s (19 retropié, 5 mediopié, 4 antepié)</span>
+</div></header>
+
+<style>
+.main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
+.live{display:grid;gap:12px;position:sticky;top:12px}.lc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px 10px}
+.lh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.lh h2{font-size:19px}.lv{font:700 15px "Archivo Narrow",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+.lc .fig2{position:relative;height:clamp(120px,17vh,170px);margin-top:4px}.lc svg{position:absolute;inset:0;width:100%;height:100%}
+.lx{margin:6px 0 2px;font-size:14.5px;line-height:1.4;min-height:2.8em}.lnote{font-size:13px;color:var(--mut);margin:0}
+.lower{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}@media(max-width:900px){.lower{grid-template-columns:minmax(0,1fr)}.live{position:static}}
+@media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.fig{position:relative;aspect-ratio:660/590;max-height:78vh;margin:0 auto}.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;left:14px;top:12px;font-size:14px;line-height:1.3;pointer-events:none}.hud b{font:700 22px/1.1 "Archivo Narrow",sans-serif;display:block}
+.hud span{color:var(--mut)}
+.strip{display:flex;height:34px;margin:0 14px;border-radius:8px;overflow:hidden;position:relative;cursor:pointer;border:1px solid var(--line)}
+.strip div{display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--mut);border-right:1px solid var(--line);white-space:nowrap;overflow:hidden;padding:0 3px}
+.strip .st{background:var(--st)}.strip .sw{background:var(--sw)}.strip .on{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--ext)}
+.strip i{position:absolute;top:0;bottom:0;width:2px;background:var(--int);pointer-events:none}
+.stripL{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin:4px 14px 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 14px 14px}
+button,select{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible,.strip:focus-visible{outline:3px solid var(--ext);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:118px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--ext);color:#fff}
+input[type=range]{flex:1 1 220px;accent-color:var(--ext);min-height:44px}
+.chk{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 14px 14px;font-size:15px}.chk label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--ext)}
+</style>
+<main id="simulador" tabindex="-1" class="band" style="padding-top:12px"><div class="wrap main">
+<section class="stage" aria-label="Animación del corredor">
+  <div class="fig" id="fig"><svg id="svg" viewBox="20 30 660 590" role="img" aria-label="Corredor en vista lateral con vectores de fuerza"><defs><filter id="tono-lejos" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0.55"/><feComponentTransfer><feFuncR type="linear" slope="0.62" intercept="0.37"/><feFuncG type="linear" slope="0.62" intercept="0.37"/><feFuncB type="linear" slope="0.62" intercept="0.37"/></feComponentTransfer></filter><g id="muslo_cerca">
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#9faab5" stroke-width="1"
+    d="M-2.7-3.5 C-6.2-3.1-8 .4-8 5.2 C-8.1 12-6.6 19.7-5.3 26
+       C-4.2 31.7-3.9 36.8-4 41.5 C-4.1 44.6-2.5 46.7 0 46.7
+       C2.5 46.7 3.9 44.9 4.1 42 C4.5 36.3 4.2 31.9 5.5 25.9
+       C6.7 20.6 8.1 13.3 8 6.7 C7.9 1.6 6.4-2.7 3-3.5
+       C1.2-3.9-.9-3.9-2.7-3.5Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#b9c2cc"
+    d="M-7 12.7 C-6.9 18-5.8 23.8-4.8 28.2 C-3.8 33.2-3.4 37.5-3.5 41.6
+       C-3.6 44.3-2.3 46-.4 46.2 C-1.6 44.5-1.7 42.8-1.6 40.3
+       C-1.5 34.8-1.6 29.7-2.8 24.7 C-3.6 20.8-4.5 16.8-4.7 13Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#15202b" stroke="#101922" stroke-width="1"
+    d="M-2.7-3.5 C-6.2-3.1-8 .4-8 5.2 C-8.1 8.4-7.9 12-7.2 15.9
+       C-3.2 17.4 2.4 17.5 7.1 16 C7.8 12.5 8.1 9.4 8 6.7
+       C7.9 1.6 6.4-2.7 3-3.5 C1.2-3.9-.9-3.9-2.7-3.5Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#2a3a49"
+    d="M2-3 C5.9-2.7 7.4 1.5 7.5 6.7 C7.6 9.7 7.2 12.8 6.7 15.6
+       C5.7 15.9 4.6 16.2 3.5 16.3 C4.5 11.6 4.7 7.3 4.1 3.9
+       C3.6.9 2.9-1.3 2-3Z"/>
+</g>
+<g id="muslo_lejos">
+  <use href="#muslo_cerca" filter="url(#tono-lejos)"/>
+</g>
+
+<g id="pierna_cerca">
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#9faab5" stroke-width="1"
+    d="M-1.1-3.6 C-4-3.5-4.9-1.5-5.1 1.4 C-5.2 4.3-6.8 7.3-7.5 11.5
+       C-8.8 18.1-7.2 23.9-5.1 28.4 C-3.5 32.1-3 36.9-3.1 41.9
+       C-3.2 44.7-2.1 46.7 0 46.7 C2.2 46.7 3.5 44.8 3.4 42
+       C3.2 38.3 2.7 34.4 2.9 30.3 C3.2 23.1 4.2 17.1 4.4 11.7
+       C4.6 7.8 4 5 4.3 1.3 C4.5-2.3 2.5-4-1.1-3.6Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#b9c2cc"
+    d="M-4.5 1.7 C-4.7 5.2-6.1 7.7-7 11.7 C-8.2 18.1-6.7 23.6-4.6 28.2
+       C-2.9 31.9-2.5 36.8-2.6 41.9 C-2.7 44.3-1.8 45.9-.4 46.2
+       C-1.2 44.6-1.1 42.7-1 40.7 C-.9 36.1-1 31.8-2.1 27.1
+       C-3.3 22.2-4.3 18.6-4.1 13.1 C-4 8.5-3.1 5.8-3.2 2.8
+       C-3.3 1.8-3.8 1.2-4.5 1.7Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#c6ced7"
+    d="M2.1 8.2 C2.9 12.6 2.1 19.5 1.6 24.4 C1.2 28.2 1.1 31.3 1.4 34.7
+       C0 32-.2 28 .1 24.3 C.4 18.9 1.2 12.3 2.1 8.2Z"/>
+</g>
+<g id="pierna_lejos">
+  <use href="#pierna_cerca" filter="url(#tono-lejos)"/>
+</g>
+
+<g id="pie_cerca">
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#9faab5" stroke-width="1"
+    d="M-3.8.4 C-3.8-2.2-2.4-3.7 0-3.7 C2.4-3.7 3.6-2.2 3.7.5
+       L3.9 3.4 C1.8 4.3-1.6 4.2-4 3.4Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#f5f7f9" stroke="#9faab5" stroke-width="1"
+    d="M-4 2.3 C-1.6 3.3.8 3.4 3.6 1.8 C5.1 2.6 6.7 4.1 8.8 4.6
+       C10.4 5 12.1 4.9 14 4.9 C16 4.9 17.6 6.2 17.6 8
+       C17.6 10 16.2 11.5 14 11.5 L-3.2 11.5
+       C-4.9 11.5-5.5 10.1-5.5 7.5 C-5.5 5.2-4.9 3.4-4 2.3Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#d9e0e7"
+    d="M-4.3 3.8 C-3.2 4.3-2.7 5.6-1.8 6.8 C-.8 8 .6 8.4 2.3 8.7
+       L-5 8.7 C-5.2 7.2-4.9 5.2-4.3 3.8Z
+       M4 2.7 C5.8 3.7 7 4.6 9.1 5.2 L10.5 5.4
+       C9.1 6.4 7.8 6.7 6.4 6.5 C4.8 6.2 3.6 5.4 2.5 4.6Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#afb9c4" stroke="#929da8" stroke-width="1"
+    d="M-5.2 8.9 C-2.2 9.3 1.4 9.2 4.9 9.1 L13.9 9.1
+       C15.3 9.1 16.5 8.9 17.5 8.4 C17.3 10.2 15.9 11.5 14 11.5
+       L-3.2 11.5 C-4.4 11.5-5 10.6-5.2 8.9Z"/>
+</g>
+<g id="pie_lejos">
+  <use href="#pie_cerca" filter="url(#tono-lejos)"/>
+</g>
+
+<g id="dedos_cerca">
+  <path vector-effect="non-scaling-stroke" fill="#f5f7f9" stroke="#9faab5" stroke-width="1"
+    d="M0-3.1 C2.5-3.1 6-2 6 0 C6 1.8 3.7 3.5 0 3.5
+       C-2.1 3.5-3.5 2-3.5 0 C-3.5-1.8-2-3.1 0-3.1Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#d9e0e7"
+    d="M-2.3-1.6 C-.9-1.6.2-.8.9.9 L-2.8 1 C-3.1-.1-2.9-1-2.3-1.6Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#afb9c4" stroke="#929da8" stroke-width="1"
+    d="M-3.3 1.1 C-1 1.2 1.1 1.1 2.9.9 C4.3.7 5.3.3 6 0
+       C6 1.8 3.7 3.5 0 3.5 C-1.7 3.5-2.9 2.6-3.3 1.1Z"/>
+</g>
+<g id="dedos_lejos">
+  <use href="#dedos_cerca" filter="url(#tono-lejos)"/>
+</g>
+
+<g id="brazo_cerca">
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#9faab5" stroke-width="1"
+    d="M-.8-3.7 C-4.2-3.4-5.6-.4-5.6 3.7 C-5.7 8.3-5.4 12.5-4.6 16.5
+       C-3.9 20.1-3.8 24.7-3.7 28.5 C-3.7 31.2-2.3 32.7 0 32.7
+       C2.2 32.7 3.6 30.9 3.8 28.4 C3.8 24.3 4 20.8 4.7 17.2
+       C5.5 13.5 5.9 8.8 5.7 4.6 C5.4-.7 3.2-4.1-.8-3.7Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#b9c2cc"
+    d="M-3.1-2.1 C-4.5-.8-5.1 1-5.1 3.7 C-5.2 8.2-4.9 12.4-4.1 16.4
+       C-3.4 20-3.3 24.7-3.2 28.5 C-3.2 30.4-2.5 31.7-.8 32.1
+       C-1.5 30.5-1.4 28.2-1.4 25.6 C-1.3 21.3-1.6 17.3-2.2 13.2
+       C-3 8.7-3.5 3.8-3.1-2.1Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#c6ced7"
+    d="M2.8.3 C4.9 2 5 6.5 4.8 10 C4.6 13.8 3.7 16.7 2.8 18.5
+       C3.3 14.6 3.6 10.6 3.5 7.1 C3.5 4.1 3.2 1.8 2.8.3Z"/>
+</g>
+<g id="brazo_lejos">
+  <use href="#brazo_cerca" filter="url(#tono-lejos)"/>
+</g>
+
+<g id="antebrazo_cerca">
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#9faab5" stroke-width="1"
+    d="M-1.1-3.5 C-3.4-3.1-4.4-1.2-4.4 1.2 C-4.4 3.9-5.1 6.3-5 9.4
+       C-4.8 13.7-3.9 17.6-3.4 21.2 C-3.1 23.1-3.1 24.5-3.5 26.4
+       C-3.9 28-3.3 29.8-1.9 30.5 C-.5 31.2 1.4 31.2 2.8 30.4
+       C4.2 29.6 4.6 28.1 4.2 26.7 C4 25.5 3.5 24.8 3 24.1
+       C2.6 23.1 2.6 21.7 2.9 20 C3.6 15.8 4.8 11.1 4.8 7.2
+       C4.8 4.8 4.2 2.4 3.9.4 C3.6-2.5 1.6-4-1.1-3.5Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#b9c2cc"
+    d="M-3.9 2.3 C-3.9 4.3-4.6 6.7-4.5 9.4 C-4.3 13.6-3.4 17.6-2.9 21.2
+       C-2.6 23.2-2.6 24.7-3 26.5 C-3.3 28.1-2.7 29.4-1.7 30
+       C-.9 30.4 0 30.6.8 30.5 C-.9 29.9-1.7 28.7-1.5 27
+       C-1 24.7-1 22.5-1.2 20.3 C-1.4 16.7-2.1 12.9-2.4 9.4
+       C-2.6 6.5-2.6 4-2.4 2.6 C-2.3 1.4-3.5 1.3-3.9 2.3Z"/>
+  <path vector-effect="non-scaling-stroke" fill="none" stroke="#aab4bf" stroke-width="1"
+    d="M2.6 25.4 C1.5 24.9.7 25.3.6 26.2 C.5 27 .9 27.6 1.8 28"/>
+</g>
+<g id="antebrazo_lejos">
+  <use href="#antebrazo_cerca" filter="url(#tono-lejos)"/>
+</g>
+
+<g id="tronco">
+  <path vector-effect="non-scaling-stroke" fill="#15202b" stroke="#101922" stroke-width="1"
+    d="M-8.7-10.4 C-11.4-7.2-13-3.1-12.5.1 C-12.2 2.3-9.2 3.6-5.6 3.8
+       C-.3 4.1 5.3 3.6 8 1.9 C10.3.4 9.6-4.7 8.3-10.6
+       C3.2-12.4-3.4-12.4-8.7-10.4Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#2a3a49"
+    d="M-8.4-9.8 C-10.8-7-12.2-3.6-12.1-.8 C-11.8.8-10.5 1.9-8.6 2.5
+       C-9.4-.4-8.5-4.4-6.4-8.9Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#15202b" stroke="#101922" stroke-width="1"
+    d="M-5.9-53.2 C-2.9-54 1.1-54.1 4-53.5 C5.2-51.2 7.1-49.3 9.2-47.4
+       C12.3-44.5 13.1-39.7 12.4-35.1 C11.8-31.2 9.8-28.6 8.6-25.3
+       C7.2-21.4 7.2-15.5 8.3-10.6 C3.1-8.9-3.4-8.7-8.7-10.4
+       C-7.7-15.8-7.4-20.4-8.6-26 C-9.5-30.5-12.8-34.4-13.2-39.8
+       C-13.6-45.5-10.6-50.7-5.9-53.2Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#2a3a49"
+    d="M4.6-49 C6.7-47.3 8.7-45.8 10.2-43.4 C11.7-41 12.4-38 11.9-35.2
+       C11.3-31.6 9.5-28.9 8.2-25.5 C6.7-21.4 6.7-15.7 7.7-11
+       C6.8-10.7 5.9-10.5 5.1-10.3 C3.3-15.9 3.3-22.1 4.7-27.8
+       C5.9-32.5 7.2-36.5 6.9-40.6 C6.7-43.5 5.9-46.1 4.6-49Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#101922" stroke-width="1"
+    d="M-4.6-51.8 C-2.1-53.3 1.5-52.9 3.7-50.9 C5.4-49.2 6.1-46.7 5.2-44
+       C4.4-41.7 2.4-40.3.2-40.9 C-2.2-41.5-4.1-43.9-5.1-46.2
+       C-6-48.4-6-50.5-4.6-51.8Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#b9c2cc"
+    d="M-4.5-51.1 C-5.6-49.8-5.3-48.1-4.6-46.4 C-3.7-44.2-1.9-42 .4-41.4
+       C1-41.2 1.7-41.2 2.3-41.4 C-.1-42.6-1.6-44.5-2.4-46.5
+       C-3.1-48.2-3.1-50.2-2.2-51.9 C-3.1-51.8-3.9-51.5-4.5-51.1Z"/>
+</g>
+
+<g id="cabeza">
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#9faab5" stroke-width="1"
+    d="M-5.7-4.8 C-5.6-8.2-7.6-9.4-9.2-12.3
+       C-10.2-14.2-10.5-15.6-10.5-17.5 C-10.5-23.3-6-28 0-28
+       C4.8-28 8.4-25.3 9.8-21.2 C10.4-19.6 10.3-18.2 11-16.8
+       L12.7-14.3 C13.1-13.6 12.7-13.1 11.9-12.9 L10.7-12.6
+       C10.6-11.8 10.9-11 10.4-10.3 C10.5-9.1 10-7.9 8.6-7.5
+       C7.1-7.1 5.7-8 4.5-7.1 C3.6-6.4 3.4-4.5 3.7-2.8
+       C4-1.3 5.2.3 4.4 1.8 C3.4 3.5.7 3.9-1.6 3.4
+       C-4.6 2.8-6.5 1.4-6.4-.7 C-6.3-2.1-5.9-3.5-5.7-4.8Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#b9c2cc"
+    d="M-9.7-20.2 C-10.5-17.8-10-14.9-8.7-12.5 C-7.1-9.7-5.1-8.4-5.2-4.8
+       C-5.4-3.4-5.8-2-5.9-.7 C-6.1.9-4.3 2.3-1.5 2.9
+       C-3 1.6-3.5.1-3.1-1.8 C-2.6-4.4-2.4-6.8-3.4-8.6
+       C-4.6-10.8-6.8-12-8-14.9 C-8.8-16.6-9.2-18.4-9.7-20.2Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#c6ced7"
+    d="M-.1-17.8 C-1.3-18.3-2.5-17.3-2.4-15.8 C-2.3-14.3-1.4-13.2-.4-13.4
+       C.2-13.5.5-14.1.4-14.7 C-.3-14.6-.8-15.2-.8-15.9 C-.8-16.5-.5-17.1-.1-17.8Z"/>
+</g>
+</defs><g id="scene"></g></svg>
+    <div class="hud"><b id="hPct" class="num">0 %</b><span id="hCon">Apoyo derecho</span><br><span id="hTen" style="color:var(--int);font-weight:600"></span></div></div>
+  <div class="strip" id="strip" tabindex="0" aria-label="Fases del ciclo; pulsa para saltar"></div>
+  <div class="stripL"><span id="sl1"></span><span id="sl2"></span></div>
+  <div class="ctl">
+    <button class="pri" id="play">Pausa</button>
+    <button id="prev" aria-label="Fase anterior">‹ Fase</button><button id="next" aria-label="Fase siguiente">Fase ›</button>
+    <input type="range" id="scrub" min="0" max="99.9" step="0.1" value="0" aria-label="Posición en el ciclo (%)">
+    <select id="speed" aria-label="Velocidad de reproducción"><option value="0.1">×0,1</option><option value="0.25" selected>×0,25</option><option value="0.5">×0,5</option><option value="1">Tiempo real</option></select>
+    <div class="seg" role="group" aria-label="Tipo de apoyo"><button id="b_rfs" aria-pressed="true">Retropié</button><button id="b_mfs" aria-pressed="false">Mediopié</button><button id="b_ffs" aria-pressed="false">Antepié</button></div>
+  </div>
+  <div class="chk">
+    <label><input type="checkbox" id="oA" checked>Ángulos</label><label><input type="checkbox" id="oF" checked>Fuerzas</label><label><input type="checkbox" id="oC" checked>Componentes</label>
+    <label><input type="checkbox" id="oM" checked>Brazos y momentos</label><label><input type="checkbox" id="oU" checked>Músculos</label>
+    <label><input type="checkbox" id="oL">Nombres de músculos</label><label><input type="checkbox" id="oH">Pausa en cada fase</label>
+  </div>
+</section>
+<aside class="live" aria-label="Gráficas sincronizadas con el corredor">
+  <div class="lc"><div class="lh"><h2>Fuerza de reacción del suelo</h2><span class="lv" id="lv1"></span></div><div class="fig2"><svg id="c1"></svg></div><p class="lx" id="lx1"></p>
+    <div class="ck"><span><i style="background:var(--ext)"></i>Vertical (PC)</span><span><i style="background:var(--ext);opacity:.35"></i>Otros apoyos</span><span><i style="background:var(--int)"></i>Horizontal: − frenado, + propulsión</span></div></div>
+  <div class="lc"><div class="lh"><h2>Momentos internos</h2><span class="lv" id="lv2"></span></div><div class="fig2"><svg id="c2"></svg></div><p class="lx" id="lx2"></p>
+    <div class="ck"><span><i style="background:var(--ink)"></i>Cadera (+ extensor)</span><span><i style="background:var(--int)"></i>Rodilla (+ extensor)</span><span><i style="background:var(--ext)"></i>Tobillo (+ flexor plantar)</span></div></div>
+  <div class="lc"><div class="lh"><h2>Carga de los tendones</h2><span class="lv" id="lv4"></span></div><div class="fig2"><svg id="c4"></svg></div><p class="lx" id="lx4"></p>
+    <div class="ck"><span><i style="background:var(--ext)"></i>Aquiles</span><span><i style="background:var(--int)"></i>Rotuliano</span><span><i style="background:var(--ink)"></i>Isquiotibiales</span><span>Trazo grueso = excéntrico</span></div></div>
+  <p class="lnote">Las tres gráficas usan el mismo eje (% del ciclo de la pierna derecha). Franja azul: apoyo. Franja resaltada: fase actual. Línea negra: instante actual.</p>
+</aside>
+</div>
+
+<style>
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.tabs{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 8px}.tabs button{border:0;border-radius:0;background:none;color:var(--mut);white-space:nowrap;padding:0 12px}
+.tabs button[aria-selected=true]{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ext)}
+.pane{padding:18px 20px 20px}.pane[hidden]{display:none}.pane h2{font-size:30px}.pane h3{font-size:19px;margin:18px 0 6px}
+.pane p{margin:8px 0}.pane ul{margin:6px 0;padding-left:20px}.pane li{margin:4px 0}
+.kv{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;font-size:15px;border-top:1px solid var(--line);padding-top:10px;margin-top:10px}.kv b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mus{display:grid;gap:10px;margin-top:8px}.mus div{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6.5em;gap:8px;align-items:center;font-size:15px}
+.bar{height:10px;border-radius:5px;background:var(--sw);overflow:hidden}.bar i{display:block;height:100%;background:var(--int);border-radius:5px}
+.mus small{color:var(--mut);text-align:right}.tend div{grid-template-columns:7.5em minmax(0,1fr) 9.5em}.tend .ecc{color:var(--int);font-weight:700}.tend .bar i.c{background:var(--ext)}
+.note{font-size:14px;color:var(--mut);background:var(--sw);border-radius:10px;padding:10px 12px;margin-top:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pane a{color:var(--ext)}
+</style>
+
+<style>
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.ecc-swatch{background:var(--int);opacity:.18}@media(max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}
+.chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 16px 10px}.chart h2{font-size:22px}.chart p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.chart .fig2{position:relative;height:260px;margin-top:8px}.chart svg{position:absolute;inset:0;width:100%;height:100%}
+.ck{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut);margin-top:6px}.ck i{display:inline-block;width:16px;height:3px;vertical-align:middle;margin-right:5px}
+</style>
+
+
+<section class="band course-analysis"><div class="wrap lower">
+<aside class="panel">
+  <div class="tabs" role="tablist" aria-label="Contenido del programa">
+    <button type="button" id="tab-pF" role="tab" aria-selected="true" aria-controls="pF" data-p="pF">Fase</button><button type="button" id="tab-pK" role="tab" aria-selected="false" aria-controls="pK" data-p="pK" tabindex="-1">Fuerzas</button><button type="button" id="tab-pU" role="tab" aria-selected="false" aria-controls="pU" data-p="pU" tabindex="-1">Músculos</button><button type="button" id="tab-pT" role="tab" aria-selected="false" aria-controls="pT" data-p="pT" tabindex="-1">Tendones</button><button type="button" id="tab-pC" role="tab" aria-selected="false" aria-controls="pC" data-p="pC" tabindex="-1">Comparar</button><button type="button" id="tab-pY" role="tab" aria-selected="false" aria-controls="pY" data-p="pY" tabindex="-1">Estilo</button><button type="button" id="tab-pS" role="tab" aria-selected="false" aria-controls="pS" data-p="pS" tabindex="-1">Fuentes y límites</button>
+  </div>
+  <div class="pane" id="pF" role="tabpanel" aria-labelledby="tab-pF" tabindex="0"><h2 id="fN"></h2><p id="fT"></p><p id="fX"></p>
+    <h3 class="ext">Fuerzas externas</h3><p id="fE"></p><h3 class="int">Fuerzas internas (músculos)</h3><p id="fI"></p></div>
+  <div class="pane" id="pK" role="tabpanel" aria-labelledby="tab-pK" tabindex="0" hidden><h2>Fuerzas y momentos</h2><p>Valores en el instante actual. Ángulos articulares en grados (medidos); fuerzas en pesos corporales (PC); momentos internos en N·m por kg. «Medido» es la dinámica inversa de Fukuchi (incluye la inercia de los segmentos); «F × d» es la estimación simplificada con el brazo de momento del dibujo.</p><div class="kv" id="kv"></div>
+    <div class="note"><b>Cómo se lee.</b> Momento externo = fuerza de reacción × distancia perpendicular (d) desde el centro articular a su línea de acción. Si la línea pasa por detrás de la rodilla, tiende a flexionarla y el cuádriceps debe generar un momento interno extensor igual y opuesto.</div>
+    <div class="note"><b>¿Por qué no coinciden siempre?</b> La estimación F × d ignora la aceleración de los segmentos. En la rodilla y el tobillo, durante el apoyo, se parece bastante a lo medido; en la cadera y en el contacto inicial se aleja, porque ahí pesa mucho la inercia del muslo y del tronco. En la oscilación no hay fuerza de reacción: todo el momento medido se debe a la inercia (por ejemplo, los isquiotibiales frenando la pierna al final de la oscilación).</div></div>
+  <div class="pane" id="pU" role="tabpanel" aria-labelledby="tab-pU" tabindex="0" hidden><h2>Músculos de la pierna derecha</h2><p>Nivel de activación de referencia (0–1) y tipo de contracción del conjunto músculo-tendón, calculado según su longitud se acorte o se alargue en este instante. El dataset de Fukuchi no incluye electromiografía: la activación es un patrón de referencia de la literatura, ajustado al apoyo medido de cada grupo.</p><div class="mus" id="mus"></div>
+    <div class="note">En el tríceps sural la unidad músculo-tendón se alarga y se acorta, pero las fibras del sóleo trabajan casi en isometría mientras el tendón de Aquiles almacena y devuelve energía elástica. Lo que se ve aquí es la unidad completa, no la fibra.</div></div>
+  <div class="pane" id="pT" role="tabpanel" aria-labelledby="tab-pT" tabindex="0" hidden><h2>Carga de los tendones</h2><p>Fuerza estimada en el tendón en este instante, en pesos corporales (PC), y tipo de trabajo de su articulación. <b>Excéntrico</b> = la articulación se mueve en contra del momento (potencia negativa: el músculo frena y el tendón se estira bajo carga).</p><div class="mus tend" id="tend"></div>
+    <h3>Picos del grupo seleccionado</h3><div class="scroll"><table id="tpk"></table></div>
+    <div class="note"><b>Cómo se estima.</b> Fuerza en el tendón ≈ momento articular medido ÷ brazo de palanca del tendón (Aquiles 4,7 cm; rotuliano 4,5 cm; isquiotibiales en la rodilla 3 cm). Es un límite inferior: no incluye la cocontracción y el brazo de palanca real cambia con el ángulo. Para los isquiotibiales solo se usa su momento en la rodilla; también trabajan en la cadera.</div></div>
+  <div class="pane" id="pC" role="tabpanel" aria-labelledby="tab-pC" tabindex="0" hidden><h2>Retropié, mediopié y antepié</h2><p>Media ± desviación típica de cada corredor del dataset, pierna derecha a 3,5 m/s. El tipo de apoyo es el clasificado por los autores con el índice de apoyo.</p><div class="scroll"><table id="cmp"></table></div>
+    <h3>Lo que muestran estos datos</h3><ul id="find"></ul>
+    <h3>Qué dice la literatura</h3><ul>
+    <li>Con antepié, la fuerza de contacto femoropatelar es menor que con retropié (Kulmala y cols., 2013, 4 m/s).</li>
+    <li>El momento y el trabajo negativo son mayores en la rodilla con retropié y en el tobillo con antepié; el trabajo total del miembro inferior no difiere (Stearne y cols., 2014, 4,5 m/s).</li>
+    <li>Con antepié se aterriza con la rodilla más flexionada y hay mayores momentos flexores plantares al inicio del apoyo (revisado en Yong y cols., 2014).</li></ul>
+    <div class="note">Para clase: con solo 4 corredores de antepié, la ausencia de diferencia en la rodilla no refuta la literatura; enseña que una muestra pequeña, con zapatilla estándar y en cinta, puede no reproducir un efecto publicado. Lo que sí se repite es que el antepié <b>carga más el tobillo</b> y elimina el momento flexor dorsal inicial.</div></div>
+  <div class="pane" id="pY" role="tabpanel" aria-labelledby="tab-pY" tabindex="0" hidden><h2>Estilo de carrera: tiempos, rigidez y marco de dos ejes</h2>
+    <p>Van Oeveren y cols. (2021) proponen describir el estilo de carrera, a una velocidad dada, con solo dos parámetros: la <b>frecuencia de paso</b> (corregida por la longitud de la pierna) y el <b>factor de carga</b> o <i>duty factor</i> (tiempo de apoyo ÷ tiempo de zancada). Con ellos se definen cinco estilos: <b>Bounce</b> (factor de carga bajo: apoyo corto y vuelo largo), <b>Stick</b> (factor alto: apoyo largo y poco vuelo), <b>Hop</b> (pasos cortos y frecuentes), <b>Push</b> (pasos largos con apoyo largo) y <b>Sit</b> (intermedio, con la rodilla muy flexionada al contacto).</p>
+    <div style="position:relative;height:340px;margin-top:8px"><svg id="dax" style="position:absolute;inset:0;width:100%;height:100%"></svg></div>
+    <div class="ck"><span><i style="background:var(--int)"></i>Retropié</span><span><i style="background:var(--ink)"></i>Mediopié</span><span><i style="background:var(--ext)"></i>Antepié</span><span>Cada punto es un corredor de Fukuchi a 3,5 m/s; las líneas marcan la media de la muestra</span></div>
+    <h3>Parámetros espaciotemporales a 3,5 m/s (12,6 km/h)</h3><div class="scroll"><table id="sty"></table></div>
+    <div class="note"><b>Cómo se calcularon.</b> Desde la señal de fuerza cruda de cada corredor: frecuencia de paso = 120 ÷ tiempo de zancada; vuelo = medio ciclo − apoyo; fin del frenado = cuando la fuerza horizontal pasa a positiva; desplazamiento vertical en el apoyo y rigidez vertical (fuerza máxima ÷ desplazamiento) con el modelo masa-muelle de Morin y cols. (2005); desplazamiento en el vuelo con la balística (g·t²/8). Longitud de pierna estimada como 0,53 × talla. La posición en el mapa es relativa a esta muestra: no hay umbrales absolutos publicados.</div>
+    <h3>Ideas del artículo para clase</h3><ul>
+    <li><b>Ningún parámetro aislado describe el estilo.</b> Dos corredores con la misma cadencia pueden correr de forma muy distinta (apoyo corto con vuelo largo, o al revés).</li>
+    <li><b>La cadencia de 180 pasos/min no es una regla.</b> La cadencia aumenta con la velocidad, los corredores experimentados tienden a autooptimizarla y la relación directa con lesiones es escasa.</li>
+    <li><b>Minimizar el desplazamiento vertical no siempre es mejor.</b> Parte de la oscilación permite almacenar y devolver energía elástica; los mejores corredores tienden a apoyos cortos y vuelos largos.</li>
+    <li><b>El tipo de apoyo es más consecuencia que causa:</b> depende sobre todo de la orientación de la pierna (flexión de cadera, retracción) al contacto. El «overstriding» se relaciona con colocar el pie muy por delante del centro de masas y con apoyos largos, no con el talón en sí.</li>
+    <li><b>El tronco:</b> los corredores recreativos se inclinan 5–7,5° hacia delante y los de élite unos 3°.</li></ul></div>
+  <div class="pane" id="pS" role="tabpanel" aria-labelledby="tab-pS" tabindex="0" hidden><h2>Fuentes y límites</h2>
+    <h3>Fuentes de referencia</h3><ul>
+    <li>Novacheck TF (1998). The biomechanics of running. <i>Gait &amp; Posture</i> 7:77–95 (fases del ciclo).</li>
+    <li><a href="https://peerj.com/articles/3298">Fukuchi RK, Fukuchi CA, Duarte M (2017). A public dataset of running biomechanics… PeerJ 5:e3298</a>. Datos: <a href="https://doi.org/10.6084/m9.figshare.4543435">figshare 4543435</a>, licencia CC-BY 4.0. Fuente de todos los datos medidos de esta página.</li>
+    <li><a href="https://simtk.org/home/nmbl_running">Hamner SR, Delp SL (2013). Muscle contributions to fore-aft and vertical body mass center accelerations… J Biomech 46:780–787</a> (simulaciones musculares, SimTK).</li>
+    <li><a href="https://doi.org/10.1080/14763141.2021.1873411">van Oeveren BT, de Ruiter CJ, Beek PJ, van Dieën JH (2021). The biomechanics of running and running styles: a synthesis. Sports Biomechanics</a> (estilos, parámetros espaciotemporales, marco de dos ejes).</li>
+    <li><a href="https://pubmed.ncbi.nlm.nih.gov/23748735/">Kulmala JP y cols. (2013). Forefoot strikers exhibit lower running-induced knee loading than rearfoot strikers. MSSE 45:2306–13</a>.</li>
+    <li><a href="https://espace.curtin.edu.au/handle/20.500.11937/55402">Stearne SM y cols. (2014). Joint kinetics in rearfoot versus forefoot running. MSSE 46:1578</a>.</li>
+    <li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4301610">Yong JR, Silder A, Delp SL (2014). Differences in muscle activity between natural forefoot and rearfoot strikers. J Biomech</a>.</li></ul>
+    <h3>Límites de esta versión</h3><ul>
+    <li>Ángulos, momentos (dinámica inversa, filtrados a 10 Hz), fuerza de reacción y centro de presiones son medias de los corredores de cada grupo. La fuerza y el centro de presiones se recalcularon desde las señales crudas, apoyo a apoyo y con un filtro de 50 Hz, para conservar el pico de impacto.</li>
+    <li>Cada corredor se alineó en el tiempo para que su despegue coincida con el despegue medio del grupo antes de promediar.</li>
+    <li>Los ángulos 3D se proyectan sobre un modelo 2D. Para que el punto de contacto coincida con el centro de presiones medido, la inclinación del pie se corrige unos grados alrededor del contacto inicial.</li>
+    <li>La pierna izquierda repite la derecha con medio ciclo de desfase. La activación muscular es un patrón de referencia, no electromiografía medida. Los grupos de mediopié (n = 5) y antepié (n = 4) son pequeños.</li>
+    <li>La cinta del dibujo se ajusta a la zancada dibujada (unos 3 m/s); la velocidad real del ensayo fue 3,5 m/s.</li>
+    <li>La cadera del dibujo oscila 5,5–7,8 cm según el grupo; el centro de masas real suele oscilar 6–10 cm (van Oeveren y cols., 2021). La inclinación del tronco es fija (6°, valor típico de corredor recreativo): Fukuchi no midió el tronco.</li>
+    <li>El apoyo dura el 36 % del ciclo en los datos procesados (filtrados a 10 Hz) y el 33 % en la señal cruda; la diferencia viene del filtrado.</li></ul></div>
+</aside>
+  <div class="chart"><h2>Potencia articular: cuándo es excéntrico</h2><p>Momento × velocidad angular, en W/kg. Por debajo de cero (zona roja) la articulación absorbe energía: trabajo excéntrico. Por encima, la genera: trabajo concéntrico.</p>
+    <div class="fig2"><svg id="c3"></svg></div>
+    <div class="ck"><span><i style="background:var(--ink)"></i>Cadera</span><span><i style="background:var(--int)"></i>Rodilla</span><span><i style="background:var(--ext)"></i>Tobillo</span><span><i class="ecc-swatch" style="height:10px"></i>Excéntrico (absorción)</span></div></div>
+</div></section></main>
+<footer class="course-footer"><div class="wrap"><a href="./#aprende/programa">Volver a Aprende de Running</a></div></footer>
+<script>
+const RM=(()=>{
+const D=Math.PI/180,G=9.81,TILT=12,LEAN=6;
+const L={th:0.43,sh:0.43,trunk:0.50,neck:0.07,head:0.105,ua:0.29,fa:0.27};
+const FOOT={heel:[-0.045,-0.115],mtp:[0.14,-0.115],mtpJ:[0.14,-0.08],toeTip:[0.05,-0.035],toeLen:0.06};
+function curve(k,per){
+  let K=k.slice();if(per&&K[K.length-1][0]>=per)K.pop();const N=K.length;
+  const get=i=>{if(per){const m=((i%N)+N)%N,w=Math.floor(i/N);return[K[m][0]+w*per,K[m][1]]}return K[Math.max(0,Math.min(N-1,i))]};
+  return t=>{
+    if(per)t=((t%per)+per)%per;else t=Math.max(K[0][0],Math.min(K[N-1][0],t));
+    let i=0;while(i<N-1&&K[i+1][0]<=t)i++;
+    if(!per&&i>=N-1)return K[N-1][1];
+    if(per&&i===N-1&&t<K[0][0]+per&&t>=K[N-1][0]){}
+    const p0=get(i-1),p1=get(i),p2=get(i+1),p3=get(i+2),h=p2[0]-p1[0],s=(t-p1[0])/h;
+    const m1=(p2[1]-p0[1])/((p2[0]-p0[0])||1)*h,m2=(p3[1]-p1[1])/((p3[0]-p1[0])||1)*h,s2=s*s,s3=s2*s;
+    return(2*s3-3*s2+1)*p1[1]+(s3-2*s2+s)*m1+(-2*s3+3*s2)*p2[1]+(s3-s2)*m2};
+}
+const C=k=>curve(k,100),S=k=>curve(k,0);
+const DATA={"rfs":{"n":19,"nRaw":19,"TO":36.1,"period":0.7,"hip":[36.73,36.17,35.69,35.3,35.02,34.87,34.84,34.91,35.03,35.1,35.05,34.79,34.29,33.53,32.53,31.31,29.9,28.31,26.56,24.68,22.68,20.58,18.41,16.2,13.95,11.7,9.47,7.27,5.13,3.08,1.15,-0.65,-2.27,-3.71,-4.93,-5.91,-6.66,-7.17,-7.46,-7.54,-7.46,-7.22,-6.85,-6.38,-5.83,-5.22,-4.58,-3.91,-3.24,-2.56,-1.85,-1.12,-0.32,0.57,1.58,2.75,4.09,5.63,7.37,9.31,11.45,13.77,16.27,18.91,21.67,24.48,27.31,30.09,32.79,35.35,37.76,39.97,41.99,43.78,45.36,46.73,47.89,48.86,49.65,50.27,50.72,51.02,51.17,51.16,50.99,50.66,50.16,49.49,48.68,47.74,46.7,45.58,44.42,43.24,42.08,40.98,39.94,38.99,38.14,37.39,36.73],"knee":[9.53,10.81,12.59,14.81,17.45,20.45,23.74,27.21,30.68,33.96,36.87,39.27,41.12,42.4,43.18,43.53,43.5,43.14,42.5,41.58,40.41,39.02,37.43,35.65,33.73,31.69,29.54,27.33,25.08,22.83,20.61,18.49,16.53,14.82,13.44,12.5,12.09,12.27,13.06,14.45,16.39,18.8,21.63,24.79,28.25,31.95,35.84,39.87,44.01,48.21,52.45,56.7,60.94,65.16,69.35,73.5,77.57,81.53,85.36,89.0,92.42,95.56,98.41,100.91,103.04,104.77,106.07,106.91,107.29,107.19,106.6,105.56,104.07,102.17,99.89,97.26,94.32,91.09,87.6,83.86,79.9,75.73,71.36,66.81,62.09,57.21,52.21,47.11,41.99,36.91,31.95,27.23,22.84,18.9,15.52,12.77,10.7,9.37,8.75,8.82,9.53],"ankle":[6.07,5.21,4.09,2.92,2.02,1.66,1.99,3.0,4.54,6.44,8.53,10.67,12.76,14.74,16.58,18.26,19.76,21.06,22.12,22.91,23.37,23.47,23.16,22.4,21.17,19.46,17.26,14.57,11.42,7.87,3.99,-0.1,-4.25,-8.29,-12.08,-15.45,-18.29,-20.52,-22.06,-22.93,-23.17,-22.9,-22.29,-21.48,-20.61,-19.79,-19.09,-18.54,-18.15,-17.91,-17.76,-17.67,-17.57,-17.4,-17.12,-16.69,-16.1,-15.36,-14.49,-13.52,-12.48,-11.4,-10.32,-9.26,-8.22,-7.24,-6.31,-5.43,-4.6,-3.83,-3.11,-2.44,-1.82,-1.24,-0.7,-0.22,0.2,0.54,0.81,1.05,1.3,1.56,1.87,2.23,2.64,3.08,3.54,4.01,4.45,4.86,5.23,5.55,5.84,6.11,6.35,6.57,6.74,6.84,6.81,6.58,6.06],"mHip":[1.1,1.125,1.17,1.192,1.149,1.054,0.96,0.908,0.899,0.911,0.917,0.894,0.833,0.736,0.615,0.485,0.359,0.247,0.158,0.094,0.055,0.035,0.026,0.019,0.008,-0.012,-0.041,-0.077,-0.116,-0.155,-0.192,-0.232,-0.283,-0.353,-0.459,-0.604,-0.682,-0.688,-0.686,-0.691,-0.713,-0.757,-0.822,-0.899,-0.976,-1.043,-1.088,-1.105,-1.096,-1.065,-1.02,-0.968,-0.912,-0.857,-0.803,-0.754,-0.716,-0.689,-0.673,-0.661,-0.643,-0.608,-0.548,-0.462,-0.362,-0.259,-0.164,-0.086,-0.027,0.013,0.041,0.062,0.082,0.105,0.133,0.164,0.195,0.223,0.251,0.281,0.317,0.36,0.408,0.456,0.501,0.545,0.595,0.657,0.732,0.816,0.901,0.979,1.049,1.112,1.166,1.205,1.221,1.213,1.183,1.135,1.1],"mKnee":[-0.586,-0.501,-0.385,-0.211,0.045,0.381,0.776,1.205,1.644,2.068,2.449,2.769,3.013,3.171,3.242,3.228,3.134,2.971,2.748,2.479,2.178,1.858,1.532,1.214,0.914,0.645,0.411,0.219,0.07,-0.037,-0.104,-0.137,-0.142,-0.127,-0.09,-0.034,-0.011,-0.017,-0.017,-0.007,0.014,0.041,0.071,0.102,0.13,0.154,0.175,0.189,0.2,0.206,0.21,0.213,0.215,0.215,0.212,0.206,0.197,0.186,0.173,0.161,0.148,0.136,0.125,0.114,0.102,0.09,0.077,0.063,0.048,0.033,0.02,0.008,-0.001,-0.007,-0.012,-0.015,-0.018,-0.021,-0.026,-0.033,-0.044,-0.062,-0.085,-0.117,-0.156,-0.204,-0.261,-0.325,-0.392,-0.46,-0.523,-0.579,-0.626,-0.664,-0.694,-0.715,-0.722,-0.716,-0.693,-0.66,-0.586],"mAnkle":[0.022,-0.057,-0.155,-0.244,-0.291,-0.262,-0.153,0.02,0.227,0.447,0.669,0.887,1.101,1.309,1.507,1.692,1.856,1.992,2.095,2.157,2.177,2.152,2.083,1.973,1.826,1.646,1.442,1.223,1.0,0.783,0.583,0.408,0.265,0.155,0.07,0.007,-0.017,-0.016,-0.015,-0.017,-0.019,-0.021,-0.023,-0.025,-0.027,-0.031,-0.034,-0.038,-0.042,-0.045,-0.049,-0.051,-0.054,-0.056,-0.057,-0.058,-0.058,-0.057,-0.055,-0.052,-0.049,-0.046,-0.042,-0.038,-0.034,-0.031,-0.029,-0.027,-0.026,-0.025,-0.024,-0.023,-0.023,-0.023,-0.022,-0.022,-0.023,-0.025,-0.028,-0.03,-0.032,-0.032,-0.031,-0.03,-0.028,-0.026,-0.024,-0.021,-0.018,-0.012,-0.005,0.003,0.013,0.023,0.033,0.042,0.049,0.055,0.057,0.058,0.022],"mKneeSD":[0.1,0.114,0.135,0.165,0.207,0.259,0.316,0.371,0.416,0.447,0.464,0.471,0.47,0.463,0.454,0.445,0.439,0.436,0.436,0.437,0.438,0.437,0.429,0.411,0.383,0.344,0.298,0.248,0.198,0.153,0.118,0.092,0.076,0.066,0.055,0.045,0.054,0.062,0.063,0.061,0.057,0.054,0.051,0.05,0.051,0.052,0.054,0.056,0.057,0.057,0.056,0.054,0.054,0.054,0.056,0.057,0.057,0.057,0.056,0.054,0.052,0.049,0.047,0.044,0.041,0.038,0.035,0.031,0.028,0.026,0.025,0.023,0.021,0.02,0.019,0.019,0.018,0.018,0.018,0.021,0.025,0.03,0.037,0.045,0.055,0.064,0.073,0.079,0.08,0.077,0.071,0.066,0.063,0.063,0.066,0.07,0.073,0.077,0.084,0.094,0.1],"mAnkleSD":[0.027,0.037,0.058,0.088,0.123,0.161,0.196,0.221,0.235,0.242,0.246,0.249,0.254,0.259,0.262,0.263,0.26,0.255,0.246,0.236,0.225,0.216,0.208,0.201,0.193,0.184,0.172,0.155,0.135,0.113,0.091,0.071,0.054,0.041,0.032,0.02,0.007,0.008,0.008,0.009,0.009,0.009,0.01,0.01,0.011,0.011,0.011,0.01,0.01,0.009,0.008,0.009,0.01,0.01,0.011,0.01,0.01,0.009,0.008,0.007,0.006,0.005,0.005,0.005,0.005,0.005,0.006,0.006,0.006,0.006,0.006,0.005,0.004,0.003,0.004,0.005,0.006,0.006,0.006,0.006,0.006,0.006,0.007,0.008,0.009,0.009,0.01,0.01,0.01,0.011,0.011,0.013,0.014,0.014,0.014,0.014,0.012,0.01,0.009,0.008,0.028],"V":[0.048,0.088,0.137,0.199,0.28,0.381,0.5,0.644,0.804,0.976,1.148,1.312,1.448,1.55,1.62,1.659,1.675,1.677,1.676,1.684,1.699,1.725,1.758,1.796,1.838,1.887,1.939,1.995,2.053,2.113,2.172,2.228,2.282,2.33,2.373,2.411,2.443,2.469,2.491,2.508,2.52,2.529,2.533,2.534,2.529,2.519,2.506,2.488,2.468,2.445,2.419,2.391,2.36,2.328,2.293,2.258,2.22,2.182,2.141,2.099,2.057,2.012,1.966,1.917,1.866,1.813,1.757,1.7,1.64,1.579,1.516,1.452,1.386,1.319,1.251,1.182,1.113,1.044,0.975,0.907,0.839,0.773,0.708,0.645,0.585,0.528,0.473,0.422,0.375,0.33,0.289,0.252,0.217,0.187,0.159,0.135,0.113,0.093,0.073,0.055,0.039],"H":[-0.025,-0.036,-0.048,-0.06,-0.067,-0.068,-0.065,-0.058,-0.053,-0.051,-0.062,-0.075,-0.093,-0.113,-0.131,-0.143,-0.156,-0.173,-0.194,-0.222,-0.252,-0.287,-0.319,-0.344,-0.361,-0.37,-0.373,-0.371,-0.365,-0.357,-0.345,-0.333,-0.321,-0.306,-0.289,-0.271,-0.251,-0.23,-0.209,-0.189,-0.169,-0.15,-0.132,-0.113,-0.096,-0.079,-0.063,-0.048,-0.034,-0.02,-0.006,0.007,0.021,0.034,0.048,0.063,0.078,0.095,0.112,0.13,0.149,0.168,0.186,0.205,0.221,0.237,0.251,0.263,0.273,0.282,0.29,0.295,0.3,0.303,0.305,0.306,0.305,0.302,0.298,0.291,0.283,0.273,0.262,0.25,0.236,0.222,0.208,0.193,0.179,0.164,0.15,0.136,0.123,0.111,0.1,0.089,0.078,0.067,0.055,0.044,0.032],"VSD":[0.011,0.034,0.061,0.095,0.137,0.175,0.213,0.25,0.269,0.271,0.26,0.239,0.212,0.189,0.179,0.179,0.183,0.193,0.204,0.214,0.217,0.219,0.22,0.221,0.218,0.217,0.216,0.215,0.213,0.207,0.2,0.193,0.186,0.178,0.171,0.166,0.161,0.153,0.149,0.143,0.14,0.135,0.133,0.131,0.131,0.13,0.129,0.128,0.128,0.128,0.13,0.13,0.132,0.134,0.136,0.139,0.143,0.147,0.152,0.156,0.159,0.162,0.164,0.166,0.167,0.168,0.168,0.168,0.168,0.167,0.166,0.165,0.163,0.161,0.159,0.156,0.153,0.148,0.143,0.136,0.129,0.121,0.112,0.103,0.094,0.084,0.074,0.064,0.054,0.046,0.039,0.033,0.028,0.023,0.02,0.017,0.014,0.011,0.008,0.006,0.004],"cop":[0.51,0.51,0.51,0.082,0.131,0.172,0.186,0.185,0.223,0.248,0.269,0.286,0.295,0.309,0.328,0.352,0.373,0.4,0.428,0.453,0.48,0.502,0.524,0.55,0.571,0.589,0.605,0.621,0.634,0.638,0.648,0.656,0.658,0.666,0.668,0.67,0.676,0.683,0.685,0.686,0.695,0.7,0.706,0.708,0.718,0.725,0.733,0.739,0.748,0.758,0.767,0.775,0.782,0.792,0.801,0.808,0.813,0.82,0.827,0.83,0.835,0.837,0.84,0.844,0.845,0.846,0.845,0.848,0.847,0.849,0.85,0.847,0.845,0.845,0.845,0.843,0.839,0.836,0.834,0.834,0.835,0.831,0.827,0.827,0.831,0.826,0.823,0.819,0.814,0.83,0.836,0.815,0.822,0.778,0.906,0.906,0.906,0.906,0.906,0.906,0.906],"d":{"impact":[1.67,0.18,14],"lr":[70.76,12.05,19],"vmax":[2.55,0.14,19],"knee":[3.26,0.46,19],"ankle":[2.18,0.23,19],"df":[0.3,0.13,19],"hipExt":[1.27,0.24,19],"ic":[6.07,5.07,19],"kic":[9.53,6.29,19]}},"mfs":{"n":5,"nRaw":4,"TO":36.2,"period":0.648,"hip":[40.29,39.44,38.68,38.02,37.47,37.04,36.71,36.45,36.22,35.98,35.68,35.28,34.73,34.03,33.14,32.07,30.82,29.39,27.8,26.05,24.17,22.19,20.13,18.0,15.83,13.65,11.45,9.27,7.11,5.02,3.02,1.13,-0.6,-2.16,-3.51,-4.65,-5.56,-6.24,-6.68,-6.91,-6.94,-6.8,-6.49,-6.05,-5.48,-4.83,-4.1,-3.32,-2.49,-1.62,-0.71,0.25,1.27,2.39,3.6,4.94,6.43,8.09,9.94,11.98,14.23,16.67,19.28,22.04,24.91,27.83,30.76,33.65,36.44,39.1,41.59,43.89,45.98,47.86,49.52,50.96,52.21,53.25,54.11,54.79,55.29,55.63,55.81,55.83,55.69,55.4,54.96,54.36,53.6,52.7,51.68,50.55,49.35,48.12,46.87,45.64,44.45,43.31,42.23,41.22,40.28],"knee":[14.79,15.39,16.55,18.24,20.43,23.01,25.86,28.81,31.71,34.41,36.83,38.88,40.51,41.73,42.53,42.94,42.99,42.73,42.17,41.36,40.32,39.09,37.69,36.12,34.42,32.57,30.6,28.51,26.32,24.06,21.77,19.53,17.4,15.51,13.95,12.86,12.33,12.43,13.2,14.62,16.62,19.13,22.05,25.31,28.82,32.53,36.4,40.4,44.5,48.68,52.91,57.17,61.43,65.67,69.87,74.01,78.08,82.04,85.88,89.56,93.04,96.28,99.24,101.86,104.1,105.93,107.33,108.28,108.78,108.83,108.44,107.61,106.35,104.67,102.61,100.2,97.45,94.4,91.1,87.54,83.76,79.78,75.62,71.32,66.9,62.39,57.81,53.18,48.54,43.9,39.33,34.89,30.69,26.83,23.4,20.49,18.16,16.42,15.28,14.73,14.77],"ankle":[-6.85,-7.04,-6.79,-5.93,-4.44,-2.39,-0.0,2.5,4.96,7.31,9.49,11.52,13.38,15.09,16.63,18.01,19.2,20.18,20.9,21.34,21.47,21.28,20.73,19.8,18.47,16.72,14.54,11.93,8.91,5.54,1.89,-1.93,-5.8,-9.58,-13.11,-16.26,-18.9,-20.96,-22.39,-23.18,-23.43,-23.24,-22.78,-22.2,-21.64,-21.18,-20.88,-20.74,-20.74,-20.84,-20.97,-21.07,-21.07,-20.92,-20.59,-20.08,-19.41,-18.6,-17.69,-16.7,-15.68,-14.65,-13.64,-12.68,-11.79,-10.99,-10.29,-9.66,-9.1,-8.61,-8.17,-7.78,-7.42,-7.09,-6.78,-6.52,-6.32,-6.19,-6.13,-6.12,-6.14,-6.16,-6.14,-6.05,-5.86,-5.55,-5.14,-4.67,-4.22,-3.83,-3.57,-3.45,-3.47,-3.61,-3.86,-4.21,-4.67,-5.21,-5.81,-6.4,-6.87],"mHip":[1.256,1.215,1.174,1.142,1.127,1.113,1.079,1.039,1.022,1.031,1.04,1.02,0.962,0.874,0.773,0.672,0.579,0.497,0.424,0.358,0.298,0.242,0.19,0.139,0.088,0.036,-0.015,-0.065,-0.113,-0.161,-0.214,-0.278,-0.357,-0.46,-0.603,-0.777,-0.875,-0.889,-0.879,-0.867,-0.867,-0.892,-0.949,-1.031,-1.12,-1.197,-1.245,-1.257,-1.232,-1.178,-1.104,-1.017,-0.926,-0.842,-0.772,-0.72,-0.687,-0.669,-0.661,-0.658,-0.649,-0.625,-0.578,-0.508,-0.42,-0.322,-0.226,-0.138,-0.066,-0.013,0.025,0.054,0.081,0.115,0.156,0.202,0.248,0.292,0.333,0.373,0.413,0.455,0.494,0.529,0.566,0.613,0.681,0.776,0.894,1.015,1.115,1.175,1.195,1.194,1.197,1.216,1.253,1.292,1.317,1.31,1.255],"mKnee":[-0.659,-0.552,-0.408,-0.226,-0.005,0.268,0.603,0.98,1.363,1.72,2.036,2.302,2.511,2.654,2.727,2.73,2.664,2.537,2.356,2.134,1.883,1.614,1.34,1.07,0.816,0.585,0.383,0.215,0.083,-0.012,-0.074,-0.106,-0.113,-0.101,-0.065,-0.009,0.016,0.012,0.013,0.021,0.039,0.065,0.096,0.129,0.162,0.191,0.214,0.231,0.242,0.249,0.252,0.251,0.248,0.241,0.233,0.223,0.213,0.202,0.19,0.178,0.164,0.148,0.131,0.114,0.097,0.083,0.069,0.055,0.043,0.032,0.022,0.014,0.007,0.001,-0.006,-0.013,-0.018,-0.022,-0.028,-0.037,-0.051,-0.071,-0.098,-0.136,-0.184,-0.242,-0.309,-0.381,-0.455,-0.525,-0.587,-0.634,-0.668,-0.69,-0.707,-0.723,-0.737,-0.746,-0.746,-0.731,-0.658],"mAnkle":[0.069,0.034,0.003,-0.003,0.039,0.141,0.297,0.492,0.707,0.925,1.135,1.33,1.507,1.668,1.813,1.941,2.049,2.135,2.193,2.218,2.205,2.152,2.06,1.93,1.766,1.575,1.363,1.142,0.922,0.713,0.525,0.363,0.232,0.13,0.055,0.003,-0.015,-0.015,-0.015,-0.016,-0.019,-0.021,-0.024,-0.028,-0.031,-0.035,-0.04,-0.044,-0.048,-0.051,-0.054,-0.057,-0.059,-0.061,-0.061,-0.061,-0.061,-0.06,-0.058,-0.055,-0.051,-0.047,-0.043,-0.039,-0.035,-0.032,-0.03,-0.027,-0.025,-0.024,-0.024,-0.024,-0.025,-0.025,-0.024,-0.022,-0.021,-0.021,-0.021,-0.022,-0.023,-0.023,-0.022,-0.021,-0.018,-0.014,-0.008,-0.002,0.005,0.012,0.018,0.026,0.034,0.042,0.051,0.059,0.065,0.069,0.069,0.064,0.069],"mKneeSD":[0.064,0.075,0.082,0.089,0.103,0.133,0.176,0.225,0.272,0.313,0.346,0.371,0.389,0.403,0.414,0.424,0.432,0.436,0.437,0.433,0.425,0.41,0.389,0.362,0.328,0.29,0.249,0.209,0.171,0.138,0.112,0.094,0.083,0.08,0.081,0.06,0.048,0.049,0.048,0.045,0.04,0.036,0.033,0.033,0.034,0.036,0.037,0.036,0.032,0.025,0.018,0.011,0.01,0.015,0.02,0.023,0.023,0.022,0.022,0.024,0.025,0.025,0.022,0.019,0.018,0.017,0.017,0.017,0.018,0.018,0.019,0.019,0.018,0.015,0.011,0.007,0.007,0.01,0.012,0.015,0.021,0.028,0.035,0.043,0.051,0.06,0.069,0.078,0.085,0.089,0.087,0.08,0.07,0.06,0.051,0.046,0.045,0.051,0.058,0.066,0.064],"mAnkleSD":[0.024,0.031,0.044,0.061,0.08,0.098,0.113,0.127,0.139,0.149,0.159,0.167,0.177,0.187,0.196,0.203,0.208,0.209,0.205,0.198,0.188,0.174,0.158,0.141,0.123,0.106,0.091,0.078,0.067,0.058,0.05,0.042,0.035,0.029,0.024,0.012,0.006,0.006,0.007,0.008,0.009,0.009,0.01,0.01,0.009,0.009,0.009,0.009,0.008,0.007,0.005,0.003,0.004,0.005,0.006,0.007,0.006,0.005,0.004,0.003,0.004,0.004,0.004,0.004,0.004,0.004,0.004,0.003,0.002,0.002,0.001,0.002,0.003,0.004,0.004,0.003,0.003,0.003,0.004,0.004,0.005,0.006,0.007,0.008,0.009,0.009,0.008,0.009,0.009,0.01,0.011,0.012,0.012,0.012,0.012,0.012,0.011,0.011,0.011,0.011,0.024],"V":[0.076,0.159,0.258,0.378,0.507,0.636,0.77,0.89,1.007,1.13,1.245,1.354,1.457,1.554,1.64,1.72,1.77,1.813,1.844,1.869,1.887,1.911,1.939,1.979,2.021,2.067,2.11,2.155,2.201,2.237,2.271,2.299,2.325,2.35,2.37,2.388,2.405,2.419,2.43,2.441,2.449,2.455,2.456,2.457,2.458,2.454,2.447,2.435,2.422,2.404,2.384,2.361,2.338,2.314,2.288,2.259,2.227,2.191,2.152,2.109,2.064,2.015,1.962,1.909,1.855,1.797,1.738,1.677,1.617,1.555,1.492,1.427,1.361,1.295,1.228,1.16,1.094,1.028,0.963,0.899,0.836,0.775,0.715,0.655,0.598,0.544,0.493,0.445,0.399,0.355,0.315,0.276,0.241,0.21,0.18,0.154,0.13,0.107,0.086,0.065,0.045],"H":[-0.026,-0.056,-0.094,-0.139,-0.185,-0.221,-0.244,-0.243,-0.217,-0.178,-0.135,-0.096,-0.07,-0.069,-0.085,-0.117,-0.158,-0.208,-0.251,-0.282,-0.304,-0.315,-0.317,-0.313,-0.309,-0.303,-0.297,-0.289,-0.282,-0.277,-0.271,-0.266,-0.258,-0.25,-0.242,-0.231,-0.221,-0.209,-0.195,-0.18,-0.165,-0.152,-0.138,-0.122,-0.107,-0.089,-0.071,-0.053,-0.034,-0.014,0.006,0.025,0.043,0.061,0.08,0.098,0.116,0.135,0.154,0.172,0.19,0.205,0.22,0.233,0.244,0.254,0.262,0.269,0.274,0.279,0.283,0.287,0.289,0.289,0.287,0.285,0.282,0.278,0.272,0.266,0.259,0.251,0.242,0.233,0.223,0.213,0.202,0.192,0.18,0.169,0.158,0.147,0.138,0.128,0.119,0.11,0.1,0.089,0.074,0.059,0.042],"VSD":[0.01,0.035,0.07,0.117,0.165,0.212,0.258,0.288,0.313,0.325,0.321,0.315,0.308,0.287,0.259,0.233,0.205,0.182,0.163,0.152,0.155,0.16,0.176,0.19,0.201,0.21,0.221,0.226,0.227,0.224,0.22,0.216,0.213,0.211,0.205,0.203,0.197,0.189,0.18,0.174,0.162,0.152,0.142,0.129,0.12,0.114,0.105,0.093,0.084,0.08,0.078,0.077,0.081,0.086,0.09,0.094,0.097,0.097,0.1,0.097,0.099,0.098,0.097,0.099,0.1,0.101,0.1,0.101,0.101,0.101,0.101,0.1,0.099,0.098,0.098,0.094,0.093,0.091,0.089,0.087,0.086,0.084,0.081,0.077,0.071,0.068,0.063,0.057,0.052,0.047,0.042,0.038,0.034,0.03,0.027,0.023,0.019,0.015,0.012,0.009,0.006],"cop":[0.519,0.519,0.519,0.5,0.532,0.489,0.54,0.537,0.506,0.529,0.541,0.538,0.521,0.52,0.545,0.542,0.534,0.557,0.576,0.594,0.607,0.605,0.64,0.654,0.664,0.67,0.679,0.697,0.695,0.696,0.703,0.709,0.718,0.721,0.725,0.743,0.752,0.743,0.753,0.757,0.771,0.769,0.775,0.785,0.794,0.789,0.799,0.807,0.81,0.812,0.817,0.824,0.826,0.834,0.833,0.84,0.843,0.842,0.842,0.846,0.849,0.85,0.85,0.852,0.852,0.851,0.855,0.857,0.856,0.855,0.858,0.861,0.858,0.854,0.857,0.853,0.852,0.853,0.845,0.836,0.839,0.842,0.836,0.822,0.832,0.833,0.826,0.801,0.809,0.821,0.799,0.791,0.816,0.736,0.827,0.827,0.827,0.827,0.827,0.827,0.827],"d":{"impact":[1.97,0.0,1],"lr":[61.39,17.72,4],"vmax":[2.49,0.15,4],"knee":[2.75,0.43,5],"ankle":[2.22,0.2,5],"df":[0.01,0.05,5],"hipExt":[1.34,0.19,5],"ic":[-6.85,3.61,5],"kic":[14.79,4.96,5]}},"ffs":{"n":4,"nRaw":4,"TO":33.8,"period":0.716,"hip":[38.28,37.48,36.71,35.98,35.32,34.77,34.37,34.1,33.94,33.78,33.53,33.08,32.37,31.38,30.14,28.66,27.0,25.19,23.24,21.2,19.07,16.89,14.66,12.4,10.12,7.83,5.55,3.3,1.11,-0.98,-2.93,-4.69,-6.18,-7.36,-8.22,-8.76,-9.0,-8.98,-8.76,-8.39,-7.93,-7.4,-6.85,-6.28,-5.71,-5.16,-4.61,-4.06,-3.5,-2.9,-2.24,-1.5,-0.64,0.37,1.55,2.94,4.57,6.44,8.56,10.89,13.41,16.1,18.93,21.89,24.97,28.12,31.27,34.33,37.25,39.98,42.46,44.69,46.65,48.35,49.8,51.01,52.0,52.8,53.44,53.92,54.27,54.49,54.59,54.55,54.36,54.01,53.47,52.75,51.84,50.77,49.56,48.25,46.91,45.57,44.28,43.06,41.94,40.9,39.95,39.08,38.27],"knee":[18.72,20.3,22.2,24.41,26.87,29.51,32.23,34.86,37.31,39.47,41.28,42.69,43.69,44.31,44.56,44.48,44.07,43.35,42.33,41.04,39.51,37.77,35.84,33.73,31.46,29.04,26.49,23.86,21.2,18.62,16.21,14.12,12.47,11.39,10.96,11.23,12.23,13.88,16.1,18.79,21.85,25.2,28.81,32.63,36.61,40.74,44.98,49.29,53.65,58.02,62.37,66.69,70.94,75.14,79.26,83.31,87.26,91.11,94.8,98.3,101.54,104.49,107.08,109.29,111.06,112.37,113.18,113.49,113.27,112.53,111.3,109.59,107.44,104.9,102.01,98.81,95.35,91.67,87.78,83.71,79.5,75.17,70.72,66.16,61.51,56.77,51.98,47.18,42.41,37.74,33.27,29.12,25.42,22.3,19.83,18.05,16.97,16.55,16.74,17.48,18.69],"ankle":[-5.58,-5.59,-5.14,-4.0,-2.11,0.39,3.19,5.99,8.63,11.05,13.26,15.25,17.04,18.61,19.99,21.17,22.11,22.79,23.16,23.18,22.82,22.03,20.78,19.04,16.78,14.01,10.72,6.99,2.88,-1.45,-5.83,-10.03,-13.87,-17.18,-19.82,-21.72,-22.93,-23.49,-23.54,-23.2,-22.61,-21.93,-21.24,-20.63,-20.12,-19.72,-19.44,-19.25,-19.08,-18.89,-18.61,-18.22,-17.72,-17.1,-16.38,-15.57,-14.7,-13.79,-12.84,-11.87,-10.88,-9.89,-8.88,-7.88,-6.91,-5.99,-5.17,-4.45,-3.85,-3.37,-2.99,-2.67,-2.42,-2.25,-2.16,-2.13,-2.15,-2.19,-2.23,-2.27,-2.26,-2.2,-2.05,-1.81,-1.52,-1.21,-0.95,-0.82,-0.86,-1.08,-1.47,-1.95,-2.47,-2.96,-3.42,-3.84,-4.22,-4.6,-4.98,-5.34,-5.6],"mHip":[1.066,1.005,0.944,0.901,0.884,0.867,0.83,0.805,0.802,0.797,0.759,0.681,0.575,0.469,0.384,0.322,0.267,0.208,0.148,0.097,0.061,0.042,0.034,0.027,0.015,-0.008,-0.045,-0.091,-0.137,-0.178,-0.218,-0.279,-0.393,-0.57,-0.689,-0.697,-0.682,-0.669,-0.672,-0.7,-0.754,-0.827,-0.906,-0.973,-1.013,-1.023,-1.013,-0.991,-0.963,-0.927,-0.883,-0.832,-0.778,-0.724,-0.675,-0.635,-0.604,-0.586,-0.578,-0.577,-0.571,-0.547,-0.492,-0.405,-0.297,-0.184,-0.084,-0.012,0.027,0.039,0.042,0.05,0.067,0.091,0.12,0.155,0.198,0.249,0.307,0.371,0.437,0.5,0.552,0.588,0.61,0.631,0.664,0.721,0.801,0.896,0.991,1.075,1.141,1.188,1.215,1.221,1.211,1.193,1.175,1.164,1.067],"mKnee":[-0.507,-0.321,-0.075,0.224,0.559,0.938,1.365,1.805,2.214,2.569,2.854,3.067,3.203,3.26,3.24,3.143,2.977,2.75,2.472,2.155,1.814,1.464,1.123,0.804,0.519,0.278,0.086,-0.056,-0.147,-0.198,-0.218,-0.211,-0.169,-0.09,-0.04,-0.042,-0.041,-0.029,-0.007,0.019,0.048,0.078,0.107,0.132,0.151,0.166,0.18,0.193,0.205,0.216,0.221,0.221,0.216,0.205,0.19,0.174,0.157,0.141,0.127,0.114,0.103,0.093,0.085,0.077,0.067,0.055,0.04,0.025,0.014,0.006,0.0,-0.004,-0.007,-0.008,-0.009,-0.011,-0.016,-0.024,-0.035,-0.05,-0.071,-0.099,-0.135,-0.179,-0.23,-0.289,-0.353,-0.421,-0.491,-0.559,-0.62,-0.669,-0.702,-0.719,-0.722,-0.712,-0.692,-0.666,-0.635,-0.602,-0.508],"mAnkle":[0.112,0.081,0.073,0.12,0.247,0.448,0.691,0.949,1.199,1.431,1.64,1.827,1.993,2.137,2.257,2.352,2.418,2.454,2.456,2.42,2.345,2.23,2.076,1.887,1.668,1.43,1.182,0.937,0.71,0.511,0.348,0.221,0.119,0.031,-0.012,-0.011,-0.009,-0.011,-0.014,-0.017,-0.021,-0.024,-0.028,-0.031,-0.034,-0.038,-0.042,-0.046,-0.051,-0.054,-0.055,-0.054,-0.053,-0.051,-0.05,-0.048,-0.047,-0.046,-0.045,-0.045,-0.044,-0.042,-0.04,-0.037,-0.033,-0.029,-0.024,-0.021,-0.021,-0.022,-0.023,-0.023,-0.023,-0.022,-0.023,-0.023,-0.024,-0.024,-0.025,-0.025,-0.025,-0.025,-0.023,-0.02,-0.015,-0.009,-0.003,0.004,0.01,0.017,0.024,0.031,0.038,0.045,0.051,0.054,0.056,0.055,0.054,0.042,0.112],"mKneeSD":[0.054,0.066,0.092,0.138,0.196,0.254,0.3,0.335,0.367,0.397,0.418,0.427,0.423,0.405,0.37,0.319,0.254,0.182,0.116,0.078,0.093,0.128,0.153,0.164,0.16,0.145,0.124,0.104,0.094,0.09,0.09,0.09,0.084,0.062,0.054,0.061,0.067,0.073,0.076,0.074,0.067,0.058,0.054,0.055,0.059,0.06,0.056,0.048,0.037,0.024,0.015,0.02,0.032,0.045,0.057,0.065,0.07,0.073,0.073,0.071,0.068,0.064,0.06,0.054,0.049,0.043,0.038,0.032,0.026,0.022,0.021,0.022,0.025,0.025,0.021,0.015,0.01,0.012,0.023,0.039,0.059,0.08,0.099,0.116,0.129,0.137,0.137,0.127,0.11,0.087,0.062,0.04,0.023,0.015,0.021,0.032,0.048,0.068,0.09,0.122,0.055],"mAnkleSD":[0.019,0.017,0.033,0.053,0.078,0.111,0.139,0.153,0.154,0.15,0.147,0.146,0.144,0.14,0.135,0.128,0.12,0.107,0.092,0.073,0.056,0.049,0.058,0.072,0.086,0.095,0.098,0.095,0.088,0.078,0.066,0.056,0.049,0.028,0.004,0.007,0.009,0.01,0.01,0.01,0.008,0.007,0.007,0.007,0.007,0.007,0.006,0.006,0.006,0.005,0.004,0.005,0.007,0.009,0.01,0.01,0.011,0.011,0.01,0.009,0.008,0.007,0.005,0.004,0.003,0.003,0.003,0.003,0.002,0.003,0.003,0.003,0.003,0.005,0.006,0.006,0.007,0.009,0.011,0.01,0.008,0.006,0.005,0.005,0.007,0.008,0.011,0.013,0.015,0.016,0.016,0.013,0.01,0.006,0.005,0.007,0.009,0.01,0.01,0.014,0.019],"V":[0.075,0.162,0.269,0.394,0.542,0.692,0.852,0.994,1.137,1.251,1.365,1.467,1.555,1.635,1.722,1.796,1.874,1.926,1.972,2.011,2.043,2.079,2.115,2.152,2.189,2.229,2.268,2.311,2.35,2.389,2.427,2.462,2.495,2.523,2.542,2.56,2.568,2.574,2.577,2.579,2.576,2.571,2.565,2.555,2.543,2.533,2.521,2.508,2.493,2.479,2.46,2.439,2.415,2.387,2.359,2.329,2.296,2.262,2.224,2.181,2.135,2.088,2.039,1.987,1.933,1.876,1.818,1.757,1.695,1.631,1.567,1.5,1.432,1.363,1.293,1.223,1.153,1.083,1.012,0.941,0.871,0.803,0.736,0.672,0.608,0.549,0.492,0.439,0.388,0.341,0.297,0.257,0.222,0.189,0.161,0.136,0.114,0.093,0.074,0.057,0.041],"H":[-0.016,-0.058,-0.116,-0.191,-0.273,-0.334,-0.369,-0.367,-0.319,-0.255,-0.193,-0.146,-0.13,-0.147,-0.184,-0.232,-0.278,-0.312,-0.337,-0.347,-0.349,-0.347,-0.344,-0.341,-0.34,-0.337,-0.331,-0.322,-0.311,-0.3,-0.289,-0.278,-0.267,-0.255,-0.241,-0.226,-0.209,-0.191,-0.173,-0.156,-0.14,-0.125,-0.11,-0.094,-0.077,-0.06,-0.041,-0.023,-0.005,0.014,0.033,0.053,0.071,0.09,0.108,0.126,0.144,0.161,0.177,0.194,0.21,0.225,0.24,0.255,0.268,0.281,0.292,0.302,0.31,0.318,0.324,0.328,0.331,0.331,0.331,0.33,0.327,0.323,0.317,0.31,0.302,0.292,0.281,0.268,0.254,0.24,0.225,0.21,0.194,0.177,0.16,0.145,0.131,0.117,0.104,0.091,0.079,0.067,0.054,0.043,0.031],"VSD":[0.024,0.041,0.053,0.073,0.095,0.124,0.159,0.185,0.22,0.229,0.252,0.255,0.248,0.229,0.195,0.166,0.156,0.15,0.158,0.168,0.18,0.188,0.193,0.188,0.183,0.177,0.172,0.169,0.167,0.164,0.16,0.159,0.156,0.155,0.157,0.159,0.163,0.164,0.167,0.167,0.17,0.172,0.174,0.179,0.182,0.183,0.185,0.189,0.192,0.195,0.198,0.203,0.207,0.21,0.212,0.214,0.217,0.219,0.22,0.223,0.225,0.226,0.229,0.231,0.233,0.235,0.236,0.237,0.237,0.235,0.232,0.228,0.224,0.22,0.215,0.209,0.202,0.194,0.186,0.176,0.164,0.151,0.138,0.126,0.116,0.105,0.093,0.08,0.067,0.056,0.046,0.036,0.03,0.024,0.021,0.018,0.016,0.014,0.011,0.009,0.006],"cop":[0.712,0.712,0.712,0.72,0.708,0.65,0.669,0.658,0.654,0.693,0.715,0.686,0.69,0.689,0.673,0.67,0.688,0.685,0.68,0.712,0.722,0.724,0.737,0.74,0.742,0.757,0.761,0.763,0.769,0.772,0.771,0.782,0.779,0.769,0.784,0.795,0.79,0.788,0.797,0.803,0.8,0.812,0.816,0.819,0.826,0.829,0.827,0.839,0.842,0.842,0.846,0.85,0.855,0.855,0.862,0.861,0.863,0.865,0.865,0.867,0.87,0.872,0.868,0.87,0.877,0.872,0.867,0.867,0.875,0.87,0.863,0.863,0.867,0.861,0.86,0.861,0.852,0.852,0.844,0.844,0.836,0.839,0.842,0.83,0.823,0.837,0.818,0.821,0.816,0.807,0.808,0.8,0.823,0.834,0.834,0.834,0.834,0.834,0.834,0.834,0.834],"d":{"impact":[1.88,0.0,1],"lr":[64.96,13.72,4],"vmax":[2.59,0.17,4],"knee":[3.26,0.4,4],"ankle":[2.46,0.1,4],"df":[-0.06,0.02,4],"hipExt":[1.11,0.07,4],"ic":[-5.58,2.84,4],"kic":[18.72,2.03,4]}}};
+const per=a=>C(a.slice(0,100).map((v,i)=>[i,v])),stc=a=>S(a.map((v,i)=>[i/100,v]));
+const act=(k)=>{const f=C(k);return t=>Math.max(0,Math.min(1,f(t)))};
+const actTA={rfs:act([[0,0.9],[6,0.5],[12,0.12],[20,0],[38,0],[42,0.3],[55,0.5],[70,0.3],[85,0.5],[95,0.8],[100,0.9]]),ffs:act([[0,0.22],[6,0.12],[12,0.04],[20,0],[38,0],[42,0.3],[55,0.5],[70,0.3],[85,0.3],[95,0.22],[100,0.22]])};
+const actTRI={rfs:act([[0,0.35],[5,0.55],[15,0.95],[25,0.8],[33,0.4],[38,0.05],[45,0],[85,0],[93,0.2],[100,0.35]]),ffs:act([[0,0.75],[5,0.9],[15,1],[25,0.8],[33,0.4],[38,0.05],[45,0],[82,0],[90,0.4],[100,0.75]])};
+const shared={
+ glu:act([[0,0.8],[10,0.6],[20,0.2],[30,0],[80,0],[88,0.4],[95,0.8],[100,0.8]]),
+ ham:act([[0,0.6],[10,0.3],[20,0.1],[30,0],[60,0],[70,0.3],[82,0.9],[92,0.8],[100,0.6]]),
+ quad:act([[0,0.7],[8,0.9],[18,0.6],[28,0.2],[35,0],[82,0],[90,0.3],[96,0.6],[100,0.7]]),
+ pso:act([[0,0],[20,0],[28,0.3],[38,0.7],[48,0.8],[58,0.5],[68,0.1],[75,0],[100,0]])};
+const P={},TEND={ach:0.047,pat:0.045,ham:0.03};
+for(const k of['rfs','mfs','ffs']){const d=DATA[k],TO=d.TO,warp=t=>{t=((t%100)+100)%100;return t<=TO?t*38/TO:38+(t-TO)*62/(100-TO)};
+  const ak=k==='rfs'?'rfs':'ffs';
+  const pwr=(ang,mom)=>ang.map((_,i)=>{const n=ang.length-1,a=ang[(i+1)%n],b=ang[(i-1+n)%n];return mom[i]*(-(a-b)*D/(2*d.period/100))});
+  d.pHip=pwr(d.hip,d.mHip);d.pKnee=pwr(d.knee,d.mKnee);d.pAnkle=pwr(d.ankle,d.mAnkle);
+  d.tAch=d.mAnkle.map(v=>Math.max(0,v)/(TEND.ach*G));d.tPat=d.mKnee.map(v=>Math.max(0,v)/(TEND.pat*G));d.tHam=d.mKnee.map(v=>Math.max(0,-v)/(TEND.ham*G));
+  P[k]={name:{rfs:'Retropié',mfs:'Mediopié',ffs:'Antepié'}[k],n:d.n,TO,period:d.period,d:d.d,raw:d,
+    pHip:per(d.pHip),pKnee:per(d.pKnee),pAnkle:per(d.pAnkle),tAch:per(d.tAch),tPat:per(d.tPat),tHam:per(d.tHam),hip:per(d.hip),knee:per(d.knee),ankle:per(d.ankle),mHip:per(d.mHip),mKnee:per(d.mKnee),mAnkle:per(d.mAnkle),
+    grfV:stc(d.V),grfH:stc(d.H),cop:stc(d.cop),
+    tri:t=>actTRI[ak](warp(t)),ta:t=>actTA[ak](warp(t)),warp,fc:{rfs:3.3,mfs:6.6,ffs:8}[k]}}
+const MUS=[
+ {id:'glu',name:'Glúteo mayor',fn:'Extensor de cadera',pts:[['p',-0.10,0.07],['p',-0.12,-0.02],['t',0.09,-0.035]]},
+ {id:'ham',name:'Isquiotibiales',fn:'Extensores de cadera y flexores de rodilla',pts:[['p',-0.06,-0.06],['t',0.30,-0.05],['s',0.05,-0.035]]},
+ {id:'quad',name:'Cuádriceps',fn:'Extensor de rodilla (recto femoral: también flexor de cadera)',pts:[['p',0.05,0.06],['t',0.20,0.05],['t',0.43,0.055],['s',0.07,0.035]]},
+ {id:'pso',name:'Psoas-ilíaco',fn:'Flexor de cadera',pts:[['p',-0.06,0.20],['p',0.05,0.0],['t',0.06,-0.005]]},
+ {id:'tri',name:'Tríceps sural',fn:'Flexor plantar (sóleo y gemelos)',pts:[['t',0.40,-0.03],['s',0.15,-0.05],['s',0.40,-0.03],['f',-0.06,-0.02]]},
+ {id:'ta',name:'Tibial anterior',fn:'Flexor dorsal del tobillo',pts:[['s',0.08,0.03],['s',0.38,0.035],['f',0.07,-0.02]]}];
+const pa=[Math.cos(LEAN*D),-Math.sin(LEAN*D)],pu=[Math.sin(LEAN*D),Math.cos(LEAN*D)];
+const FC={rfs:3.3,mfs:6.6,ffs:8},FCMID=-6;
+function footCorr(t,pr){const x=((t%100)+100)%100,TO=pr.TO;let w;
+  if(x<2)w=1;else if(x<10)w=0.5+0.5*Math.cos(Math.PI*(x-2)/8);else if(x<60)w=0;else if(x<92)w=0.5-0.5*Math.cos(Math.PI*(x-60)/32);else w=1;
+  return FCMID+(pr.fc-FCMID)*w}
+function leg(t,pr){
+  const th=(pr.hip(t)-TILT)*D,sh=th-pr.knee(t)*D,ft=sh+(pr.ankle(t)-footCorr(t,pr))*D,tt=((t%100)+100)%100,st=tt<pr.TO;
+  const d1=[Math.sin(th),-Math.cos(th)],n1=[Math.cos(th),Math.sin(th)],d2=[Math.sin(sh),-Math.cos(sh)],n2=[Math.cos(sh),Math.sin(sh)];
+  const K=[L.th*d1[0],L.th*d1[1]],A=[K[0]+L.sh*d2[0],K[1]+L.sh*d2[1]],ex=[Math.cos(ft),Math.sin(ft)],ey=[-Math.sin(ft),Math.cos(ft)];
+  const fp=([x,y])=>[A[0]+x*ex[0]+y*ey[0],A[1]+x*ex[1]+y*ey[1]];
+  const heel=fp(FOOT.heel),mtp=fp(FOOT.mtp),mtpJ=fp(FOOT.mtpJ),ta=st?Math.max(ft,0):ft+0.15,toe=[mtpJ[0]+FOOT.toeTip[0]*Math.cos(ta)-FOOT.toeTip[1]*Math.sin(ta),mtpJ[1]+FOOT.toeTip[0]*Math.sin(ta)+FOOT.toeTip[1]*Math.cos(ta)];
+  const frame={p:(a,u)=>[a*pa[0]+u*pu[0],a*pa[1]+u*pu[1]],t:(a,b)=>[a*d1[0]+b*n1[0],a*d1[1]+b*n1[1]],
+    s:(a,b)=>[K[0]+a*d2[0]+b*n2[0],K[1]+a*d2[1]+b*n2[1]],f:(x,y)=>fp([x,y])};
+  return{H:[0,0],K,A,heel,mtp,mtpJ,toe,ta,th,sh,ft,ex,ey,frame,low:Math.min(heel[1],mtp[1],toe[1])};
+}
+const cache={};
+function build(key){
+  if(cache[key])return cache[key];const pr=P[key],TO=pr.TO,PERIOD=pr.period,N=1000,h=new Float64Array(N+1);
+  for(let i=0;i<=N;i++){const t=i/10;if(t<=TO)h[i]=-leg(t,pr).low;else if(t>=50&&t<=50+TO)h[i]=-leg(t-50,pr).low}
+  const TOi=Math.round(TO*10)/10;
+  const fl=(a,b)=>{const ia=Math.round(a*10),ib=Math.round(b*10),T=(b-a)/100*PERIOD,y0=h[ia],y1=h[ib%(N+1)===ib?ib:0]||h[0],v0=(y1-y0+0.5*G*T*T)/T;
+    for(let i=ia+1;i<ib;i++){const tau=(i-ia)/10/100*PERIOD;h[i]=y0+v0*tau-0.5*G*tau*tau}};
+  for(let i=0;i<=N;i++){const t=i/10;if(t>TO&&t<50)h[i]=NaN}h[N]=h[0];fl(TO,50);fl(50+TO,100);
+  let acc=0,n=0;for(let t=0.5;t<TO-0.5;t+=0.25){const a=leg(t,pr),b=leg(t+0.25,pr),loc=a.heel[1]<=a.mtp[1]?FOOT.heel:FOOT.mtp;
+    const pa_=[a.A[0]+loc[0]*a.ex[0]+loc[1]*a.ey[0]],pb=[b.A[0]+loc[0]*b.ex[0]+loc[1]*b.ey[0]];acc+=(pa_[0]-pb[0])/0.25;n++}
+  const belt=acc/n;
+  return cache[key]={h,belt};
+}
+const hipH=(t,key)=>{const h=build(key).h,u=(((t%100)+100)%100)*10,i=Math.floor(u),f=u-i;return h[i]*(1-f)+h[Math.min(1000,i+1)]*f};
+function contact(t,key){const TO=P[key].TO,tt=((t%100)+100)%100;if(tt<TO)return{side:'R',s:tt/TO,tl:tt};if(tt>=50&&tt<50+TO)return{side:'L',s:(tt-50)/TO,tl:tt-50};return null}
+const HM=Math.hypot(FOOT.mtp[0]-FOOT.heel[0],FOOT.mtp[1]-FOOT.heel[1]);
+function copPt(l,rel){return Math.min(l.toe[0],Math.max(l.heel[0]-0.02,l.heel[0]+rel*HM))}
+function forces(t,key){
+  const pr=P[key],c=contact(t,key);
+  const tt=((t%100)+100)%100,tl=c?c.tl:tt,l=c?leg(c.tl,pr):leg(tt,pr);
+  const real={hip:pr.mHip(tl),knee:pr.mKnee(tl),ankle:pr.mAnkle(tl)};
+  if(!c)return{contact:null,leg:l,real};
+  const y=-hipH(t,key),V=Math.max(0,pr.grfV(c.s)),Hh=pr.grfH(c.s),Pt=[copPt(l,pr.cop(c.s)),y],F=[Hh*G,V*G];
+  const mag=Math.hypot(F[0],F[1])||1e-9,u=[F[0]/mag,F[1]/mag];
+  const mom=J=>{const r=[Pt[0]-J[0],Pt[1]-J[1]],m=r[0]*F[1]-r[1]*F[0],k=(J[0]-Pt[0])*u[0]+(J[1]-Pt[1])*u[1],Q=[Pt[0]+k*u[0],Pt[1]+k*u[1]];return{ext:m,int:-m,Q,d:Math.hypot(J[0]-Q[0],J[1]-Q[1])}};
+  const hip=mom(l.H),knee=mom(l.K),ankle=mom(l.A);
+  return{contact:c,side:c.side,s:c.s,leg:l,P:Pt,V,H:Hh,F,real,hip:{...hip,w:-hip.int},knee:{...knee,w:knee.int},ankle:{...ankle,w:-ankle.int}};
+}
+function muscles(t,key){
+  const pr=P[key],tt=((t%100)+100)%100,PERIOD=pr.period;
+  const len=(m,x)=>{const l=leg(x,pr);let s=0,prev=null;for(const[f,a,b]of m.pts){const q=l.frame[f](a,b);if(prev)s+=Math.hypot(q[0]-prev[0],q[1]-prev[1]);prev=q}return s};
+  return MUS.map(m=>{const a=pr[m.id]?pr[m.id](tt):shared[m.id](pr.warp(tt)),l0=len(m,tt-0.5),l1=len(m,tt+0.5),v=(l1-l0)/(1/100*PERIOD);
+    const ty=a<0.15?'reposo':Math.abs(v)<0.03?'isométrica':v>0?'excéntrica':'concéntrica';
+    const l=leg(tt,pr);return{...m,a,v,ty,world:m.pts.map(([f,x,y])=>l.frame[f](x,y))}});
+}
+return{D,G,L,LEAN,P,MUS,TEND,footCorr,leg,hipH,build,contact,forces,muscles,pa,pu};
+})();
+
+
+
+</script>
+<script>
+const STY={"pts":[["ffs",0.893,0.325],["ffs",0.808,0.312],["rfs",0.84,0.29],["rfs",0.861,0.304],["rfs",0.93,0.337],["rfs",0.885,0.348],["rfs",0.875,0.311],["rfs",0.843,0.339],["mfs",0.956,0.298],["mfs",0.92,0.325],["rfs",0.89,0.333],["rfs",0.896,0.352],["ffs",0.846,0.267],["rfs",0.823,0.352],["rfs",0.875,0.34],["rfs",0.872,0.329],["mfs",0.871,0.302],["ffs",0.871,0.312],["rfs",0.86,0.294],["rfs",0.945,0.335],["rfs",0.971,0.371],["rfs",0.838,0.336],["rfs",0.811,0.313],["rfs",0.896,0.353],["rfs",0.829,0.311],["rfs",0.832,0.327],["mfs",0.951,0.351]],"g":{"rfs":{"SF":[169.634,9.427],"tc":[0.234,0.016],"tf":[0.121,0.018],"DF":[0.33,0.021],"tb":[0.509,0.02],"Fmax":[2.549,0.143],"vds":[7.142,0.887],"vdf":[1.827,0.541],"kv":[36.167,4.333],"n":19},"mfs":{"SF":[182.163,10.006],"tc":[0.21,0.012],"tf":[0.12,0.019],"DF":[0.319,0.021],"tb":[0.497,0.025],"Fmax":[2.493,0.154],"vds":[5.54,0.845],"vdf":[1.81,0.536],"kv":[45.691,5.153],"n":4},"ffs":{"SF":[165.233,6.74],"tc":[0.221,0.02],"tf":[0.142,0.016],"DF":[0.304,0.022],"tb":[0.487,0.022],"Fmax":[2.585,0.166],"vds":[6.514,0.696],"vdf":[2.517,0.548],"kv":[40.264,6.009],"n":4}}};
+{
+const $=id=>document.getElementById(id),M=RM,S=300,HX=330,GY=560,BW=70;
+const PHT=[
+ {n:'Contacto inicial',sn:'',
+  t:{rfs:'El talón toca el suelo por delante del cuerpo, con el tobillo en flexión dorsal (unos 6°) y la rodilla casi extendida (unos 10°).',mfs:'Toda la planta llega al suelo casi a la vez: el tobillo está en ligera flexión plantar y la rodilla, algo flexionada (unos 15°).',ffs:'El antepié toca el suelo primero, con el tobillo en flexión plantar (unos 6°) y la rodilla más flexionada que en retropié (unos 19°).'},
+  x:{rfs:'La fuerza de reacción cae detrás del tobillo y tiende a llevar el antepié contra el suelo. Con el centro de presiones detrás del tobillo, los flexores dorsales trabajan en excéntrico, algo que se ha relacionado con el síndrome de estrés tibial.',mfs:'La fuerza de reacción cae cerca del tobillo: apenas hay momento flexor dorsal.',ffs:'La fuerza de reacción cae delante del tobillo desde el primer instante y tiende a hundir el talón.'},
+  e:'Peso corporal (1 PC) y una fuerza de reacción que crece muy deprisa; su componente horizontal apunta hacia atrás (frenado).',
+  i:{rfs:'Tibial anterior en excéntrico: frena la caída del antepié (momento flexor dorsal medido de unos 0,3 N·m/kg). Glúteo mayor e isquiotibiales mantienen un momento extensor de cadera.',mfs:'Tríceps sural y cuádriceps reciben la carga casi a la vez. Momento extensor de cadera (glúteo mayor e isquiotibiales).',ffs:'Tríceps sural en excéntrico: frena la caída del talón. No hay momento flexor dorsal: el tibial anterior apenas trabaja.'}},
+ {n:'Absorción',sn:'Absorción',
+  t:{rfs:'La rodilla se flexiona hasta unos 43° y la pelvis desciende: la pierna amortigua. En los primeros instantes aparece el pico de impacto (1,7 PC de media en este grupo).',mfs:'La rodilla se flexiona y el tobillo pasa a flexión dorsal. La carga sube de forma progresiva.',ffs:'La rodilla se flexiona y el tobillo pasa de flexión plantar a dorsal: el tobillo amortiga primero y la carga sube sin un pico de impacto claro.'},
+  x:'La línea de la fuerza pasa por detrás de la rodilla: momento externo flexor. Aquí la componente de frenado es máxima.',
+  e:'Fuerza de reacción con la componente de frenado máxima. Peso corporal.',
+  i:'Cuádriceps en excéntrico: el momento extensor de rodilla llega a su pico (unos 3,2 N·m/kg). El tríceps sural controla el avance de la tibia.'},
+ {n:'Propulsión',sn:'Propulsión',
+  t:'Tras el apoyo medio, la cadera y la rodilla se extienden y el tobillo pasa a flexión plantar. El talón se despega y el centro de presiones avanza hasta la cabeza de los metatarsianos.',
+  x:'El brazo de momento en el tobillo es el mayor del ciclo: aquí se produce el pico vertical (unos 2,5–2,6 PC).',
+  e:'Fuerza de reacción máxima; hacia la mitad del apoyo su componente horizontal cambia de frenado a propulsión.',
+  i:'Tríceps sural en concéntrico, motor principal del empuje (pico flexor plantar de 2,2–2,5 N·m/kg). Al final del apoyo el momento de cadera pasa a ser flexor: el psoas-ilíaco se estira y empieza a frenar la extensión.'},
+ {n:'Despegue y vuelo',sn:'Vuelo',t:'El pie deja el suelo con la cadera extendida (unos −7°). Ninguno de los dos pies toca el suelo.',x:'',
+  e:'Sin contacto no hay fuerza de reacción: solo actúan el peso y una pequeña resistencia del aire.',
+  i:'Momento flexor de cadera medido de alrededor de 1 N·m/kg: el psoas-ilíaco inicia la flexión aprovechando la energía elástica acumulada al final del apoyo.'},
+ {n:'Oscilación inicial',sn:'Osc. inicial',t:'La cadera se flexiona y la rodilla alcanza su máxima flexión (unos 107°). Acortar la pierna reduce su inercia para llevarla hacia delante.',x:'',
+  e:'Mientras tanto, la pierna izquierda está apoyada y su fuerza de reacción sostiene el cuerpo.',
+  i:'Psoas-ilíaco (flexión de cadera) y tibial anterior (eleva el pie para que no roce el suelo). Los momentos en este tramo se deben a la inercia, no al suelo.'},
+ {n:'Oscilación terminal',sn:'Osc. final',t:'La rodilla se extiende rápidamente y la cadera alcanza su flexión máxima (unos 51°) antes de empezar a retroceder.',x:'',
+  e:'Sin contacto en la pierna derecha: los momentos se deben a la inercia de la pierna.',
+  i:'Isquiotibiales en excéntrico: momento flexor de rodilla medido de unos 0,7 N·m/kg y momento extensor de cadera de unos 1,2 N·m/kg para frenar la pierna. Absorben la energía cinética de la pierna, que llega a su máximo justo antes del contacto, y la reutilizan para retraerla. Es la fase de mayor riesgo de lesión de isquiotibiales.'},
+ {n:'Vuelo y preactivación',sn:'Preactiv.',t:'Segundo vuelo. La pierna derecha se prepara para el siguiente contacto y la cadera empieza a extenderse (retracción de la pierna).',x:'La retracción acerca el pie al centro de masas y reduce la diferencia de velocidad entre el pie y el suelo: menos impulso de frenado y más estabilidad. El punto de contacto depende sobre todo de esta orientación de la pierna, más que del tobillo.',
+  e:'Solo actúan el peso y la resistencia del aire.',
+  i:{rfs:'Preactivación de glúteo mayor, isquiotibiales y cuádriceps, y del tibial anterior para mantener el pie en flexión dorsal.',mfs:'Preactivación de glúteo mayor, isquiotibiales, cuádriceps y tríceps sural.',ffs:'Preactivación de glúteo mayor, isquiotibiales y cuádriceps, y del tríceps sural (mayor que en retropié) para recibir el apoyo con el antepié.'}}];
+const bounds=k=>{const T=M.P[k].TO;return[[0,3],[3,15],[15,T],[T,50],[50,75],[75,50+T],[50+T,100]]};
+let PH=[];const mkPH=()=>{PH=bounds(key).map(([a,b],i)=>({...PHT[i],a,b}))};
+const pick=(v,k)=>typeof v==='string'?v:(v[k]||v.ffs);
+let key='rfs',t=0,playing=true,speed=0.25,hold=0,belt=0,lastPh=-1,last=performance.now();
+const o={F:true,C:true,M:true,U:true,L:false,H:false,A:true};
+const W=(p,h)=>[HX+p[0]*S,GY-(p[1]+h)*S],f1=v=>v.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}),f2=v=>v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
+const phOf=x=>{const y=((x%100)+100)%100,i=PH.findIndex(p=>y>=p.a&&y<p.b);return i<0?PH.length-1:i};
+const halo='stroke="var(--card)" stroke-width="4" paint-order="stroke"';
+function arrow(a,b,col,w,dash){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<4)return'';const ux=dx/L,uy=dy/L,hl=Math.min(14,L*.45),hw=hl*.5,bx=b[0]-ux*hl,by=b[1]-uy*hl;
+  return`<line x1="${a[0]}" y1="${a[1]}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="6 5"':''} stroke-linecap="round"/><path d="M${b[0]},${b[1]}L${bx-uy*hw},${by+ux*hw}L${bx+uy*hw},${by-ux*hw}Z" fill="${col}"/>`}
+function arc(J,mint,col,lbl,side,dy){const r=26,sgn=Math.sign(mint),span=Math.min(2.6,0.9+Math.abs(mint)*0.55),a0=side>0?-0.6:Math.PI+0.6,pts=[];
+  for(let i=0;i<=16;i++){const a=a0+sgn*span*i/16;pts.push([J[0]+r*Math.cos(a),J[1]-r*Math.sin(a)])}
+  const e=pts[16],p=pts[14],dx=e[0]-p[0],dy2=e[1]-p[1],L=Math.hypot(dx,dy2)||1,ux=dx/L,uy=dy2/L;
+  return`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/><path d="M${e[0]+ux*7},${e[1]+uy*7}L${e[0]-uy*6},${e[1]+ux*6}L${e[0]+uy*6},${e[1]-ux*6}Z" fill="${col}"/>`+
+  `<text x="${J[0]+side*38}" y="${J[1]+4+dy}" text-anchor="${side>0?'start':'end'}" font-size="13" font-weight="700" fill="${col}" ${halo}>${lbl}</text>`}
+const DEG=r=>r*180/Math.PI,use=(id,p,r)=>`<use href="#${id}" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)}) rotate(${r.toFixed(2)}) scale(${S/100})"/>`;
+function limb(l,h,ghost){const s=ghost?'lejos':'cerca',p=k=>W(l[k],h),H=p('H'),K=p('K'),A=p('A');
+  return use('muslo_'+s,H,-DEG(l.th))+use('pierna_'+s,K,-DEG(l.sh))+use('dedos_'+s,p('mtpJ'),-DEG(l.ta))+use('pie_'+s,A,-DEG(l.ft))+
+   (ghost?'':[H,K,A].map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="4" fill="var(--card)" stroke="var(--ink)" stroke-width="1.5"/>`).join(''))}
+function armG(sh,th,h,ghost){const s=ghost?'lejos':'cerca',ar=-(th*180/Math.PI-6)*0.8*M.D,fa=ar+88*M.D,e=[sh[0]+M.L.ua*Math.sin(ar),sh[1]-M.L.ua*Math.cos(ar)];
+  return use('brazo_'+s,W(sh,h),-DEG(ar))+use('antebrazo_'+s,W(e,h),-DEG(fa))}
+const ANG=(pr,t)=>{const hp=Math.round(pr.hip(t)),kn=Math.round(pr.knee(t)),ak=Math.round(pr.ankle(t));
+  return{hip:`${Math.abs(hp)}° ${hp>=0?'flexión':'extensión'}`,knee:`${Math.max(0,kn)}° flexión`,ankle:ak===0?'0° neutro':`${Math.abs(ak)}° ${ak>0?'flexión dorsal':'flexión plantar'}`}};
+const TENDS=[['tAch','pAnkle','Aquiles'],['tPat','pKnee','Rotuliano'],['tHam','pKnee','Isquiotibiales']];
+const tState=(pr,t)=>TENDS.map(([tk,pk,nm])=>{const F=Math.max(0,pr[tk](t)),p=pr[pk](t);return{nm,F,p,ty:F<0.3?'sin carga relevante':p<-0.3?'excéntrico':p>0.3?'concéntrico':'isométrico'}});
+const NM={hip:w=>w>=0?'extensor':'flexor',knee:w=>w>=0?'extensor':'flexor',ankle:w=>w>=0?'flexor plantar':'flexor dorsal'};
+const toInt={hip:w=>-w,knee:w=>w,ankle:w=>-w};
+function draw(){
+  if(!Number.isFinite(t))t=0;
+  const pr=M.P[key],h=M.hipH(t,key),R=M.leg(t,pr),Lg=M.leg(t+50,pr),f=M.forces(t,key),mus=M.muscles(t,key),c=f.contact;
+  const real={hip:pr.mHip(t),knee:pr.mKnee(t),ankle:pr.mAnkle(t)},rightStance=c&&c.side==='R';
+  const sh=[M.pu[0]*M.L.trunk,M.pu[1]*M.L.trunk],hd=[sh[0]+M.pu[0]*(M.L.neck+M.L.head),sh[1]+M.pu[1]*(M.L.neck+M.L.head)];
+  let g='';const off=((belt*S)%40+40)%40;
+  g+=`<rect x="20" y="${GY}" width="660" height="22" fill="var(--belt)"/>`;for(let x=0;x<720;x+=40)g+=`<line x1="${x-off}" y1="${GY+4}" x2="${x-off+18}" y2="${GY+4}" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>`;
+  g+=`<text x="34" y="${GY+38}" font-size="13" fill="var(--mut)">Cinta a 3,5 m/s · sentido de la marcha →</text>`;
+  g+=armG(sh,R.th,h,true)+limb(Lg,h,true);
+  const T0=W([0,0],h),T1=W(sh,h);g+=use('tronco',T0,M.LEAN)+use('cabeza',T1,M.LEAN);
+  g+=limb(R,h,false);
+  if(o.U)for(const m of mus){const pts=m.world.map(q=>W(q,h));const a=m.a,col=a<0.15?'var(--boneE)':'var(--int)';
+    g+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-opacity="${a<0.15?.25:.3+.6*a}" stroke-width="${a<0.15?1.5:2.5+5*a}" stroke-linecap="round" stroke-linejoin="round"/>`;
+    if(o.L&&a>=0.15){const q=pts[Math.floor(pts.length/2)];g+=`<text x="${q[0]-12}" y="${q[1]}" text-anchor="end" font-size="12" font-weight="700" fill="var(--int)" ${halo}>${m.name}</text>`}}
+  g+=armG(sh,Lg.th,h,false);
+  const CM=W([0.02,0.1],h);g+=`<circle cx="${CM[0]}" cy="${CM[1]}" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><path d="M${CM[0]},${CM[1]}m-7,0a7,7 0 0,1 7,-7v14a7,7 0 0,1 -7,-7z" fill="var(--ink)"/>`;
+  if(o.F){g+=arrow([CM[0],CM[1]+10],[CM[0],CM[1]+10+BW],'var(--ext)',3.5);g+=`<text x="${CM[0]-10}" y="${CM[1]+10+BW}" text-anchor="end" font-size="13" font-weight="700" fill="var(--ext)" ${halo}>Peso 1 PC</text>`}
+  if(o.M){const J={hip:W(R.H,h),knee:W(R.K,h),ankle:W(R.A,h)},cfg={hip:[1,-14],knee:[1,4],ankle:[-1,4]};
+    if(rightStance&&f.V>0.15)for(const k of['knee','ankle']){const Q=W(f[k].Q,h),Jp=J[k];
+      g+=`<line x1="${Jp[0]}" y1="${Jp[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="3 4"/>`;
+      if(f[k].d>0.015)g+=`<text x="${(Jp[0]+Q[0])/2}" y="${(Jp[1]+Q[1])/2-6}" text-anchor="middle" font-size="12" fill="var(--mut)" stroke="var(--card)" stroke-width="3" paint-order="stroke">d ${Math.round(f[k].d*100)} cm</text>`}
+    for(const k of['hip','knee','ankle']){const w=real[k];if(Math.abs(w)>0.15)g+=arc(J[k],toInt[k](w),'var(--int)',`${f1(Math.abs(w))} N·m/kg ${NM[k](w)}${rightStance?'':' (inercia)'}`,cfg[k][0],cfg[k][1])}}
+  if(c){const P=W(f.P,h),tip=[P[0]+f.H*BW,P[1]-f.V*BW];
+    if(o.M&&f.V>0.15){const ext=[P[0]+(tip[0]-P[0])*1.6,P[1]+(tip[1]-P[1])*1.6];g+=`<line x1="${P[0]}" y1="${P[1]}" x2="${ext[0]}" y2="${ext[1]}" stroke="var(--ext)" stroke-width="1.2" stroke-opacity=".5" stroke-dasharray="2 4"/>`}
+    if(o.F&&f.V>0.03){if(o.C&&f.V>0.5){g+=arrow(P,[P[0],tip[1]],'var(--ext2)',3,true)+arrow([P[0],tip[1]],tip,'var(--ext2)',3,true);
+        g+=`<text x="${P[0]-8}" y="${(P[1]+tip[1])/2}" text-anchor="end" font-size="12" fill="var(--ext2)" stroke="var(--card)" stroke-width="3" paint-order="stroke">Fv ${f1(f.V)}</text>`;
+        if(Math.abs(f.H)>0.05)g+=`<text x="${(P[0]+tip[0])/2}" y="${tip[1]-8}" text-anchor="middle" font-size="12" fill="var(--ext2)" stroke="var(--card)" stroke-width="3" paint-order="stroke">Fh ${f1(Math.abs(f.H))} ${f.H<0?'frenado':'propulsión'}</text>`}
+      g+=arrow(P,tip,'var(--ext)',5);g+=`<circle cx="${P[0]}" cy="${P[1]}" r="4" fill="var(--ext)"/><text x="${tip[0]+10}" y="${tip[1]+4}" font-size="14" font-weight="700" fill="var(--ext)" ${halo}>Reacción ${f1(Math.hypot(f.V,f.H))} PC</text>`}}
+  if(o.A){const J={hip:W(R.H,h),knee:W(R.K,h),ankle:W(R.A,h)},an=ANG(pr,t),pos={hip:[-14,-12,'end'],knee:[-16,22,'end'],ankle:[14,26,'start']};
+    for(const k of['hip','knee','ankle']){const[dx,dy,ta]=pos[k];g+=`<text x="${J[k][0]+dx}" y="${J[k][1]+dy}" text-anchor="${ta}" font-size="13" font-weight="700" fill="var(--ink)" ${halo}>${an[k]}</text>`}}
+  $('scene').innerHTML=g;
+  const pi=phOf(t);$('hPct').textContent=`${Math.floor(t)} % del ciclo`;
+  $('hCon').textContent=c?(c.side==='R'?'Apoyo pie derecho':'Apoyo pie izquierdo (al fondo)'):'Vuelo: ningún pie en el suelo';
+  $('scrub').value=t.toFixed(1);const cur=$('cur');if(cur)cur.style.left=`${t}%`;
+  if(pi!==lastPh){lastPh=pi;const p=PH[pi];$('fN').textContent=p.n;$('fT').textContent=pick(p.t,key);$('fX').textContent=pick(p.x,key);$('fE').textContent=p.e;$('fI').textContent=pick(p.i,key);
+    [...$('strip').children].forEach((d,i)=>d.classList&&d.classList.toggle('on',i===pi))}
+  const an=ANG(pr,t);const rows=[['Cadera',an.hip],['Rodilla',an.knee],['Tobillo',an.ankle],['Pie en el suelo',c?(c.side==='R'?'derecho':'izquierdo'):'ninguno (vuelo)']];
+  if(c)rows.push(['Reacción vertical (Fv)',`${f2(f.V)} PC`],['Reacción horizontal (Fh)',`${f2(Math.abs(f.H))} PC ${f.H<-0.01?'frenado':f.H>0.01?'propulsión':''}`]);
+  else rows.push(['Reacción del suelo','0']);
+  for(const[k,nm]of[['hip','Cadera'],['knee','Rodilla'],['ankle','Tobillo']]){rows.push([`${nm}: medido`,`${f2(Math.abs(real[k]))} ${NM[k](real[k])}`]);
+    if(rightStance)rows.push([`${nm}: F × d (d = ${Math.round(f[k].d*100)} cm)`,`${f2(Math.abs(f[k].w))} ${NM[k](f[k].w)}`])}
+  $('kv').innerHTML=rows.map(([a,b])=>`<span>${a}</span><b>${b}</b>`).join('');
+  {const ts=tState(pr,t),top=ts.reduce((a,b)=>b.F>a.F?b:a);$('hTen').textContent=top.F>=0.5?`Mayor carga: ${top.nm} ${f1(top.F)} PC · ${top.ty}`:'';
+   $('tend').innerHTML=ts.map(x=>`<div><span>${x.nm}</span><span class="bar"><i class="${x.ty==='excéntrico'?'':'c'}" style="width:${Math.min(100,x.F/8*100)}%"></i></span><small class="${x.ty==='excéntrico'?'ecc':''}">${f1(x.F)} PC · ${x.ty}</small></div>`).join('')}
+  $('mus').innerHTML=mus.map(m=>`<div><span title="${m.fn}">${m.name}</span><span class="bar"><i style="width:${Math.round(m.a*100)}%"></i></span><small>${m.ty}</small></div>`).join('');
+  charts();
+}
+const KEYS=['rfs','mfs','ffs'];
+function plot(svg,lo,hi,yl,xmax,layers){const Wd=svg.clientWidth,Hd=svg.clientHeight;if(!Wd)return;const l=36,r=10,tp=8,b=26,X=s=>l+s*(Wd-l-r),Y=v=>tp+(hi-v)/(hi-lo)*(Hd-tp-b);
+  let g=layers.pre?layers.pre(X,Y,tp,Hd-b):'';for(let v=Math.ceil(lo/yl-1e-9)*yl;v<=hi+1e-9;v+=yl){g+=`<line x1="${l}" x2="${Wd-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${String(Math.round(v*10)/10).replace('.',',')}</text>`}
+  g+=`<line x1="${l}" x2="${Wd-r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)" stroke-opacity=".5"/>`;
+  for(const s of[0,.25,.5,.75,1])g+=`<text x="${X(s)}" y="${Hd-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${Math.round(s*xmax)}%</text>`;
+  for(const[arr,col,op,w]of layers.lines){let runs=[[]];arr.forEach((v,i)=>{if(Number.isFinite(v))runs[runs.length-1].push(`${X(i/100).toFixed(1)},${Y(Math.max(lo,Math.min(hi,v))).toFixed(1)}`);else if(runs[runs.length-1].length)runs.push([])});
+    for(const r of runs)if(r.length>1)g+=`<polyline fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" points="${r.join(' ')}"/>`}
+  if(layers.cur!=null)g+=`<line x1="${X(layers.cur)}" x2="${X(layers.cur)}" y1="${tp}" y2="${Hd-b}" stroke="var(--ink)" stroke-width="1.5"/>`;
+  else if(layers.msg)g+=`<text x="${Wd-r}" y="${tp+12}" text-anchor="end" font-size="12" fill="var(--mut)">${layers.msg}</text>`;
+  svg.innerHTML=g}
+const toCycle=(k,arr)=>{const T=M.P[k].TO;return Array.from({length:101},(_,i)=>i<=T?(()=>{const x=i/T*100,a=Math.floor(x),f=x-a;return arr[a]*(1-f)+arr[Math.min(100,a+1)]*f})():NaN)};
+const MUSC={hip:[ 'glúteo mayor e isquiotibiales','psoas-ilíaco'],knee:['cuádriceps','isquiotibiales y gemelos'],ankle:['tríceps sural','tibial anterior']};
+const JN={hip:'cadera',knee:'rodilla',ankle:'tobillo'};
+function bands(d){const p=PH[phOf(t)];return(X,Y,a,b)=>`<rect x="${X(0)}" y="${a}" width="${X(d.TO/100)-X(0)}" height="${b-a}" fill="var(--st)" fill-opacity=".5"/><rect x="${X(p.a/100)}" y="${a}" width="${X(p.b/100)-X(p.a/100)}" height="${b-a}" fill="var(--ext)" fill-opacity=".1"/>`}
+function charts(){const d=M.P[key].raw,pr=M.P[key],c=M.contact(t,key),rs=c&&c.side==='R',p=PH[phOf(t)];
+  const tbI=(()=>{for(let i=20;i<95;i++)if(d.H[i-1]<0&&d.H[i]>=0)return i;return 50})(),tbC=tbI/100*d.TO;
+  plot($('c1'),-0.6,3,1,100,{pre:(X,Y,a,b)=>bands(d)(X,Y,a,b)+`<line x1="${X(tbC/100)}" x2="${X(tbC/100)}" y1="${a}" y2="${b}" stroke="var(--int)" stroke-dasharray="3 3"/><text x="${X(tbC/200)}" y="${a+11}" text-anchor="middle" font-size="10" fill="var(--int)">frenado</text><text x="${X((tbC+d.TO)/200)}" y="${a+11}" text-anchor="middle" font-size="10" fill="var(--int)">propulsión</text>`,lines:[...KEYS.filter(k=>k!==key).map(k=>[toCycle(k,M.P[k].raw.V),'var(--ext)',.3,1.5]),[toCycle(key,d.V),'var(--ext)',1,3],[toCycle(key,d.H),'var(--int)',1,2.5]],cur:t/100});
+  plot($('c2'),-1.5,3.5,1,100,{pre:bands(d),lines:[[d.mHip,'var(--ink)',1,2.5],[d.mKnee,'var(--int)',1,3],[d.mAnkle,'var(--ext)',1,3]],cur:t/100});
+  const seg=(arr,pw)=>arr.map((v,i)=>pw[i]<-0.3&&v>=0.3?v:NaN);
+  plot($('c4'),0,8,2,100,{pre:bands(d),lines:[[d.tAch,'var(--ext)',.8,2],[d.tPat,'var(--int)',.8,2],[d.tHam,'var(--ink)',.8,2],[seg(d.tAch,d.pAnkle),'var(--ext)',1,6],[seg(d.tPat,d.pKnee),'var(--int)',1,6],[seg(d.tHam,d.pKnee),'var(--ink)',1,6]],cur:t/100});
+  {const ecc=(X,Y,a,b)=>bands(d)(X,Y,a,b)+`<rect x="${X(0)}" y="${Y(0)}" width="${X(1)-X(0)}" height="${Y(-20)-Y(0)}" fill="var(--int)" fill-opacity=".08"/>`;
+   plot($('c3'),-20,15,5,100,{pre:ecc,lines:[[d.pHip,'var(--ink)',1,2.5],[d.pKnee,'var(--int)',1,3],[d.pAnkle,'var(--ext)',1,3]],cur:t/100})}
+  // live readouts + interpretation
+  if(rs){const V=pr.grfV(c.s),H=pr.grfH(c.s);$('lv1').textContent=`Fv ${f1(V)} · Fh ${f1(Math.abs(H))} PC`;
+    let x;if(key==='rfs'&&c.s<0.13)x='Impacto del talón: la fuerza vertical sube muy deprisa y forma el pico de impacto. Componente horizontal hacia atrás: frenado.';
+    else if(c.s<0.12)x='Contacto: la carga sube de forma progresiva, sin pico de impacto claro. Componente horizontal hacia atrás: frenado.';
+    else if(H<-0.05)x=`Frenado: el suelo empuja hacia atrás (${f1(Math.abs(H))} PC) mientras la pierna absorbe el peso.`;
+    else if(H>0.05)x=`Propulsión: el suelo empuja hacia delante (${f1(H)} PC); la carga vertical baja hacia el despegue.`;
+    else x='Transición de frenado a propulsión: la carga vertical es casi máxima (unos 2,5 PC).';
+    $('lx1').textContent=x}
+  else{$('lv1').textContent='0 PC';$('lx1').textContent=c?'El pie derecho está en el aire: la fuerza de reacción actúa en el izquierdo.':'Vuelo: ningún pie toca el suelo; solo actúa el peso.'}
+  {const mm={hip:pr.mHip(t),knee:pr.mKnee(t),ankle:pr.mAnkle(t)},top=Object.keys(mm).reduce((a,b)=>Math.abs(mm[b])>Math.abs(mm[a])?b:a);
+   $('lv2').textContent=['hip','knee','ankle'].map(k=>`${JN[k][0].toUpperCase()} ${f1(mm[k])}`).join(' · ');
+   const w=mm[top];$('lx2').textContent=Math.abs(w)<0.3?'Momentos pequeños: poca demanda muscular en este instante.':
+     `Domina la ${JN[top]}: ${f1(Math.abs(w))} N·m/kg ${NM[top](w)}, generado sobre todo por ${MUSC[top][w>=0?0:1]}${rs?'.':'. Sin apoyo: se debe a la inercia de la pierna.'}`}
+  {const ts=tState(pr,t),top=ts.reduce((a,b)=>b.F>a.F?b:a);$('lv4').textContent=ts.map(x=>`${x.nm[0]} ${f1(x.F)}`).join(' · ');
+   $('lx4').textContent=top.F<0.5?'Ningún tendón soporta una carga relevante en este instante.':
+     `${top.nm}: ${f1(top.F)} PC, ${top.ty}. `+(top.ty==='excéntrico'?(top.nm==='Aquiles'?'El tríceps sural frena la flexión dorsal y el tendón se estira acumulando energía elástica.':top.nm==='Rotuliano'?'El cuádriceps frena la flexión de rodilla mientras se alarga: absorción de carga.':'Los isquiotibiales frenan la extensión de rodilla mientras se alargan: la fase clásica de lesión.'):top.ty==='concéntrico'?'El tendón devuelve la energía almacenada y el músculo impulsa.':'Transición entre absorber e impulsar.')}
+}
+function table(){const F=(a,u='',k=2)=>a[2]?`${a[0].toLocaleString('es-ES',{minimumFractionDigits:k,maximumFractionDigits:k})} ± ${a[1].toLocaleString('es-ES',{minimumFractionDigits:k,maximumFractionDigits:k})}${u}`:'—';
+  const D=Object.fromEntries(KEYS.map(k=>[k,M.P[k].d])),T=(lab,fn)=>`<tr><td>${lab}</td>${KEYS.map(k=>`<td class="n">${fn(D[k],k)}</td>`).join('')}</tr>`;
+  $('cmp').innerHTML=`<thead><tr><th>Variable</th><th>Retropié</th><th>Mediopié</th><th>Antepié</th></tr></thead><tbody>`+
+   T('Corredores (n)',(d,k)=>M.P[k].n)+T('Tobillo al contacto (+ flexión dorsal)',d=>F(d.ic,'°',1))+T('Rodilla al contacto (flexión)',d=>F(d.kic,'°',1))+
+   T('Corredores con pico de impacto',(d,k)=>`${d.impact[2]} de ${M.P[k].raw.nRaw}`)+T('Pico de impacto',d=>d.impact[2]>1?F(d.impact,' PC'):d.impact[2]===1?`${f2(d.impact[0])} PC (1)`:'—')+
+   T('Tasa de carga (20–80 %)',d=>F(d.lr,' PC/s',0))+T('Pico vertical',d=>F(d.vmax,' PC'))+T('Extensor máx. de cadera (inicio)',d=>F(d.hipExt,''))+
+   T('Extensor máx. de rodilla',d=>F(d.knee,''))+T('Flexor plantar máx.',d=>F(d.ankle,''))+T('Flexor dorsal inicial',d=>d.df[0]>0.05?F(d.df,''):'≈ 0')+
+   `</tbody><caption style="caption-side:bottom;text-align:left;font-size:13px;color:var(--mut);padding-top:6px">Momentos en N·m/kg. Pico de impacto y tasa de carga calculados desde la señal cruda (filtro de 50 Hz); el sujeto 21 (mediopié) se excluyó de estos dos cálculos porque no se pudo identificar su pie derecho.</caption>`;
+  const r=D.rfs,f=D.ffs,pct=(a,b)=>Math.round((a/b-1)*100);
+  $('find').innerHTML=[`El momento flexor plantar es un ${pct(f.ankle[0],r.ankle[0])} % mayor con antepié (${f2(f.ankle[0])} frente a ${f2(r.ankle[0])} N·m/kg).`,
+   `El momento extensor de rodilla es igual en retropié y antepié (${f2(r.knee[0])} y ${f2(f.knee[0])} N·m/kg); el mediopié tiene el menor (${f2(D.mfs.knee[0])}).`,
+   `Solo el retropié presenta un momento flexor dorsal inicial (tibial anterior), de ${f2(r.df[0])} N·m/kg, y ${r.impact[2]} de sus ${M.P.rfs.raw.nRaw} corredores muestran pico de impacto.`,
+   `La tasa de carga es algo menor con antepié (${Math.round(f.lr[0])} frente a ${Math.round(r.lr[0])} PC/s), pero la diferencia es pequeña frente a la variabilidad entre corredores.`].map(x=>`<li>${x}</li>`).join('')}
+function buildStrip(){mkPH();$('strip').innerHTML=PH.map(p=>`<div class="${p.a<M.P[key].TO?'st':'sw'}" style="flex:${p.b-p.a}" title="${p.n}">${p.sn}</div>`).join('')+'<i id="cur"></i>';
+  const T=M.P[key].TO;$('sl1').textContent=`Apoyo pierna derecha (0–${Math.round(T)} %)`;$('sl2').textContent=`Oscilación (${Math.round(T)}–100 %)`;lastPh=-1}
+$('strip').addEventListener('click',e=>{const r=$('strip').getBoundingClientRect();t=Math.max(0,Math.min(99.9,(e.clientX-r.left)/r.width*100));setPlay(false);draw()});
+$('strip').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){t=(t+(e.key==='ArrowRight'?1:-1)+100)%100;setPlay(false);draw();e.preventDefault()}});
+function setPlay(v){playing=v;$('play').textContent=v?'Pausa':'Reproducir'}
+$('play').onclick=()=>setPlay(!playing);
+$('prev').onclick=()=>{const i=phOf(t);t=(t-PH[i].a>0.5)?PH[i].a:PH[(i-1+PH.length)%PH.length].a;setPlay(false);draw()};
+$('next').onclick=()=>{const i=phOf(t);t=PH[(i+1)%PH.length].a;setPlay(false);draw()};
+$('scrub').oninput=e=>{t=+e.target.value;setPlay(false);draw()};
+$('speed').onchange=e=>speed=+e.target.value;
+const setKey=k=>{key=k;KEYS.forEach(x=>$('b_'+x).setAttribute('aria-pressed',x===k));buildStrip();tpk();styleTab();draw()};
+KEYS.forEach(k=>$('b_'+k).onclick=()=>setKey(k));
+for(const[id,k]of[['oA','A'],['oF','F'],['oC','C'],['oM','M'],['oU','U'],['oL','L'],['oH','H']])$(id).onchange=e=>{o[k]=e.target.checked;draw()};
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.setAttribute('aria-selected',x===b));document.querySelectorAll('.pane').forEach(p=>p.hidden=p.id!==b.dataset.p)});
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)setPlay(false);
+const roC=new ResizeObserver(()=>charts());['c1','c2','c3','c4'].forEach(id=>roC.observe($(id)));
+function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
+  if(playing){if(hold>0)hold-=dt;else{const prev=t,adv=dt*speed/M.P[key].period*100;t=(t+adv)%100;belt+=adv*M.build(key).belt;
+      if(o.H){const a=phOf(prev),b=phOf(t);if(a!==b){t=PH[b].a;hold=1.4}}}draw()}
+  requestAnimationFrame(loop)}
+function tpk(){const d=M.P[key].raw,row=(nm,arr,pw)=>{const a=arr.slice(0,100),i=a.indexOf(Math.max(...a));return`<tr><td>${nm}</td><td class="n">${f1(a[i])} PC</td><td class="n">${i} %</td><td>${pw[i]<-0.3?'excéntrico':pw[i]>0.3?'concéntrico':'transición'}</td></tr>`};
+  $('tpk').innerHTML=`<thead><tr><th>Tendón</th><th>Pico</th><th>Momento</th><th>Trabajo en el pico</th></tr></thead><tbody>${row('Aquiles',d.tAch,d.pAnkle)}${row('Rotuliano',d.tPat,d.pKnee)}${row('Isquiotibiales',d.tHam,d.pKnee)}</tbody>`}
+function styleTab(){const W=$('dax').clientWidth,H=$('dax').clientHeight;if(!W)return;const P=STY.pts,xs=P.map(p=>p[1]),ys=P.map(p=>p[2]);
+  const mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length,x0=Math.min(...xs)-0.03,x1=Math.max(...xs)+0.03,y0=Math.min(...ys)-0.02,y1=Math.max(...ys)+0.02,l=46,r=10,t=24,b=44;
+  const X=v=>l+(x1-v)/(x1-x0)*(W-l-r),Y=v=>t+(v-y0)/(y1-y0)*(H-t-b),col={rfs:'var(--int)',mfs:'var(--ink)',ffs:'var(--ext)'};
+  let g=`<rect x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}" fill="var(--sw)"/><line x1="${X(mx)}" x2="${X(mx)}" y1="${t}" y2="${H-b}" stroke="var(--mut)" stroke-dasharray="4 4"/><line x1="${l}" x2="${W-r}" y1="${Y(my)}" y2="${Y(my)}" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
+  g+=`<text x="${(l+W-r)/2}" y="${t-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mut)">Bounce · apoyo corto, vuelo largo</text><text x="${(l+W-r)/2}" y="${H-b+40}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mut)">Stick · apoyo largo, poco vuelo</text>`;
+  g+=`<text x="${l}" y="${H-b+28}" font-size="12" font-weight="700" fill="var(--mut)">← Hop · pasos cortos</text><text x="${W-r}" y="${H-b+28}" text-anchor="end" font-size="12" font-weight="700" fill="var(--mut)">Push · pasos largos →</text><text x="${X(mx)+5}" y="${Y(my)+14}" font-size="11" font-weight="700" fill="var(--mut)">Sit</text>`;
+  g+=`<text x="${l-6}" y="${t+10}" text-anchor="end" font-size="10.5" fill="var(--mut)">${String(y0.toFixed(2)).replace('.',',')}</text><text x="${l-6}" y="${H-b}" text-anchor="end" font-size="10.5" fill="var(--mut)">${String(y1.toFixed(2)).replace('.',',')}</text><text x="${l}" y="${H-b+14}" font-size="10.5" fill="var(--mut)">cadencia normalizada ${String(x1.toFixed(2)).replace('.',',')}</text><text x="${W-r}" y="${H-b+14}" text-anchor="end" font-size="10.5" fill="var(--mut)">${String(x0.toFixed(2)).replace('.',',')}</text>`;
+  g+=`<text transform="translate(14,${(t+H-b)/2}) rotate(-90)" text-anchor="middle" font-size="11" fill="var(--mut)">factor de carga (↓)</text>`;
+  for(const[k,x,y]of P)g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${k===key?6:4.5}" fill="${col[k]}" fill-opacity="${k===key?0.95:0.45}" stroke="var(--card)" stroke-width="1"/>`;
+  $('dax').innerHTML=g}
+function styTable(){const G=STY.g,K=['rfs','mfs','ffs'],F=(a,k,u='')=>`${a[0].toLocaleString('es-ES',{minimumFractionDigits:k,maximumFractionDigits:k})} ± ${a[1].toLocaleString('es-ES',{minimumFractionDigits:k,maximumFractionDigits:k})}${u}`;
+  const rows=[['Corredores (n)',k=>G[k].n,'—'],['Frecuencia de paso',k=>F(G[k].SF,0,' pasos/min'),'160–190 pasos/min'],['Tiempo de apoyo',k=>F([G[k].tc[0]*1000,G[k].tc[1]*1000],0,' ms'),'0,34–0,18 s (8–20 km/h)'],['Tiempo de vuelo',k=>F([G[k].tf[0]*1000,G[k].tf[1]*1000],0,' ms'),'≈ 100–150 ms'],
+   ['Factor de carga',k=>F(G[k].DF,2),'0,45 (muy lento) → 0,28 (22 km/h)'],['Frenado (% del apoyo)',k=>F([G[k].tb[0]*100,G[k].tb[1]*100],0,' %'),'frenado < propulsión hasta ~14 km/h'],['Pico vertical',k=>F(G[k].Fmax,2,' PC'),'—'],
+   ['Descenso del centro de masas en el apoyo',k=>F(G[k].vds,1,' cm'),'≈ 2/3 de la oscilación total'],['Ascenso en el vuelo',k=>F(G[k].vdf,1,' cm'),'≈ 1/3 de la oscilación total'],['Rigidez vertical',k=>F(G[k].kv,0,' PC/m'),'mayor en corredores más rápidos']];
+  $('sty').innerHTML=`<thead><tr><th>Parámetro</th><th>Retropié</th><th>Mediopié</th><th>Antepié</th><th>Referencia del artículo</th></tr></thead><tbody>${rows.map(([n,fn,ref])=>`<tr><td>${n}</td>${K.map(k=>`<td class="n">${fn(k)}</td>`).join('')}<td>${ref}</td></tr>`).join('')}</tbody>`}
+new ResizeObserver(()=>styleTab()).observe($('dax'));
+buildStrip();table();tpk();styTable();draw();requestAnimationFrame(loop);
+}
+
+</script>
+<script src="biomecanica-ui.js"></script>
+</body>
+</html>
