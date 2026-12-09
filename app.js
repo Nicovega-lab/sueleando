@@ -18,6 +18,9 @@ const parts = [
 const state = {segment:'all',brand:'all',part:0,region:'all',dist:'all'};
 const fmt = (n,unit) => n == null ? '—' : number.format(n) + (unit === '%' ? ' %' : ' ' + unit);
 const modelLink = s => '#modelos/' + s.id;
+const brandDrop = s => s.spec&&s.spec.drop!=null?s.spec.drop:(s.lab?s.lab[2]:null);
+const measuredDiffers = s => s.lab&&brandDrop(s)!=null&&s.lab[1]!=null&&Math.abs(s.lab[1]-brandDrop(s))>2;
+const dropText = s => brandDrop(s)==null?'—':fmt(brandDrop(s),'mm')+(measuredDiffers(s)?` <small>(medido ${fmt(s.lab[1],'mm')})</small>`:'');
 const brands = [...new Set(shoes.map(s => s.brand))].sort((a,b) => a.localeCompare(b,'es'));
 const brandId = brand => 'marca-' + brand.toLowerCase();
 const brandLink = brand => '#modelos/' + brandId(brand);
@@ -103,7 +106,7 @@ function km(k,includeMethod=true){
 }
 function compare(a,b,{highlightLatest=false}={}){
   const lab=(s,index,unit)=>fmt(s.lab?.[index],unit);
-  const fields=[['Año',s=>s.year],['Espuma',s=>s.foam],['Placa o varillas',s=>s.plate],['Peso medido',s=>lab(s,0,'g')],['Drop medido',s=>lab(s,1,'mm')],['Drop anunciado',s=>lab(s,2,'mm')],['Altura med. talón / antepié',s=>s.lab?lab(s,3,'mm')+' / '+lab(s,4,'mm'):'—']];
+  const fields=[['Año',s=>s.year],['Espuma',s=>s.foam],['Placa o varillas',s=>s.plate],['Peso medido',s=>lab(s,0,'g')],['Drop (marca)',s=>dropText(s)],['Altura med. talón / antepié',s=>s.lab?lab(s,3,'mm')+' / '+lab(s,4,'mm'):'—']];
   return `<div class="table-scroll"><table${highlightLatest?' class="version-table"':''}><caption class="sr-only">Comparación de ${a.name} y ${b.name}</caption><thead><tr><th scope="col">Característica</th><th scope="col">${a.name}</th><th scope="col">${b.name}</th></tr></thead><tbody>${fields.map(([name,value])=>`<tr><th scope="row">${name}</th><td>${value(a)}</td><td>${value(b)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function technicalSummary(s){
@@ -113,11 +116,11 @@ function technicalSummary(s){
   const who=(pairs,unit)=>pairs.filter(([,v])=>v!=null).map(([n,v])=>n+' '+fmt(v,unit)).join(' · ');
   const fields=l?(sp?[
     ['Peso',span([l[0],sp.w,sr&&sr.w],'g'),who([['RunRepeat',l[0]],['Marca',sp.w],['Solereview',sr&&sr.w]],'g')],
-    ['Drop',span([l[1],sp.drop],'mm'),who([['Medido',l[1]],['Marca',sp.drop]],'mm')],
-    ['Altura',number.format(l[3])+' / '+number.format(l[4])+' mm','Talón / antepié medidos · marca '+number.format(sp.heel)+' / '+number.format(sp.fore)+' mm']
+    ['Drop',fmt(sp.drop,'mm'),measuredDiffers(s)?'Marca · medido en laboratorio '+fmt(l[1],'mm'):'Marca'],
+    ['Altura',number.format(l[3])+' / '+number.format(l[4])+' mm','Talón / antepié medidos'+(sp.heel!=null?' · marca '+number.format(sp.heel)+' / '+number.format(sp.fore)+' mm':'')]
   ]:[
     ['Peso',fmt(l[0],'g'),'Laboratorio'],
-    ['Drop medido',fmt(l[1],'mm'),fmt(l[2],'mm')+' anunciados'],
+    ['Drop',fmt(l[2],'mm'),measuredDiffers(s)?'Marca · medido en laboratorio '+fmt(l[1],'mm'):'Marca'],
     ['Altura',number.format(l[3])+' / '+number.format(l[4])+' mm','Talón / antepié']
   ]):[];
   fields.push(['Espuma',s.foam],['Placa o varillas',s.plate]);
@@ -165,7 +168,7 @@ function detail(s){
       <section class="panel" id="sensaciones"><h2>Cómo se siente</h2><p>${s.feel}</p><h3>Ajuste y empeine</h3><p>${s.fit}</p>${cutawayFigure()}<div class="pros"><div><h3>A favor</h3><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>A tener en cuenta</h3><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
       <section class="panel" id="laboratorio"><h2>Datos de laboratorio</h2><p>Mediciones publicadas por RunRepeat sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
       <div class="table-scroll"><table><caption class="sr-only">Mediciones de laboratorio</caption><thead><tr><th scope="col">Medición</th><th scope="col">Resultado</th></tr></thead><tbody>
-      ${[['Absorción de impacto · talón',fmt(lab[5],'SA')],['Retorno de energía · antepié',fmt(lab[6],'%')],['Drop real en la muestra',fmt(lab[1],'mm')],['Drop anunciado',fmt(lab[2],'mm')],['Peso medido',fmt(lab[0],'g')],...(s.extra?[['Blandura de la mediasuela (más bajo = más blanda)',fmt(s.extra[0],'AC')],['Ancho de la puntera',fmt(s.extra[1],'mm')],['Rigidez al doblarla',fmt(s.extra[2],'N')],['Rigidez a la torsión',fmt(s.extra[3],'Nm')],['Grosor de la suela',fmt(s.extra[4],'mm')]]:[])].map(([label,value])=>`<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}
+      ${[['Absorción de impacto · talón',fmt(lab[5],'SA')],['Retorno de energía · antepié',fmt(lab[6],'%')],['Drop anunciado por la marca',fmt(brandDrop(s),'mm')],...(measuredDiffers(s)?[['Drop medido en la muestra',fmt(lab[1],'mm')]]:[]),['Peso medido',fmt(lab[0],'g')],...(s.extra?[['Blandura de la mediasuela (más bajo = más blanda)',fmt(s.extra[0],'AC')],['Ancho de la puntera',fmt(s.extra[1],'mm')],['Rigidez al doblarla',fmt(s.extra[2],'N')],['Rigidez a la torsión',fmt(s.extra[3],'Nm')],['Grosor de la suela',fmt(s.extra[4],'mm')]]:[])].map(([label,value])=>`<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}
       </tbody></table></div>${s.contrast?`<div style="margin-top:1.5rem"><h3>Contraste de fuentes</h3><p>${s.contrast}</p></div>`:''}</section>
       <section class="panel" id="fuentes"><h2>Fuentes</h2><ol class="refs">${s.official?`<li>${outbound(s.official,s.brand+' España · ficha oficial')} · construcción y drop anunciado.</li>`:''}<li>${outbound(labBase+s.id,'RunRepeat · '+s.name)} · mediciones de laboratorio${s.spec?' y datos anunciados por la marca':''}.</li>${s.sr?`<li>${outbound(solereviewList,'Solereview · lista de análisis')} · peso y drop de su análisis.</li>`:''}${previous&&previous.lab?`<li>${outbound(labBase+previous.id,'RunRepeat · '+previous.name)} · datos de la edición anterior.</li>`:''}</ol></section>
     </div>
@@ -323,20 +326,41 @@ const sizes = Array.from({length:27},(_,i)=>35+i/2);
 const allShoes = () => [...shoes,...older];
 const plain = v => String(v??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
 const finder = {q:'',size:'',gender:''};
-function homeIntro(){
-  return `<header class="home-intro"><p class="kicker">Running · Biomecánica · España</p><h1>Entiende lo que <em>llevas puesto.</em></h1><p>Zapatillas explicadas con datos y criterio de kinesiólogo, y las carreras que vienen.</p></header>`;
+let featuredRace = 0;
+function frontTile(shoe){
+  const href=detailLink(shoe);
+  const title=`<span class="front-tile-label">${shoe.brand} · ${segmentNames[shoe.segment]}</span><strong>${shoe.name}</strong>`;
+  const image=segmentVisual(shoe,{caption:true});
+  return `<a class="front-tile" href="${href}">${image}${title}</a>`;
 }
-function homeRaces(){
+function frontEducation(){
+  return `<section class="front-shelf front-education">
+    <div class="front-section-head"><h2>Aprende de Running</h2><a class="text-link" href="#aprende">Ver guía</a></div>
+    <div class="front-programs">
+      <a href="biomecanica.html"><img src="media/zapatilla-en-corte.webp" alt=""><span><strong>Biomecánica de la carrera</strong><small>Fases, fuerzas y músculos</small></span></a>
+      <a href="pronacion.html"><img src="media/parts.svg" alt=""><span><strong>Pronación y supinación</strong><small>Presiones y articulación subtalar</small></span></a>
+    </div></section>`;
+}
+function frontUpcoming(){
   const today=madridToday();
-  const next=races.filter(r=>r.fecha&&raceDate(r.fecha)>=today).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,4);
-  return next.length?next.map(raceCard).join(''):'<p class="empty">No hay carreras próximas en el calendario. Vuelve el lunes.</p>';
+  return races.filter(race=>race.fecha&&raceDate(race.fecha)>=today).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,3);
+}
+function raceHighlight(){
+  const upcoming=frontUpcoming();
+  const activeIndex=featuredRace < upcoming.length ? featuredRace : 0;
+  const item=upcoming[activeIndex];
+  return `<section class="front-cover front-race-cover"><img src="media/carrera-atardecer.webp" alt="Carrera popular al atardecer">
+    <div><p class="front-eyebrow">CALENDARIO DE CARRERAS</p>
+    <h1>${item?escapeHtml(item.nombre):'Próximas carreras'}</h1>
+    <p>${item?`<time datetime="${item.fecha}">${shortDate.format(raceDate(item.fecha))}</time> · ${escapeHtml(item.ciudad)} · ${item.distancias_km.map(distLabel).join(' / ')}`:'Consulta las próximas pruebas de ruta en España.'}</p>
+    <a class="button primary" href="#calendario">Ver calendario de carreras</a></div></section>
+    ${upcoming.length>1?`<div class="front-race-picker" role="group" aria-label="Carrera destacada">${upcoming.map((race,i)=>`<button type="button" data-preview-race="${i}" aria-pressed="${activeIndex===i}"><strong>${escapeHtml(race.ciudad)}</strong><span>${shortDate.format(raceDate(race.fecha))}</span></button>`).join('')}</div>`:''}`;
 }
 function homeFeed(){
-  return `${homeIntro()}
-    <section class="home-block" aria-labelledby="home-news"><div class="section-head"><div><p class="kicker">Informe semanal</p><h2 id="home-news">Novedades de la semana</h2></div><a class="text-link" href="#novedades">Ver todas</a></div>${issueLabel()}<div class="news-list">${shoes.slice(0,4).map(newsRow).join('')}</div></section>
-    <section class="home-block" aria-labelledby="home-races"><div class="section-head"><div><p class="kicker">Calendario</p><h2 id="home-races">Próximas carreras</h2></div><a class="text-link" href="#calendario">Ver calendario</a></div><div class="home-races">${homeRaces()}</div></section>
-    <section class="home-block"><div class="grid triple">
-    ${[['models','Modelos','Sigue la evolución de cada línea y compara sus versiones.','modelos'],['foams','Espumas','Explora materiales, tacto y retorno de energía.','espumas'],['learn',learnTitle,'Identifica las partes de una zapatilla y entiende tu pisada.','aprende']].map(([key,title,copy,ref])=>`<article class="panel nav-panel">${icon(key)}<h3>${title}</h3><p>${copy}</p><a class="text-link" href="#${ref}">${key==='learn'?'Ir a la guía':'Explorar '+title.toLowerCase()}</a></article>`).join('')}</div></section>`;
+  return `<div id="front-race-highlight">${raceHighlight()}</div>
+    <section class="front-shelf"><div class="front-section-head"><h2>Novedades de la semana</h2><a class="text-link" href="#novedades">Ver informe</a></div>
+    <p class="small">Edición de muestra · modelos de archivo</p><div class="front-shelf-tiles">${shoes.slice(0,4).map(shoe=>frontTile(shoe)).join('')}</div></section>
+    ${frontEducation()}`;
 }
 function finderPanel(){
   const names=allShoes().map(s=>`<option value="${s.brand} ${s.name}"></option>`).join('');
@@ -358,7 +382,7 @@ function finderPanel(){
   </aside>`;
 }
 function home(){
-  return `<div class="wrap home-layout">${finderPanel()}<div class="home-main" id="home-main" tabindex="-1">${homeFeed()}</div></div>`;
+  return `<div class="wrap home-layout front-layout">${finderPanel()}<div class="home-main" id="home-main" tabindex="-1">${homeFeed()}</div></div>`;
 }
 function finderNotes(){
   const notes=[];
@@ -441,6 +465,12 @@ main.addEventListener('change',event=>{
 main.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
+  if(button.hasAttribute('data-preview-race')){
+    featuredRace=Number(button.dataset.previewRace);
+    document.querySelector('#front-race-highlight').innerHTML=raceHighlight();
+    main.querySelector(`[data-preview-race="${featuredRace}"]`).focus({preventScroll:true});
+    return;
+  }
   if(button.classList.contains('finder-toggle')){
     const open=document.querySelector('.finder').classList.toggle('open');
     button.setAttribute('aria-expanded',String(open));

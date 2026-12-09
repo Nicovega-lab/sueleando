@@ -34,7 +34,7 @@ El informe semanal conserva la edición de muestra del prototipo. Las fichas enl
 
 ## Inicio y buscador
 
-La portada (`#inicio`) muestra las novedades de la semana y las próximas cuatro carreras. A la izquierda hay un buscador de zapatillas (en móvil se pliega en el botón **Buscar zapatilla**): busca por modelo o marca entre las zapatillas analizadas de `data.js` y enseña los resultados en la misma página. La versión (hombre/mujer) y la talla no filtran: añaden avisos para probarse la zapatilla.
+La portada (`#inicio`) muestra un carrusel con hasta tres carreras, seguido de las novedades de la semana y de los accesos a Aprende de Running. El botón **Buscar zapatilla** abre un buscador: busca por modelo o marca entre las zapatillas analizadas de `data.js` y enseña los resultados en la misma página. La versión (hombre/mujer) y la talla no filtran: añaden avisos para probarse la zapatilla.
 
 ## Calendario de carreras
 
