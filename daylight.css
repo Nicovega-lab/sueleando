@@ -332,3 +332,5 @@
 .learn-page .learn-parts { grid-template-columns: 1fr; max-width: 960px; }
 .learn-page .drawing img { object-fit: contain; }
 .learn-page .learn-parts .drawing { max-width: 46rem; }
+.learn-page .learn-parts .drawing { aspect-ratio: 16 / 9; background: #1c222b; }
+.learn-page .learn-parts .drawing img { padding: 0; object-fit: cover; }

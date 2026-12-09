@@ -9,11 +9,11 @@ const number = new Intl.NumberFormat('es-ES');
 const segmentImages = ['diario','amortiguacion','estabilidad','ritmo','competicion','trail'];
 const imageCaption = 'Ilustración de Sueleando · Representa el segmento.';
 const parts = [
-  {name:'Corte superior',x:52,y:44,desc:'La malla y los refuerzos envuelven el pie. Sujeción, ventilación y espacio para el empeine dependen de cómo se combinan con los cordones.'},
-  {name:'Mediasuela',x:55,y:68,desc:'La capa entre el pie y la suela aporta gran parte del tacto. Importan la espuma, la altura y la forma de la base.'},
-  {name:'Suela exterior',x:73,y:80,desc:'Es la capa en contacto con el suelo. Dibujo, compuesto y tacos influyen en la tracción según la superficie.'},
-  {name:'Contrafuerte',x:20,y:53,desc:'La pieza posterior que rodea el talón puede dar estructura. Pruébala con tus calcetines habituales y comprueba si te roza.'},
-  {name:'Puntera',x:81,y:56,desc:'La parte delantera deja espacio para los dedos. Al probar la talla, comprueba el ancho y la altura con el pie en carga.'}
+  {name:'Corte superior',x:45,y:46,desc:'La malla y los refuerzos envuelven el pie. Sujeción, ventilación y espacio para el empeine dependen de cómo se combinan con los cordones.'},
+  {name:'Mediasuela',x:48,y:71,desc:'La capa entre el pie y la suela aporta gran parte del tacto. Importan la espuma, la altura y la forma de la base.'},
+  {name:'Suela exterior',x:64,y:82,desc:'Es la capa en contacto con el suelo. Dibujo, compuesto y tacos influyen en la tracción según la superficie.'},
+  {name:'Contrafuerte',x:15,y:50,desc:'La pieza posterior que rodea el talón puede dar estructura. Pruébala con tus calcetines habituales y comprueba si te roza.'},
+  {name:'Puntera',x:86,y:57,desc:'La parte delantera deja espacio para los dedos. Al probar la talla, comprueba el ancho y la altura con el pie en carga.'}
 ];
 const state = {segment:'all',brand:'all',part:0,region:'all',dist:'all'};
 const fmt = (n,unit) => n == null ? '—' : number.format(n) + (unit === '%' ? ' %' : ' ' + unit);
@@ -282,7 +282,7 @@ function learn(){
       <div><p class="kicker">Programa interactivo</p><h2>Pronación y supinación del pie</h2><p>Compara un pie neutro, pronador y supinador: plataforma de presiones con centro de presiones, momentos en la articulación subtalar y músculos que trabajan en cada instante del apoyo.</p></div>
       <a class="text-link learn-program-link" href="pronacion.html">Abrir el programa</a>
     </section>
-    <div class="learn-grid learn-parts"><section class="flat-section"><h2>Partes de la zapatilla</h2><p>Toca un punto del dibujo o elige una pieza.</p><div class="drawing"><img src="media/partes-zapatilla.webp" onerror="this.onerror=null;this.src='media/parts.svg'" alt="Vista lateral de una zapatilla de running con sus partes numeradas">
+    <div class="learn-grid learn-parts"><section class="flat-section"><h2>Partes de la zapatilla</h2><p>Toca un punto del dibujo o elige una pieza.</p><div class="drawing"><img src="media/partes-zapatilla.webp" alt="Vista lateral de una zapatilla de running con sus partes numeradas">
   ${parts.map((p,i)=>`<button class="spot" data-part="${i}" style="left:${p.x}%;top:${p.y}%" type="button" aria-label="${p.name}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${i+1}</button>`).join('')}</div>
   <div class="chips" aria-label="Partes">${parts.map((p,i)=>`<button type="button" class="chip" data-part="${i}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${p.name}</button>`).join('')}</div><div class="diagram-info" id="diagram-info" aria-live="polite">${diagramContent()}</div></section>
   </div>
