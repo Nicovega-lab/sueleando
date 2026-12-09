@@ -9,11 +9,11 @@ const number = new Intl.NumberFormat('es-ES');
 const segmentImages = ['diario','amortiguacion','estabilidad','ritmo','competicion','trail'];
 const imageCaption = 'Ilustración de Sueleando · Representa el segmento.';
 const parts = [
-  {name:'Corte superior',x:52,y:44,desc:'La malla y los refuerzos envuelven el pie. Sujeción, ventilación y espacio para el empeine dependen de cómo se combinan con los cordones.'},
-  {name:'Mediasuela',x:55,y:68,desc:'La capa entre el pie y la suela aporta gran parte del tacto. Importan la espuma, la altura y la forma de la base.'},
-  {name:'Suela exterior',x:73,y:80,desc:'Es la capa en contacto con el suelo. Dibujo, compuesto y tacos influyen en la tracción según la superficie.'},
-  {name:'Contrafuerte',x:20,y:53,desc:'La pieza posterior que rodea el talón puede dar estructura. Pruébala con tus calcetines habituales y comprueba si te roza.'},
-  {name:'Puntera',x:81,y:56,desc:'La parte delantera deja espacio para los dedos. Al probar la talla, comprueba el ancho y la altura con el pie en carga.'}
+  {name:'Corte superior',x:45,y:46,desc:'La malla y los refuerzos envuelven el pie. Sujeción, ventilación y espacio para el empeine dependen de cómo se combinan con los cordones.'},
+  {name:'Mediasuela',x:48,y:71,desc:'La capa entre el pie y la suela aporta gran parte del tacto. Importan la espuma, la altura y la forma de la base.'},
+  {name:'Suela exterior',x:64,y:82,desc:'Es la capa en contacto con el suelo. Dibujo, compuesto y tacos influyen en la tracción según la superficie.'},
+  {name:'Contrafuerte',x:15,y:50,desc:'La pieza posterior que rodea el talón puede dar estructura. Pruébala con tus calcetines habituales y comprueba si te roza.'},
+  {name:'Puntera',x:86,y:57,desc:'La parte delantera deja espacio para los dedos. Al probar la talla, comprueba el ancho y la altura con el pie en carga.'}
 ];
 const state = {segment:'all',brand:'all',part:0,region:'all',dist:'all'};
 const fmt = (n,unit) => n == null ? '—' : number.format(n) + (unit === '%' ? ' %' : ' ' + unit);
@@ -273,7 +273,7 @@ function diagramContent(){
 }
 function learn(){
   return `<div class="wrap compact-page learn-page">
-    ${compactHeading('Guía de running',learnTitle,'Explora la biomecánica de la carrera y la anatomía de las zapatillas.')}
+    ${compactHeading('Guía de running',learnTitle,'Programas interactivos de biomecánica y las partes de una zapatilla.')}
     <section class="flat-section learn-program-panel" id="programa">
       <div><p class="kicker">Programa interactivo</p><h2>Biomecánica de la carrera</h2><p>Observa un ciclo de zancada, avanza fase por fase y compara cómo cambian las fuerzas, los momentos y la carga de los tendones según el tipo de apoyo.</p></div>
       <a class="text-link learn-program-link" href="biomecanica.html">Abrir el programa</a>
@@ -282,15 +282,15 @@ function learn(){
       <div><p class="kicker">Programa interactivo</p><h2>Pronación y supinación del pie</h2><p>Compara un pie neutro, pronador y supinador: plataforma de presiones con centro de presiones, momentos en la articulación subtalar y músculos que trabajan en cada instante del apoyo.</p></div>
       <a class="text-link learn-program-link" href="pronacion.html">Abrir el programa</a>
     </section>
-    <div class="learn-grid"><section class="flat-section"><h2>Partes de la zapatilla</h2><p>Toca un punto del dibujo o elige una pieza.</p><div class="drawing"><img src="media/parts.svg" alt="Vista lateral dibujada de una zapatilla de running">
+    <div class="learn-grid learn-parts"><section class="flat-section"><h2>Partes de la zapatilla</h2><p>Toca un punto del dibujo o elige una pieza.</p><div class="drawing"><img src="media/partes-zapatilla.webp" alt="Vista lateral de una zapatilla de running con sus partes numeradas">
   ${parts.map((p,i)=>`<button class="spot" data-part="${i}" style="left:${p.x}%;top:${p.y}%" type="button" aria-label="${p.name}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${i+1}</button>`).join('')}</div>
   <div class="chips" aria-label="Partes">${parts.map((p,i)=>`<button type="button" class="chip" data-part="${i}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${p.name}</button>`).join('')}</div><div class="diagram-info" id="diagram-info" aria-live="polite">${diagramContent()}</div></section>
-  <section class="flat-section prose"><h2>Biomecánica de la pisada</h2><p>Durante el apoyo, el pie se adapta al suelo y luego colabora en el impulso. La forma de hacerlo cambia con la persona, el ritmo y la superficie.</p>
+  </div>
+  <section class="flat-section prose learn-faq" id="preguntas"><h2>Preguntas clave</h2>
   <details class="accordion" open><summary>¿Qué significa pronar?</summary><p>Es parte del movimiento habitual de muchos pies durante el apoyo. En un estudio de corredores principiantes con zapatillas neutras, la pronación moderada no se asoció a mayor riesgo de lesión.</p><p>${outbound('https://pubmed.ncbi.nlm.nih.gov/23766439/','Nielsen et al. · British Journal of Sports Medicine')}</p></details>
   <details class="accordion"><summary>¿Debería cambiar cómo apoyo el pie?</summary><p>El apoyo puede variar con la velocidad, el terreno y la fatiga. Al comparar dos zapatillas, fíjate en cómo te sientes en tu salida habitual.</p></details>
   <details class="accordion"><summary>¿Qué me dice el drop?</summary><p>Es la diferencia de altura entre el talón y el antepié. Mira también la flexión, la curvatura y cómo te queda el calzado.</p></details>
-  <details class="accordion"><summary>¿Cómo pruebo el confort?</summary><p>Usa tu calcetín habitual, comprueba el espacio de los dedos con el pie en carga y, si puedes, trota a tu ritmo cómodo. Revisa si aparecen roces o presión en el empeine.</p></details></section></div>
-  <section class="flat-section cutaway-lesson" id="corte"><div><h2>El pie dentro de la zapatilla</h2><p>El corte longitudinal deja ver cómo se apoya el pie sobre la plantilla y cómo lo rodea el tejido en el talón, el empeine y la puntera.</p><p>Bajo la plantilla se distinguen la espuma de la mediasuela y la goma exterior, que toca el suelo.</p></div>${cutawayFigure()}</section>
+  <details class="accordion"><summary>¿Cómo pruebo el confort?</summary><p>Usa tu calcetín habitual, comprueba el espacio de los dedos con el pie en carga y, si puedes, trota a tu ritmo cómodo. Revisa si aparecen roces o presión en el empeine.</p></details></section>
   <section class="flat-section prose learn-method" id="metodo"><p class="kicker">Metodología</p><h2>Cómo estimamos la vida útil</h2><p>Las barras muestran ejemplos de diseño. Un rango editorial validado requiere seguimiento de pares reales y registro de uso.</p>
   <ol><li><b>Registrar el contexto.</b> Anotar modelo, versión, talla, kilómetros, superficies y rotación de calzado.</li><li><b>Observar la evolución.</b> Repetir un recorrido comparable y registrar tracción, deformación, ajuste y sensación de rebote con el uso. Usar mediciones repetidas si están disponibles.</li><li><b>Publicar un intervalo.</b> La ventana de rebote óptimo resume el periodo con respuesta más consistente según el registro. El rango de vida útil comunica la variabilidad observada entre pares, con muestra y límites de la estimación.</li></ol><p>Si faltan datos de seguimiento, la ficha debe mantener la estimación como pendiente de validación. Cada corredor puede revisar su par cuando note cambios persistentes de tracción, ajuste o confort.</p></section></div>`;
 }
