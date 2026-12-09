@@ -90,3 +90,20 @@ body.biomechanics-page { font-family: var(--body); }
   .biomechanics-page .pane { padding-inline: .8rem; }
   .biomechanics-page .mus div { grid-template-columns: minmax(0,1.3fr) minmax(1.35rem,1fr) minmax(0,1.1fr); overflow-wrap: anywhere; }
 }
+
+.biomechanics-page .course-hero {
+  padding-block: 1.45rem 1.1rem;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.biomechanics-page .course-hero h1 {
+  max-width: 34ch;
+  font-size: clamp(1.9rem, 3.8vw, 2.75rem);
+}
+.biomechanics-page .course-nav-inner { min-height: 55px; }
+.biomechanics-page .course-brand { font-size: 1.42rem; }
+.biomechanics-page .course-brand img { width: 28px; height: 28px; }
+.biomechanics-page .stage,
+.biomechanics-page .lc,
+.biomechanics-page .panel,
+.biomechanics-page .chart { border-radius: 8px; }
