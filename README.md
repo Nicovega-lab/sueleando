@@ -9,6 +9,8 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | `index.html` | Página de inicio y estructura de navegación. |
 | `app.js` | Pantallas de Inicio, Novedades, Modelos, Espumas y Aprende de Running. |
 | `data.js` | Fichas de zapatillas, versiones, espumas y enlaces a fuentes. |
+| `carreras.js` | Calendario de carreras: fecha, ciudad, distancias y enlace a la inscripción oficial. |
+| `scripts/revisar-carreras.mjs` | Revisión semanal del calendario (la lanza GitHub Actions cada lunes). |
 | `style.css`, `daylight.css` | Diseño de la web. |
 | `biomecanica.html` | Programa de biomecánica. Incluye la animación, los cálculos, las siete pestañas y las fuentes. |
 | `pronacion.html` | Programa de pronación y supinación: plataforma de presiones, momentos en la articulación subtalar y músculos. |
@@ -29,3 +31,17 @@ Descomprime el ZIP y abre `index.html` en el navegador. También puedes abrir `b
 Consulta la [guía de GitHub Pages](https://docs.github.com/es/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). En un repositorio público, cualquiera puede consultar tanto el código como el contenido del programa.
 
 El informe semanal conserva la edición de muestra del prototipo. Las fichas enlazan con las fuentes de sus mediciones y las ilustraciones de zapatillas representan su segmento.
+
+## Calendario de carreras
+
+La sección **Calendario** (`#calendario`) lee `carreras.js`, agrupa las carreras por semanas (de lunes a domingo, hora de Madrid) y oculta sola las que ya se han celebrado. El botón **Inscripción** siempre lleva a la web del organizador.
+
+Cada lunes, GitHub Actions ejecuta `scripts/revisar-carreras.mjs` y abre un aviso (pestaña **Issues**) con:
+
+- las carreras de las dos semanas siguientes, para confirmar fecha y enlace;
+- las inscripciones que cierran pronto;
+- las fechas o enlaces pendientes;
+- los enlaces que no responden;
+- las carreras ya celebradas que se pueden quitar.
+
+La automatización no cambia la web: las correcciones se hacen a mano en `carreras.js`. También se puede lanzar en **Actions → Revisión semanal del calendario de carreras → Run workflow**.
