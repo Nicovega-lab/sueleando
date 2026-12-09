@@ -142,6 +142,35 @@ function versionSection(current,previous){
     <a class="text-link small" href="${modelLink(current)}">Ver línea de tiempo</a>
   </section>`;
 }
+function materialsSection(s){
+  const m=typeof materials!=='undefined'&&materials[s.id];
+  if(!m) return '';
+  const L=m.lab, n=v=>number.format(v);
+  const vs=(k,unit)=>L[k]?`${fmt(L[k][0],unit)} <small>(media ${fmt(L[k][1],unit)})</small>`:'—';
+  const cmp=(k,lowGood,txtLow,txtHigh,txtMid,tol)=>{if(!L[k])return '';const [v,a]=L[k];return v<a-tol?txtLow:v>a+tol?txtHigh:txtMid;};
+  // Mediasuela
+  const soft=cmp('soft',true,'Más blanda que la media de su categoría.','Más firme que la media de su categoría.','Dureza cercana a la media de su categoría.',3);
+  const mid=`<p>Espuma principal: <strong>${s.foam}</strong>, de la familia ${m.fam.join(' + ')}. ${soft} Con este material, la biblioteca de espumas estima una vida útil de ${n(s.km[0])}–${n(s.km[1])} km.${m.note?' '+m.note+'.':''}</p>`;
+  const midRows=[['Material',m.fam.join(' + ')],['Blandura (más bajo = más blanda)',vs('soft','AC')],['Placa o varillas',s.plate]];
+  // Suela
+  const wear=L.wear?(L.wear[0]<=L.wear[1]*0.8?'Se desgastó poco en la prueba de abrasión, buena señal de duración.':L.wear[0]>=L.wear[1]*1.3?'Se desgastó más que la media en la prueba de abrasión: cuenta con una vida más corta de la suela.':'Desgaste parecido a la media en la prueba de abrasión.'):'';
+  const grip=cmp('grip',false,'Agarre del antepié por debajo de la media en el ensayo.','Agarre del antepié por encima de la media en el ensayo.','Agarre del antepié en la media del ensayo.',0.1);
+  const thin=s.segment===5?'':L.sole&&L.sole[0]<2.5?' La goma es fina (menos de 2,5 mm), por eso el método de kilómetros le aplica un factor de 0,9.':L.sole&&L.sole[0]>=3?' La goma es gruesa, uno de los motivos de su vida útil estimada.':'';
+  const sole=`<p>${m.comp.startsWith('No identificado')?'Las fuentes consultadas no nombran el compuesto de goma.':'Compuesto: <strong>'+m.comp+'</strong>.'}${m.cov?' '+m.cov+'.':''} ${wear} ${grip}${thin}</p>`;
+  const soleRows=[['Compuesto',m.comp],['Grosor de la goma',vs('sole','mm')],['Desgaste en la prueba de abrasión',vs('wear','mm')],['Agarre del antepié (coeficiente)',L.grip?`${n(L.grip[0])} <small>(media ${n(L.grip[1])})</small>`:'—'],...(L.hard?[['Dureza de la goma',vs('hard','HC')]]:[])];
+  // Corte
+  const gus={'Both sides (semi)':'semifijada a los dos lados','Both sides (full)':'cosida a los dos lados','Sock like':'tipo calcetín','None':'suelta, sin fuelle'}[m.lab.gusset]||'—';
+  const br=L.br?(L.br[0]>L.br[1]+8?'Muy transpirable en el ensayo.':L.br[0]<L.br[1]-8?'Más cálida que la media: tenlo en cuenta en verano.':'Transpirabilidad en la media.'):L.brold?(L.brold[0]>=4?'Muy transpirable en el ensayo.':L.brold[0]<=2?'Más cálida que la media: tenlo en cuenta en verano.':'Transpirabilidad en la media.'):'';
+  const toe=L.toe?(L.toe[0]<=1?' La puntera resistió poco a la abrasión: si tus uñas suelen romper la malla, será lo primero en ceder.':L.toe[0]>=4?' La puntera resistió muy bien la abrasión.':''):'';
+  const counter=L.counter?(L.counter[0]>=4?' El contrafuerte es rígido: sujeta el talón, pero si tienes sensible la inserción del Aquiles, comprueba que no te roce.':L.counter[0]<=2?' El contrafuerte es flexible: el talón queda más libre y menos sujeto.':''):'';
+  const insole=m.lab.removable?` La plantilla (${fmt(L.insole?L.insole[0]:null,'mm')}) se puede sacar: si usas plantillas a medida, comprueba que caben sin apretar el empeine.`:' La plantilla no se puede sacar, así que es difícil usar plantillas a medida.';
+  const upper=`<p>${m.up?'Tipo de corte: <strong>'+m.up+'</strong>.':'Las fuentes consultadas no detallan el tipo de malla.'} ${br}${toe}${counter}${insole}</p>`;
+  const upRows=[['Tipo',m.up||'No detallado'],['Transpirabilidad',L.br?vs('br','BR'):L.brold?`${n(L.brold[0])}/5 <small>(media ${n(L.brold[1])})</small>`:'—'],['Resistencia de la puntera',L.toe?`${n(L.toe[0])}/5 <small>(media ${n(L.toe[1])})</small>`:'—'],['Resistencia del acolchado del talón',L.heel?`${n(L.heel[0])}/5 <small>(media ${n(L.heel[1])})</small>`:'—'],['Rigidez del contrafuerte',L.counter?`${n(L.counter[0])}/5 <small>(media ${n(L.counter[1])})</small>`:'—'],['Lengüeta',`${gus}${L.tongue?', '+fmt(L.tongue[0],'mm')+' de acolchado':''}`],['Plantilla',`${L.insole?fmt(L.insole[0],'mm'):'—'} · ${m.lab.removable?'extraíble':'fija'}${m.tech?' · '+m.tech:''}`]];
+  const block=(title,rows,text)=>`<div class="material-layer"><h3>${title}</h3>${text}<div class="table-scroll"><table><tbody>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div></div>`;
+  return `<section class="panel" id="materiales"><h2>Materiales</h2><p class="small">Mediciones y descripción de materiales: RunRepeat. Nombre de la espuma: la marca. La media es la de su categoría en el laboratorio. El texto es análisis de Sueleando.</p>
+    ${block('Mediasuela',midRows,mid)}${block('Suela',soleRows,sole)}${block('Corte y malla',upRows,upper)}
+    <a class="text-link small" href="#espumas">Ver la biblioteca de espumas</a></section>`;
+}
 function cutawayFigure(){
   return `<figure class="detail-photo cutaway-figure"><img src="media/zapatilla-en-corte.webp" alt="Vista lateral de una zapatilla cortada a lo largo, con el pie dentro y la plantilla, la mediasuela y la suela a la vista" width="1200" height="800" loading="lazy"><figcaption>Ilustración de Sueleando · Corte longitudinal de una zapatilla genérica.</figcaption></figure>`;
 }
@@ -161,11 +190,12 @@ function detail(s){
   if(!alternatives.length) alternatives.push(shoes[0]);
   return `<article class="wrap shoe-page">
     ${shoeHeading(s)}
-    <nav class="shoe-jump" aria-label="Secciones de la ficha"><a href="${detailLink(s)}/version">Versiones</a><a href="${detailLink(s)}/sensaciones">Sensaciones</a><a href="${detailLink(s)}/laboratorio">Laboratorio</a><a href="${detailLink(s)}/duracion">Vida útil</a><a href="${detailLink(s)}/fuentes">Fuentes</a></nav>
+    <nav class="shoe-jump" aria-label="Secciones de la ficha"><a href="${detailLink(s)}/version">Versiones</a><a href="${detailLink(s)}/sensaciones">Sensaciones</a><a href="${detailLink(s)}/materiales">Materiales</a><a href="${detailLink(s)}/laboratorio">Laboratorio</a><a href="${detailLink(s)}/duracion">Vida útil</a><a href="${detailLink(s)}/fuentes">Fuentes</a></nav>
     <div class="shoe-grid">${previous?versionSection(s,previous):`<section class="shoe-versions" id="version"><h2>Versiones</h2><p>${s.change}</p></section>`}${technicalSummary(s)}</div>
     <div class="shoe-grid shoe-analysis">
     <div class="detail-main">
       <section class="panel" id="sensaciones"><h2>Cómo se siente</h2><p>${s.feel}</p><h3>Ajuste y empeine</h3><p>${s.fit}</p>${cutawayFigure()}<div class="pros"><div><h3>A favor</h3><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>A tener en cuenta</h3><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
+      ${materialsSection(s)}
       <section class="panel" id="laboratorio"><h2>Datos de laboratorio</h2><p>Mediciones publicadas por RunRepeat sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
       <div class="table-scroll"><table><caption class="sr-only">Mediciones de laboratorio</caption><thead><tr><th scope="col">Medición</th><th scope="col">Resultado</th></tr></thead><tbody>
       ${[['Absorción de impacto · talón',fmt(lab[5],'SA')],['Retorno de energía · antepié',fmt(lab[6],'%')],['Drop anunciado por la marca',fmt(brandDrop(s),'mm')],...(measuredDiffers(s)?[['Drop medido en la muestra',fmt(lab[1],'mm')]]:[]),['Peso medido',fmt(lab[0],'g')],...(s.extra?[['Blandura de la mediasuela (más bajo = más blanda)',fmt(s.extra[0],'AC')],['Ancho de la puntera',fmt(s.extra[1],'mm')],['Rigidez al doblarla',fmt(s.extra[2],'N')],['Rigidez a la torsión',fmt(s.extra[3],'Nm')],['Grosor de la suela',fmt(s.extra[4],'mm')]]:[])].map(([label,value])=>`<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}
