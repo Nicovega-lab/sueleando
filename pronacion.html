@@ -6,194 +6,244 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <title>Pronación y supinación en carrera · Plataforma de presiones</title>
 <style>
-:root{--bg:#f5f3ee;--paper:#fff;--ink:#1d2330;--muted:#5d6577;--line:#dcd8ce;--acc:#0f6e74;--acc2:#c2571a;--ok:#2e7d4f;--bad:#b03a2e;--warn:#b7791f;--inv:#2f6fb3;--ev:#c2571a}
+:root{--bg:#f5f3ee;--paper:#fff;--ink:#1d2330;--muted:#5d6577;--line:#dcd8ce;--ext:#1c5bd0;--ext2:#7ea4e6;--int:#cc2e28;--int2:#f0a29d;--axis:#d98a1f;--acc:#1d2330}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{max-width:1200px;margin:0 auto;padding:28px 16px 8px}
-h1{font-size:clamp(24px,4vw,38px);line-height:1.1;margin:0 0 8px;letter-spacing:-.02em}
-.kick{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);font-weight:700}
-.lead{color:var(--muted);max-width:820px;margin:0}
-main{max-width:1200px;margin:0 auto;padding:8px 16px 50px}
-.bar{position:sticky;top:0;z-index:5;background:rgba(245,243,238,.95);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 0;margin-bottom:12px}
-.bar .in{max-width:1200px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{max-width:1180px;margin:0 auto;padding:22px 16px 6px}
+.back{display:inline-block;margin-bottom:8px;font-size:14px;color:var(--ext);text-decoration:none;font-weight:600}
+h1{font-size:clamp(24px,3.6vw,34px);line-height:1.12;margin:0 0 6px;letter-spacing:-.02em}
+.lead{color:var(--muted);max-width:760px;margin:0}
+.legend-c{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:13.5px;color:var(--muted)}
+.legend-c i{display:inline-block;width:18px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.bar{position:sticky;top:0;z-index:5;background:rgba(245,243,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 0}
+.bar .in{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
 .seg button{font:inherit;font-size:14px;border:0;background:transparent;padding:7px 12px;cursor:pointer;color:var(--ink)}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--ink);color:#fff}
-.play{font:inherit;font-size:14px;border:0;background:var(--acc);color:#fff;border-radius:10px;padding:7px 14px;cursor:pointer;min-width:84px}
-.tl{flex:1 1 220px;display:flex;align-items:center;gap:8px;min-width:200px}
-.tl input{flex:1;accent-color:var(--acc)}
-.tl b{font-variant-numeric:tabular-nums;min-width:46px;text-align:right}
-.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,330px);gap:14px;align-items:start}
-@media (max-width:1050px){.grid{grid-template-columns:minmax(0,300px) minmax(0,1fr)}.grid .c3{grid-column:1/-1}}
-@media (max-width:700px){.grid{grid-template-columns:1fr}}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:14px}
+.play{font:inherit;font-size:14px;border:0;background:var(--ink);color:#fff;border-radius:10px;padding:7px 14px;cursor:pointer;min-width:96px}
+.tl{flex:1 1 200px;display:flex;align-items:center;gap:8px;min-width:180px}
+.tl input{flex:1;accent-color:var(--ink)}
+.tl b{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
+.modes{margin-left:auto}
+.steps{max-width:1180px;margin:14px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.steps button{font:inherit;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;color:var(--ink);display:flex;gap:10px;align-items:center}
+.steps button .n{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:#ece9e1;color:var(--muted)}
+.steps button .q{font-weight:700;font-size:15px;line-height:1.25}
+.steps button .s{font-size:12.5px;color:var(--muted)}
+.steps button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.steps button.on .n{background:var(--ink);color:#fff}
+main{max-width:1180px;margin:0 auto;padding:14px 16px 30px}
+.layout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
 .card h2{font-size:16px;margin:0 0 8px}
-.card h3{font-size:14px;margin:10px 0 6px}
+.cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}
 .plat{background:#10151d;border-radius:12px;padding:10px;display:flex;flex-direction:column;align-items:center}
-.plat canvas{width:100%;max-width:215px;height:auto;display:block}
-.plat .hdr{color:#cfd6e0;font-size:12px;width:100%;display:flex;justify-content:space-between;margin-bottom:6px}
-.legend{width:100%;max-width:250px;margin-top:8px}
+.plat canvas{height:min(64vh,560px);width:auto;max-width:100%;display:block}
+.plat .hdr{color:#cfd6e0;font-size:12px;width:100%;max-width:300px;display:flex;justify-content:space-between;margin-bottom:6px}
+.legend{width:100%;max-width:260px;margin-top:8px}
 .legend .grad{height:10px;border-radius:5px}
 .legend .ticks{display:flex;justify-content:space-between;color:#cfd6e0;font-size:11px;margin-top:2px}
-.opts{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;margin-top:8px}
+.opts{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px;margin-top:10px;align-items:center}
 .opts label{display:flex;gap:5px;align-items:center}
 svg{display:block;width:100%;height:auto}
+.now{border:2px solid var(--ink)}
+.now .ph{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.now h2{font-size:21px;line-height:1.2;margin:2px 0 8px}
+.now .say{font-size:16.5px;line-height:1.5;margin:0 0 10px}
+.now .key{display:flex;flex-wrap:wrap;gap:8px}
+.now .key span{background:#f1efe8;border-radius:8px;padding:5px 10px;font-size:14px}
+.now .key b{font-variant-numeric:tabular-nums}
+.next{font:inherit;font-size:14px;margin-top:12px;border:1px solid var(--ink);background:#fff;border-radius:10px;padding:7px 14px;cursor:pointer}
 .kv{display:grid;grid-template-columns:1fr auto;gap:3px 10px;font-size:14px}
 .kv b{font-variant-numeric:tabular-nums;text-align:right}
-.phase{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc2)}
-.big{font-size:20px;font-weight:800}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
+table{width:100%;border-collapse:collapse;font-size:14px}
 th,td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 th{font-size:11.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.mbar{height:9px;background:#ece9e1;border-radius:9px;overflow:hidden;min-width:60px}
+.mbar{height:9px;background:#ece9e1;border-radius:9px;overflow:hidden;min-width:50px}
 .mbar i{display:block;height:100%;border-radius:9px}
-.ct{font-size:11.5px;font-weight:700;padding:1px 7px;border-radius:6px;white-space:nowrap}
-.ct.exc{background:#fbe3d6;color:#8a3a12}.ct.con{background:#d9e8f6;color:#1d4f86}.ct.iso{background:#eee;color:#555}.ct.off{background:transparent;color:#aaa}
-.fn{font-size:12.5px;color:var(--muted)}
+.ct{font-size:12px;font-weight:700;padding:1px 7px;border-radius:6px;white-space:nowrap}
+.ct.exc{background:#f8dcd9;color:#8e1f1a}.ct.con{background:#efe7e6;color:#5a2b28}.ct.iso{background:#eee;color:#555}.ct.off{background:transparent;color:#aaa;font-weight:500}
+.fn{font-size:13px;color:var(--muted)}
+.small{font-size:12.5px;color:var(--muted)}
+.cl{font-size:12.5px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+.cl i{display:inline-block;width:18px;height:0;border-top:3px solid var(--ink);margin-right:5px;vertical-align:3px}
 .tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:5px;vertical-align:1px}
 .t-s{background:#dcefe3;color:#1d5c38}.t-p{background:#fbeccd;color:#7a4e0c}.t-x{background:#f6d9d5;color:#86281e}
-.charts{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-@media (max-width:900px){.charts{grid-template-columns:1fr}}
-.cl{font-size:12px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
-.cl i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:4px;vertical-align:3px}
-.key{border-left:4px solid var(--acc);background:#eaf3f3;padding:10px 12px;border-radius:8px;margin:8px 0;font-size:14px}
-.key.o{border-left-color:var(--acc2);background:#fbefe6}
-.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-@media (max-width:900px){.cards{grid-template-columns:1fr}}
-.small{font-size:12.5px;color:var(--muted)}
-@media (max-width:700px){.bar{position:static}}
-footer{max-width:1200px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color:var(--muted)}
+details.more{background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+details.more>summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none;display:flex;justify-content:space-between}
+details.more>summary::after{content:"＋";color:var(--muted)}
+details.more[open]>summary::after{content:"－"}
+details.more .body{padding:0 16px 14px}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.cards3 > div{border:1px solid var(--line);border-radius:12px;padding:12px}
+.cards3 h3{font-size:15px;margin:0 0 6px}
+.ev li{margin:6px 0}
 .tblw{overflow-x:auto}
+/* visibilidad por paso (modo guiado) */
+body.guided.st1 .sb:not(.s1),body.guided.st2 .sb:not(.s2),body.guided.st3 .sb:not(.s3){display:none}
+body.guided:not(.st2) .only2{display:none}
+body.guided .xo{display:none}
+body:not(.guided) .go, body:not(.guided) .steps{display:none}
+body:not(.guided) .layout{grid-template-columns:minmax(0,300px) minmax(0,1fr) minmax(0,1fr)}
+body:not(.guided) .figcol{display:contents}
+body:not(.guided) .sidecol{display:contents}
+@media (max-width:1000px){body:not(.guided) .layout{grid-template-columns:1fr 1fr}}
+@media (max-width:760px){.figcol,.sidecol{display:contents}.now{order:-1}.tl{flex-basis:100%;min-width:0}.plat canvas{height:min(56vh,480px)}.layout,body:not(.guided) .layout{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.steps button .s{display:none}.bar{position:static}.cards3{grid-template-columns:1fr}.modes{margin-left:0}}
+footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color:var(--muted)}
 </style>
 </head>
-<body>
+<body class="guided st1">
 <header>
-  <a href="index.html#aprende" style="display:inline-block;margin-bottom:10px;font-size:14px;color:#0f6e74;text-decoration:none;font-weight:600">← Sueleando · Aprende de Running</a>
-  <div class="kick">Biomecánica del pie en carrera · pie derecho</div>
-  <h1>Pronación y supinación: momentos, músculos y plataforma de presiones</h1>
-  <p class="lead">Elige un patrón y un tipo de apoyo y recorre el apoyo. Verás tres cosas sincronizadas: lo que registraría una plataforma de presiones, lo que pasa en la articulación subtalar (ASA) vista desde atrás, y qué músculos trabajan y cómo.</p>
-  <p class="small"><span class="tag t-s">Seguro</span>evidencia sólida · <span class="tag t-p">Probable</span>inferencia fuerte · <span class="tag t-x">Suposición</span>modelo didáctico</p>
+  <a class="back" href="./#aprende/programa">← Sueleando · Aprende de Running</a>
+  <h1>Pronación y supinación en carrera</h1>
+  <p class="lead">Recorre el apoyo de un pie derecho en tres preguntas: dónde carga, qué momento crea esa carga en la articulación subtalar y qué músculos lo frenan.</p>
+  <div class="legend-c"><span><i style="background:var(--ext)"></i>Fuerza del suelo y momento externo</span><span><i style="background:var(--int)"></i>Momento interno y músculos que trabajan</span><span><i style="background:var(--axis)"></i>Eje subtalar</span></div>
 </header>
 
 <div class="bar"><div class="in">
   <div class="seg" id="segPat"><button data-v="neutro" class="on">Neutro</button><button data-v="pronador">Pronador</button><button data-v="supinador">Supinador</button></div>
-  <div class="seg" id="segStr"><button data-v="rfs" class="on">Apoyo de talón</button><button data-v="ffs">Apoyo de antepié</button></div>
+  <div class="seg" id="segStr"><button data-v="rfs" class="on">Talón</button><button data-v="ffs">Antepié</button></div>
   <button class="play" id="play">❚❚ Pausa</button>
   <div class="seg" id="segSp"><button data-v="0.25">¼×</button><button data-v="0.5" class="on">½×</button><button data-v="1">1×</button></div>
-  <div class="tl"><span class="small">Apoyo</span><input type="range" id="t" min="0" max="100" step="0.5" value="0"><b id="tv">0 %</b></div>
+  <div class="tl"><span class="small">Apoyo</span><input type="range" id="t" min="0" max="100" step="0.5" value="0" aria-label="Momento del apoyo"><b id="tv">0 %</b></div>
+  <div class="seg modes" id="segUi"><button data-v="g" class="on">Guiado</button><button data-v="x">Explorar todo</button></div>
 </div></div>
 
+<nav class="steps" id="steps">
+  <button data-s="1" class="on"><span class="n">1</span><span><span class="q">¿Dónde carga el pie?</span><br><span class="s">Plataforma de presiones</span></span></button>
+  <button data-s="2"><span class="n">2</span><span><span class="q">¿Qué momento crea esa carga?</span><br><span class="s">Fuerza del suelo y eje subtalar</span></span></button>
+  <button data-s="3"><span class="n">3</span><span><span class="q">¿Quién lo frena?</span><br><span class="s">Músculos y tipo de contracción</span></span></button>
+</nav>
+
 <main>
-<div class="grid">
-  <!-- Plataforma -->
-  <div>
-    <div class="card" style="padding:10px">
+<div class="layout">
+  <div class="figcol">
+    <div class="card sb s1" id="cPlat">
+      <p class="cap">Plataforma de presiones · vista plantar</p>
       <div class="plat">
-        <div class="hdr"><span>MEDIAL</span><span id="platMode">Presión instantánea</span><span>LATERAL</span></div>
+        <div class="hdr"><span>MEDIAL</span><span id="platMode">Instantánea</span><span>LATERAL</span></div>
         <canvas id="cv" width="336" height="952"></canvas>
         <div class="legend"><div class="grad" id="grad"></div><div class="ticks"><span>0</span><span>200</span><span>400</span><span>600</span><span>800 kPa</span></div></div>
       </div>
       <div class="opts">
         <div class="seg" id="segMode"><button data-v="inst" class="on">Instantánea</button><button data-v="max">Pico máximo</button></div>
-        <label><input type="checkbox" id="oAx" checked>Eje subtalar</label>
-        <label><input type="checkbox" id="oCop" checked>Trayectoria del CoP</label>
+        <label class="xo"><input type="checkbox" id="oAx">Eje subtalar</label>
+        <label><input type="checkbox" id="oCop" checked>Trayectoria del centro de presiones</label>
       </div>
-      <p class="small" style="margin:8px 0 0"><span class="tag t-x">Suposición</span>Mapa generado por el modelo. Los kPa sirven para comparar zonas y patrones, no como valores de referencia clínicos.</p>
+    </div>
+    <div class="card sb s2 s3" id="cRear">
+      <p class="cap">Vista posterior · retropié derecho</p>
+      <svg id="rear" viewBox="0 0 420 330" aria-label="Vista posterior del retropié"></svg>
+      <div class="opts only2 xo2"><span class="small">Dibujar la fuerza del suelo:</span><div class="seg" id="segFrs"><button data-v="eje" class="on">Respecto al eje</button><button data-v="pie">Donde cae en el pie</button></div></div>
     </div>
   </div>
 
-  <!-- Vista posterior + lectura -->
-  <div>
-    <div class="card">
-      <div class="phase" id="phase">—</div>
-      <h2 id="phaseT" style="margin-top:2px">—</h2>
-      <svg id="rear" viewBox="0 0 420 330" aria-label="Vista posterior del retropié"></svg>
-      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px"><span class="small">Dibujar la FRS:</span><div class="seg" id="segFrs"><button data-v="eje" class="on">Respecto al eje (d)</button><button data-v="pie">Donde cae en el pie</button></div></div>
-      <p id="phaseX" style="margin:6px 0 0;font-size:14px"></p>
+  <div class="sidecol">
+    <div class="card now go" id="cNow">
+      <div class="ph" id="nPh">—</div>
+      <h2 id="nQ">—</h2>
+      <p class="say" id="nSay"></p>
+      <div class="key" id="nKey"></div>
+      <button class="next" id="nNext">Siguiente pregunta →</button>
     </div>
-    <div class="card" id="frsW">
-      <h2>¿Cómo leer la flecha FRS?</h2>
-      <div style="display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:start">
-        <svg id="frsMini" viewBox="-52 -14 110 292" aria-label="CoP y eje subtalar en vista plantar"></svg>
-        <div>
-          <p id="frsNow" style="margin:0 0 8px;font-size:14px"></p>
-          <ul style="margin:0;padding-left:18px;font-size:13.5px">
-            <li><span class="tag t-s">Seguro</span><b>Qué es:</b> la fuerza de reacción del suelo (FRS) es la resultante de todas las presiones de la plataforma, aplicada en el centro de presiones (CoP).</li>
-            <li><span class="tag t-s">Seguro</span><b>Qué decide el momento:</b> no importa si el CoP cae medial o lateral al <i>centro del pie</i>, sino a qué lado del <i>eje subtalar</i> cae.</li>
-            <li><span class="tag t-s">Seguro</span><b>Por qué casi siempre queda lateral:</b> el eje es oblicuo. Entra por la parte posterolateral del talón y sale hacia el 1.er espacio intermetatarsiano, es decir, hacia medial en el antepié. Un CoP central en el mediopié o en las metas 2.ª–3.ª ya queda lateral al eje: momento pronador.</li>
-            <li><span class="tag t-p">Probable</span><b>Cuándo cae medial:</b> en el contacto del pie supinador (CoP casi en la línea del eje o medial a él), en el último tramo del despegue del pie neutro, cuando el CoP sale por el hallux, y en pies con el eje desviado lateralmente. En el pronador, con el eje desviado medialmente, el CoP no llega a cruzarlo. Ahí el momento externo es supinador y frenan los peroneos.</li>
-            <li><span class="tag t-x">Suposición</span><b>Simplificaciones del dibujo:</b> solo se dibuja la componente vertical (la mediolateral es pequeña en carrera) y la distancia está exagerada ×4 para que se vea.</li>
-          </ul>
+
+    <div class="card sb s1" id="cReg">
+      <h2>Reparto de la carga</h2>
+      <table id="reg"><thead><tr><th>Zona</th><th>Ahora</th><th>Pico (kPa)</th></tr></thead><tbody></tbody></table>
+      <div class="kv" style="margin-top:8px"><span>Índice del arco</span><b id="ai">—</b></div>
+      <p class="small" style="margin:4px 0 0">Mediopié ÷ huella sin dedos: &lt; 0,21 arco alto · 0,21–0,26 normal · &gt; 0,26 arco bajo.</p>
+    </div>
+
+    <div class="card sb s2" id="cFrs">
+      <h2>¿Por qué importa el eje y no el centro del pie?</h2>
+      <div style="display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start">
+        <svg id="frsMini" viewBox="-52 -14 110 292" aria-label="Centro de presiones y eje subtalar"></svg>
+        <div style="font-size:14.5px">
+          <p style="margin:0 0 8px" id="frsNow"></p>
+          <p style="margin:0">El eje subtalar es <b>oblicuo</b>: entra por el talón posterolateral y sale hacia el 1.er espacio intermetatarsiano. Un centro de presiones que parece central en el pie suele quedar <b>lateral al eje</b> → momento pronador.</p>
         </div>
       </div>
     </div>
-    <div class="card">
+
+    <div class="card sb s2" id="cChM">
+      <h2>Momento interno en la subtalar (N·m/kg)</h2>
+      <svg id="chM" viewBox="0 0 340 170"></svg>
+      <div class="cl"><span>+ supinador (lo frena el tibial posterior)</span><span>− pronador (lo frenan los peroneos)</span></div>
+      <div class="cl" id="lgM"></div>
+    </div>
+
+    <div class="card sb s3" id="cMus">
+      <h2>Músculos ahora</h2>
+      <table id="mus"><thead><tr><th>Músculo</th><th>Activación</th><th>Contracción</th></tr></thead><tbody></tbody></table>
+      <p class="fn" id="musFn" style="margin:8px 0 0">Toca un músculo para ver su función.</p>
+    </div>
+
+    <div class="card sb s3" id="cChA">
+      <h2>Ángulo del retropié (º, eversión +)</h2>
+      <svg id="chA" viewBox="0 0 340 170"></svg>
+      <div class="cl" id="lg1"></div>
+    </div>
+
+    <div class="card xo" id="cChF">
+      <h2>Fuerza vertical (× peso corporal)</h2>
+      <svg id="chF" viewBox="0 0 340 170"></svg>
+      <div class="cl"><span id="lgF"></span></div>
+    </div>
+
+    <div class="card xo" id="cRead">
       <h2>Lectura del instante</h2>
       <div class="kv">
-        <span>Ángulo del retropié (eversión +)</span><b id="rAng">—</b>
+        <span>Fase</span><b id="phaseT">—</b>
+        <span>Ángulo del retropié</span><b id="rAng">—</b>
         <span>Movimiento</span><b id="rMov">—</b>
         <span>Fuerza vertical</span><b id="rF">—</b>
-        <span>Distancia del CoP al eje subtalar</span><b id="rArm">—</b>
-        <span>Momento interno en la ASA</span><b id="rM">—</b>
+        <span>Distancia del centro de presiones al eje</span><b id="rArm">—</b>
+        <span>Momento interno en la subtalar</span><b id="rM">—</b>
         <span>Potencia en el plano frontal</span><b id="rP">—</b>
       </div>
-      <p class="small" style="margin:8px 0 0"><span class="tag t-p">Probable</span>Momento interno = el que tienen que producir músculos y ligamentos para equilibrar el externo (fuerza del suelo × distancia al eje). Potencia negativa = absorción (trabajo excéntrico).</p>
-    </div>
-  </div>
-
-  <!-- Músculos + regiones -->
-  <div class="c3">
-    <div class="card">
-      <h2>Músculos en este instante</h2>
-      <div class="tblw"><table id="mus"><thead><tr><th>Músculo</th><th>Activación</th><th>Contracción</th></tr></thead><tbody></tbody></table></div>
-      <p class="fn" id="musFn" style="margin:8px 0 0">Toca un músculo para ver su función.</p>
-      <p class="small" style="margin:6px 0 0"><span class="tag t-p">Probable</span>Curvas de activación esquemáticas, basadas en los patrones generales de EMG en carrera. El tipo de contracción se deduce del sentido del movimiento del retropié (o del tobillo en el plano sagital).</p>
-    </div>
-    <div class="card">
-      <h2>Informe de plataforma</h2>
-      <div class="tblw"><table id="reg"><thead><tr><th>Zona</th><th>% carga ahora</th><th>Pico (kPa)</th></tr></thead><tbody></tbody></table></div>
-      <div class="kv" style="margin-top:8px">
-        <span>Índice del arco (Cavanagh)</span><b id="ai">—</b>
-      </div>
-      <p class="small" style="margin:6px 0 0"><span class="tag t-s">Seguro</span>Índice del arco = área de contacto del mediopié ÷ área total sin dedos. Valores de referencia: &lt; 0,21 arco alto; 0,21–0,26 normal; &gt; 0,26 arco bajo (Cavanagh &amp; Rodgers 1987). <span class="tag t-p">Probable</span>Describe la huella, no mide la pronación.</p>
+      <p style="margin:8px 0 0;font-size:14px" id="phaseX"></p>
+      <span id="phase" hidden></span>
     </div>
   </div>
 </div>
 
-<div class="charts">
-  <div class="card"><h2>Ángulo del retropié (º)</h2><svg id="chA" viewBox="0 0 340 170"></svg><div class="cl" id="lg1"></div></div>
-  <div class="card"><h2>Momento interno en la ASA (N·m/kg)</h2><svg id="chM" viewBox="0 0 340 170"></svg><div class="cl"><span>+ supinador (tibial posterior…)</span><span>− pronador (peroneos)</span></div></div>
-  <div class="card"><h2>Fuerza vertical (× peso corporal)</h2><svg id="chF" viewBox="0 0 340 170"></svg><div class="cl"><span id="lgF"></span></div></div>
-</div>
+<details class="more">
+  <summary>Ideas clave para la clase</summary>
+  <div class="body cards3">
+    <div><h3>Pronar no es un defecto</h3><p>Eversión del retropié, descenso del arco y rotación interna de la tibia: así absorbe el pie la carga en la primera mitad del apoyo. Después resupina y se vuelve una palanca rígida (bloqueo mediotarsiano y windlass).</p></div>
+    <div><h3>Lo que decide la carga es el momento</h3><p>Fuerza del suelo × distancia al eje subtalar. Con el eje desviado hacia medial (patrón pronador) la distancia crece y el tibial posterior trabaja más tiempo en excéntrico.</p></div>
+    <div><h3>La plataforma no mide ángulos</h3><p>Mide presión y centro de presiones. Dos pies con el mismo mapa pueden tener momentos distintos si sus ejes están en sitios diferentes: se complementa con la exploración (eje, resistencia a la supinación, FPI-6).</p></div>
+  </div>
+</details>
 
-<div class="cards">
-  <div class="card"><h2>Pronar no es un defecto</h2>
-    <p><span class="tag t-s">Seguro</span>La pronación (eversión del retropié + descenso del arco + rotación interna de la tibia) es la forma en que el pie absorbe la carga en la primera mitad del apoyo. Después el pie resupina para convertirse en palanca rígida: bloqueo mediotarsiano y windlass.</p>
-    <p><span class="tag t-s">Seguro</span>En principiantes con zapatilla neutra, la pronación no se asoció a más lesiones (Nielsen 2014).</p></div>
-  <div class="card"><h2>Lo que decide la carga es el momento</h2>
-    <p><span class="tag t-s">Seguro</span>Si el CoP cae lateral al eje subtalar, la fuerza del suelo crea un momento pronador que los supinadores deben frenar (Fuller 1999; Kirby 2000).</p>
-    <p><span class="tag t-p">Probable</span>En el patrón pronador el eje está desviado medialmente: la distancia es mayor, el momento también, y el tibial posterior trabaja más tiempo en excéntrico. Esto explica mejor su sobrecarga que el ángulo por sí solo.</p></div>
-  <div class="card"><h2>Lo que muestra (y no) la plataforma</h2>
-    <p><span class="tag t-s">Seguro</span>La plataforma mide presión y trayectoria del CoP, no ángulos. Un CoP medial y un mediopié con más contacto <i>sugieren</i> pronación, pero dos pies con el mismo mapa pueden tener momentos distintos si sus ejes subtalares están en sitios diferentes.</p>
-    <p><span class="tag t-p">Probable</span>Por eso la plataforma se combina con la exploración: posición del eje, resistencia a la supinación y FPI-6.</p></div>
-</div>
-
-<div class="card">
-  <h2>Cómo leer cada patrón</h2>
-  <div class="tblw"><table>
+<details class="more">
+  <summary>Cómo leer cada patrón</summary>
+  <div class="body tblw"><table>
     <tr><th>Patrón</th><th>Retropié</th><th>Plataforma</th><th>Momento y músculos</th></tr>
-    <tr><td><b>Neutro</b></td><td>Contacto en ligera inversión, pico de eversión ≈ 9º hacia el 40 % del apoyo y resupinación antes del despegue.</td><td>Talón posterolateral → mediopié lateral → antepié central → despegue por el hallux.</td><td>Momento supinador moderado; el tibial posterior frena y luego resupina.</td></tr>
-    <tr><td><b>Pronador</b></td><td>Más eversión (≈ 15º), más tardía. Resupina tarde y despega casi en posición neutra.</td><td>CoP más medial, más contacto en el mediopié medial y carga alta en la 1.ª cabeza y el hallux.</td><td>Más momento pronador externo → más trabajo excéntrico del tibial posterior y los flexores largos durante más tiempo.</td></tr>
-    <tr><td><b>Supinador</b></td><td>Contacto muy invertido, poca eversión (≈ 4º) y temprana. Despegue en inversión.</td><td>Carga lateral: borde externo, 4.ª–5.ª cabezas. Menos carga en el hallux.</td><td>Al principio el CoP queda medial al eje: hay un momento interno pronador, y los peroneos frenan la inversión (riesgo de esguince lateral).</td></tr>
+    <tr><td><b>Neutro</b></td><td>Contacto en ligera inversión, pico de eversión ≈ 9º hacia el 40 % y resupinación antes del despegue.</td><td>Talón posterolateral → mediopié lateral → antepié central → despegue por el hallux.</td><td>Momento supinador moderado: el tibial posterior frena y luego resupina.</td></tr>
+    <tr><td><b>Pronador</b></td><td>Más eversión (≈ 15º) y más tardía; despega casi en posición neutra.</td><td>Centro de presiones más medial, contacto del mediopié medial, carga alta en la 1.ª cabeza y el hallux.</td><td>Más momento pronador externo → más trabajo excéntrico del tibial posterior y los flexores largos.</td></tr>
+    <tr><td><b>Supinador</b></td><td>Contacto muy invertido, poca eversión (≈ 4º) y temprana; despegue en inversión.</td><td>Carga lateral: borde externo y 4.ª–5.ª cabezas; menos hallux.</td><td>Al principio el centro de presiones cae medial al eje: momento interno pronador, los peroneos frenan la inversión.</td></tr>
   </table></div>
-  <p class="small"><span class="tag t-p">Probable</span>Los valores angulares son representativos de la literatura de carrera (eversión máxima del retropié ≈ 8–12º en corredores típicos). <span class="tag t-x">Suposición</span>Las curvas de cada patrón están construidas para la docencia, no medidas en sujetos.</p>
-</div>
-</main>
+</details>
 
-<footer>
-  <b>Fuentes y base del modelo:</b> Kirby KA 2000 (biomecánica del pie normal y anormal; eje subtalar); Fuller EA 1999 (centro de presiones y momentos en la ASA) y 2000 (windlass); Hicks 1954 (aponeurosis plantar); Payne 2003 (resistencia a la supinación); Cavanagh &amp; Rodgers 1987 (índice del arco); Nielsen 2014 (pronación y riesgo de lesión); Simposio de running y material WAPS. Modelo de presiones, momentos y activaciones: construcción didáctica.
-</footer>
+<details class="more">
+  <summary>Fuentes, nivel de evidencia y límites del modelo</summary>
+  <div class="body">
+    <ul class="ev">
+      <li><span class="tag t-s">Seguro</span>La fuerza del suelo crea momento pronador si el centro de presiones cae lateral al eje subtalar y supinador si cae medial (Fuller 1999; Kirby 2000).</li>
+      <li><span class="tag t-s">Seguro</span>En principiantes con zapatilla neutra, la pronación no se asoció a más lesiones (Nielsen 2014).</li>
+      <li><span class="tag t-s">Seguro</span>Índice del arco y sus cortes: Cavanagh y Rodgers 1987. Describe la huella, no mide la pronación.</li>
+      <li><span class="tag t-p">Probable</span>Ángulos representativos de la literatura de carrera (eversión máxima del retropié ≈ 8–12º en corredores típicos).</li>
+      <li><span class="tag t-p">Probable</span>Activaciones musculares esquemáticas, basadas en patrones generales de EMG en carrera; el tipo de contracción se deduce del sentido del movimiento del retropié (o del tobillo en el plano sagital).</li>
+      <li><span class="tag t-p">Probable</span>Con el eje desviado hacia medial, el tríceps sural puede pasar de supinador a pronador (Kirby).</li>
+      <li><span class="tag t-x">Suposición</span>Mapa de presiones, curvas de cada patrón y momentos son una construcción didáctica: sirven para comparar zonas y patrones, no como valores de referencia clínicos.</li>
+      <li><span class="tag t-x">Suposición</span>En la vista posterior solo se dibuja la componente vertical de la fuerza del suelo y la distancia al eje se exagera ×4. Solo gira el calcáneo; en la realidad también rotan tibia y astrágalo.</li>
+    </ul>
+    <p class="small">Kirby KA 2000; Fuller EA 1999 y 2000; Hicks 1954; Payne 2003; Cavanagh y Rodgers 1987; Nielsen 2014; Simposio de running y material WAPS.</p>
+  </div>
+</details>
+</main>
 
 <script>
 /* ===== Modelo didáctico de pronación/supinación en carrera (pie derecho) =====
@@ -277,9 +327,10 @@ const BONES={"defs": " <linearGradient id=\"hb-tibia\" gradientUnits=\"userSpace
 const M=MODEL, $=s=>document.querySelector(s), NS="http://www.w3.org/2000/svg";
 const fmt=(x,d=1)=>(x<0?"−":"")+Math.abs(x).toFixed(d).replace(".",",");
 function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
-function tx(s,a,p){const e=el("text",a,p);e.textContent=s;return e;}
-const COLS={neutro:"#0f6e74",pronador:"#c2571a",supinador:"#2f6fb3"};
-const S={frs:"eje",pat:"neutro",str:"rfs",t:0,play:true,sp:.5,mode:"inst",ax:true,copTr:true,mus:null};
+function tx(s,a,p){const e=el("text",a,p);e.textContent=s;if(p&&p.id==="rear"){e.setAttribute("paint-order","stroke");e.setAttribute("stroke","#fff");e.setAttribute("stroke-width","4");e.setAttribute("stroke-linejoin","round");}return e;}
+const EXT="#1c5bd0",EXT2="#6f97e6",INT="#cc2e28",INK="#1d2330";
+const LST={neutro:"",pronador:"7 5",supinador:"2 4"};
+let XAX=false;const S={ui:"g",step:1,frs:"eje",pat:"neutro",str:"rfs",t:0,play:true,sp:.5,mode:"inst",ax:false,copTr:true,mus:null};
 const T=[];for(let t=0;t<=100;t+=1)T.push(t);
 let FR=[],MAXP=null,SER={};
 
@@ -317,12 +368,12 @@ function drawPlat(f){
   cx.fillStyle="#18202b";cx.fill();cx.strokeStyle="#3a4658";cx.lineWidth=2;cx.stroke();
   const P=S.mode==="max"?MAXP:f.P;
   for(let j=0;j<M.NY;j++)for(let i=0;i<M.NX;i++){const v=P[j*M.NX+i];if(v<5)continue;const c=cmap(v/PMAX);cx.fillStyle=`rgb(${c})`;cx.fillRect(i*CS+1,(M.NY-1-j)*CS+1,CS-2,CS-2);}
-  if(S.ax){const {a,b}=M.axis(S.pat);const dx=b[0]-a[0],dy=b[1]-a[1];cx.strokeStyle="#ffb36b";cx.lineWidth=3;cx.setLineDash([10,6]);cx.beginPath();cx.moveTo(px(a[0]-dx*.05),py(a[1]-dy*.05));cx.lineTo(px(b[0]+dx*.12),py(b[1]+dy*.12));cx.stroke();cx.setLineDash([]);
-    cx.fillStyle="#ffb36b";cx.font="bold 20px system-ui";cx.fillText("eje ASA",px(b[0]+dx*.12)-30,py(b[1]+dy*.12)-8);}
+  if(S.ax&&S.ui!=="g"){const {a,b}=M.axis(S.pat);const dx=b[0]-a[0],dy=b[1]-a[1];cx.strokeStyle="#f2b45a";cx.lineWidth=3;cx.setLineDash([10,6]);cx.beginPath();cx.moveTo(px(a[0]-dx*.05),py(a[1]-dy*.05));cx.lineTo(px(b[0]+dx*.12),py(b[1]+dy*.12));cx.stroke();cx.setLineDash([]);
+    cx.fillStyle="#f2b45a";cx.font="bold 20px system-ui";cx.fillText("eje subtalar",px(b[0]+dx*.12)-30,py(b[1]+dy*.12)-8);}
   if(S.copTr){cx.fillStyle="rgba(255,255,255,.85)";FR.forEach((fr,k)=>{if(fr.F<40)return;if(S.mode!=="max"&&k>S.t)return;cx.beginPath();cx.arc(px(fr.cop[0]),py(fr.cop[1]),3.2,0,7);cx.fill();});}
   if(S.mode!=="max"&&f.F>40){cx.beginPath();cx.arc(px(f.cop[0]),py(f.cop[1]),10,0,7);cx.fillStyle="#fff";cx.fill();cx.lineWidth=4;cx.strokeStyle="#111";cx.stroke();
     // perpendicular to axis
-    if(S.ax){const {a,b}=M.axis(S.pat);const ux=b[0]-a[0],uy=b[1]-a[1],L=Math.hypot(ux,uy);const pr=((f.cop[0]-a[0])*ux+(f.cop[1]-a[1])*uy)/L;const fx=a[0]+ux/L*pr,fy=a[1]+uy/L*pr;cx.strokeStyle="#fff";cx.lineWidth=2;cx.setLineDash([4,4]);cx.beginPath();cx.moveTo(px(f.cop[0]),py(f.cop[1]));cx.lineTo(px(fx),py(fy));cx.stroke();cx.setLineDash([]);}}
+    if(S.ax&&S.ui!=="g"){const {a,b}=M.axis(S.pat);const ux=b[0]-a[0],uy=b[1]-a[1],L=Math.hypot(ux,uy);const pr=((f.cop[0]-a[0])*ux+(f.cop[1]-a[1])*uy)/L;const fx=a[0]+ux/L*pr,fy=a[1]+uy/L*pr;cx.strokeStyle="#fff";cx.lineWidth=2;cx.setLineDash([4,4]);cx.beginPath();cx.moveTo(px(f.cop[0]),py(f.cop[1]));cx.lineTo(px(fx),py(fy));cx.stroke();cx.setLineDash([]);}}
 }
 
 /* ---------- rear view ---------- */
@@ -343,40 +394,43 @@ function drawRear(t,f,ang,M_int,v){
   el("line",{x1:298,y1:147,x2:240,y2:162,stroke:"#9c8f75","stroke-width":1},R);
   // bisectriz de la pierna + ángulo
   el("line",{x1:cxp,y1:20,x2:cxp,y2:sj+40,stroke:"#9c8f75","stroke-dasharray":"2 5"},R);
-  tx((ang>=0?"eversión ":"inversión ")+fmt(Math.abs(ang),0)+"º",{x:cxp,y:gy+22,"font-size":14,"font-weight":700,"text-anchor":"middle",fill:ang>=0?"#c2571a":"#2f6fb3"},R);
+  tx((ang>=0?"eversión ":"inversión ")+fmt(Math.abs(ang),0)+"º",{x:cxp,y:gy+22,"font-size":14,"font-weight":700,"text-anchor":"middle",fill:INK},R);
   // tendones
   const mus=M.muscles(S.pat,S.str,t);const A=k=>mus.find(m=>m.k===k).a;
   const tp=A("tp"),pl=Math.max(A("pl"),A("pb"));
-  el("path",{d:"M186,28 L181,132 Q168,166 150,204",fill:"none",stroke:"#2f6fb3","stroke-width":3+tp*8,"stroke-opacity":.3+tp*.7,"stroke-linecap":"round"},R);
-  tx("tibial posterior",{x:146,y:220,"font-size":12,"text-anchor":"end",fill:"#2f6fb3","font-weight":700},R);
-  el("path",{d:"M256,34 L259,150 Q266,184 290,222",fill:"none",stroke:"#c2571a","stroke-width":3+pl*8,"stroke-opacity":.3+pl*.7,"stroke-linecap":"round"},R);
-  tx("peroneos",{x:296,y:236,"font-size":12,fill:"#c2571a","font-weight":700},R);
+  const showT=S.ui!=="g"||S.step===3;
+  if(showT){
+  el("path",{d:"M186,28 L181,132 Q168,166 150,204",fill:"none",stroke:INT,"stroke-width":3+tp*8,"stroke-opacity":.2+tp*.8,"stroke-linecap":"round"},R);
+  tx("tibial posterior"+(tp>0.15?" · "+Math.round(tp*100)+" %":""),{x:146,y:220,"font-size":12,"text-anchor":"end",fill:INT,"font-weight":700,opacity:.45+tp*.55},R);
+  el("path",{d:"M256,34 L259,150 Q266,184 290,222",fill:"none",stroke:INT,"stroke-width":3+pl*8,"stroke-opacity":.2+pl*.8,"stroke-linecap":"round"},R);
+  tx("peroneos"+(pl>0.15?" · "+Math.round(pl*100)+" %":""),{x:296,y:236,"font-size":12,fill:INT,"font-weight":700,opacity:.45+pl*.55},R);}
   // axis point
-  el("circle",{cx:cxp,cy:sj,r:6,fill:"#ffb36b",stroke:"#8a4a10"},R);tx("eje ASA",{x:cxp+10,y:sj-8,"font-size":11,fill:"#8a4a10"},R);
+  el("circle",{cx:cxp,cy:sj,r:6,fill:"#f2b45a",stroke:"#8a4a10"},R);tx("eje subtalar",{x:cxp-12,y:sj+4,"font-size":11,fill:"#8a4a10","text-anchor":"end"},R);
   // GRF
   const axX=y=>{const {a,b}=M.axis(S.pat);return a[0]+(b[0]-a[0])*(y-a[1])/(b[1]-a[1]);};
-  if(f.F>40&&S.frs==="pie"){const ax=cxp+Math.max(-130,Math.min(130,(f.cop[0]-5)*2.2)),L=Math.min(150,f.F/M.BW/M.g*55),ex=cxp+Math.max(-130,Math.min(130,(axX(f.cop[1])-5)*2.2));
-    el("line",{x1:ex,y1:gy-30,x2:ex,y2:gy+6,stroke:"#e0892f","stroke-width":3,"stroke-dasharray":"5 3"},R);
-    tx("eje a esta altura",{x:ex,y:gy-34,"font-size":11,"text-anchor":"middle",fill:"#b2621a","font-weight":700},R);
+  const showF=S.ui!=="g"||S.step>=2, fop=(S.ui==="g"&&S.step===3)?0.35:1;
+  if(showF&&f.F>40&&S.frs==="pie"&&!(S.ui==="g"&&S.step===3)){const ax=cxp+Math.max(-130,Math.min(130,(f.cop[0]-5)*2.2)),L=Math.min(150,f.F/M.BW/M.g*55),ex=cxp+Math.max(-130,Math.min(130,(axX(f.cop[1])-5)*2.2));
+    el("line",{x1:ex,y1:gy-30,x2:ex,y2:gy+6,stroke:"#d98a1f","stroke-width":3,"stroke-dasharray":"5 3"},R);
+    tx("eje a esta altura",{x:ex,y:gy-34,"font-size":11,"text-anchor":"middle",fill:"#9a5a10","font-weight":700},R);
     el("line",{x1:cxp,y1:gy+2,x2:cxp,y2:gy-10,stroke:"#999"},R);
-    el("line",{x1:ax,y1:gy,x2:ax,y2:gy-L,stroke:"#0f6e74","stroke-width":5,"marker-end":"url(#ah)"},R);
-    if(L>40)tx("FRS en el CoP",{x:ax+8,y:gy-L+12,"font-size":12,fill:"#0f6e74","font-weight":700},R);
+    el("line",{x1:ax,y1:gy,x2:ax,y2:gy-L,stroke:EXT,"stroke-width":5,"marker-end":"url(#ah)"},R);
+    if(L>40)tx("Fuerza del suelo",{x:ax,y:gy-L-10,"text-anchor":"middle","font-size":12,fill:EXT,"font-weight":700},R);
   }
-  if(f.F>40&&S.frs==="eje"){const ax=cxp+Math.max(-120,Math.min(120,f.arm*4)),L=Math.min(150,f.F/M.BW/M.g*55);
-    el("line",{x1:ax,y1:gy,x2:ax,y2:gy-L,stroke:"#0f6e74","stroke-width":5,"marker-end":"url(#ah)"},R);
-    if(L>40)tx("FRS",{x:ax+8,y:gy-L+12,"font-size":12,fill:"#0f6e74","font-weight":700},R);
-    el("line",{x1:ax,y1:gy-L*0.5,x2:cxp,y2:gy-L*0.5,stroke:"#0f6e74","stroke-dasharray":"3 3"},R);
-    if(L>40)tx("d = "+fmt(Math.abs(f.arm),0)+" mm (×4)",{x:(ax+cxp)/2,y:gy-L*0.5+16,"font-size":11,"text-anchor":"middle",fill:"#0f6e74"},R);
+  if(showF&&f.F>40&&(S.frs==="eje"||(S.ui==="g"&&S.step===3))){const ax=cxp+Math.max(-120,Math.min(120,f.arm*4)),L=Math.min(150,f.F/M.BW/M.g*55);
+    el("line",{x1:ax,y1:gy,x2:ax,y2:gy-L,stroke:EXT,"stroke-width":5,"marker-end":"url(#ah)",opacity:fop},R);
+    if(L>40&&fop===1)tx("Fuerza del suelo",{x:ax,y:gy-L-10,"text-anchor":"middle","font-size":12,fill:EXT,"font-weight":700},R);
+    if(fop===1)el("line",{x1:ax,y1:gy-L*0.5,x2:cxp,y2:gy-L*0.5,stroke:EXT,"stroke-dasharray":"3 3"},R);
+    if(L>40&&fop===1)tx("d = "+fmt(Math.abs(f.arm),0)+" mm (×4)",{x:ax+(ax>=cxp?10:-10),y:gy-10,"font-size":11,"text-anchor":ax>=cxp?"start":"end",fill:EXT},R);
   }
-  if(f.F>40){
-    const ext=f.arm>=0?"pronador":"supinador";const r=46,dir=f.arm>=0?1:-1;
+  if(showF&&f.F>40){
+    const st3=S.ui==="g"&&S.step===3;const ext=st3?(f.arm>=0?"supinador":"pronador"):(f.arm>=0?"pronador":"supinador");const r=46,dir=(f.arm>=0?1:-1)*(st3?-1:1);
     const a0=-150,a1=-30;const p=(a)=>[cxp+r*Math.cos(a*Math.PI/180),sj+r*Math.sin(a*Math.PI/180)];
     const [s0,s1]=dir>0?[p(a0),p(a1)]:[p(a1),p(a0)];
     const mag=Math.min(1,Math.abs(M_int)/0.5);
-    el("path",{d:`M${s0[0]},${s0[1]} A${r},${r} 0 0 ${dir>0?1:0} ${s1[0]},${s1[1]}`,fill:"none",stroke:"#7b4fa0","stroke-width":2+mag*5,"marker-end":"url(#ahp)",opacity:.35+mag*.65},R);
-    tx("M externo "+ext,{x:cxp,y:sj-54,"font-size":12,"text-anchor":"middle",fill:"#7b4fa0","font-weight":700},R);}
-  const d=el("defs",{},R);const m1=el("marker",{id:"ah",viewBox:"0 0 10 10",refX:5,refY:5,markerWidth:4,markerHeight:4,orient:"auto"},d);el("path",{d:"M0,0L10,5L0,10z",fill:"#0f6e74"},m1);
-  const m2=el("marker",{id:"ahp",viewBox:"0 0 10 10",refX:5,refY:5,markerWidth:4,markerHeight:4,orient:"auto"},d);el("path",{d:"M0,0L10,5L0,10z",fill:"#7b4fa0"},m2);
+    el("path",{d:`M${s0[0]},${s0[1]} A${r},${r} 0 0 ${dir>0?1:0} ${s1[0]},${s1[1]}`,fill:"none",stroke:st3?INT:EXT2,"stroke-width":2+mag*5,"marker-end":st3?"url(#ahi)":"url(#ahp)",opacity:.35+mag*.65},R);
+    tx((st3?"Momento interno ":"Momento externo ")+ext,{x:cxp,y:sj-54,"font-size":12.5,"text-anchor":"middle",fill:st3?INT:EXT,"font-weight":700},R);}
+  const d=el("defs",{},R);const m1=el("marker",{id:"ah",viewBox:"0 0 10 10",refX:5,refY:5,markerWidth:4,markerHeight:4,orient:"auto"},d);el("path",{d:"M0,0L10,5L0,10z",fill:EXT},m1);
+  const m2=el("marker",{id:"ahp",viewBox:"0 0 10 10",refX:5,refY:5,markerWidth:4,markerHeight:4,orient:"auto"},d);el("path",{d:"M0,0L10,5L0,10z",fill:EXT2},m2);const m3=el("marker",{id:"ahi",viewBox:"0 0 10 10",refX:5,refY:5,markerWidth:4,markerHeight:4,orient:"auto"},d);el("path",{d:"M0,0L10,5L0,10z",fill:INT},m3);
 }
 
 /* ---------- charts ---------- */
@@ -388,19 +442,19 @@ function chart(svg,key,yr,ylab,zero,step){
   if(zero)el("line",{x1:l,x2:W-r,y1:Y(0),y2:Y(0),stroke:"#999"},svg);
   [0,25,50,75,100].forEach(u=>tx(u+"%",{x:Math.min(X(u),W-r-12),y:H-8,"font-size":10,"text-anchor":"middle",fill:"#5d6577"},svg));
   const pats=key==="F"?[S.pat]:["neutro","pronador","supinador"];
-  pats.forEach(p=>{const arr=SER[p][key==="F"?"F":key];const on=p===S.pat;el("polyline",{points:arr.map((v,i)=>X(T[i])+","+Y(v)).join(" "),fill:"none",stroke:COLS[p],"stroke-width":on?3:1.5,opacity:on?1:.35},svg);});
+  pats.forEach(p=>{const arr=SER[p][key==="F"?"F":key];const on=p===S.pat;const col=key==="F"?EXT:key==="mom"?INT:INK;el("polyline",{points:arr.map((v,i)=>X(T[i])+","+Y(v)).join(" "),fill:"none",stroke:on?col:"#9aa0aa","stroke-width":on?3:1.4,"stroke-dasharray":on?"":LST[p]||"",opacity:on?1:.8},svg);});
   const cur=el("line",{y1:t,y2:H-b,stroke:"#1d2330","stroke-width":1.5,"stroke-dasharray":"3 3",class:"cur"},svg);
-  const dot=el("circle",{r:5,fill:COLS[S.pat],stroke:"#fff","stroke-width":2,class:"dot"},svg);
+  const dot=el("circle",{r:5,fill:key==="F"?EXT:key==="mom"?INT:INK,stroke:"#fff","stroke-width":2,class:"dot"},svg);
   svg._X=X;svg._Y=Y;svg._cur=cur;svg._dot=dot;svg._key=key;
 }
 function drawCharts(){chart($("#chA"),"ang",[-12,16],"º",true,4);chart($("#chM"),"mom",[-0.3,0.6],"",true,0.15);chart($("#chF"),"F",[0,3],"",false,1);
-  $("#lg1").innerHTML=["neutro","pronador","supinador"].map(p=>`<span><i style="background:${COLS[p]}"></i>${M.PATTERNS[p].name}</span>`).join("");
+  const lg=["neutro","pronador","supinador"].map(p=>`<span><i style="border-top:${p===S.pat?"3px solid #1d2330":"2px "+(p==="neutro"?"solid":p==="pronador"?"dashed":"dotted")+" #9aa0aa"}"></i>${M.PATTERNS[p].name}${p===S.pat?" (actual)":""}</span>`).join("");$("#lg1").innerHTML=lg;$("#lgM").innerHTML=lg;
   $("#lgF").textContent=S.str==="rfs"?"Pico de impacto al inicio (apoyo de talón) y pico activo hacia la mitad del apoyo.":"Sin pico de impacto marcado (apoyo de antepié).";}
 function moveCursor(svg,t,v){svg._cur.setAttribute("x1",svg._X(t));svg._cur.setAttribute("x2",svg._X(t));svg._dot.setAttribute("cx",svg._X(t));svg._dot.setAttribute("cy",svg._Y(v));}
 
 /* ---------- tables ---------- */
 const GROUPS=["Talón","Mediopié","1.ª cabeza MT","2.ª–3.ª MT","4.ª–5.ª MT","Hallux","Dedos 2–5"];
-let PEAKS={};
+let PEAKS={},RP={pct:{},tot:0};
 function regionPeaks(){ // peak kPa per group from region membership: approximate by spatial masks
   PEAKS={};GROUPS.forEach(g=>PEAKS[g]=0);
   for(let j=0;j<M.NY;j++)for(let i=0;i<M.NX;i++){const v=MAXP[j*M.NX+i];if(!v)continue;const x=M.X0+(i+.5)*M.CELL,y=M.Y0+(j+.5)*M.CELL;const g=zoneOf(x,y);if(v>PEAKS[g])PEAKS[g]=v;}
@@ -414,7 +468,8 @@ function archIndex(){
 function drawRegions(f){
   const pct={};GROUPS.forEach(g=>pct[g]=0);let tot=0;
   for(let j=0;j<M.NY;j++)for(let i=0;i<M.NX;i++){const v=f.P[j*M.NX+i];if(!v)continue;const g=zoneOf(M.X0+(i+.5)*M.CELL,M.Y0+(j+.5)*M.CELL);pct[g]+=v;tot+=v;}
-  $("#reg tbody").innerHTML=GROUPS.map(g=>{const p=tot?pct[g]/tot*100:0;return `<tr><td>${g}</td><td><div style="display:flex;gap:6px;align-items:center"><div class="mbar" style="flex:1"><i style="width:${p}%;background:#0f6e74"></i></div><b style="min-width:34px;text-align:right">${Math.round(p)}%</b></div></td><td>${Math.round(PEAKS[g])}</td></tr>`;}).join("");
+  RP={pct,tot};
+  $("#reg tbody").innerHTML=GROUPS.map(g=>{const p=tot?pct[g]/tot*100:0;return `<tr><td>${g}</td><td><div style="display:flex;gap:6px;align-items:center"><div class="mbar" style="flex:1"><i style="width:${p}%;background:#1c5bd0"></i></div><b style="min-width:34px;text-align:right">${Math.round(p)}%</b></div></td><td>${Math.round(PEAKS[g])}</td></tr>`;}).join("");
 }
 function ctype(m,v,t){
   if(m.a<0.08)return ["off","inactivo"];
@@ -425,7 +480,7 @@ function ctype(m,v,t){
 }
 function drawMus(t,v){
   const ms=M.muscles(S.pat,S.str,t);
-  $("#mus tbody").innerHTML=ms.map(m=>{const [c,l]=ctype(m,v,t);const col=m.role==="ev"?"#c2571a":m.role==="inv"?"#2f6fb3":"#6b604a";
+  $("#mus tbody").innerHTML=ms.map(m=>{const [c,l]=ctype(m,v,t);const col=m.a>0.15?INT:"#8b919c";
     return `<tr data-k="${m.k}" style="cursor:pointer"><td><b style="color:${col}">${m.n}</b></td><td><div class="mbar"><i style="width:${Math.round(m.a*100)}%;background:${col}"></i></div></td><td><span class="ct ${c}">${l}</span></td></tr>`;}).join("");
   $("#mus tbody").querySelectorAll("tr").forEach(tr=>tr.addEventListener("click",()=>{S.mus=tr.dataset.k;showFn(ms);}));
   showFn(ms);
@@ -455,16 +510,16 @@ function drawMini(f){
   el("path",{d:"M"+M.OUTLINE.map(([x,y])=>x+","+Y(y)).join(" L")+" Z",fill:"#f1ebdd",stroke:"#7a705c","stroke-width":1.2},MW);
   el("line",{x1:5,y1:Y(-2),x2:5,y2:Y(262),stroke:"#bbb","stroke-dasharray":"3 3"},MW);
   const {a,b}=M.axis(S.pat);const dx=b[0]-a[0],dy=b[1]-a[1];
-  el("line",{x1:a[0]-dx*.04,y1:Y(a[1]-dy*.04),x2:b[0]+dx*.2,y2:Y(b[1]+dy*.2),stroke:"#e0892f","stroke-width":3},MW);
+  el("line",{x1:a[0]-dx*.04,y1:Y(a[1]-dy*.04),x2:b[0]+dx*.2,y2:Y(b[1]+dy*.2),stroke:"#d98a1f","stroke-width":3},MW);
   tx("eje",{x:b[0]+dx*.2-2,y:Y(b[1]+dy*.2)-4,"font-size":10,fill:"#b2621a","font-weight":700,"text-anchor":"middle"},MW);
   tx("M",{x:-48,y:12,"font-size":9,fill:"#5d6577"},MW);tx("L",{x:50,y:12,"font-size":9,fill:"#5d6577"},MW);
-  el("polyline",{points:FR.filter(r=>r.F>40).map(r=>r.cop[0]+","+Y(r.cop[1])).join(" "),fill:"none",stroke:"#0f6e74","stroke-opacity":.35,"stroke-width":2},MW);
+  el("polyline",{points:FR.filter(r=>r.F>40).map(r=>r.cop[0]+","+Y(r.cop[1])).join(" "),fill:"none",stroke:EXT,"stroke-opacity":.35,"stroke-width":2},MW);
   if(f.F>40){const ux=dx/Math.hypot(dx,dy),uy=dy/Math.hypot(dx,dy);const pr=(f.cop[0]-a[0])*ux+(f.cop[1]-a[1])*uy;const fx=a[0]+ux*pr,fy=a[1]+uy*pr;
-    el("line",{x1:f.cop[0],y1:Y(f.cop[1]),x2:fx,y2:Y(fy),stroke:f.arm>=0?"#7b4fa0":"#2e7d4f","stroke-width":2.5},MW);
-    el("circle",{cx:f.cop[0],cy:Y(f.cop[1]),r:5,fill:"#0f6e74",stroke:"#fff","stroke-width":1.5},MW);}
+    el("line",{x1:f.cop[0],y1:Y(f.cop[1]),x2:fx,y2:Y(fy),stroke:EXT,"stroke-width":2.5},MW);
+    el("circle",{cx:f.cop[0],cy:Y(f.cop[1]),r:5,fill:EXT,stroke:"#fff","stroke-width":1.5},MW);}
   const z=f.cop[1]<75?"el talón":f.cop[1]<160?"el mediopié":f.cop[1]<218?"las cabezas metatarsianas":"el hallux";
   const side=f.cop[0]<-6?"medial":f.cop[0]>12?"lateral":"central";
-  $("#frsNow").innerHTML=f.F>40?`<b>Ahora:</b> el CoP está en ${z}, en posición <b>${side}</b> respecto al centro del pie, pero <b style="color:${f.arm>=0?"#7b4fa0":"#2e7d4f"}">${fmt(Math.abs(f.arm),0)} mm ${f.arm>=0?"lateral":"medial"} al eje</b> → momento externo <b>${f.arm>=0?"pronador":"supinador"}</b>.`:"<b>Ahora:</b> el pie no está apoyado.";
+  $("#frsNow").innerHTML=f.F>40?`<b>Ahora:</b> el centro de presiones está en ${z}, en posición <b>${side}</b> respecto al centro del pie, pero <b style="color:#1c5bd0">${fmt(Math.abs(f.arm),0)} mm ${f.arm>=0?"lateral":"medial"} al eje</b> → momento externo <b>${f.arm>=0?"pronador":"supinador"}</b>.`:"<b>Ahora:</b> el pie no está apoyado.";
 }
 
 /* ---------- update ---------- */
@@ -481,12 +536,44 @@ function update(){
   $("#rMov").textContent=Math.abs(v)<0.04?"casi quieto":v>0?"pronando (evierte)":"supinando (invierte)";
   $("#rF").textContent=fmt(f.F/M.BW/M.g,2)+" × PC";
   $("#rArm").textContent=f.F>40?(fmt(Math.abs(f.arm),0)+" mm "+(f.arm>=0?"lateral":"medial")):"—";
-  $("#rM").innerHTML=f.F>40?`<span style="color:${Mi>=0?"#2f6fb3":"#c2571a"}">${Mi>=0?"supinador ":"pronador "}${fmt(Math.abs(Mi),2)} N·m/kg</span>`:"—";
+  $("#rM").innerHTML=f.F>40?`<span style="color:#cc2e28">${Mi>=0?"supinador ":"pronador "}${fmt(Math.abs(Mi),2)} N·m/kg</span>`:"—";
   $("#rP").innerHTML=f.F>40?`${fmt(P,2)} W/kg · ${Math.abs(P)<0.05?"casi nula":P<0?"absorbe (excéntrico)":"genera (concéntrico)"}`:"—";
   const [ph,txt]=phase(t,f);$("#phase").textContent=Math.round(t)+" % del apoyo";$("#phaseT").textContent=ph;$("#phaseX").textContent=txt+patNote(t);
   moveCursor($("#chA"),t,ang);moveCursor($("#chM"),t,Mi);moveCursor($("#chF"),t,M.grf(S.str,t));
-  $("#platMode").textContent=S.mode==="max"?"Pico máximo del apoyo":"Presión instantánea";
+  $("#platMode").textContent=S.mode==="max"?"Pico máximo del apoyo":"Instantánea";
+  if(S.ui==="g")nowCard(t,f,ang,v,Mi,P,ph);
 }
+const Q=["","¿Dónde carga el pie?","¿Qué momento crea esa carga?","¿Quién lo frena?"];
+function nowCard(t,f,ang,v,Mi,P,ph){
+  $("#nPh").textContent="Pregunta "+S.step+" de 3 · "+Math.round(t)+" % del apoyo · "+ph;
+  $("#nQ").textContent=Q[S.step];
+  const on=f.F>40;let say="",key=[];
+  const z=f.cop[1]<75?"el talón":f.cop[1]<160?"el mediopié":f.cop[1]<218?"las cabezas metatarsianas":"el hallux";
+  const side=f.cop[0]<-6?"medial":f.cop[0]>12?"lateral":"central";
+  if(!on){say="El pie no está apoyado: no hay presiones ni momentos.";}
+  else if(S.step===1){
+    let best="",bv=0;for(const g in RP.pct){const p=RP.tot?RP.pct[g]/RP.tot*100:0;if(p>bv){bv=p;best=g;}}
+    say=`El centro de presiones (punto blanco) está en ${z}, en posición ${side}. La zona que más carga ahora es <b>${best.toLowerCase()}</b>.`;
+    if(S.pat==="pronador")say+=" En este patrón la huella del mediopié medial es mayor y el despegue carga la 1.ª cabeza y el hallux.";
+    if(S.pat==="supinador")say+=" En este patrón la carga va por el borde lateral y el hallux participa poco.";
+    key=[`Carga en ${best.toLowerCase()}: <b>${Math.round(bv)} %</b>`,`Fuerza vertical: <b>${fmt(f.F/M.BW/M.g,1)} × peso</b>`];
+  } else if(S.step===2){
+    say=`La fuerza del suelo (azul) cae <b>${fmt(Math.abs(f.arm),0)} mm ${f.arm>=0?"lateral":"medial"} al eje subtalar</b>, así que tiende a <b>${f.arm>=0?"pronar":"supinar"}</b> el retropié.`;
+    if(f.arm>=0&&side!=="lateral")say+=" Aunque el centro de presiones parezca "+side+" en el pie, el eje es oblicuo y queda medial a él.";
+    key=[`Distancia al eje: <b>${fmt(Math.abs(f.arm),0)} mm</b>`,`Momento externo: <b>${f.arm>=0?"pronador":"supinador"}</b>`];
+  } else {
+    const ms=M.muscles(S.pat,S.str,t).filter(m=>m.a>0.15).sort((a,b)=>b.a-a.a).slice(0,2);
+    const names=ms.map(m=>{const [c,l]=ctype(m,v,t);return `<b>${m.n.toLowerCase()}</b> (${l.replace(' (sagital)',', en el plano sagital')})`;});
+    say=`Para equilibrarlo hace falta un momento interno <b>${Mi>=0?"supinador":"pronador"}</b>. ${names.length?"Ahora trabajan sobre todo "+names.join(" y ")+".":"Apenas hay actividad muscular."} El retropié está ${Math.abs(v)<0.04?"casi quieto":v>0?"pronando":"supinando"}: ${Math.abs(P)<0.05?"casi no hay trabajo":P<0?"los músculos frenan (excéntrico)":"los músculos generan movimiento (concéntrico)"}.`;
+    key=[`Momento interno: <b>${fmt(Math.abs(Mi),2)} N·m/kg</b>`,`Retropié: <b>${ang>=0?"eversión":"inversión"} ${fmt(Math.abs(ang),0)}º</b>`];
+  }
+  $("#nSay").innerHTML=say;$("#nKey").innerHTML=key.map(k=>`<span>${k}</span>`).join("");
+  $("#nNext").textContent=S.step<3?"Siguiente pregunta →":"Volver a la pregunta 1 ↺";
+}
+function setStep(n){S.step=n;document.body.classList.remove("st1","st2","st3");document.body.classList.add("st"+n);
+  document.querySelectorAll("#steps button").forEach(b=>b.classList.toggle("on",+b.dataset.s===n));update();}
+document.querySelectorAll("#steps button").forEach(b=>b.addEventListener("click",()=>setStep(+b.dataset.s)));
+$("#nNext").addEventListener("click",()=>{setStep(S.step<3?S.step+1:1);document.getElementById("steps").scrollIntoView({behavior:"smooth",block:"nearest"});});
 
 /* ---------- controls ---------- */
 function seg(id,cb){const s=$(id);s.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{s.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));cb(b.dataset.v);}));}
@@ -494,6 +581,7 @@ seg("#segPat",v=>{S.pat=v;recompute();update();});
 seg("#segStr",v=>{S.str=v;recompute();update();});
 seg("#segSp",v=>{S.sp=+v;});
 seg("#segFrs",v=>{S.frs=v;update();});
+seg("#segUi",v=>{S.ui=v;document.body.classList.toggle("guided",v==="g");recompute();update();});
 seg("#segMode",v=>{S.mode=v;update();});
 $("#oAx").addEventListener("change",e=>{S.ax=e.target.checked;update();});
 $("#oCop").addEventListener("change",e=>{S.copTr=e.target.checked;update();});

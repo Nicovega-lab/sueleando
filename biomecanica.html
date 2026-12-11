@@ -22,7 +22,7 @@ h1,h2,h3{font-family:"Archivo Narrow",system-ui,sans-serif;line-height:1.08;marg
 </style>
 <link rel="stylesheet" href="biomecanica.css">
 </head>
-<body class="biomechanics-page">
+<body class="biomechanics-page guided st1">
 <a class="course-skip" href="#simulador">Saltar al simulador</a>
 <nav class="course-nav" aria-label="Navegación de Sueleando"><div class="wrap course-nav-inner">
   <a class="course-brand" href="./#inicio" aria-label="Sueleando, inicio"><img src="icon.svg" alt="" width="34" height="34"><span>sueleando<span class="course-dot">.</span></span></a>
@@ -34,13 +34,38 @@ header p{color:var(--mut);max-width:72ch;margin:8px 0 0}
 .leg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:14px;color:var(--mut)}.leg i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
 .tag{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:2px 10px;display:inline-block;margin-top:10px}
 </style>
+<style>
+:root{--jh:light-dark(#3a4350,#c9d1da);--jk:light-dark(#7b4fa0,#c39be6);--ja:light-dark(#0e8a7a,#4fd1bf);--g1:light-dark(#b7791f,#f2b45a);--g2:light-dark(#3a4350,#c9d1da);--g3:light-dark(#0e8a7a,#4fd1bf)}
+.modes-row{display:flex;justify-content:flex-end;align-items:center;gap:8px;margin:-6px 0 8px}.mut-s{font-size:14px;color:var(--mut)}header.band{padding-top:22px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.steps button{font:inherit;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;cursor:pointer;color:var(--ink);display:flex;gap:10px;align-items:center;min-height:0}
+.steps .n{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;background:var(--sw);color:var(--mut)}
+.steps .q{font:700 17px "Archivo Narrow",sans-serif}.steps .s{font-size:13px;color:var(--mut)}
+.steps button.on{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}.steps button.on .n{background:var(--ink);color:var(--bg)}
+.now{border:2px solid var(--ink)!important}.now .ph{font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.now h2{font-size:24px;margin:2px 0 6px}.now .say{font-size:16.5px;line-height:1.5;margin:0 0 8px}
+.next{min-height:38px;border:1px solid var(--ink);font-size:14px}
+body.guided.st1 .sb:not(.s1),body.guided.st2 .sb:not(.s2),body.guided.st3 .sb:not(.s3){display:none}
+body.guided .xo{display:none}body.guided .fig{max-height:62vh}body.guided .sb .lx{display:none}body.guided:not(.st3) #hTen{visibility:hidden}header.band h1{font-size:clamp(28px,3.4vw,38px)}
+body:not(.guided) .go,body:not(.guided) .steps{display:none}
+.lower.one{grid-template-columns:minmax(0,1fr)}
+@media(max-width:760px){.steps{grid-template-columns:1fr}.steps .s{display:none}}
+</style>
 <header class="band course-hero"><div class="wrap">
   <p class="course-kicker">Programa interactivo</p>
-  <h1>Biomecánica de la carrera: fuerzas, momentos y músculos</h1>
-  <p>Un ciclo de zancada completo en el plano sagital, construido con los datos medidos de 28 corredores. La fuerza de reacción del suelo (externa) se descompone en sus componentes y, desde cada articulación, su brazo de momento indica qué músculos deben responder (fuerza interna). Compara el apoyo de retropié con el de antepié.</p>
-  <div class="leg"><span><i style="background:var(--ext)"></i>Fuerza externa (reacción del suelo, peso)</span><span><i style="background:var(--ext2)"></i>Componentes vertical y horizontal</span><span><i style="background:var(--int)"></i>Momento interno y músculos activos</span><span><i style="background:var(--mut);height:2px"></i>Brazo de momento (d)</span><span><i style="background:var(--ink)"></i>Ángulo articular (grados, datos medidos)</span></div>
-  <span class="tag">Versión 3 · datos reales: Fukuchi y cols. (2017), 28 corredores en cinta a 3,5 m/s (19 retropié, 5 mediopié, 4 antepié)</span>
+    <h1>Biomecánica de la carrera</h1>
+  <p>Un ciclo de zancada con datos medidos de 28 corredores, en tres preguntas: qué fuerza hace el suelo, qué momento tiene que responder cada articulación y qué músculos y tendones lo hacen.</p>
+  <div class="leg"><span><i style="background:var(--ext)"></i>Fuerza externa (suelo, peso)</span><span><i style="background:var(--int)"></i>Momento interno y músculos</span><span class="jl"><i style="background:var(--jh)"></i>Cadera</span><span class="jl"><i style="background:var(--jk)"></i>Rodilla</span><span class="jl"><i style="background:var(--ja)"></i>Tobillo</span></div>
 </div></header>
+<nav class="band steps-band" style="padding-top:4px;padding-bottom:0"><div class="wrap">
+  <div class="modes-row"><span class="mut-s">Modo:</span><div class="seg" id="segUi" role="group" aria-label="Modo"><button data-v="g" aria-pressed="true">Guiado</button><button data-v="x" aria-pressed="false">Explorar todo</button></div></div>
+  <div class="steps" id="steps">
+    <button data-s="1" class="on"><span class="n">1</span><span><span class="q">¿Qué fuerza hace el suelo?</span><br><span class="s">Reacción del suelo y sus componentes</span></span></button>
+    <button data-s="2"><span class="n">2</span><span><span class="q">¿Qué momento debe responder?</span><br><span class="s">Brazo de momento en cada articulación</span></span></button>
+    <button data-s="3"><span class="n">3</span><span><span class="q">¿Qué músculo y tendón lo hace?</span><br><span class="s">Carga de tendones y trabajo excéntrico</span></span></button>
+  </div>
+</div></nav>
 
 <style>
 .main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:start}
@@ -250,20 +275,24 @@ input[type=range]{flex:1 1 220px;accent-color:var(--ext);min-height:44px}
     <select id="speed" aria-label="Velocidad de reproducción"><option value="0.1">×0,1</option><option value="0.25" selected>×0,25</option><option value="0.5">×0,5</option><option value="1">Tiempo real</option></select>
     <div class="seg" role="group" aria-label="Tipo de apoyo"><button id="b_rfs" aria-pressed="true">Retropié</button><button id="b_mfs" aria-pressed="false">Mediopié</button><button id="b_ffs" aria-pressed="false">Antepié</button></div>
   </div>
-  <div class="chk">
+  <div class="chk xo">
     <label><input type="checkbox" id="oA" checked>Ángulos</label><label><input type="checkbox" id="oF" checked>Fuerzas</label><label><input type="checkbox" id="oC" checked>Componentes</label>
     <label><input type="checkbox" id="oM" checked>Brazos y momentos</label><label><input type="checkbox" id="oU" checked>Músculos</label>
     <label><input type="checkbox" id="oL">Nombres de músculos</label><label><input type="checkbox" id="oH">Pausa en cada fase</label>
   </div>
 </section>
 <aside class="live" aria-label="Gráficas sincronizadas con el corredor">
-  <div class="lc"><div class="lh"><h2>Fuerza de reacción del suelo</h2><span class="lv" id="lv1"></span></div><div class="fig2"><svg id="c1"></svg></div><p class="lx" id="lx1"></p>
+  <div class="lc now go" id="cNow"><div class="ph" id="nPh">—</div><h2 id="nQ">—</h2><p class="say" id="nSay"></p><button class="next" id="nNext">Siguiente pregunta →</button></div>
+  <div class="lc sb s1"><div class="lh"><h2>Fuerza de reacción del suelo</h2><span class="lv" id="lv1"></span></div><div class="fig2"><svg id="c1"></svg></div><p class="lx" id="lx1"></p>
     <div class="ck"><span><i style="background:var(--ext)"></i>Vertical (PC)</span><span><i style="background:var(--ext);opacity:.35"></i>Otros apoyos</span><span><i style="background:var(--int)"></i>Horizontal: − frenado, + propulsión</span></div></div>
-  <div class="lc"><div class="lh"><h2>Momentos internos</h2><span class="lv" id="lv2"></span></div><div class="fig2"><svg id="c2"></svg></div><p class="lx" id="lx2"></p>
-    <div class="ck"><span><i style="background:var(--ink)"></i>Cadera (+ extensor)</span><span><i style="background:var(--int)"></i>Rodilla (+ extensor)</span><span><i style="background:var(--ext)"></i>Tobillo (+ flexor plantar)</span></div></div>
-  <div class="lc"><div class="lh"><h2>Carga de los tendones</h2><span class="lv" id="lv4"></span></div><div class="fig2"><svg id="c4"></svg></div><p class="lx" id="lx4"></p>
-    <div class="ck"><span><i style="background:var(--ext)"></i>Aquiles</span><span><i style="background:var(--int)"></i>Rotuliano</span><span><i style="background:var(--ink)"></i>Isquiotibiales</span><span>Trazo grueso = excéntrico</span></div></div>
-  <p class="lnote">Las tres gráficas usan el mismo eje (% del ciclo de la pierna derecha). Franja azul: apoyo. Franja resaltada: fase actual. Línea negra: instante actual.</p>
+  <div class="lc sb s2"><div class="lh"><h2>Momentos internos</h2><span class="lv" id="lv2"></span></div><div class="fig2"><svg id="c2"></svg></div><p class="lx" id="lx2"></p>
+    <div class="ck"><span><i style="background:var(--jh)"></i>Cadera (+ extensor)</span><span><i style="background:var(--jk)"></i>Rodilla (+ extensor)</span><span><i style="background:var(--ja)"></i>Tobillo (+ flexor plantar)</span></div></div>
+  <div class="lc sb s3"><div class="lh"><h2>Carga de los tendones</h2><span class="lv" id="lv4"></span></div><div class="fig2"><svg id="c4"></svg></div><p class="lx" id="lx4"></p>
+    <div class="ck"><span><i style="background:var(--ja)"></i>Aquiles</span><span><i style="background:var(--jk)"></i>Rotuliano</span><span><i style="background:var(--jh)"></i>Isquiotibiales</span><span>Trazo grueso = excéntrico</span></div></div>
+  <div class="lc sb s3"><div class="lh"><h2>Potencia articular: cuándo es excéntrico</h2></div><p class="pdesc" style="margin:4px 0 0;color:var(--mut);font-size:14px">Momento × velocidad angular, en W/kg. Por debajo de cero (zona roja) la articulación absorbe energía: trabajo excéntrico. Por encima, la genera: trabajo concéntrico.</p>
+    <div class="fig2"><svg id="c3"></svg></div>
+    <div class="ck"><span><i style="background:var(--jh)"></i>Cadera</span><span><i style="background:var(--jk)"></i>Rodilla</span><span><i style="background:var(--ja)"></i>Tobillo</span><span><i class="ecc-swatch" style="height:10px"></i>Excéntrico (absorción)</span></div></div>
+  <p class="lnote">Las gráficas usan el mismo eje (% del ciclo de la pierna derecha). Franja azul: apoyo. Franja resaltada: fase actual. Línea negra: instante actual.</p>
 </aside>
 </div>
 
@@ -290,7 +319,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 </style>
 
 
-<section class="band course-analysis"><div class="wrap lower">
+<section class="band course-analysis"><div class="wrap lower one">
 <aside class="panel">
   <div class="tabs" role="tablist" aria-label="Contenido del programa">
     <button type="button" id="tab-pF" role="tab" aria-selected="true" aria-controls="pF" data-p="pF">Fase</button><button type="button" id="tab-pK" role="tab" aria-selected="false" aria-controls="pK" data-p="pK" tabindex="-1">Fuerzas</button><button type="button" id="tab-pU" role="tab" aria-selected="false" aria-controls="pU" data-p="pU" tabindex="-1">Músculos</button><button type="button" id="tab-pT" role="tab" aria-selected="false" aria-controls="pT" data-p="pT" tabindex="-1">Tendones</button><button type="button" id="tab-pC" role="tab" aria-selected="false" aria-controls="pC" data-p="pC" tabindex="-1">Comparar</button><button type="button" id="tab-pY" role="tab" aria-selected="false" aria-controls="pY" data-p="pY" tabindex="-1">Estilo</button><button type="button" id="tab-pS" role="tab" aria-selected="false" aria-controls="pS" data-p="pS" tabindex="-1">Fuentes y límites</button>
@@ -315,7 +344,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
   <div class="pane" id="pY" role="tabpanel" aria-labelledby="tab-pY" tabindex="0" hidden><h2>Estilo de carrera: tiempos, rigidez y marco de dos ejes</h2>
     <p>Van Oeveren y cols. (2021) proponen describir el estilo de carrera, a una velocidad dada, con solo dos parámetros: la <b>frecuencia de paso</b> (corregida por la longitud de la pierna) y el <b>factor de carga</b> o <i>duty factor</i> (tiempo de apoyo ÷ tiempo de zancada). Con ellos se definen cinco estilos: <b>Bounce</b> (factor de carga bajo: apoyo corto y vuelo largo), <b>Stick</b> (factor alto: apoyo largo y poco vuelo), <b>Hop</b> (pasos cortos y frecuentes), <b>Push</b> (pasos largos con apoyo largo) y <b>Sit</b> (intermedio, con la rodilla muy flexionada al contacto).</p>
     <div style="position:relative;height:340px;margin-top:8px"><svg id="dax" style="position:absolute;inset:0;width:100%;height:100%"></svg></div>
-    <div class="ck"><span><i style="background:var(--int)"></i>Retropié</span><span><i style="background:var(--ink)"></i>Mediopié</span><span><i style="background:var(--ext)"></i>Antepié</span><span>Cada punto es un corredor de Fukuchi a 3,5 m/s; las líneas marcan la media de la muestra</span></div>
+    <div class="ck"><span><i style="background:var(--g1)"></i>Retropié</span><span><i style="background:var(--g2)"></i>Mediopié</span><span><i style="background:var(--g3)"></i>Antepié</span><span>Cada punto es un corredor de Fukuchi a 3,5 m/s; las líneas marcan la media de la muestra</span></div>
     <h3>Parámetros espaciotemporales a 3,5 m/s (12,6 km/h)</h3><div class="scroll"><table id="sty"></table></div>
     <div class="note"><b>Cómo se calcularon.</b> Desde la señal de fuerza cruda de cada corredor: frecuencia de paso = 120 ÷ tiempo de zancada; vuelo = medio ciclo − apoyo; fin del frenado = cuando la fuerza horizontal pasa a positiva; desplazamiento vertical en el apoyo y rigidez vertical (fuerza máxima ÷ desplazamiento) con el modelo masa-muelle de Morin y cols. (2005); desplazamiento en el vuelo con la balística (g·t²/8). Longitud de pierna estimada como 0,53 × talla. La posición en el mapa es relativa a esta muestra: no hay umbrales absolutos publicados.</div>
     <h3>Ideas del artículo para clase</h3><ul>
@@ -324,7 +353,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     <li><b>Minimizar el desplazamiento vertical no siempre es mejor.</b> Parte de la oscilación permite almacenar y devolver energía elástica; los mejores corredores tienden a apoyos cortos y vuelos largos.</li>
     <li><b>El tipo de apoyo es más consecuencia que causa:</b> depende sobre todo de la orientación de la pierna (flexión de cadera, retracción) al contacto. El «overstriding» se relaciona con colocar el pie muy por delante del centro de masas y con apoyos largos, no con el talón en sí.</li>
     <li><b>El tronco:</b> los corredores recreativos se inclinan 5–7,5° hacia delante y los de élite unos 3°.</li></ul></div>
-  <div class="pane" id="pS" role="tabpanel" aria-labelledby="tab-pS" tabindex="0" hidden><h2>Fuentes y límites</h2>
+  <div class="pane" id="pS" role="tabpanel" aria-labelledby="tab-pS" tabindex="0" hidden><h2>Fuentes y límites</h2><p class="note" style="margin-top:8px">Versión 3 · datos reales: Fukuchi y cols. (2017), 28 corredores en cinta a 3,5 m/s (19 retropié, 5 mediopié, 4 antepié).</p>
     <h3>Fuentes de referencia</h3><ul>
     <li>Novacheck TF (1998). The biomechanics of running. <i>Gait &amp; Posture</i> 7:77–95 (fases del ciclo).</li>
     <li><a href="https://peerj.com/articles/3298">Fukuchi RK, Fukuchi CA, Duarte M (2017). A public dataset of running biomechanics… PeerJ 5:e3298</a>. Datos: <a href="https://doi.org/10.6084/m9.figshare.4543435">figshare 4543435</a>, licencia CC-BY 4.0. Fuente de todos los datos medidos de esta página.</li>
@@ -342,9 +371,7 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
     <li>La cadera del dibujo oscila 5,5–7,8 cm según el grupo; el centro de masas real suele oscilar 6–10 cm (van Oeveren y cols., 2021). La inclinación del tronco es fija (6°, valor típico de corredor recreativo): Fukuchi no midió el tronco.</li>
     <li>El apoyo dura el 36 % del ciclo en los datos procesados (filtrados a 10 Hz) y el 33 % en la señal cruda; la diferencia viene del filtrado.</li></ul></div>
 </aside>
-  <div class="chart"><h2>Potencia articular: cuándo es excéntrico</h2><p>Momento × velocidad angular, en W/kg. Por debajo de cero (zona roja) la articulación absorbe energía: trabajo excéntrico. Por encima, la genera: trabajo concéntrico.</p>
-    <div class="fig2"><svg id="c3"></svg></div>
-    <div class="ck"><span><i style="background:var(--ink)"></i>Cadera</span><span><i style="background:var(--int)"></i>Rodilla</span><span><i style="background:var(--ext)"></i>Tobillo</span><span><i class="ecc-swatch" style="height:10px"></i>Excéntrico (absorción)</span></div></div>
+  
 </div></section></main>
 <footer class="course-footer"><div class="wrap"><a href="./#aprende/programa">Volver a Aprende de Running</a></div></footer>
 <script>
@@ -571,13 +598,13 @@ function bands(d){const p=PH[phOf(t)];return(X,Y,a,b)=>`<rect x="${X(0)}" y="${a
 function charts(){const d=M.P[key].raw,pr=M.P[key],c=M.contact(t,key),rs=c&&c.side==='R',p=PH[phOf(t)];
   const tbI=(()=>{for(let i=20;i<95;i++)if(d.H[i-1]<0&&d.H[i]>=0)return i;return 50})(),tbC=tbI/100*d.TO;
   plot($('c1'),-0.6,3,1,100,{pre:(X,Y,a,b)=>bands(d)(X,Y,a,b)+`<line x1="${X(tbC/100)}" x2="${X(tbC/100)}" y1="${a}" y2="${b}" stroke="var(--int)" stroke-dasharray="3 3"/><text x="${X(tbC/200)}" y="${a+11}" text-anchor="middle" font-size="10" fill="var(--int)">frenado</text><text x="${X((tbC+d.TO)/200)}" y="${a+11}" text-anchor="middle" font-size="10" fill="var(--int)">propulsión</text>`,lines:[...KEYS.filter(k=>k!==key).map(k=>[toCycle(k,M.P[k].raw.V),'var(--ext)',.3,1.5]),[toCycle(key,d.V),'var(--ext)',1,3],[toCycle(key,d.H),'var(--int)',1,2.5]],cur:t/100});
-  plot($('c2'),-1.5,3.5,1,100,{pre:bands(d),lines:[[d.mHip,'var(--ink)',1,2.5],[d.mKnee,'var(--int)',1,3],[d.mAnkle,'var(--ext)',1,3]],cur:t/100});
+  plot($('c2'),-1.5,3.5,1,100,{pre:bands(d),lines:[[d.mHip,'var(--jh)',1,2.5],[d.mKnee,'var(--jk)',1,3],[d.mAnkle,'var(--ja)',1,3]],cur:t/100});
   const seg=(arr,pw)=>arr.map((v,i)=>pw[i]<-0.3&&v>=0.3?v:NaN);
-  plot($('c4'),0,8,2,100,{pre:bands(d),lines:[[d.tAch,'var(--ext)',.8,2],[d.tPat,'var(--int)',.8,2],[d.tHam,'var(--ink)',.8,2],[seg(d.tAch,d.pAnkle),'var(--ext)',1,6],[seg(d.tPat,d.pKnee),'var(--int)',1,6],[seg(d.tHam,d.pKnee),'var(--ink)',1,6]],cur:t/100});
+  plot($('c4'),0,8,2,100,{pre:bands(d),lines:[[d.tAch,'var(--ja)',.8,2],[d.tPat,'var(--jk)',.8,2],[d.tHam,'var(--jh)',.8,2],[seg(d.tAch,d.pAnkle),'var(--ja)',1,6],[seg(d.tPat,d.pKnee),'var(--jk)',1,6],[seg(d.tHam,d.pKnee),'var(--jh)',1,6]],cur:t/100});
   {const ecc=(X,Y,a,b)=>bands(d)(X,Y,a,b)+`<rect x="${X(0)}" y="${Y(0)}" width="${X(1)-X(0)}" height="${Y(-20)-Y(0)}" fill="var(--int)" fill-opacity=".08"/>`;
-   plot($('c3'),-20,15,5,100,{pre:ecc,lines:[[d.pHip,'var(--ink)',1,2.5],[d.pKnee,'var(--int)',1,3],[d.pAnkle,'var(--ext)',1,3]],cur:t/100})}
+   plot($('c3'),-20,15,5,100,{pre:ecc,lines:[[d.pHip,'var(--jh)',1,2.5],[d.pKnee,'var(--jk)',1,3],[d.pAnkle,'var(--ja)',1,3]],cur:t/100})}
   // live readouts + interpretation
-  if(rs){const V=pr.grfV(c.s),H=pr.grfH(c.s);$('lv1').textContent=`Fv ${f1(V)} · Fh ${f1(Math.abs(H))} PC`;
+  if(rs){const V=pr.grfV(c.s),H=pr.grfH(c.s);$('lv1').textContent=`Vertical ${f1(V)} · horizontal ${f1(Math.abs(H))} PC`;
     let x;if(key==='rfs'&&c.s<0.13)x='Impacto del talón: la fuerza vertical sube muy deprisa y forma el pico de impacto. Componente horizontal hacia atrás: frenado.';
     else if(c.s<0.12)x='Contacto: la carga sube de forma progresiva, sin pico de impacto claro. Componente horizontal hacia atrás: frenado.';
     else if(H<-0.05)x=`Frenado: el suelo empuja hacia atrás (${f1(Math.abs(H))} PC) mientras la pierna absorbe el peso.`;
@@ -586,10 +613,10 @@ function charts(){const d=M.P[key].raw,pr=M.P[key],c=M.contact(t,key),rs=c&&c.si
     $('lx1').textContent=x}
   else{$('lv1').textContent='0 PC';$('lx1').textContent=c?'El pie derecho está en el aire: la fuerza de reacción actúa en el izquierdo.':'Vuelo: ningún pie toca el suelo; solo actúa el peso.'}
   {const mm={hip:pr.mHip(t),knee:pr.mKnee(t),ankle:pr.mAnkle(t)},top=Object.keys(mm).reduce((a,b)=>Math.abs(mm[b])>Math.abs(mm[a])?b:a);
-   $('lv2').textContent=['hip','knee','ankle'].map(k=>`${JN[k][0].toUpperCase()} ${f1(mm[k])}`).join(' · ');
+   $('lv2').textContent=['hip','knee','ankle'].map(k=>`${JN[k][0].toUpperCase()+JN[k].slice(1)} ${f1(mm[k])}`).join(' · ');
    const w=mm[top];$('lx2').textContent=Math.abs(w)<0.3?'Momentos pequeños: poca demanda muscular en este instante.':
-     `Domina la ${JN[top]}: ${f1(Math.abs(w))} N·m/kg ${NM[top](w)}, generado sobre todo por ${MUSC[top][w>=0?0:1]}${rs?'.':'. Sin apoyo: se debe a la inercia de la pierna.'}`}
-  {const ts=tState(pr,t),top=ts.reduce((a,b)=>b.F>a.F?b:a);$('lv4').textContent=ts.map(x=>`${x.nm[0]} ${f1(x.F)}`).join(' · ');
+     `Domina ${top==='ankle'?'el':'la'} ${JN[top]}: ${f1(Math.abs(w))} N·m/kg ${NM[top](w)}, generado sobre todo por ${MUSC[top][w>=0?0:1]}${rs?'.':'. Sin apoyo: se debe a la inercia de la pierna.'}`}
+  {const ts=tState(pr,t),top=ts.reduce((a,b)=>b.F>a.F?b:a);$('lv4').textContent=ts.map(x=>`${x.nm} ${f1(x.F)}`).join(' · ');
    $('lx4').textContent=top.F<0.5?'Ningún tendón soporta una carga relevante en este instante.':
      `${top.nm}: ${f1(top.F)} PC, ${top.ty}. `+(top.ty==='excéntrico'?(top.nm==='Aquiles'?'El tríceps sural frena la flexión dorsal y el tendón se estira acumulando energía elástica.':top.nm==='Rotuliano'?'El cuádriceps frena la flexión de rodilla mientras se alarga: absorción de carga.':'Los isquiotibiales frenan la extensión de rodilla mientras se alargan: la fase clásica de lesión.'):top.ty==='concéntrico'?'El tendón devuelve la energía almacenada y el músculo impulsa.':'Transición entre absorber e impulsar.')}
 }
@@ -630,7 +657,7 @@ function tpk(){const d=M.P[key].raw,row=(nm,arr,pw)=>{const a=arr.slice(0,100),i
   $('tpk').innerHTML=`<thead><tr><th>Tendón</th><th>Pico</th><th>Momento</th><th>Trabajo en el pico</th></tr></thead><tbody>${row('Aquiles',d.tAch,d.pAnkle)}${row('Rotuliano',d.tPat,d.pKnee)}${row('Isquiotibiales',d.tHam,d.pKnee)}</tbody>`}
 function styleTab(){const W=$('dax').clientWidth,H=$('dax').clientHeight;if(!W)return;const P=STY.pts,xs=P.map(p=>p[1]),ys=P.map(p=>p[2]);
   const mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length,x0=Math.min(...xs)-0.03,x1=Math.max(...xs)+0.03,y0=Math.min(...ys)-0.02,y1=Math.max(...ys)+0.02,l=46,r=10,t=24,b=44;
-  const X=v=>l+(x1-v)/(x1-x0)*(W-l-r),Y=v=>t+(v-y0)/(y1-y0)*(H-t-b),col={rfs:'var(--int)',mfs:'var(--ink)',ffs:'var(--ext)'};
+  const X=v=>l+(x1-v)/(x1-x0)*(W-l-r),Y=v=>t+(v-y0)/(y1-y0)*(H-t-b),col={rfs:'var(--g1)',mfs:'var(--g2)',ffs:'var(--g3)'};
   let g=`<rect x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}" fill="var(--sw)"/><line x1="${X(mx)}" x2="${X(mx)}" y1="${t}" y2="${H-b}" stroke="var(--mut)" stroke-dasharray="4 4"/><line x1="${l}" x2="${W-r}" y1="${Y(my)}" y2="${Y(my)}" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
   g+=`<text x="${(l+W-r)/2}" y="${t-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mut)">Bounce · apoyo corto, vuelo largo</text><text x="${(l+W-r)/2}" y="${H-b+40}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mut)">Stick · apoyo largo, poco vuelo</text>`;
   g+=`<text x="${l}" y="${H-b+28}" font-size="12" font-weight="700" fill="var(--mut)">← Hop · pasos cortos</text><text x="${W-r}" y="${H-b+28}" text-anchor="end" font-size="12" font-weight="700" fill="var(--mut)">Push · pasos largos →</text><text x="${X(mx)+5}" y="${Y(my)+14}" font-size="11" font-weight="700" fill="var(--mut)">Sit</text>`;
@@ -645,6 +672,28 @@ function styTable(){const G=STY.g,K=['rfs','mfs','ffs'],F=(a,k,u='')=>`${a[0].to
   $('sty').innerHTML=`<thead><tr><th>Parámetro</th><th>Retropié</th><th>Mediopié</th><th>Antepié</th><th>Referencia del artículo</th></tr></thead><tbody>${rows.map(([n,fn,ref])=>`<tr><td>${n}</td>${K.map(k=>`<td class="n">${fn(k)}</td>`).join('')}<td>${ref}</td></tr>`).join('')}</tbody>`}
 new ResizeObserver(()=>styleTab()).observe($('dax'));
 buildStrip();table();tpk();styTable();draw();requestAnimationFrame(loop);
+
+/* ===== Modo guiado ===== */
+(function(){
+const LAY={1:{A:0,F:1,C:1,M:0,U:0,L:0},2:{A:0,F:1,C:0,M:1,U:0,L:0},3:{A:0,F:0,C:0,M:0,U:1,L:1}},ALL={A:1,F:1,C:1,M:1,U:1,L:0};
+const IDS={A:'oA',F:'oF',C:'oC',M:'oM',U:'oU',L:'oL'};
+const Q=['','¿Qué fuerza hace el suelo?','¿Qué momento debe responder cada articulación?','¿Qué músculo y tendón lo hace?'];
+let ui='g',step=1;
+function apply(){const L=ui==='g'?LAY[step]:ALL;for(const k in IDS){const v=!!L[k];o[k]=v;$(IDS[k]).checked=v;}draw();if(typeof charts==='function')charts();sync();}
+function setStep(n){step=n;document.body.classList.remove('st1','st2','st3');document.body.classList.add('st'+n);
+  document.querySelectorAll('#steps button').forEach(b=>b.classList.toggle('on',+b.dataset.s===n));apply();}
+function sync(){if(ui!=='g')return;
+  $('nPh').textContent='Pregunta '+step+' de 3 · '+$('hPct').textContent+' · '+$('fN').textContent;
+  $('nQ').textContent=Q[step];
+  const t1=$('lx1').textContent,t2=$('lx2').textContent,t4=$('lx4').textContent;
+  $('nSay').textContent=step===1?(t1+' '+$('fE').textContent):step===2?(t2+' En el dibujo, cada arco rojo es el momento interno de esa articulación y la línea discontinua, el brazo de momento.'):(t4+' Trazo grueso en la gráfica = el tendón trabaja en excéntrico.');
+  $('nNext').textContent=step<3?'Siguiente pregunta →':'Volver a la pregunta 1 ↺';}
+document.querySelectorAll('#steps button').forEach(b=>b.addEventListener('click',()=>setStep(+b.dataset.s)));
+$('nNext').addEventListener('click',()=>{setStep(step<3?step+1:1);document.getElementById('steps').scrollIntoView({behavior:'smooth',block:'nearest'});});
+document.querySelectorAll('#segUi button').forEach(b=>b.addEventListener('click',()=>{ui=b.dataset.v;document.querySelectorAll('#segUi button').forEach(x=>x.setAttribute('aria-pressed',x===b));document.body.classList.toggle('guided',ui==='g');apply();}));
+setInterval(sync,200);setStep(1);
+})();
+
 }
 
 </script>
