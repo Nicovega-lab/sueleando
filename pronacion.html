@@ -26,7 +26,7 @@ h1{font-size:clamp(24px,3.6vw,34px);line-height:1.12;margin:0 0 6px;letter-spaci
 .tl input{flex:1;accent-color:var(--ink)}
 .tl b{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
 .modes{margin-left:auto}
-.steps{max-width:1180px;margin:14px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.steps{max-width:1180px;margin:14px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
 .steps button{font:inherit;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;color:var(--ink);display:flex;gap:10px;align-items:center}
 .steps button .n{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:#ece9e1;color:var(--muted)}
 .steps button .q{font-weight:700;font-size:15px;line-height:1.25}
@@ -81,7 +81,7 @@ details.more .body{padding:0 16px 14px}
 .ev li{margin:6px 0}
 .tblw{overflow-x:auto}
 /* visibilidad por paso (modo guiado) */
-body.guided.st1 .sb:not(.s1),body.guided.st2 .sb:not(.s2),body.guided.st3 .sb:not(.s3),body.guided.st4 .sb:not(.s4){display:none}
+body.guided.st0 .sb:not(.s0),body.guided.st1 .sb:not(.s1),body.guided.st2 .sb:not(.s2),body.guided.st3 .sb:not(.s3),body.guided.st4 .sb:not(.s4){display:none}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair .plat canvas{height:min(48vh,430px)}.pair h3{margin:0 0 6px;font-size:15px;text-align:center}.pair .meta{color:#cfd6e0;font-size:12px;margin-top:6px;text-align:center}
 @media(max-width:1000px){.steps{grid-template-columns:1fr 1fr}}
 body.guided:not(.st2) .only2{display:none}
@@ -93,13 +93,14 @@ body:not(.guided) .sidecol{display:contents}
 @media (max-width:1000px){body:not(.guided) .layout{grid-template-columns:1fr 1fr}}
 @media (max-width:760px){.figcol,.sidecol{display:contents}.now{order:-1}.tl{flex-basis:100%;min-width:0}.plat canvas{height:min(56vh,480px)}.layout,body:not(.guided) .layout{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.steps button .s{display:none}.bar{position:static}.cards3{grid-template-columns:1fr}.modes{margin-left:0}}
 footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color:var(--muted)}
+#copTbl tr.on td{background:#fff4d6}#copTbl td:first-child{font-weight:700}@media(max-width:760px){#copTbl{font-size:13px}}
 </style>
 </head>
-<body class="guided st1">
+<body class="guided st0">
 <header>
   <a class="back" href="./#aprende/programa">← Sueleando · Aprende de Running</a>
   <h1>Pronación y supinación en carrera</h1>
-  <p class="lead">Recorre el apoyo de un pie derecho en cuatro preguntas: dónde carga, qué momento crea esa carga en la articulación subtalar, qué músculos lo frenan y qué cambia cuando se camina en vez de correr.</p>
+  <p class="lead">Empieza por cómo se sostiene el pie (una bóveda con su clave y su tirante) y recorre después el apoyo de un pie derecho: dónde carga, qué momento crea esa carga en la articulación subtalar, qué músculos lo frenan y qué cambia cuando se camina en vez de correr.</p>
   <div class="legend-c"><span><i style="background:var(--ext)"></i>Fuerza del suelo y momento externo</span><span><i style="background:var(--int)"></i>Momento interno y músculos que trabajan</span><span><i style="background:var(--axis)"></i>Eje subtalar</span></div>
 </header>
 
@@ -113,7 +114,8 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
 </div></div>
 
 <nav class="steps" id="steps">
-  <button data-s="1" class="on"><span class="n">1</span><span><span class="q">¿Dónde carga el pie?</span><br><span class="s">Plataforma de presiones</span></span></button>
+  <button data-s="0" class="on"><span class="n">0</span><span><span class="q">¿Cómo se sostiene el pie?</span><br><span class="s">El pie como bóveda romana</span></span></button>
+  <button data-s="1"><span class="n">1</span><span><span class="q">¿Dónde carga el pie?</span><br><span class="s">Plataforma de presiones</span></span></button>
   <button data-s="2"><span class="n">2</span><span><span class="q">¿Qué momento crea esa carga?</span><br><span class="s">Fuerza del suelo y eje subtalar</span></span></button>
   <button data-s="3"><span class="n">3</span><span><span class="q">¿Quién lo frena?</span><br><span class="s">Músculos y tipo de contracción</span></span></button>
   <button data-s="4"><span class="n">4</span><span><span class="q">¿Y si camina en vez de correr?</span><br><span class="s">Péndulo invertido frente a masa-muelle</span></span></button>
@@ -122,6 +124,16 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
 <main>
 <div class="layout">
   <div class="figcol">
+    <div class="card sb s0" id="cArch">
+      <p class="cap">Arquitectura romana y pie · misma lógica, distintos materiales</p>
+      <div class="opts" style="margin:0 0 8px"><div class="seg" id="segArch"><button data-v="med" class="on">Arco medial</button><button data-v="lat">Arco lateral</button><button data-v="tra">Arco transverso</button></div></div>
+      <svg id="arch" viewBox="0 0 640 520" aria-label="Arco romano y arco del pie"></svg>
+      <div class="opts">
+        <label style="flex:1 1 220px">Carga <input type="range" id="aLoad" min="0" max="100" value="35" style="flex:1"><b id="aLoadV" style="min-width:70px;text-align:right">1,0 × peso</b></label>
+        <label><input type="checkbox" id="aTie" checked><span id="aTieL">Tirante: fascia plantar</span></label>
+      </div>
+      <div class="cl"><span><i style="border-top-color:#c9a227"></i>Clave</span><span><i style="border-top-color:#b8ab92"></i>Dovelas (huesos)</span><span><i style="border-top-color:#4a5260"></i>Estribos (apoyos)</span><span><i style="border-top-color:#7b4fa0"></i>Tirantes (fascia y ligamentos)</span><span><i style="border-top-color:#cc2e28"></i>Músculos tensores</span><span><i style="border-top-color:#1c5bd0"></i>Carga</span></div>
+    </div>
     <div class="card sb s1" id="cPlat">
       <p class="cap">Plataforma de presiones · vista plantar</p>
       <div class="plat">
@@ -164,6 +176,20 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
       <button class="next" id="nNext">Siguiente pregunta →</button>
     </div>
 
+    <div class="card sb s0" id="cRom">
+      <h2>Diccionario arquitectura ↔ pie</h2>
+      <table>
+        <tr><th>Arquitectura</th><th>En el pie</th></tr>
+        <tr><td><b>Bóveda</b></td><td>Los tres arcos juntos (medial, lateral y transverso): la bóveda plantar.</td></tr>
+        <tr><td><b>Clave</b> (pieza central que bloquea el arco)</td><td>Medial: astrágalo, cuya cara superior es el vértice. Lateral: cuboides. Transverso: base del 2.º metatarsiano, encajada entre las cuñas como en una mortaja.</td></tr>
+        <tr><td><b>Dovelas</b> (piezas en cuña)</td><td>Tarso y bases de los metatarsianos, de sección trapezoidal.</td></tr>
+        <tr><td><b>Estribos</b> (apoyos que reciben el empuje)</td><td>Tuberosidad del calcáneo y cabezas metatarsianas.</td></tr>
+        <tr><td><b>Argamasa</b></td><td>Ligamentos: calcaneonavicular plantar («spring»), plantares largo y corto, Lisfranc.</td></tr>
+        <tr><td><b>Tirante</b> (une los pies del arco)</td><td>Fascia plantar: convierte el arco en una cercha (Hicks).</td></tr>
+        <tr><td><i>Sin equivalente romano</i></td><td>Tensores activos: tibial posterior, tibial anterior y peroneo largo (el «estribo» muscular bajo el pie).</td></tr>
+      </table>
+      <p class="small" style="margin:8px 0 0">La gran diferencia: el arco romano es rígido y siempre igual; el pie es una bóveda que se <b>desbloquea</b> para absorber (pronación) y se <b>bloquea</b> para impulsar (bloqueo mediotarsiano y windlass).</p>
+    </div>
     <div class="card sb s1" id="cReg">
       <h2>Reparto de la carga</h2>
       <table id="reg"><thead><tr><th>Zona</th><th>Ahora</th><th>Pico (kPa)</th></tr></thead><tbody></tbody></table>
@@ -171,6 +197,30 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
       <p class="small" style="margin:4px 0 0">Mediopié ÷ huella sin dedos: &lt; 0,21 arco alto · 0,21–0,26 normal · &gt; 0,26 arco bajo.</p>
     </div>
 
+    <div class="card sb s1" id="cCop">
+      <details class="more" style="border:0;margin:0" open>
+        <summary style="padding:0 0 8px">¿Por qué el centro de presiones está ahí en cada instante?</summary>
+        <div style="font-size:14.5px">
+          <p class="key-idea" style="margin:0 0 10px;padding:10px 12px;border-left:4px solid var(--ink);background:#f1efe8;border-radius:0 8px 8px 0"><b>El centro de masa decide adónde tiene que ir el centro de presiones; las articulaciones deciden por qué camino puede ir.</b></p>
+          <p style="margin:0 0 6px"><b>Capa 1 · Por qué (cinética).</b> El centro de presiones es donde actúa la fuerza del suelo, y se coloca por delante del centro de masa para frenarlo (talón) o por detrás para impulsarlo (antepié). Por eso avanza mientras el cuerpo pasa por encima del pie.</p>
+          <p style="margin:0 0 6px"><b>Capa 2 · Por dónde (artrocinemática).</b> El pie rueda sobre pivotes sucesivos y sus ejes canalizan el recorrido:</p>
+          <div class="tblw"><table id="copTbl">
+            <tr><th>Instante</th><th>Centro de presiones</th><th>Mecanismo articular</th></tr>
+            <tr data-a="0" data-b="10"><td>Contacto</td><td>Talón posterolateral</td><td>Subtalar en inversión y tibial anterior controlando el tobillo. Primer pivote: rodadura de talón.</td></tr>
+            <tr data-a="10" data-b="35"><td>Carga</td><td>Migra a medial y avanza</td><td>La subtalar evierte (prona) acoplada a la rotación interna de la tibia; el mediotarso se desbloquea y el antepié se adapta.</td></tr>
+            <tr data-a="35" data-b="55"><td>Apoyo medio</td><td>Mediopié lateral</td><td>Apoya la columna lateral (calcáneo, cuboides, 5.º metatarsiano): la «banda lateral» de la plataforma. Pivote: el tobillo.</td></tr>
+            <tr data-a="55" data-b="85"><td>Propulsión</td><td>Cabezas metatarsianas → medial</td><td>Resupinación, bloqueo mediotarsiano y windlass. El peroneo largo carga el 1.er radio. Pivote: metatarsofalángicas.</td></tr>
+            <tr data-a="85" data-b="101"><td>Despegue</td><td>1.ª–2.ª cabeza y hallux</td><td>Despegue por el eje transversal de la 1.ª–2.ª metatarsofalángica (Bojsen-Møller), y no por el oblicuo de la 2.ª–5.ª.</td></tr>
+          </table></div>
+          <p style="margin:10px 0 4px"><b>Matices</b></p>
+          <ul style="margin:0;padding-left:18px">
+            <li>El bloqueo mediotarsiano de la teoría clásica (Elftman) está en debate: hay más movilidad residual de la que predice. Úsalo como modelo didáctico.</li>
+            <li>Al correr con apoyo de antepié desaparece la rodadura de talón: el centro de presiones nace en el borde lateral del antepié, y en ≈ 0,25 s pesa más la cinética que la «rodadura».</li>
+            <li>Mismo recorrido, distintos momentos: si el eje subtalar está en otro sitio, el mismo centro de presiones crea otro momento (pregunta 2).</li>
+          </ul>
+        </div>
+      </details>
+    </div>
     <div class="card sb s2" id="cFrs">
       <h2>¿Por qué importa el eje y no el centro del pie?</h2>
       <div style="display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:start">
@@ -270,6 +320,11 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
       <li><span class="tag t-p">Probable</span>Ángulos representativos de la literatura de carrera (eversión máxima del retropié ≈ 8–12º en corredores típicos).</li>
       <li><span class="tag t-p">Probable</span>Activaciones musculares esquemáticas, basadas en patrones generales de EMG en carrera; el tipo de contracción se deduce del sentido del movimiento del retropié (o del tobillo en el plano sagital).</li>
       <li><span class="tag t-p">Probable</span>Con el eje desviado hacia medial, el tríceps sural puede pasar de supinador a pronador (Kirby).</li>
+      <li><span class="tag t-s">Seguro</span>El centro de presiones se sitúa delante o detrás del centro de masa según haya que frenarlo o impulsarlo (dinámica del péndulo invertido). <span class="tag t-p">Probable</span>Rodaduras de talón, tobillo y antepié (Perry); ejes de despegue transversal y oblicuo (Bojsen-Møller 1979); bloqueo mediotarsiano de Elftman, hoy discutido.</li>
+      <li><span class="tag t-s">Seguro</span>El vértice del arco longitudinal medial es la cara superior del astrágalo; la base del 2.º metatarsiano actúa como clave en configuración de arco romano y queda encajada entre las cuñas medial y lateral (StatPearls; Siddiqui y cols., RadioGraphics 2014).</li>
+      <li><span class="tag t-s">Seguro</span>La fascia plantar funciona como el tirante de una cercha (Hicks 1954). En cadáver, seccionarla reduce la rigidez del arco ≈ 23–25 %; cortar los tejidos transversos entre metatarsianos la reduce más de 40 % (Venkadesan y cols., Nature 2020).</li>
+      <li><span class="tag t-p">Probable</span>El cuboides como clave del arco lateral y el «estribo» formado por tibial anterior y peroneo largo proceden de la anatomía descriptiva clásica, no de estudios mecánicos.</li>
+      <li><span class="tag t-x">Suposición</span>El descenso de los arcos con la carga en el dibujo es ilustrativo: muestra la tendencia, no milímetros reales.</li>
       <li><span class="tag t-s">Seguro</span>Caminar se describe como un péndulo invertido (intercambio entre energía potencial y cinética) y correr como un sistema masa-muelle (Cavagna y cols. 1977; Blickhan 1989; McMahon y Cheng 1990).</li>
       <li><span class="tag t-s">Seguro</span>Caminando, la fuerza vertical tiene dos picos de ≈ 1,1–1,2 × peso; corriendo, un pico de ≈ 2–3 × peso. Al caminar hay doble apoyo; al correr, fase de vuelo.</li>
       <li><span class="tag t-p">Probable</span>El intercambio pendular puede recuperar hasta ≈ 65 % de la energía mecánica a velocidad de marcha óptima (Cavagna y cols. 1977). Los picos de presión plantar suelen ser mayores al correr que al caminar.</li>
@@ -377,7 +432,7 @@ function el(t,a,p){const e=document.createElementNS(NS,t);for(const k in a)e.set
 function tx(s,a,p){const e=el("text",a,p);e.textContent=s;if(p&&p.id==="rear"){e.setAttribute("paint-order","stroke");e.setAttribute("stroke","#fff");e.setAttribute("stroke-width","4");e.setAttribute("stroke-linejoin","round");}return e;}
 const EXT="#1c5bd0",EXT2="#6f97e6",INT="#cc2e28",INK="#1d2330";
 const LST={neutro:"",pronador:"7 5",supinador:"2 4"};
-let XAX=false;const S={ui:"g",step:1,frs:"eje",pat:"neutro",str:"rfs",t:0,play:true,sp:.5,mode:"inst",ax:false,copTr:true,mus:null};
+let XAX=false;const S={arch:"med",ui:"g",step:0,frs:"eje",pat:"neutro",str:"rfs",t:0,play:true,sp:.5,mode:"inst",ax:false,copTr:true,mus:null};
 const T=[];for(let t=0;t<=100;t+=1)T.push(t);
 let FR=[],FRW=[],MAXP=null,SER={};
 
@@ -624,6 +679,83 @@ function drawPair(t){
   $("#mR").textContent=fmt(t/100*0.25,2)+" s · "+fmt(M.grf(S.str,t),1)+" × peso · pico "+Math.round(FR[i].pmax)+" kPa";
 }
 
+/* ---------- bóveda: arco romano y pie ---------- */
+const AS=$("#arch");
+const KEY="#c9a227",STONE="#e7dfcd",STONE2="#b8ab92",PIER="#4a5260",TIE="#7b4fa0";
+const BONES_MED=[["calcáneo",[[70,478],[60,440],[80,400],[140,385],[190,400],[215,430],[200,470],[150,478]],0],["astrágalo",[[170,385],[195,345],[250,335],[290,350],[300,380],[260,398],[205,400]],1],["navicular",[[295,360],[330,352],[345,375],[330,400],[300,398]],0],["cuña medial",[[345,368],[385,372],[392,412],[350,420],[335,400]],0],["1.er metatarsiano",[[390,378],[520,430],[540,455],[525,470],[388,415]],0],["",[[540,450],[590,462],[588,476],[538,470]],0],["",[[592,462],[618,470],[616,479],[590,476]],0]];
+const BONES_LAT=[["calcáneo",[[70,478],[60,438],[85,395],[160,380],[230,395],[250,430],[235,470],[150,478]],0],["astrágalo",[[170,382],[200,345],[255,340],[285,360],[270,385],[210,392]],-1],["cuboides",[[250,400],[300,392],[315,425],[300,448],[255,440]],1],["5.º metatarsiano",[[315,405],[350,412],[500,452],[512,468],[498,474],[345,445],[312,440]],0],["",[[512,462],[560,470],[558,478],[510,476]],0]];
+function poly(pts,attrs,p){return el("polygon",Object.assign({points:pts.map(q=>q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ")},attrs),p||AS);}
+function arrowDefs(){const d=el("defs",{},AS);[["aB","#1c5bd0"],["aP",TIE],["aR","#cc2e28"],["aG",PIER]].forEach(([id,c])=>{const m=el("marker",{id,viewBox:"0 0 10 10",refX:5,refY:5,markerWidth:4,markerHeight:4,orient:"auto"},d);el("path",{d:"M0,0L10,5L0,10z",fill:c},m);});}
+function drawArch(){
+  AS.innerHTML="";arrowDefs();
+  const load=+$("#aLoad").value/100,tie=$("#aTie").checked;$("#aLoadV").textContent=fmt(load*3,1)+" × peso";
+  $("#aTieL").textContent={med:"Tirante: fascia plantar",lat:"Tirantes: ligamentos plantares",tra:"Tirantes: ligamentos entre metatarsianos"}[S.arch];
+  // panel romano
+  tx("Arco romano: la piedra solo trabaja a compresión",{x:320,y:20,"font-size":14,"font-weight":700,"text-anchor":"middle",fill:INK},AS);
+  const cx0=320,by=190,ro=118,ri=78,n=9,dk=load*5;
+  for(let i=0;i<n;i++){const a0=Math.PI-i*Math.PI/n,a1=Math.PI-(i+1)*Math.PI/n,isK=i===4,dd=dk*Math.sin((i+0.5)*Math.PI/n);
+    const P=[[cx0+ri*Math.cos(a0),by-ri*Math.sin(a0)+dd],[cx0+ro*Math.cos(a0),by-ro*Math.sin(a0)+dd],[cx0+ro*Math.cos(a1),by-ro*Math.sin(a1)+dd],[cx0+ri*Math.cos(a1),by-ri*Math.sin(a1)+dd]];
+    poly(P,{fill:isK?KEY:STONE,stroke:"#8a7c5c","stroke-width":1.5});}
+  el("rect",{x:cx0-ro-34,y:by,width:74,height:26,fill:PIER,rx:2},AS);el("rect",{x:cx0+ri-6,y:by,width:74,height:26,fill:PIER,rx:2},AS);
+  el("line",{x1:60,x2:580,y1:by+26,y2:by+26,stroke:"#8a8578","stroke-width":2},AS);
+  el("line",{x1:cx0,y1:by-ro-50,x2:cx0,y2:by-ro-8+dk,stroke:"#1c5bd0","stroke-width":4,"marker-end":"url(#aB)"},AS);
+  tx("carga",{x:cx0+10,y:by-ro-36,"font-size":12,fill:"#1c5bd0","font-weight":700},AS);
+  const th=14+load*46;el("line",{x1:cx0-ro-34,y1:by+13,x2:cx0-ro-34-th,y2:by+13,stroke:PIER,"stroke-width":4,"marker-end":"url(#aG)"},AS);el("line",{x1:cx0+ro+34,y1:by+13,x2:cx0+ro+34+th,y2:by+13,stroke:PIER,"stroke-width":4,"marker-end":"url(#aG)"},AS);
+  tx("empuje",{x:cx0-ro-40-th/2,y:by+5,"font-size":11,fill:PIER,"text-anchor":"middle"},AS);tx("empuje",{x:cx0+ro+40+th/2,y:by+5,"font-size":11,fill:PIER,"text-anchor":"middle"},AS);
+  tx("clave",{x:cx0+28,y:by-ro+14+dk,"font-size":12,"font-weight":700,fill:"#7a5d00"},AS);
+  tx("dovelas",{x:cx0-ro+4,y:by-60,"font-size":12,"text-anchor":"end",fill:"#6b604a"},AS);
+  tx("estribo",{x:cx0-ro+3,y:by+40,"font-size":12,"text-anchor":"middle",fill:PIER},AS);tx("estribo",{x:cx0+ro-3,y:by+40,"font-size":12,"text-anchor":"middle",fill:PIER},AS);
+  el("line",{x1:20,x2:620,y1:248,y2:248,stroke:"#e5e1d6"},AS);
+  // panel pie
+  const ttl={med:"Pie · arco longitudinal medial (vista interna)",lat:"Pie · arco longitudinal lateral (vista externa)",tra:"Pie · arco transverso (corte frontal por las bases metatarsianas)"}[S.arch];
+  tx(ttl,{x:320,y:272,"font-size":14,"font-weight":700,"text-anchor":"middle",fill:INK},AS);
+  el("line",{x1:40,x2:620,y1:480,y2:480,stroke:"#8a8578","stroke-width":2},AS);
+  if(S.arch==="tra")return drawTrans(load,tie);
+  const stiff=tie?1:1.33,D=load*26*stiff,Sx=load*9*stiff,pk=S.arch==="med"?260:280;
+  const def=([x,y])=>{const b=Math.max(0,1-Math.pow((x-pk)/230,2));return [x+Sx*(x-pk)/240,Math.min(479,y+D*b)];};
+  const B=S.arch==="med"?BONES_MED:BONES_LAT;
+  B.forEach(([nm,pts,k])=>{const P=pts.map(def);poly(P,{fill:k===1?KEY:STONE,stroke:"#8a7c5c","stroke-width":1.5,opacity:k===-1?.45:1});
+    if(nm){const c=P.reduce((a,q)=>[a[0]+q[0]/P.length,a[1]+q[1]/P.length],[0,0]);tx(nm,{x:c[0],y:c[1]+4,"font-size":nm.length>9&&k!==1?10:11,"text-anchor":"middle",fill:k===1?"#5a4400":"#5d5340","font-weight":k===1?700:400,"paint-order":"stroke",stroke:"#fff","stroke-width":3},AS);}});
+  // apoyos
+  const sup=S.arch==="med"?[[75,478],[528,472]]:[[75,478],[503,474]];
+  sup.map(def).forEach(([x,y])=>{el("path",{d:`M${x-16},482 L${x+16},482 L${x},${y-2} Z`,fill:PIER},AS);});
+  tx("estribo",{x:def(sup[0])[0],y:500,"font-size":12,"text-anchor":"middle",fill:PIER},AS);tx("estribo",{x:def(sup[1])[0],y:500,"font-size":12,"text-anchor":"middle",fill:PIER},AS);
+  // carga
+  const top=def(S.arch==="med"?[245,336]:[230,342]);
+  el("line",{x1:top[0],y1:top[1]-70,x2:top[0],y2:top[1]-6,stroke:"#1c5bd0","stroke-width":3+load*4,"marker-end":"url(#aB)"},AS);
+  tx("peso por la tibia",{x:top[0]+10,y:top[1]-56,"font-size":12,fill:"#1c5bd0","font-weight":700},AS);
+  // tirante
+  const a=def([92,476]),b=def(S.arch==="med"?[548,474]:[515,476]);
+  if(tie){el("line",{x1:a[0],y1:a[1],x2:b[0],y2:b[1],stroke:TIE,"stroke-width":3+load*7,"stroke-linecap":"round"},AS);
+    tx(S.arch==="med"?"tirante: fascia plantar":"tirantes: ligamentos plantares y fascia",{x:(a[0]+b[0])/2,y:470-load*4,"font-size":12,"text-anchor":"middle",fill:TIE,"font-weight":700,"paint-order":"stroke",stroke:"#fff","stroke-width":3},AS);
+    if(S.arch==="med"){const s1=def([205,432]),s2=def([318,400]);el("line",{x1:s1[0],y1:s1[1],x2:s2[0],y2:s2[1],stroke:TIE,"stroke-width":3},AS);tx("lig. «spring»",{x:(s1[0]+s2[0])/2-6,y:(s1[1]+s2[1])/2+18,"font-size":11,"text-anchor":"middle",fill:TIE},AS);}
+  } else {const m=[(a[0]+b[0])/2,(a[1]+b[1])/2];el("line",{x1:a[0],y1:a[1],x2:m[0]-30,y2:m[1],stroke:TIE,"stroke-width":2,"stroke-dasharray":"4 4"},AS);el("line",{x1:m[0]+30,y1:m[1],x2:b[0],y2:b[1],stroke:TIE,"stroke-width":2,"stroke-dasharray":"4 4"},AS);tx("tirante cortado",{x:m[0],y:m[1]-6,"font-size":12,"text-anchor":"middle",fill:TIE,"font-weight":700},AS);
+    const th2=12+load*40;el("line",{x1:a[0]-4,y1:a[1]-4,x2:a[0]-4-th2,y2:a[1]-4,stroke:PIER,"stroke-width":3,"marker-end":"url(#aG)"},AS);el("line",{x1:b[0]+4,y1:b[1]-4,x2:b[0]+4+th2,y2:b[1]-4,stroke:PIER,"stroke-width":3,"marker-end":"url(#aG)"},AS);}
+  // musculo
+  if(S.arch==="med"){const n=def([330,398]);el("path",{d:`M300,292 Q300,345 ${n[0]},${n[1]}`,fill:"none",stroke:"#cc2e28","stroke-width":3+load*3,"marker-end":"url(#aR)"},AS);tx("tibial posterior (tensor activo)",{x:310,y:300,"font-size":11.5,fill:"#cc2e28","font-weight":700},AS);}
+  else {const c=def([285,448]);el("path",{d:`M150,300 Q190,440 ${c[0]},${c[1]+6}`,fill:"none",stroke:"#cc2e28","stroke-width":3+load*3,"marker-end":"url(#aR)"},AS);tx("peroneo largo (pasa bajo el cuboides)",{x:30,y:290,"font-size":11.5,fill:"#cc2e28","font-weight":700},AS);}
+  const drop=D*1;tx(`descenso del vértice (ilustrativo): ${fmt(drop/5,1)} mm`,{x:620,y:515,"font-size":11,"text-anchor":"end",fill:"#5d6577"},AS);
+}
+function drawTrans(load,tie){
+  const f=load*(tie?0.18:0.38),cy=540+load*(tie?10:24),ro=150,ri=108;
+  const ang=[128,109,92,75,58],names=["1.º","2.º","3.º","4.º","5.º"];
+  const pos=a=>90+(a-90)*(1+f);
+  ang.forEach((a0,i)=>{const a=pos(a0),w=8,A=(a-w)*Math.PI/180,Bn=(a+w)*Math.PI/180;
+    const P=[[320+ri*Math.cos(A),cy-ri*Math.sin(A)],[320+ro*Math.cos(A),cy-ro*Math.sin(A)],[320+ro*Math.cos(Bn),cy-ro*Math.sin(Bn)],[320+ri*Math.cos(Bn),cy-ri*Math.sin(Bn)]].map(([x,y])=>[x,Math.min(479,y)]);
+    poly(P,{fill:i===1?KEY:STONE,stroke:"#8a7c5c","stroke-width":1.5});
+    const c=P.reduce((s,q)=>[s[0]+q[0]/4,s[1]+q[1]/4],[0,0]);tx(names[i],{x:c[0],y:c[1]+4,"font-size":12,"text-anchor":"middle",fill:i===1?"#5a4400":"#5d5340","font-weight":700},AS);
+    if(i<4){const a2=pos(ang[i+1]);const r=ri+10;const p1=[320+r*Math.cos((a-w)*Math.PI/180),cy-r*Math.sin((a-w)*Math.PI/180)],p2=[320+r*Math.cos((a2+w)*Math.PI/180),cy-r*Math.sin((a2+w)*Math.PI/180)];
+      el("line",{x1:p1[0],y1:p1[1],x2:p2[0],y2:p2[1],stroke:TIE,"stroke-width":tie?4+load*4:2,"stroke-dasharray":tie?"":"4 4"},AS);}
+  });
+  tx("clave: base del 2.º metatarsiano, encajada entre las cuñas",{x:320,y:318,"font-size":12,"text-anchor":"middle",fill:"#7a5d00","font-weight":700},AS);
+  el("line",{x1:250,y1:330,x2:262,y2:cy-ro+10,stroke:"#c9a227","stroke-width":1.5,"stroke-dasharray":"3 3"},AS);
+  tx(tie?"tirantes: tejidos entre metatarsianos":"tirantes cortados: el arco se aplana",{x:320,y:cy-ri+28,"font-size":12,"text-anchor":"middle",fill:TIE,"font-weight":700,"paint-order":"stroke",stroke:"#fff","stroke-width":3},AS);
+  el("path",{d:`M600,${cy-120} Q520,474 330,474 Q230,474 ${320+ri*Math.cos(pos(128)*Math.PI/180)},${cy-ri*Math.sin(pos(128)*Math.PI/180)+14}`,fill:"none",stroke:"#cc2e28","stroke-width":3+load*3,"marker-end":"url(#aR)"},AS);
+  tx("peroneo largo: cruza bajo el pie hasta el 1.er metatarsiano",{x:620,y:505,"font-size":11.5,"text-anchor":"end",fill:"#cc2e28","font-weight":700},AS);
+  tx("MEDIAL",{x:60,y:300,"font-size":11,fill:"#5d6577"},AS);tx("LATERAL",{x:580,y:300,"font-size":11,fill:"#5d6577","text-anchor":"end"},AS);
+  const kx=320+(ro+4)*Math.cos(pos(109)*Math.PI/180),ky=cy-(ro+4)*Math.sin(pos(109)*Math.PI/180);
+  el("line",{x1:kx-60,y1:ky-46,x2:kx-6,y2:ky-6,stroke:"#1c5bd0","stroke-width":3+load*4,"marker-end":"url(#aB)"},AS);
+}
 /* ---------- update ---------- */
 function update(){
   const t=S.t, f=frameAt(t); f.arm=M.armMM(S.pat,f.cop);
@@ -644,16 +776,27 @@ function update(){
   moveCursor($("#chA"),t,ang);moveCursor($("#chM"),t,Mi);moveCursor($("#chF"),t,M.grf(S.str,t));
   $("#platMode").textContent=S.mode==="max"?"Pico máximo del apoyo":"Instantánea";
   if(S.ui!=="g"||S.step===4){drawPair(t);drawGait(t);drawW(t);}
+  if(S.ui!=="g"||S.step===0)drawArch();
+  document.querySelectorAll("#copTbl tr[data-a]").forEach(r=>r.classList.toggle("on",t>=+r.dataset.a&&t<+r.dataset.b));
   if(S.ui==="g")nowCard(t,f,ang,v,Mi,P,ph);
 }
-const Q=["","¿Dónde carga el pie?","¿Qué momento crea esa carga?","¿Quién lo frena?","¿Y si camina en vez de correr?"];
+const Q=["¿Cómo se sostiene el pie?","¿Dónde carga el pie?","¿Qué momento crea esa carga?","¿Quién lo frena?","¿Y si camina en vez de correr?"];
 function nowCard(t,f,ang,v,Mi,P,ph){
-  $("#nPh").textContent="Pregunta "+S.step+" de 4 · "+Math.round(t)+" % del apoyo · "+ph;
+  $("#nPh").textContent=S.step===0?"Antes de empezar · la estructura":"Pregunta "+S.step+" de 4 · "+Math.round(t)+" % del apoyo · "+ph;
   $("#nQ").textContent=Q[S.step];
   const on=f.F>40;let say="",key=[];
   const z=f.cop[1]<75?"el talón":f.cop[1]<160?"el mediopié":f.cop[1]<218?"las cabezas metatarsianas":"el hallux";
   const side=f.cop[0]<-6?"medial":f.cop[0]>12?"lateral":"central";
-  if(!on){say="El pie no está apoyado: no hay presiones ni momentos.";}
+  if(S.step===0){
+    const L=+$("#aLoad").value/100*3,tie=$("#aTie").checked;
+    const txt={med:`El arco medial es un arco de piedra: el <b>astrágalo es la clave</b> (su cara superior es el vértice) y la tuberosidad del calcáneo y la cabeza del 1.er metatarsiano son los <b>estribos</b>. El arco romano aguanta el empuje con estribos macizos; el pie lo resuelve con un <b>tirante</b>, la fascia plantar, que une sus dos extremos como en una cercha.`,
+      lat:`El arco lateral es más bajo y rígido: su <b>clave es el cuboides</b>. Sus tirantes son los ligamentos plantares largo y corto, y el peroneo largo pasa bajo el cuboides como por una polea antes de cruzar hacia el 1.er metatarsiano.`,
+      tra:`Corte frontal por las bases de los metatarsianos: cada base es trapezoidal, como una <b>dovela</b>, y la base del <b>2.º metatarsiano es la clave</b>, encajada entre las cuñas como en una mortaja. Esta curvatura transversal da al pie más de un 40 % de su rigidez.`}[S.arch];
+    const cut={med:"Sin la fascia, el arco se aplana más con la misma carga: en cadáver la rigidez cae ≈ 23–25 %.",lat:"Sin los ligamentos plantares el arco lateral cede y se abre.",tra:"Sin los tejidos entre metatarsianos el arco transverso se aplana: la rigidez del pie cae más de un 40 %."}[S.arch];
+    say=txt+" "+(tie?"Mueve la carga y fíjate en cómo trabaja el tirante.":cut);
+    key=[`Carga: <b>${fmt(L,1)} × peso</b>`,`Clave: <b>${{med:"astrágalo",lat:"cuboides",tra:"base del 2.º metatarsiano"}[S.arch]}</b>`,`Tirante: <b>${tie?"activo":"cortado"}</b>`];
+  }
+  else if(!on){say="El pie no está apoyado: no hay presiones ni momentos.";}
   else if(S.step===1){
     let best="",bv=0;for(const g in RP.pct){const p=RP.tot?RP.pct[g]/RP.tot*100:0;if(p>bv){bv=p;best=g;}}
     say=`El centro de presiones (punto blanco) está en ${z}, en posición ${side}. La zona que más carga ahora es <b>${best.toLowerCase()}</b>.`;
@@ -681,12 +824,12 @@ function nowCard(t,f,ang,v,Mi,P,ph){
     key=[`Momento interno: <b>${fmt(Math.abs(Mi),2)} N·m/kg</b>`,`Retropié: <b>${ang>=0?"eversión":"inversión"} ${fmt(Math.abs(ang),0)}º</b>`];
   }
   $("#nSay").innerHTML=say;$("#nKey").innerHTML=key.map(k=>`<span>${k}</span>`).join("");
-  $("#nNext").textContent=S.step<4?"Siguiente pregunta →":"Volver a la pregunta 1 ↺";
+  $("#nNext").textContent=S.step<4?"Siguiente pregunta →":"Volver al principio ↺";
 }
-function setStep(n){S.step=n;document.body.classList.remove("st1","st2","st3","st4");document.body.classList.add("st"+n);
+function setStep(n){S.step=n;document.body.classList.remove("st0","st1","st2","st3","st4");document.body.classList.add("st"+n);
   document.querySelectorAll("#steps button").forEach(b=>b.classList.toggle("on",+b.dataset.s===n));update();}
 document.querySelectorAll("#steps button").forEach(b=>b.addEventListener("click",()=>setStep(+b.dataset.s)));
-$("#nNext").addEventListener("click",()=>{setStep(S.step<4?S.step+1:1);document.getElementById("steps").scrollIntoView({behavior:"smooth",block:"nearest"});});
+$("#nNext").addEventListener("click",()=>{setStep(S.step<4?S.step+1:0);document.getElementById("steps").scrollIntoView({behavior:"smooth",block:"nearest"});});
 
 /* ---------- controls ---------- */
 function seg(id,cb){const s=$(id);s.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{s.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));cb(b.dataset.v);}));}
@@ -694,6 +837,8 @@ seg("#segPat",v=>{S.pat=v;recompute();update();});
 seg("#segStr",v=>{S.str=v;recompute();update();});
 seg("#segSp",v=>{S.sp=+v;});
 seg("#segFrs",v=>{S.frs=v;update();});
+seg("#segArch",v=>{S.arch=v;update();});
+$("#aLoad").addEventListener("input",()=>update());$("#aTie").addEventListener("change",()=>update());
 seg("#segUi",v=>{S.ui=v;document.body.classList.toggle("guided",v==="g");recompute();update();});
 seg("#segMode",v=>{S.mode=v;update();});
 $("#oAx").addEventListener("change",e=>{S.ax=e.target.checked;update();});
