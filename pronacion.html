@@ -26,7 +26,7 @@ h1{font-size:clamp(24px,3.6vw,34px);line-height:1.12;margin:0 0 6px;letter-spaci
 .tl input{flex:1;accent-color:var(--ink)}
 .tl b{font-variant-numeric:tabular-nums;min-width:44px;text-align:right}
 .modes{margin-left:auto}
-.steps{max-width:1180px;margin:14px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.steps{max-width:1180px;margin:14px auto 0;padding:0 16px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .steps button{font:inherit;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 14px;cursor:pointer;color:var(--ink);display:flex;gap:10px;align-items:center}
 .steps button .n{flex:0 0 30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;background:#ece9e1;color:var(--muted)}
 .steps button .q{font-weight:700;font-size:15px;line-height:1.25}
@@ -81,7 +81,9 @@ details.more .body{padding:0 16px 14px}
 .ev li{margin:6px 0}
 .tblw{overflow-x:auto}
 /* visibilidad por paso (modo guiado) */
-body.guided.st1 .sb:not(.s1),body.guided.st2 .sb:not(.s2),body.guided.st3 .sb:not(.s3){display:none}
+body.guided.st1 .sb:not(.s1),body.guided.st2 .sb:not(.s2),body.guided.st3 .sb:not(.s3),body.guided.st4 .sb:not(.s4){display:none}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pair .plat canvas{height:min(48vh,430px)}.pair h3{margin:0 0 6px;font-size:15px;text-align:center}.pair .meta{color:#cfd6e0;font-size:12px;margin-top:6px;text-align:center}
+@media(max-width:1000px){.steps{grid-template-columns:1fr 1fr}}
 body.guided:not(.st2) .only2{display:none}
 body.guided .xo{display:none}
 body:not(.guided) .go, body:not(.guided) .steps{display:none}
@@ -97,7 +99,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
 <header>
   <a class="back" href="./#aprende/programa">← Sueleando · Aprende de Running</a>
   <h1>Pronación y supinación en carrera</h1>
-  <p class="lead">Recorre el apoyo de un pie derecho en tres preguntas: dónde carga, qué momento crea esa carga en la articulación subtalar y qué músculos lo frenan.</p>
+  <p class="lead">Recorre el apoyo de un pie derecho en cuatro preguntas: dónde carga, qué momento crea esa carga en la articulación subtalar, qué músculos lo frenan y qué cambia cuando se camina en vez de correr.</p>
   <div class="legend-c"><span><i style="background:var(--ext)"></i>Fuerza del suelo y momento externo</span><span><i style="background:var(--int)"></i>Momento interno y músculos que trabajan</span><span><i style="background:var(--axis)"></i>Eje subtalar</span></div>
 </header>
 
@@ -114,6 +116,7 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
   <button data-s="1" class="on"><span class="n">1</span><span><span class="q">¿Dónde carga el pie?</span><br><span class="s">Plataforma de presiones</span></span></button>
   <button data-s="2"><span class="n">2</span><span><span class="q">¿Qué momento crea esa carga?</span><br><span class="s">Fuerza del suelo y eje subtalar</span></span></button>
   <button data-s="3"><span class="n">3</span><span><span class="q">¿Quién lo frena?</span><br><span class="s">Músculos y tipo de contracción</span></span></button>
+  <button data-s="4"><span class="n">4</span><span><span class="q">¿Y si camina en vez de correr?</span><br><span class="s">Péndulo invertido frente a masa-muelle</span></span></button>
 </nav>
 
 <main>
@@ -131,6 +134,19 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
         <label class="xo"><input type="checkbox" id="oAx">Eje subtalar</label>
         <label><input type="checkbox" id="oCop" checked>Trayectoria del centro de presiones</label>
       </div>
+    </div>
+    <div class="card sb s4" id="cPair">
+      <p class="cap">Plataforma de presiones · mismo pie, misma escala de color</p>
+      <div class="pair">
+        <div><h3>Caminar</h3><div class="plat"><canvas id="cvW" width="336" height="952"></canvas><div class="meta" id="mW">—</div></div></div>
+        <div><h3>Correr</h3><div class="plat"><canvas id="cvR" width="336" height="952"></canvas><div class="meta" id="mR">—</div></div></div>
+      </div>
+      <div class="legend" style="max-width:none;margin-top:10px"><div class="grad" id="grad2"></div><div class="ticks" style="color:var(--muted)"><span>0</span><span>200</span><span>400</span><span>600</span><span>800 kPa</span></div></div>
+    </div>
+    <div class="card sb s4" id="cModel">
+      <h2>Dos modelos para dos formas de moverse</h2>
+      <svg id="gait" viewBox="0 0 680 330" aria-label="Péndulo invertido y masa-muelle"></svg>
+      <div class="cl"><span><i style="border-top-color:#1d2330"></i>Energía potencial (altura)</span><span><i style="border-top-color:#8b919c"></i>Energía cinética (velocidad)</span><span><i style="border-top-color:#cc2e28"></i>Energía elástica (tendones)</span></div>
     </div>
     <div class="card sb s2 s3" id="cRear">
       <p class="cap">Vista posterior · retropié derecho</p>
@@ -185,6 +201,23 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
       <div class="cl" id="lg1"></div>
     </div>
 
+    <div class="card sb s4" id="cGrf2">
+      <h2>Fuerza vertical durante el apoyo (× peso corporal)</h2>
+      <svg id="chW" viewBox="0 0 340 170"></svg>
+      <div class="cl"><span><i style="border-top:2px dashed #1c5bd0"></i>Caminar</span><span><i style="border-top:3px solid #1c5bd0"></i>Correr</span></div>
+    </div>
+    <div class="card sb s4" id="cTab">
+      <h2>Caminar y correr, lado a lado</h2>
+      <table>
+        <tr><th></th><th>Caminar</th><th>Correr</th></tr>
+        <tr><td>Apoyo (a ritmo típico)</td><td>≈ 0,6 s · ≈ 60 % del ciclo</td><td>≈ 0,25 s · ≈ 35 % del ciclo</td></tr>
+        <tr><td>Fase sin contacto</td><td>No: hay doble apoyo</td><td>Sí: fase de vuelo</td></tr>
+        <tr><td>Fuerza vertical</td><td>Dos picos ≈ 1,1–1,2 × peso</td><td>Un pico ≈ 2–3 × peso</td></tr>
+        <tr><td>Centro de masa en el apoyo medio</td><td>En lo más alto</td><td>En lo más bajo</td></tr>
+        <tr><td>Ahorro de energía</td><td>Intercambio potencial ↔ cinética</td><td>Almacenaje y retorno elástico en tendones</td></tr>
+        <tr><td>Plataforma</td><td>Talón largo, rodadura progresiva, picos moderados</td><td>Todo más rápido y picos de presión mayores</td></tr>
+      </table>
+    </div>
     <div class="card xo" id="cChF">
       <h2>Fuerza vertical (× peso corporal)</h2>
       <svg id="chF" viewBox="0 0 340 170"></svg>
@@ -237,6 +270,10 @@ footer{max-width:1180px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color
       <li><span class="tag t-p">Probable</span>Ángulos representativos de la literatura de carrera (eversión máxima del retropié ≈ 8–12º en corredores típicos).</li>
       <li><span class="tag t-p">Probable</span>Activaciones musculares esquemáticas, basadas en patrones generales de EMG en carrera; el tipo de contracción se deduce del sentido del movimiento del retropié (o del tobillo en el plano sagital).</li>
       <li><span class="tag t-p">Probable</span>Con el eje desviado hacia medial, el tríceps sural puede pasar de supinador a pronador (Kirby).</li>
+      <li><span class="tag t-s">Seguro</span>Caminar se describe como un péndulo invertido (intercambio entre energía potencial y cinética) y correr como un sistema masa-muelle (Cavagna y cols. 1977; Blickhan 1989; McMahon y Cheng 1990).</li>
+      <li><span class="tag t-s">Seguro</span>Caminando, la fuerza vertical tiene dos picos de ≈ 1,1–1,2 × peso; corriendo, un pico de ≈ 2–3 × peso. Al caminar hay doble apoyo; al correr, fase de vuelo.</li>
+      <li><span class="tag t-p">Probable</span>El intercambio pendular puede recuperar hasta ≈ 65 % de la energía mecánica a velocidad de marcha óptima (Cavagna y cols. 1977). Los picos de presión plantar suelen ser mayores al correr que al caminar.</li>
+      <li><span class="tag t-x">Suposición</span>El mapa de caminar, las barras de energía y los tiempos (0,6 s y 0,25 s) son representativos y esquemáticos, no medidos en un sujeto.</li>
       <li><span class="tag t-x">Suposición</span>Mapa de presiones, curvas de cada patrón y momentos son una construcción didáctica: sirven para comparar zonas y patrones, no como valores de referencia clínicos.</li>
       <li><span class="tag t-x">Suposición</span>En la vista posterior solo se dibuja la componente vertical de la fuerza del suelo y la distancia al eje se exagera ×4. Solo gira el calcáneo; en la realidad también rotan tibia y astrágalo.</li>
     </ul>
@@ -269,11 +306,21 @@ const MODEL = (function(){
   }
   function grf(strike,t){ // BW
     const s=Math.sin(Math.PI*t/100);
+    if(strike==="walk")return Math.pow(s,0.15)*(0.78+0.48*Math.exp(-Math.pow((t-24)/11,2))+0.44*Math.exp(-Math.pow((t-76)/11,2))-0.05*Math.exp(-Math.pow((t-50)/10,2)))*(t>82?1-0.55*Math.pow((t-82)/18,1.5):1);
     if(strike==="ffs")return 2.7*Math.pow(s,1.15);
     return 2.6*Math.pow(s,1.6)+1.1*Math.exp(-Math.pow((t-10)/4.5,2));
   }
   function regions(pat,strike,t){
     const m=PATTERNS[pat].m, R=[];
+    if(strike==="walk"){
+      R.push({k:"heel",x:13-(6+7*m)*Math.min(1,t/30),y:31,sx:19,sy:25,a:env(t,0,14,52)});
+      R.push({k:"latmid",x:27-3*m,y:108,sx:7*(1+0.35*m),sy:32,a:0.6*(1+0.6*m)*env(t,8,38,74)});
+      R.push({k:"medmid",x:-15,y:112,sx:9,sy:24,a:0.6*Math.max(0,0.95*m-0.1)*env(t,12,42,74)});
+      [["m1",-24,190,0.75*(1+0.6*m)],["m2",-8,196,1.0],["m3",6,193,0.85],["m4",19,187,0.6*(1-0.35*m)],["m5",31,178,0.45*(1-0.9*m)]].forEach(([k,x,y,w])=>R.push({k,x,y,sx:15,sy:14,a:w*env(t,32,72,95)}));
+      R.push({k:"hal",x:-27+(m<0?-m*8:0),y:236,sx:10,sy:14,a:0.8*(1+0.35*m)*env(t,58,86,100)});
+      [[-4,241],[8,237],[18,231],[28,222]].forEach(([x,y],i)=>R.push({k:"toe"+i,x,y,sx:5,sy:6,a:(0.24-0.03*i)*env(t,58,84,97)}));
+      return R;
+    }
     const rfs=strike!=="ffs";
     // talón: entra posterolateral y migra a medial según el patrón
     const hx = rfs ? 17-(8+9*m)*Math.min(1,t/35) : 6-6*m;
@@ -332,7 +379,7 @@ const EXT="#1c5bd0",EXT2="#6f97e6",INT="#cc2e28",INK="#1d2330";
 const LST={neutro:"",pronador:"7 5",supinador:"2 4"};
 let XAX=false;const S={ui:"g",step:1,frs:"eje",pat:"neutro",str:"rfs",t:0,play:true,sp:.5,mode:"inst",ax:false,copTr:true,mus:null};
 const T=[];for(let t=0;t<=100;t+=1)T.push(t);
-let FR=[],MAXP=null,SER={};
+let FR=[],FRW=[],MAXP=null,SER={};
 
 /* ---------- precompute ---------- */
 function computeSeries(pat,str){
@@ -343,6 +390,7 @@ function computeSeries(pat,str){
 function recompute(){
   FR=T.map(t=>{const f=M.frame(S.pat,S.str,t);f.arm=M.armMM(S.pat,f.cop);return f;});
   MAXP=new Float32Array(M.NX*M.NY);FR.forEach(f=>{for(let i=0;i<MAXP.length;i++)if(f.P[i]>MAXP[i])MAXP[i]=f.P[i];});
+  FRW=T.map(t=>M.frame(S.pat,"walk",t));
   SER={};for(const p of ["neutro","pronador","supinador"])SER[p]=computeSeries(p,S.str);
   // region peaks
   regionPeaks();archIndex();drawCharts();
@@ -522,6 +570,60 @@ function drawMini(f){
   $("#frsNow").innerHTML=f.F>40?`<b>Ahora:</b> el centro de presiones está en ${z}, en posición <b>${side}</b> respecto al centro del pie, pero <b style="color:#1c5bd0">${fmt(Math.abs(f.arm),0)} mm ${f.arm>=0?"lateral":"medial"} al eje</b> → momento externo <b>${f.arm>=0?"pronador":"supinador"}</b>.`:"<b>Ahora:</b> el pie no está apoyado.";
 }
 
+/* ---------- caminar vs correr ---------- */
+$("#grad2").style.background=$("#grad").style.background;
+function drawPlatTo(cnv,f,trail,t){
+  const c=cnv.getContext("2d");const cs=cnv.width/M.NX;const X=x=>(x-M.X0)/M.CELL*cs,Y=y=>(Y1-y)/M.CELL*cs;
+  c.fillStyle="#10151d";c.fillRect(0,0,cnv.width,cnv.height);
+  c.beginPath();M.OUTLINE.forEach(([x,y],i)=>i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y)));c.closePath();c.fillStyle="#18202b";c.fill();c.strokeStyle="#3a4658";c.lineWidth=2;c.stroke();
+  for(let j=0;j<M.NY;j++)for(let i=0;i<M.NX;i++){const v=f.P[j*M.NX+i];if(v<5)continue;const k=cmap(v/PMAX);c.fillStyle=`rgb(${k})`;c.fillRect(i*cs+1,(M.NY-1-j)*cs+1,cs-2,cs-2);}
+  c.fillStyle="rgba(255,255,255,.85)";trail.forEach((fr,k)=>{if(fr.F<40||k>t)return;c.beginPath();c.arc(X(fr.cop[0]),Y(fr.cop[1]),3.2,0,7);c.fill();});
+  if(f.F>40){c.beginPath();c.arc(X(f.cop[0]),Y(f.cop[1]),10,0,7);c.fillStyle="#fff";c.fill();c.lineWidth=4;c.strokeStyle="#111";c.stroke();}
+}
+const GS=$("#gait");
+function drawGait(t){
+  GS.innerHTML="";const s=Math.sin(Math.PI*t/100);
+  const panel=(ox,title,sub)=>{tx(title,{x:ox+160,y:22,"font-size":15,"font-weight":700,"text-anchor":"middle",fill:INK},GS);tx(sub,{x:ox+160,y:40,"font-size":12,"text-anchor":"middle",fill:"#5d6577"},GS);el("line",{x1:ox+20,x2:ox+300,y1:230,y2:230,stroke:"#8a8578","stroke-width":2},GS);};
+  panel(0,"Caminar · péndulo invertido","pierna casi rígida, el centro de masa pasa por encima");
+  panel(350,"Correr · masa-muelle","la pierna se comprime y devuelve energía");
+  el("line",{x1:340,x2:340,y1:10,y2:320,stroke:"#e5e1d6"},GS);
+  // walking
+  const fw=170,L=150,th=(-26+52*t/100)*Math.PI/180,hx=fw+L*Math.sin(th),hy=230-L*Math.cos(th);
+  let arc="";for(let k=0;k<=20;k++){const a=(-26+52*k/20)*Math.PI/180;arc+=(k?" L":"M")+(fw+L*Math.sin(a)).toFixed(1)+","+(230-L*Math.cos(a)).toFixed(1);}
+  el("path",{d:arc,fill:"none",stroke:"#8b919c","stroke-dasharray":"4 4"},GS);
+  if(t<12){el("line",{x1:hx,y1:hy,x2:hx-70,y2:230,stroke:"#b9bec7","stroke-width":5,"stroke-linecap":"round"},GS);tx("doble apoyo",{x:hx-40,y:250,"font-size":11,fill:"#5d6577","text-anchor":"middle"},GS);}
+  if(t>88){el("line",{x1:hx,y1:hy,x2:hx+70,y2:230,stroke:"#b9bec7","stroke-width":5,"stroke-linecap":"round"},GS);tx("doble apoyo",{x:hx+40,y:250,"font-size":11,fill:"#5d6577","text-anchor":"middle"},GS);}
+  el("line",{x1:fw,y1:230,x2:hx,y2:hy,stroke:INK,"stroke-width":6,"stroke-linecap":"round"},GS);
+  el("circle",{cx:hx,cy:hy-6,r:16,fill:INK},GS);tx("CM",{x:hx,y:hy-2,"font-size":10,fill:"#fff","text-anchor":"middle","font-weight":700},GS);
+  const Fw=M.grf("walk",t);el("line",{x1:fw,y1:230,x2:fw+(hx-fw)*0.0,y2:230-Fw*38,stroke:EXT,"stroke-width":4,"marker-end":"url(#ahg)"},GS);
+  // running
+  const fr=460,L0=150,thr=(-22+44*t/100)*Math.PI/180,Lr=L0-30*s,rx=fr+Lr*Math.sin(thr),ry=230-Lr*Math.cos(thr);
+  let sp="M"+fr+",230";const n=12;for(let k=1;k<n;k++){const u=k/n,x=fr+(rx-fr)*u,y=230+(ry-230)*u,nx=-(ry-230)/Lr,ny=(rx-fr)/Lr,o=(k%2?1:-1)*9;sp+=" L"+(x+nx*o).toFixed(1)+","+(y+ny*o).toFixed(1);}sp+=" L"+rx.toFixed(1)+","+ry.toFixed(1);
+  el("path",{d:sp,fill:"none",stroke:INT,"stroke-width":3+4*s,"stroke-linejoin":"round"},GS);
+  el("line",{x1:fr-40,x2:fr+150,y1:80,y2:80,stroke:"#e5e1d6","stroke-dasharray":"3 3"},GS);tx("altura sin carga",{x:fr+150,y:76,"font-size":10,fill:"#8b919c","text-anchor":"end"},GS);
+  el("circle",{cx:rx,cy:ry-6,r:16,fill:INK},GS);tx("CM",{x:rx,y:ry-2,"font-size":10,fill:"#fff","text-anchor":"middle","font-weight":700},GS);
+  const Fr=M.grf(S.str,t);el("line",{x1:fr,y1:230,x2:fr,y2:230-Fr*30,stroke:EXT,"stroke-width":4,"marker-end":"url(#ahg)"},GS);
+  const d=el("defs",{},GS);const mk=el("marker",{id:"ahg",viewBox:"0 0 10 10",refX:5,refY:5,markerWidth:4,markerHeight:4,orient:"auto"},d);el("path",{d:"M0,0L10,5L0,10z",fill:EXT},mk);
+  // energy bars
+  const bars=(ox,vals)=>{const lab=["potencial","cinética","elástica"],col=[INK,"#8b919c",INT];vals.forEach((v,i)=>{const x=ox+70+i*70,h=v*48;el("rect",{x,y:318-h,width:40,height:h,fill:col[i],rx:3},GS);tx(lab[i],{x:x+20,y:268,"font-size":10.5,"text-anchor":"middle",fill:"#5d6577"},GS);});el("line",{x1:ox+60,x2:ox+290,y1:318,y2:318,stroke:"#ccc"},GS);};
+  bars(0,[0.45+0.5*s,0.95-0.5*s,0.03]);
+  bars(350,[0.95-0.45*s,0.95-0.3*s,0.05+0.85*s]);
+}
+function drawW(t){
+  const svg=$("#chW");svg.innerHTML="";const W=340,H=170,l=34,r=8,tp=10,b=24;const X=u=>l+u/100*(W-l-r),Yy=v=>tp+(3-v)/3*(H-tp-b);
+  el("rect",{x:l,y:tp,width:W-l-r,height:H-tp-b,fill:"#fbfaf6",stroke:"#e5e1d6"},svg);
+  [0,1,2,3].forEach(v=>{el("line",{x1:l,x2:W-r,y1:Yy(v),y2:Yy(v),stroke:"#eee"},svg);tx(String(v),{x:l-5,y:Yy(v)+4,"font-size":10,"text-anchor":"end",fill:"#5d6577"},svg);});
+  [0,50,100].forEach(u=>tx(u+" %",{x:Math.min(X(u),W-r-14),y:H-8,"font-size":10,"text-anchor":"middle",fill:"#5d6577"},svg));
+  el("polyline",{points:T.map(u=>X(u)+","+Yy(M.grf("walk",u))).join(" "),fill:"none",stroke:EXT,"stroke-width":2,"stroke-dasharray":"6 4"},svg);
+  el("polyline",{points:T.map(u=>X(u)+","+Yy(M.grf(S.str,u))).join(" "),fill:"none",stroke:EXT,"stroke-width":3},svg);
+  el("line",{x1:X(t),x2:X(t),y1:tp,y2:H-b,stroke:INK,"stroke-dasharray":"3 3"},svg);
+}
+function drawPair(t){
+  const i=Math.round(t);drawPlatTo($("#cvW"),FRW[i],FRW,t);drawPlatTo($("#cvR"),FR[i],FR,t);
+  $("#mW").textContent=fmt(t/100*0.6,2)+" s · "+fmt(M.grf("walk",t),1)+" × peso · pico "+Math.round(FRW[i].pmax)+" kPa";
+  $("#mR").textContent=fmt(t/100*0.25,2)+" s · "+fmt(M.grf(S.str,t),1)+" × peso · pico "+Math.round(FR[i].pmax)+" kPa";
+}
+
 /* ---------- update ---------- */
 function update(){
   const t=S.t, f=frameAt(t); f.arm=M.armMM(S.pat,f.cop);
@@ -541,11 +643,12 @@ function update(){
   const [ph,txt]=phase(t,f);$("#phase").textContent=Math.round(t)+" % del apoyo";$("#phaseT").textContent=ph;$("#phaseX").textContent=txt+patNote(t);
   moveCursor($("#chA"),t,ang);moveCursor($("#chM"),t,Mi);moveCursor($("#chF"),t,M.grf(S.str,t));
   $("#platMode").textContent=S.mode==="max"?"Pico máximo del apoyo":"Instantánea";
+  if(S.ui!=="g"||S.step===4){drawPair(t);drawGait(t);drawW(t);}
   if(S.ui==="g")nowCard(t,f,ang,v,Mi,P,ph);
 }
-const Q=["","¿Dónde carga el pie?","¿Qué momento crea esa carga?","¿Quién lo frena?"];
+const Q=["","¿Dónde carga el pie?","¿Qué momento crea esa carga?","¿Quién lo frena?","¿Y si camina en vez de correr?"];
 function nowCard(t,f,ang,v,Mi,P,ph){
-  $("#nPh").textContent="Pregunta "+S.step+" de 3 · "+Math.round(t)+" % del apoyo · "+ph;
+  $("#nPh").textContent="Pregunta "+S.step+" de 4 · "+Math.round(t)+" % del apoyo · "+ph;
   $("#nQ").textContent=Q[S.step];
   const on=f.F>40;let say="",key=[];
   const z=f.cop[1]<75?"el talón":f.cop[1]<160?"el mediopié":f.cop[1]<218?"las cabezas metatarsianas":"el hallux";
@@ -561,6 +664,16 @@ function nowCard(t,f,ang,v,Mi,P,ph){
     say=`La fuerza del suelo (azul) cae <b>${fmt(Math.abs(f.arm),0)} mm ${f.arm>=0?"lateral":"medial"} al eje subtalar</b>, así que tiende a <b>${f.arm>=0?"pronar":"supinar"}</b> el retropié.`;
     if(f.arm>=0&&side!=="lateral")say+=" Aunque el centro de presiones parezca "+side+" en el pie, el eje es oblicuo y queda medial a él.";
     key=[`Distancia al eje: <b>${fmt(Math.abs(f.arm),0)} mm</b>`,`Momento externo: <b>${f.arm>=0?"pronador":"supinador"}</b>`];
+  } else if(S.step===4){
+    const fw=FRW[Math.round(t)]||M.frame(S.pat,"walk",t), Fw=M.grf("walk",t), Fr=M.grf(S.str,t);
+    let a;
+    if(t<12)a="Al caminar el otro pie todavía está en el suelo (doble apoyo). Al correr no: el pie llega desde la fase de vuelo y frena de golpe.";
+    else if(t<40)a="Caminando, la pierna rígida «bascula» y el centro de masa sube: se gana altura a costa de velocidad. Corriendo, la pierna se comprime como un muelle y el centro de masa baja.";
+    else if(t<60)a="Momento clave: caminando el centro de masa está en lo <b>más alto</b> (péndulo invertido); corriendo, en lo <b>más bajo</b>, con los tendones cargados de energía elástica (masa-muelle).";
+    else if(t<88)a="Caminando, el centro de masa baja y recupera velocidad. Corriendo, el muelle devuelve energía y empuja hacia arriba y adelante.";
+    else a="Caminando, el otro pie ya ha contactado (doble apoyo) y el despegue es suave. Corriendo, el pie despega hacia una fase de vuelo.";
+    say=a+" En la plataforma, la secuencia talón → antepié se parece, pero al correr ocurre en menos de la mitad de tiempo y con presiones mayores.";
+    key=[`Fuerza ahora: <b>${fmt(Fw,1)}</b> caminando · <b>${fmt(Fr,1)}</b> corriendo (× peso)`,`Tiempo real: <b>${fmt(t/100*0.6,2)} s</b> de 0,6 · <b>${fmt(t/100*0.25,2)} s</b> de 0,25`];
   } else {
     const ms=M.muscles(S.pat,S.str,t).filter(m=>m.a>0.15).sort((a,b)=>b.a-a.a).slice(0,2);
     const names=ms.map(m=>{const [c,l]=ctype(m,v,t);return `<b>${m.n.toLowerCase()}</b> (${l.replace(' (sagital)',', en el plano sagital')})`;});
@@ -568,12 +681,12 @@ function nowCard(t,f,ang,v,Mi,P,ph){
     key=[`Momento interno: <b>${fmt(Math.abs(Mi),2)} N·m/kg</b>`,`Retropié: <b>${ang>=0?"eversión":"inversión"} ${fmt(Math.abs(ang),0)}º</b>`];
   }
   $("#nSay").innerHTML=say;$("#nKey").innerHTML=key.map(k=>`<span>${k}</span>`).join("");
-  $("#nNext").textContent=S.step<3?"Siguiente pregunta →":"Volver a la pregunta 1 ↺";
+  $("#nNext").textContent=S.step<4?"Siguiente pregunta →":"Volver a la pregunta 1 ↺";
 }
-function setStep(n){S.step=n;document.body.classList.remove("st1","st2","st3");document.body.classList.add("st"+n);
+function setStep(n){S.step=n;document.body.classList.remove("st1","st2","st3","st4");document.body.classList.add("st"+n);
   document.querySelectorAll("#steps button").forEach(b=>b.classList.toggle("on",+b.dataset.s===n));update();}
 document.querySelectorAll("#steps button").forEach(b=>b.addEventListener("click",()=>setStep(+b.dataset.s)));
-$("#nNext").addEventListener("click",()=>{setStep(S.step<3?S.step+1:1);document.getElementById("steps").scrollIntoView({behavior:"smooth",block:"nearest"});});
+$("#nNext").addEventListener("click",()=>{setStep(S.step<4?S.step+1:1);document.getElementById("steps").scrollIntoView({behavior:"smooth",block:"nearest"});});
 
 /* ---------- controls ---------- */
 function seg(id,cb){const s=$(id);s.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>{s.querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));cb(b.dataset.v);}));}
