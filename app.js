@@ -71,9 +71,19 @@ function icon(key){
 function compactHeading(label,title,desc){
   return `<header class="compact-heading"><p class="kicker">${label}</p><h1>${title}</h1><p class="compact-intro">${desc}</p></header>`;
 }
+// Imagen fija de cada sección (fondo + primer plano, en media/secciones/). Siempre la misma por sección.
+const sectionImages = {
+  novedades: 'Periódico «Sueleando News!» con una zapatilla de running en portada, sobre una mesa celeste'
+};
+function sectionHero(key,label,title,desc){
+  const alt=sectionImages[key];
+  if(!alt) return compactHeading(label,title,desc);
+  const src=(layer)=>`srcset="media/secciones/${key}-${layer}-800.webp 800w, media/secciones/${key}-${layer}-1280.webp 1280w" sizes="(min-width:1100px) 1060px, 100vw" src="media/secciones/${key}-${layer}-1280.webp"`;
+  return `<div class="section-hero section-hero-${key}"><div class="section-hero-media"><img class="section-hero-bg" ${src('fondo')} alt="${alt}" width="1280" height="720"><img class="section-hero-fg" ${src('primer-plano')} alt="" width="1280" height="720"></div>${compactHeading(label,title,desc)}</div>`;
+}
 function news(){
   return `<div class="wrap compact-page">
-    ${compactHeading('Informe semanal','Novedades',`<b>${issue.name}</b> · Lunes ${madridMonday()} · Modelos de archivo`)}
+    ${sectionHero('novedades','Informe semanal','Novedades',`<b>${issue.name}</b> · Lunes ${madridMonday()} · Modelos de archivo`)}
     <section aria-label="Informe y filtros">
       <div class="news-toolbar">
         <div class="segment-tabs" role="group" aria-label="Filtrar por segmento">
