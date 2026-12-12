@@ -186,7 +186,7 @@ function detail(s){
     </article>`;
   }
   const lab=s.lab;
-  const alternatives=shoes.filter(x=>x.id!==s.id&&x.surface===s.surface).sort((a,b)=>Math.abs(a.segment-s.segment)-Math.abs(b.segment-s.segment)).slice(0,2);
+  const alternatives=shoes.filter(x=>x.id!==s.id&&(x.segment===5)===(s.segment===5)).sort((a,b)=>Math.abs(a.segment-s.segment)-Math.abs(b.segment-s.segment)).slice(0,2);
   if(!alternatives.length) alternatives.push(shoes[0]);
   return `<article class="wrap shoe-page">
     ${shoeHeading(s)}
