@@ -453,3 +453,17 @@ a.cw-card:hover strong { color:var(--warm); }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) { .lesson-tile:hover img { transform:scale(1.05); } }
 @media (min-width:600px) { .lesson-mosaic { grid-template-columns:1fr 1fr; } .lesson-tile { min-height:15rem; } }
 @media (min-width:1100px) { .lesson-tile { min-height:17rem; } }
+
+/* Imagen fija por sección (cabecera con fondo + primer plano) */
+.section-hero { position:relative; isolation:isolate; margin-bottom:1rem; }
+.section-hero-media { position:relative; aspect-ratio:16 / 9; border-radius:12px; overflow:hidden; background:#cfe3ec; margin-bottom:.8rem; }
+.section-hero-media img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.section-hero .compact-heading { margin-bottom:0; }
+@media (min-width:760px) {
+  .section-hero { display:grid; align-items:center; min-height:clamp(16rem,32vw,22rem); padding:1.6rem 1.8rem; }
+  .section-hero-media { position:absolute; inset:0; aspect-ratio:auto; margin:0; z-index:-1; }
+  .section-hero-media img { object-position:right center; }
+  .section-hero-media .section-hero-fg { object-fit:contain; }
+  .section-hero .compact-heading { max-width:min(26rem,42%); }
+  .section-hero .compact-heading h1 { font-size:clamp(2.4rem,5vw,3.6rem); }
+}
