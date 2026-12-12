@@ -521,7 +521,7 @@ const pick=(v,k)=>typeof v==='string'?v:(v[k]||v.ffs);
 let key='rfs',t=0,playing=true,speed=0.25,hold=0,belt=0,lastPh=-1,last=performance.now();
 const o={F:true,C:true,M:true,U:true,L:false,H:false,A:true};
 const W=(p,h)=>[HX+p[0]*S,GY-(p[1]+h)*S],f1=v=>v.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}),f2=v=>v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
-const phOf=x=>{const y=((x%100)+100)%100,i=PH.findIndex(p=>y>=p.a&&y<p.b);return i<0?PH.length-1:i};
+const phOf=x=>{const y=((x%100)+100)%100+1e-6,i=PH.findIndex(p=>y>=p.a&&y<p.b);return i<0?PH.length-1:i};
 const halo='stroke="var(--card)" stroke-width="4" paint-order="stroke"';
 function arrow(a,b,col,w,dash){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<4)return'';const ux=dx/L,uy=dy/L,hl=Math.min(14,L*.45),hw=hl*.5,bx=b[0]-ux*hl,by=b[1]-uy*hl;
   return`<line x1="${a[0]}" y1="${a[1]}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="6 5"':''} stroke-linecap="round"/><path d="M${b[0]},${b[1]}L${bx-uy*hw},${by+ux*hw}L${bx+uy*hw},${by-ux*hw}Z" fill="${col}"/>`}
