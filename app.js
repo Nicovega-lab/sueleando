@@ -465,10 +465,10 @@ function homeFeed(){
   return `<h1 class="sr-only">Sueleando · Zapatillas de running, al detalle</h1>
     ${frontExplore()}
     <div id="front-race-highlight">${raceHighlight()}</div>
-    ${frontCommunity()}
-    ${frontEducation()}
     <section class="front-shelf"><div class="front-section-head"><h2>Novedades de la semana</h2><a class="text-link" href="#novedades">Ver informe</a></div>
-    <p class="small">Edición de muestra · modelos de archivo</p><div class="front-shelf-tiles">${shoes.slice(0,4).map(shoe=>frontTile(shoe)).join('')}</div></section>`;
+    <p class="small">Edición de muestra · modelos de archivo</p><div class="front-shelf-tiles">${shoes.slice(0,4).map(shoe=>frontTile(shoe)).join('')}</div></section>
+    ${frontCommunity()}
+    ${frontEducation()}`;
 }
 function finderPanel(){
   const names=allShoes().map(s=>`<option value="${s.brand} ${s.name}"></option>`).join('');
