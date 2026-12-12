@@ -135,6 +135,23 @@ function shoeHeading(s){
   return `<header class="shoe-heading"><div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="${brandLink(s.brand)}">${s.brand}</a> / <a href="${modelLink(s)}">${s.family}</a> / ${s.year}</div>
     <p class="kicker">${s.brand} · ${segmentNames[s.segment]}</p><h1>${s.name}</h1><p class="lead">${s.desc}</p></header>`;
 }
+const familyVersions = current => [...older.filter(x=>x.family===current.family),current].sort((a,b)=>a.year-b.year||(parseFloat((a.name.match(/[\d.]+(?!.*\d)/)||[0])[0])-parseFloat((b.name.match(/[\d.]+(?!.*\d)/)||[0])[0])));
+function versionChange(a,b){
+  const out=[], signed=(d,unit,more,less)=>`${number.format(Math.abs(Math.round(d*10)/10))} ${unit} ${d>0?more:less}`;
+  const norm=t=>String(t).replace(/\s*\([^)]*\)/g,'').toLowerCase().trim();
+  if(norm(a.foam)!==norm(b.foam)) out.push(`espuma: ${a.foam} → ${b.foam}`);
+  if(norm(a.plate)!==norm(b.plate)) out.push(`placa: ${a.plate} → ${b.plate}`);
+  if(a.lab&&b.lab){
+    const [w1,,d1,h1,f1,,r1]=a.lab,[w2,,d2,h2,f2,,r2]=b.lab;
+    if(w1!=null&&w2!=null&&Math.abs(w2-w1)>=3) out.push('peso medido: '+signed(w2-w1,'g','más','menos'));
+    if(h1!=null&&h2!=null&&Math.abs(h2-h1)>=1) out.push('talón: '+signed(h2-h1,'mm','más alto','más bajo'));
+    if(f1!=null&&f2!=null&&Math.abs(f2-f1)>=1) out.push('antepié: '+signed(f2-f1,'mm','más alto','más bajo'));
+    if(d1!=null&&d2!=null&&d1!==d2) out.push(`drop anunciado: ${fmt(d1,'mm')} → ${fmt(d2,'mm')}`);
+    if(r1!=null&&r2!=null&&Math.abs(r2-r1)>=2) out.push(`retorno de energía: ${fmt(r1,'%')} → ${fmt(r2,'%')}`);
+  }
+  if(!out.length) return a.lab&&b.lab?`Frente a la ${a.name}, sin cambios grandes en las mediciones.`:`Frente a la ${a.name}: no hay mediciones de las dos versiones para compararlas.`;
+  return `Frente a la ${a.name}: ${out.join('; ')}.`;
+}
 function versionSection(current,previous){
   return `<section class="shoe-versions" id="version"><h2>Qué cambia entre versiones</h2><p>${current.change}</p>
     ${compare(previous,current,{highlightLatest:true})}
@@ -179,14 +196,17 @@ function detail(s){
   const isCurrent=shoes.includes(s);
   if(!isCurrent){
     const family=shoes.find(x=>x.family===s.family);
+    const vs=familyVersions(family), i=vs.indexOf(s), before=vs[i-1], next=vs[i+1];
     return `<article class="wrap shoe-page">
       ${shoeHeading(s)}
-      <div class="shoe-grid">${versionSection(family,s)}${technicalSummary(s)}</div>
+      <div class="shoe-grid"><section class="shoe-versions" id="version"><h2>Qué cambia entre versiones</h2><p>${before?versionChange(before,s):'Es la versión más antigua de la biblioteca.'}</p>
+        ${compare(s,next,{highlightLatest:true})}<p class="small">La tabla la compara con la versión siguiente, ${next.name}.${s.lab?` Mediciones: ${outbound(labBase+s.id,'RunRepeat · '+s.name)}.`:''}</p>
+        <a class="text-link small" href="${modelLink(family)}">Ver línea de tiempo</a></section>${technicalSummary(s)}</div>
       <a class="text-link" href="${detailLink(family)}">Ver análisis de ${family.name}</a>
     </article>`;
   }
   const lab=s.lab;
-  const alternatives=shoes.filter(x=>x.id!==s.id&&x.surface===s.surface).sort((a,b)=>Math.abs(a.segment-s.segment)-Math.abs(b.segment-s.segment)).slice(0,2);
+  const alternatives=shoes.filter(x=>x.id!==s.id&&(x.segment===5)===(s.segment===5)).sort((a,b)=>Math.abs(a.segment-s.segment)-Math.abs(b.segment-s.segment)).slice(0,2);
   if(!alternatives.length) alternatives.push(shoes[0]);
   return `<article class="wrap shoe-page">
     ${shoeHeading(s)}
@@ -221,10 +241,10 @@ function brandCollection(brand, selectedBrand){
   return `<section class="news-group">
     ${selectedBrand?'':`<h2><a href="${brandLink(brand)}">${brand}</a></h2>`}
     <div class="news-list">${families.map(s=>{
-      const previous=older.find(x=>x.id===s.prev);
+      const vs=familyVersions(s);
       return `<article><a class="news-row" href="${modelLink(s)}">
         ${segmentVisual(s,{caption:true})}
-        <div><p class="news-row-meta">${segmentNames[s.segment]}</p><h3>${s.family}</h3><p class="news-row-desc">${previous?`${previous.year}–${s.year} · 2 versiones`:`${s.year} · 1 versión`}</p></div>
+        <div><p class="news-row-meta">${segmentNames[s.segment]}</p><h3>${s.family}</h3><p class="news-row-desc">${vs.length>1?`${vs[0].year}–${s.year} · ${vs.length} versiones`:`${s.year} · 1 versión`}</p></div>
         <span class="news-row-action" aria-hidden="true">Ver versiones</span>
       </a></article>`;
     }).join('')}</div>
@@ -250,7 +270,8 @@ function models(param){
         <a class="text-link small" href="${detailLink(current)}/fuentes">Ver fuentes de la comparación</a>
       </section>
       <section class="flat-section"><h2>Línea de tiempo</h2>
-        <ol class="timeline family-versions">${[previous,current].filter(Boolean).map(s=>`<li><time datetime="${s.year}">${s.year}</time><h3>${s.name}</h3><p>${s.desc}</p><a class="text-link small" href="${detailLink(s)}">Ver ${s.name}</a></li>`).join('')}</ol>
+        <p class="small">Cambios calculados con las mediciones de RunRepeat de cada versión (una muestra por modelo). Solo se muestran las versiones que RunRepeat ha medido en laboratorio.</p>
+        <ol class="timeline family-versions">${familyVersions(current).map((s,i,all)=>`<li><time datetime="${s.year}">${s.year}</time><h3>${s.name}</h3><p>${s.desc}</p>${i?`<p class="small">${versionChange(all[i-1],s)}</p>`:''}<a class="text-link small" href="${detailLink(s)}">Ver ${s.name}</a></li>`).join('')}</ol>
       </section>
     </div>
   </div>`;
