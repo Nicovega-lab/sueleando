@@ -15,6 +15,9 @@ const comunidad = {
       ['La pregunta de esta semana', 'El tema que abrimos para comentar en la Comunidad.']
     ]
   },
+  // Lo que sale en la portada cada semana: cambia los "slug" por los de la lista de posts.
+  // Pon ejemplo: false cuando el contenido ya sea real.
+  semana: {publicacion: 'kilometros-por-espuma', video: 'espumas-eva-tpu-peba', ejemplo: true},
   pregunta: {
     texto: '¿Cuántos kilómetros llevan tus zapatillas de diario y qué notas que ha cambiado?',
     post: 'espumas-eva-tpu-peba'
