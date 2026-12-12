@@ -413,7 +413,7 @@ const frontMoments=[
   ['dorsal-preparado','#calendario','Calendario','Prepara tu próxima carrera','Camiseta con dorsal, imperdibles, gafas de sol y una zapatilla de running sobre piedra clara'],
   ['series-bajo-los-focos','#novedades','Novedades','Lo nuevo de la semana','Zapatillas de running claras con detalles naranjas y un reloj deportivo sobre una pista azul mojada, de noche, bajo los focos'],
   ['primer-rodaje','#aprende','Aprende de Running','Empieza con criterio','Zapatillas verdes sobre una pista roja junto a un parque al amanecer, con un bidón y una toalla'],
-  ['equipo-de-trail','#modelos','Modelos','Zapatillas de montaña','Zapatilla de trail con suela de tacos naranjas y un frontal sobre una roca, con montañas al amanecer'],
+  ['equipo-de-trail','#modelos','Modelos','Elige tu calzado','Zapatilla de trail con suela de tacos naranjas y un frontal sobre una roca, con montañas al amanecer'],
   ['despues-de-la-meta','#espumas','Espumas','¿Cuántos km le quedan?','Zapatillas gastadas y una medalla sobre una pista de atletismo al atardecer']
 ];
 function frontExplore(){
