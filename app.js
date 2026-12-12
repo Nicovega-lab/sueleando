@@ -408,6 +408,19 @@ function frontEducation(){
       <a href="pronacion.html"><img src="media/parts.svg" alt=""><span><strong>Pronación y supinación</strong><small>Presiones y articulación subtalar</small></span></a>
     </div></section>`;
 }
+const frontMoments=[
+  ['dorsal-preparado','#calendario','Calendario','Prepara tu próxima carrera','Camiseta con dorsal, imperdibles, gafas de sol y una zapatilla de running sobre piedra clara'],
+  ['series-bajo-los-focos','#novedades','Novedades','Lo nuevo de la semana','Zapatillas de running claras con detalles naranjas y un reloj deportivo sobre una pista azul mojada, de noche, bajo los focos'],
+  ['primer-rodaje','#aprende','Aprende de Running','Empieza con criterio','Zapatillas verdes sobre una pista roja junto a un parque al amanecer, con un bidón y una toalla'],
+  ['equipo-de-trail','#modelos','Modelos','Zapatillas de montaña','Zapatilla de trail con suela de tacos naranjas y un frontal sobre una roca, con montañas al amanecer'],
+  ['despues-de-la-meta','#espumas','Espumas','¿Cuántos km le quedan?','Zapatillas gastadas y una medalla sobre una pista de atletismo al atardecer']
+];
+function frontExplore(){
+  return `<section class="front-shelf front-moments" aria-labelledby="front-moments-title">
+    <div class="front-section-head"><h2 id="front-moments-title">Explora Sueleando</h2></div>
+    <div class="front-moments-tiles">${frontMoments.map(([slug,href,label,title,alt])=>`<a class="front-moment" href="${href}"><span class="moment-media"><img class="moment-bg" src="media/inicio/${slug}-fondo.webp" alt="${alt}" width="960" height="540" loading="lazy" decoding="async"><img class="moment-fg" src="media/inicio/${slug}-primer-plano.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span><span class="front-tile-label">${label}</span><strong>${title}</strong></a>`).join('')}</div>
+  </section>`;
+}
 function frontUpcoming(){
   const today=madridToday();
   return races.filter(race=>race.fecha&&raceDate(race.fecha)>=today).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,3);
@@ -424,7 +437,7 @@ function raceHighlight(){
     ${upcoming.length>1?`<div class="front-race-picker" role="group" aria-label="Carrera destacada">${upcoming.map((race,i)=>`<button type="button" data-preview-race="${i}" aria-pressed="${activeIndex===i}"><strong>${escapeHtml(race.ciudad)}</strong><span>${shortDate.format(raceDate(race.fecha))}</span></button>`).join('')}</div>`:''}`;
 }
 function homeFeed(){
-  return `<div id="front-race-highlight">${raceHighlight()}</div>
+  return `<div id="front-race-highlight">${raceHighlight()}</div>${frontExplore()}
     <section class="front-shelf"><div class="front-section-head"><h2>Novedades de la semana</h2><a class="text-link" href="#novedades">Ver informe</a></div>
     <p class="small">Edición de muestra · modelos de archivo</p><div class="front-shelf-tiles">${shoes.slice(0,4).map(shoe=>frontTile(shoe)).join('')}</div></section>
     ${frontEducation()}`;
