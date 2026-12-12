@@ -59,7 +59,6 @@ body:not(.guided) .go,body:not(.guided) .steps{display:none}
   <div class="leg"><span><i style="background:var(--ext)"></i>Fuerza externa (suelo, peso)</span><span><i style="background:var(--int)"></i>Momento interno y músculos</span><span class="jl"><i style="background:var(--jh)"></i>Cadera</span><span class="jl"><i style="background:var(--jk)"></i>Rodilla</span><span class="jl"><i style="background:var(--ja)"></i>Tobillo</span></div>
 </div></header>
 <nav class="band steps-band" style="padding-top:4px;padding-bottom:0"><div class="wrap">
-  <div class="modes-row"><span class="mut-s">Modo:</span><div class="seg" id="segUi" role="group" aria-label="Modo"><button data-v="g" aria-pressed="true">Guiado</button><button data-v="x" aria-pressed="false">Explorar todo</button></div></div>
   <div class="steps" id="steps">
     <button data-s="1" class="on"><span class="n">1</span><span><span class="q">¿Qué fuerza hace el suelo?</span><br><span class="s">Reacción del suelo y sus componentes</span></span></button>
     <button data-s="2"><span class="n">2</span><span><span class="q">¿Qué momento debe responder?</span><br><span class="s">Brazo de momento en cada articulación</span></span></button>
@@ -91,7 +90,23 @@ button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink);min-wid
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{border:0;border-radius:0}.seg button[aria-pressed=true]{background:var(--ext);color:#fff}
 input[type=range]{flex:1 1 220px;accent-color:var(--ext);min-height:44px}
 .chk{display:flex;flex-wrap:wrap;gap:4px 14px;padding:0 14px 14px;font-size:15px}.chk label{display:flex;align-items:center;gap:6px;min-height:36px;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--ext)}
+.cbar{position:sticky;top:0;z-index:20;background:rgba(244,242,236,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 0}
+.cin{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.cbar .tl{display:flex;align-items:center;gap:8px;flex:1 1 110px;min-width:0}.cbar .tl input{flex:1 1 140px;min-height:36px}.cbar .tl b{font:700 18px "Archivo Narrow",sans-serif;min-width:48px;text-align:right}
+.bph{max-width:230px;overflow:hidden;text-overflow:ellipsis;font-size:14px;font-weight:700;padding:6px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);white-space:nowrap}.bph.st{box-shadow:inset 3px 0 0 var(--ext)}.bph.sw{box-shadow:inset 3px 0 0 var(--mut)}
+.cbar .modes{margin-left:auto}.cbar .seg button,.cbar #play{min-height:38px;padding:6px 10px}#cbar #play{padding:6px 14px!important;min-width:0;width:auto}.cin{gap:8px 10px}
+.live{top:76px!important}
+@media (max-width:760px){.cbar{position:static}.live{top:12px!important}.cbar .modes{margin-left:0}.cbar .tl{flex-basis:100%}.bph{max-width:100%}}
 </style>
+<div class="cbar" id="cbar"><div class="wrap cin">
+  <div class="seg" role="group" aria-label="Tipo de apoyo"><button id="b_rfs" aria-pressed="true">Retropié</button><button id="b_mfs" aria-pressed="false">Mediopié</button><button id="b_ffs" aria-pressed="false">Antepié</button></div>
+  <button class="pri" id="play">Pausa</button>
+  <div class="seg" id="segSpd" role="group" aria-label="Velocidad de reproducción"><button data-v="0.1" aria-pressed="false">×0,1</button><button data-v="0.25" aria-pressed="true">¼×</button><button data-v="0.5" aria-pressed="false">½×</button><button data-v="1" aria-pressed="false">1×</button></div>
+  <div class="seg"><button id="prev" aria-label="Fase anterior">‹ Fase</button><button id="next" aria-label="Fase siguiente">Fase ›</button></div>
+  <div class="tl"><span class="mut-s">Ciclo</span><input type="range" id="scrub" min="0" max="99.9" step="0.1" value="0" aria-label="Posición en el ciclo (%)"><b id="bPct" class="num">0 %</b></div>
+  <span class="bph" id="bPh" aria-live="polite">—</span>
+  <div class="seg modes" id="segUi" role="group" aria-label="Modo"><button data-v="g" aria-pressed="true">Guiado</button><button data-v="x" aria-pressed="false">Explorar todo</button></div>
+</div></div>
 <main id="simulador" tabindex="-1" class="band" style="padding-top:12px"><div class="wrap main">
 <section class="stage" aria-label="Animación del corredor">
   <div class="fig" id="fig"><svg id="svg" viewBox="20 30 660 590" role="img" aria-label="Corredor en vista lateral con vectores de fuerza"><defs><filter id="tono-lejos" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0.55"/><feComponentTransfer><feFuncR type="linear" slope="0.62" intercept="0.37"/><feFuncG type="linear" slope="0.62" intercept="0.37"/><feFuncB type="linear" slope="0.62" intercept="0.37"/></feComponentTransfer></filter><g id="muslo_cerca">
@@ -268,13 +283,6 @@ input[type=range]{flex:1 1 220px;accent-color:var(--ext);min-height:44px}
     <div class="hud"><b id="hPct" class="num">0 %</b><span id="hCon">Apoyo derecho</span><br><span id="hTen" style="color:var(--int);font-weight:600"></span></div></div>
   <div class="strip" id="strip" tabindex="0" aria-label="Fases del ciclo; pulsa para saltar"></div>
   <div class="stripL"><span id="sl1"></span><span id="sl2"></span></div>
-  <div class="ctl">
-    <button class="pri" id="play">Pausa</button>
-    <button id="prev" aria-label="Fase anterior">‹ Fase</button><button id="next" aria-label="Fase siguiente">Fase ›</button>
-    <input type="range" id="scrub" min="0" max="99.9" step="0.1" value="0" aria-label="Posición en el ciclo (%)">
-    <select id="speed" aria-label="Velocidad de reproducción"><option value="0.1">×0,1</option><option value="0.25" selected>×0,25</option><option value="0.5">×0,5</option><option value="1">Tiempo real</option></select>
-    <div class="seg" role="group" aria-label="Tipo de apoyo"><button id="b_rfs" aria-pressed="true">Retropié</button><button id="b_mfs" aria-pressed="false">Mediopié</button><button id="b_ffs" aria-pressed="false">Antepié</button></div>
-  </div>
   <div class="chk xo">
     <label><input type="checkbox" id="oA" checked>Ángulos</label><label><input type="checkbox" id="oF" checked>Fuerzas</label><label><input type="checkbox" id="oC" checked>Componentes</label>
     <label><input type="checkbox" id="oM" checked>Brazos y momentos</label><label><input type="checkbox" id="oU" checked>Músculos</label>
@@ -565,7 +573,7 @@ function draw(){
   if(o.A){const J={hip:W(R.H,h),knee:W(R.K,h),ankle:W(R.A,h)},an=ANG(pr,t),pos={hip:[-14,-12,'end'],knee:[-16,22,'end'],ankle:[14,26,'start']};
     for(const k of['hip','knee','ankle']){const[dx,dy,ta]=pos[k];g+=`<text x="${J[k][0]+dx}" y="${J[k][1]+dy}" text-anchor="${ta}" font-size="13" font-weight="700" fill="var(--ink)" ${halo}>${an[k]}</text>`}}
   $('scene').innerHTML=g;
-  const pi=phOf(t);$('hPct').textContent=`${Math.floor(t)} % del ciclo`;
+  const pi=phOf(t);$('hPct').textContent=`${Math.floor(t)} % del ciclo`;$('bPct').textContent=`${Math.floor(t)} %`;{const p=PH[pi],stc=p.a<M.P[key].TO,bp=$('bPh');bp.textContent=(stc?'Apoyo · ':'Oscilación · ')+p.n;bp.title=bp.textContent;bp.className='bph '+(stc?'st':'sw')}
   $('hCon').textContent=c?(c.side==='R'?'Apoyo pie derecho':'Apoyo pie izquierdo (al fondo)'):'Vuelo: ningún pie en el suelo';
   $('scrub').value=t.toFixed(1);const cur=$('cur');if(cur)cur.style.left=`${t}%`;
   if(pi!==lastPh){lastPh=pi;const p=PH[pi];$('fN').textContent=p.n;$('fT').textContent=pick(p.t,key);$('fX').textContent=pick(p.x,key);$('fE').textContent=p.e;$('fI').textContent=pick(p.i,key);
@@ -642,7 +650,7 @@ $('play').onclick=()=>setPlay(!playing);
 $('prev').onclick=()=>{const i=phOf(t);t=(t-PH[i].a>0.5)?PH[i].a:PH[(i-1+PH.length)%PH.length].a;setPlay(false);draw()};
 $('next').onclick=()=>{const i=phOf(t);t=PH[(i+1)%PH.length].a;setPlay(false);draw()};
 $('scrub').oninput=e=>{t=+e.target.value;setPlay(false);draw()};
-$('speed').onchange=e=>speed=+e.target.value;
+document.querySelectorAll('#segSpd button').forEach(b=>b.addEventListener('click',()=>{speed=+b.dataset.v;document.querySelectorAll('#segSpd button').forEach(x=>x.setAttribute('aria-pressed',x===b))}));
 const setKey=k=>{key=k;KEYS.forEach(x=>$('b_'+x).setAttribute('aria-pressed',x===k));buildStrip();tpk();styleTab();draw()};
 KEYS.forEach(k=>$('b_'+k).onclick=()=>setKey(k));
 for(const[id,k]of[['oA','A'],['oF','F'],['oC','C'],['oM','M'],['oU','U'],['oL','L'],['oH','H']])$(id).onchange=e=>{o[k]=e.target.checked;draw()};
