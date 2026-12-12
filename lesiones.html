@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Lesiones según cómo pisa el corredor · Aprende de Running</title>
+<style>
+:root{--bg:#f5f3ee;--paper:#fff;--ink:#1d2330;--muted:#5d6577;--line:#dcd8ce;--ext:#1c5bd0;--e3:#b5361f;--e2:#e08a2e;--e1:#8fb0e8;--e0:#b9b4a8;--bone:#efe9dc;--soft:#f6e3d6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{max-width:1180px;margin:0 auto;padding:22px 16px 6px}
+.back{display:inline-block;margin-bottom:8px;font-size:14px;color:var(--ext);text-decoration:none;font-weight:600}
+h1{font-size:clamp(24px,3.6vw,34px);line-height:1.12;margin:0 0 6px;letter-spacing:-.02em}
+.lead{color:var(--muted);max-width:780px;margin:0}
+.warn{max-width:780px;margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--ink);background:#fff;border-radius:0 10px 10px 0;font-size:14.5px}
+.bar{position:sticky;top:0;z-index:5;background:rgba(245,243,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 0;margin-top:14px}
+.bar .in{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{font:inherit;font-size:14px;border:0;background:transparent;padding:8px 13px;cursor:pointer;color:var(--ink)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:#fff}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-left:auto}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:0 0 11px}
+.dn{width:12px;height:2px;border-radius:1px;background:#cfc9bc}.d3{background:var(--e3)}.d2{background:var(--e2)}.d1{background:var(--e1)}.d0{background:transparent;border:2px dashed var(--e0)}
+main{max-width:1180px;margin:0 auto;padding:16px 16px 30px}
+.layout{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:16px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.card h2{font-size:17px;margin:0 0 8px}
+.cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}
+#leg,#leg2{width:100%;height:auto;display:block;border-radius:10px;background:#f3f1ec}
+#leg2{margin-top:10px}
+#leg .zone{transition:opacity .25s}
+#leg text.lb,#leg2 text.lb{font:700 30px system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:9px;stroke-linejoin:round}
+#leg text.lb.sub,#leg2 text.lb.sub{font-weight:500;font-size:24px;fill:var(--muted)}
+#leg text.cap,#leg2 text.cap{font:500 24px system-ui,sans-serif;fill:var(--muted)}
+#leg text.ins{font:500 19px system-ui,sans-serif;fill:var(--muted)}#leg text.ins.b{font-weight:700;fill:var(--ink)}
+#leg text.sub{font-weight:400;font-size:12px;fill:var(--muted)}
+.sig{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
+.sig li{padding:8px 10px;background:#f7f5f0;border-radius:9px;font-size:14px}
+.sig b{color:var(--ink)}
+.inj{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.inj li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+.inj li:hover,.inj li.hl{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.inj .t{display:flex;align-items:center;gap:8px;font-weight:700}
+.inj .lv{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
+.inj p{margin:5px 0 0;font-size:14px;color:var(--muted)}
+.inj .src{font-size:12.5px;margin-top:5px;color:var(--muted)}
+a.c{color:var(--ext);text-decoration:none}
+a.c:hover{text-decoration:underline}
+.nr{font-size:11.5px;color:var(--muted);font-style:italic}
+.take{margin-top:12px;padding:10px 12px;background:#fbf4e6;border-radius:10px;font-size:14px}
+details.more{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
+details.more summary{cursor:pointer;font-weight:700;font-size:14.5px}
+details.more p,details.more li{font-size:14px;color:var(--muted)}
+.tblw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
+th:first-child,td:first-child{text-align:left}
+thead th{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+thead th.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+td.on{background:#faf7f1}
+td .dot{width:13px;height:13px}
+.refs{font-size:13.5px;color:var(--muted);padding-left:18px}
+.refs li{margin:4px 0}
+@media (max-width:880px){.layout{grid-template-columns:1fr}.legend{margin-left:0}}
+@media (max-width:520px){table{font-size:12.5px}th,td{padding:6px 4px}thead th{font-size:10.5px;letter-spacing:0}.seg button{padding:7px 10px;font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<a class="back" href="./#aprende/lesiones">← Sueleando · Aprende de Running</a>
+<h1>Lesiones según cómo pisa el corredor</h1>
+<p class="lead">Cada forma de pisar reparte la carga de una manera distinta: unas estructuras trabajan más y otras descansan. Elige un perfil para ver adónde va la carga, qué lesiones se le asocian y con cuánta seguridad lo sabemos.</p>
+<p class="warn"><b>Antes de empezar:</b> un perfil no es un diagnóstico ni una sentencia. Los perfiles se solapan (un corredor de retropié puede ser además pronador), y el volumen de entrenamiento, las lesiones previas y los cambios bruscos de carga pesan más que la pisada. Lee cada asociación con su nivel de evidencia. Las imágenes señalan dónde suele doler; no sirven para comparar tu pie ni para diagnosticar una pisada.</p>
+</header>
+
+<div class="bar"><div class="in">
+  <div class="seg" id="seg" role="tablist" aria-label="Perfil de corredor">
+    <button role="tab" data-p="rfs">Retropié</button><button role="tab" data-p="ffs">Antepié</button><button role="tab" data-p="pro">Hiperpronador</button><button role="tab" data-p="cav">Pie cavo</button>
+  </div>
+  <div class="legend" aria-label="Nivel de evidencia">
+    <span><i class="dot d3"></i>Consistente</span><span><i class="dot d2"></i>Limitada</span><span><i class="dot d1"></i>Solo mecanismo</span><span><i class="dot d0"></i>No confirmada</span>
+  </div>
+</div></div>
+
+<main>
+<div class="layout">
+  <section class="card" aria-labelledby="mapT">
+    <p class="cap">Mapa de carga</p>
+    <h2 id="mapT">Dónde suele doler</h2>
+    <svg id="leg" viewBox="0 0 1122 1402" role="img" aria-label="Corredor con las zonas de dolor del perfil elegido"></svg>
+    <svg id="leg2" class="leg2" role="img" aria-label="Tobillo en vista posterior con las zonas de dolor" style="display:none"></svg>
+    <p class="cap" style="margin-top:10px">Firma mecánica</p>
+    <ul class="sig" id="sig"></ul>
+  </section>
+
+  <section class="card" aria-labelledby="pT">
+    <p class="cap" id="pCap"></p>
+    <h2 id="pT"></h2>
+    <p id="pIntro" style="margin:0 0 10px;color:var(--muted)"></p>
+    <ul class="inj" id="inj"></ul>
+    <div class="take" id="take"></div>
+  </section>
+</div>
+
+<section class="card" aria-labelledby="cmpT">
+  <p class="cap">Vista de conjunto</p>
+  <h2 id="cmpT">Las cuatro pisadas frente a frente</h2>
+  <p style="margin:0 0 8px;color:var(--muted);font-size:14px">El punto indica con cuánta seguridad se asocia cada lesión al perfil, no cuánto riesgo tiene un corredor concreto. Una raya significa que no hay asociación descrita en las fuentes revisadas.</p>
+  <div class="tblw"><table id="cmp"></table></div>
+  <details class="more">
+    <summary>¿Cuáles son las lesiones más frecuentes en cualquier corredor?</summary>
+    <p>Con independencia de la pisada, las revisiones de epidemiología sitúan en cabeza la tendinopatía aquílea, el síndrome de estrés tibial medial, el dolor patelofemoral y la fascitis plantar (<a class="c" href="https://doi.org/10.1007/BF03262301">Lopes 2012</a> <span class="nr">(solo resumen)</span>; <a class="c" href="https://doi.org/10.1016/j.jshs.2021.04.001">Kakouris 2021</a> <span class="nr">(solo resumen)</span>). Por eso varias de estas lesiones aparecen en más de un perfil: son frecuentes en todos, y la pisada solo inclina la balanza.</p>
+  </details>
+  <details class="more">
+    <summary>Lo que la evidencia todavía no dice</summary>
+    <ul>
+      <li>No hay estudios prospectivos grandes que demuestren que pisar de talón cause más lesiones. La revisión sistemática más completa califica la relación entre pisada y lesión como de evidencia muy baja, porque casi todo es retrospectivo (<a class="c" href="https://doi.org/10.1177/23259671211020283">Burke 2021</a>).</li>
+      <li>El primer estudio prospectivo que clasificó la pisada encontró más lesiones en quienes no pisaban de talón, sobre todo en el gemelo, pero la diferencia desapareció al ajustar por kilometraje (<a class="c" href="https://doi.org/10.1186/s40798-023-00589-1">Burke 2023</a>).</li>
+      <li>Cambiar de retropié a antepié no está recomendado en un corredor sano: no mejora la economía y desplaza la carga hacia el tobillo y el Aquiles (<a class="c" href="https://doi.org/10.1007/s40279-019-01238-y">Anderson 2020</a> <span class="nr">(solo resumen)</span>).</li>
+      <li>La postura del pie medida en estático predice poco: en la pronación el efecto sobre el riesgo es pequeño, y la pronación moderada no aumentó las lesiones en corredores principiantes con zapatilla neutra (<a class="c" href="https://doi.org/10.1186/s13047-014-0055-4">Neal 2014</a>; <a class="c" href="https://doi.org/10.1136/bjsports-2013-092202">Nielsen 2014</a> <span class="nr">(solo resumen)</span>).</li>
+      <li>Sobre el pie cavo apenas hay estudios en corredores; buena parte de lo que se sabe procede de militares, de la población general o de series clínicas.</li>
+    </ul>
+  </details>
+  <details class="more">
+    <summary>Fuentes</summary>
+    <p style="margin:6px 0">«Solo resumen» indica que de ese trabajo se ha leído el resumen y no el texto completo.</p>
+    <ol class="refs" id="refs"></ol>
+  </details>
+</section>
+</main>
+
+<script>
+const LV={3:["d3","Consistente"],2:["d2","Limitada"],1:["d1","Solo mecanismo"],0:["d0","No confirmada"],"-1":["dn","Sin asociación descrita"]};
+const R={
+ daoud:["Daoud 2012","https://doi.org/10.1249/MSS.0b013e3182465115",0,"Foot strike and injury rates in endurance runners: a retrospective study. Med Sci Sports Exerc."],
+ kulmala:["Kulmala 2013","https://doi.org/10.1249/MSS.0b013e31829efcf7",0,"Forefoot strikers exhibit lower running-induced knee loading than rearfoot strikers. Med Sci Sports Exerc."],
+ almeida:["Almeida 2015","https://doi.org/10.2519/jospt.2015.6019",0,"Biomechanical differences of foot-strike patterns during running: a systematic review with meta-analysis. J Orthop Sports Phys Ther."],
+ anderson:["Anderson 2020","https://doi.org/10.1007/s40279-019-01238-y",0,"What are the benefits and risks associated with changing foot strike pattern during running? Sports Med."],
+ burke21:["Burke 2021","https://doi.org/10.1177/23259671211020283",1,"Risk factors for injuries in runners: a systematic review of foot strike technique and its classification at impact. Orthop J Sports Med."],
+ burke23:["Burke 2023","https://doi.org/10.1186/s40798-023-00589-1",1,"Aetiological factors of running-related injuries: a 12 month prospective RISC study. Sports Med Open."],
+ hollander:["Hollander 2021","https://doi.org/10.1249/MSS.0000000000002455",0,"Multifactorial determinants of running injury locations in 550 injured recreational runners. Med Sci Sports Exerc."],
+ kernozek:["Kernozek 2018","https://doi.org/10.1016/j.gaitpost.2018.09.016",0,"The effects of habitual foot strike patterns on Achilles tendon loading in female runners. Gait Posture."],
+ milner:["Milner 2006","https://doi.org/10.1249/01.mss.0000183477.75808.92",0,"Biomechanical factors associated with tibial stress fracture in female runners. Med Sci Sports Exerc."],
+ davis:["Davis 2016","https://doi.org/10.1136/bjsports-2015-094579",0,"Greater vertical impact loading in female runners with medically diagnosed injuries: a prospective investigation. Br J Sports Med."],
+ ridge:["Ridge 2013","https://doi.org/10.1249/MSS.0b013e3182874769",0,"Foot bone marrow edema after a 10-wk transition to minimalist running shoes. Med Sci Sports Exerc."],
+ salzler:["Salzler 2012","https://doi.org/10.3113/FAI.2012.0262",0,"Injuries observed in minimalist runners. Foot Ankle Int."],
+ nielsen:["Nielsen 2014","https://doi.org/10.1136/bjsports-2013-092202",0,"Foot pronation is not associated with increased injury risk in novice runners wearing a neutral shoe. Br J Sports Med."],
+ neal:["Neal 2014","https://doi.org/10.1186/s13047-014-0055-4",1,"Foot posture as a risk factor for lower limb overuse injury: a systematic review and meta-analysis. J Foot Ankle Res."],
+ williams:["Williams 2001","https://doi.org/10.1016/s0268-0033%2801%2900005-5",0,"Arch structure and injury patterns in runners. Clin Biomech."],
+ kaufman:["Kaufman 1999","https://doi.org/10.1177/03635465990270050701",0,"The effect of foot structure and range of motion on musculoskeletal overuse injuries. Am J Sports Med."],
+ burns:["Burns 2005","https://doi.org/10.1016/j.clinbiomech.2005.03.006",0,"The effect of pes cavus on foot pain and plantar pressure. Clin Biomech."],
+ younger:["Younger 2005","https://doi.org/10.5435/00124635-200509000-00004",0,"Adult cavovarus foot. J Am Acad Orthop Surg."],
+ fortin:["Fortin 2002","https://doi.org/10.1177/107110070202301111",0,"Idiopathic cavovarus and lateral ankle instability. Foot Ankle Int."],
+ lopes:["Lopes 2012","https://doi.org/10.1007/BF03262301",0,"What are the main running-related musculoskeletal injuries? A systematic review. Sports Med."],
+ kakouris:["Kakouris 2021","https://doi.org/10.1016/j.jshs.2021.04.001",0,"A systematic review of running-related musculoskeletal injuries in runners. J Sport Health Sci."]
+};
+function cite(k){const r=R[k];return `<a class="c" href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a>${r[2]?"":' <span class="nr">(solo resumen)</span>'}`}
+function cites(ks){return ks.length?ks.map(cite).join("; "):'<span class="nr">hipótesis biomecánica, sin estudio específico</span>'}
+
+/* Figuras: imagen + zonas de dolor (coordenadas en px de la imagen 1122×1402) */
+const FIGS={
+ rfs:{img:"media/lesiones-retropie.jpg",cap:"Vista lateral · contacto de talón",zones:{
+  pf:{cx:776,cy:556,rx:32,ry:46,rot:0,n:"Rodilla anterior",s:"patelofemoral",lx:900,ly:520,a:"start"},
+  tib:{cx:792,cy:790,rx:22,ry:88,rot:-14,n:"Tibia",s:"fractura por estrés",lx:900,ly:800,a:"start"},
+  ham:{cx:566,cy:430,rx:30,ry:78,rot:-30,n:"Isquiotibiales",s:"muslo posterior",lx:370,ly:390,a:"end"}}},
+ ffs:{img:"media/lesiones-antepie.jpg",cap:"Vista lateral · contacto de antepié",zones:{
+  ach:{cx:556,cy:950,rx:16,ry:56,rot:12,n:"Tendón de Aquiles",s:"",lx:400,ly:960,a:"end"},
+  calf:{cx:604,cy:720,rx:30,ry:92,rot:8,n:"Gemelo y sóleo",s:"pierna posterior",lx:430,ly:760,a:"end"},
+  met:{cx:722,cy:1098,rx:62,ry:24,rot:24,n:"Metatarsianos",s:"estrés óseo",lx:870,ly:1160,a:"start"}}},
+ pro:{post:{img:"media/lesiones-posterior.jpg",w:1402,h:1122,vb:[200,560,1000,562],cap:"Vista posterior · tobillo derecho",zones:{
+  ach:{cx:680,cy:770,rx:32,ry:100,rot:0,n:"Tendón de Aquiles",s:"",lx:870,ly:700,a:"start"},
+  tpp:{cx:600,cy:832,rx:20,ry:45,rot:10,n:"Tibial posterior",s:"detrás del maléolo interno",lx:530,ly:820,a:"end"},
+  pfh:{cx:620,cy:1032,rx:46,ry:16,rot:0,n:"Fascia plantar",s:"origen en el talón",lx:500,ly:1062,a:"end"}}},pad:150,img:"media/lesiones-frontal.jpg",cap:"Vista frontal · apoyo medio",zones:{
+  pf:{cx:376,cy:575,rx:46,ry:50,rot:0,n:"Rodilla anterior",s:"patelofemoral",lx:226,ly:470,a:"end"},
+  pes:{cx:440,cy:655,rx:24,ry:36,rot:-10,n:"Pata de ganso",s:"rodilla medial",lx:476,ly:770,a:"start"},
+  mtss:{cx:402,cy:990,rx:17,ry:92,rot:-3,n:"Borde medial tibial",s:"tercio distal",lx:476,ly:1000,a:"start"},
+  tp:{cx:404,cy:1205,rx:19,ry:34,rot:-10,n:"Tibial posterior",s:"detrás del maléolo interno",lx:476,ly:1220,a:"start"}}},
+ cav:{post:{img:"media/lesiones-posterior-cavo.jpg",w:1402,h:1122,vb:[200,560,1000,562],cap:"Vista posterior · tobillo derecho",zones:{
+  ach:{cx:660,cy:770,rx:30,ry:100,rot:0,n:"Tendón de Aquiles",s:"",lx:520,ly:700,a:"end"},
+  perp:{cx:766,cy:792,rx:18,ry:50,rot:-8,n:"Peroneos",s:"detrás del maléolo externo",lx:880,ly:780,a:"start"},
+  latp:{cx:792,cy:852,rx:22,ry:24,rot:0,n:"Ligamento lateral",s:"peroneocalcáneo",lx:880,ly:890,a:"start"},
+  pfh:{cx:600,cy:1032,rx:46,ry:16,rot:0,n:"Fascia plantar",s:"origen en el talón",lx:500,ly:1062,a:"end"}}},pad:150,img:"media/lesiones-frontal.jpg",cap:"Vista frontal · apoyo medio",zones:{
+  per:{cx:292,cy:1150,rx:13,ry:46,rot:4,n:"Peroneos",s:"detrás del maléolo externo",lx:226,ly:1060,a:"end"},
+  lat:{cx:300,cy:1218,rx:22,ry:22,rot:0,n:"Ligamento lateral",s:"tobillo externo",lx:226,ly:1190,a:"end"},
+  mt5:{cx:254,cy:1282,rx:22,ry:16,rot:0,n:"5.º metatarsiano",s:"borde externo",lx:226,ly:1300,a:"end"},
+  metp:{cx:300,cy:1302,rx:72,ry:18,rot:0,n:"Antepié",s:"metatarsalgia",lx:476,ly:1330,a:"start"}}}
+};
+const P={
+ rfs:{cap:"Perfil 1 · contacto de retropié",t:"El que entra de talón",
+  intro:"Es la pisada más común en corredores populares con zapatilla. El talón llega delante del cuerpo con el tobillo en flexión dorsal y la rodilla más extendida.",
+  sig:[["Pico de impacto","la fuerza vertical sube rápido en los primeros milisegundos: mayor tasa de carga que en el antepié ("+cites(["almeida"])+")."],
+       ["Rodilla","más trabajo del cuádriceps y más fuerza patelofemoral que en el antepié ("+cites(["kulmala"])+")."],
+       ["Tobillo","el Aquiles carga menos al inicio del apoyo; el tibial anterior frena la caída del antepié."]],
+  inj:[
+   {z:["pf"],n:"Dolor patelofemoral",l:1,d:"El contacto de talón aumenta la fuerza y el estrés en la articulación patelofemoral. Es un mecanismo medido en laboratorio; falta demostrar que se traduzca en más lesiones.",c:["kulmala","anderson"]},
+   {z:["tib"],n:"Fractura por estrés tibial",l:2,d:"Las corredoras con antecedente de fractura tibial tenían mayor tasa de carga y mayor choque tibial, y una tasa de carga alta se asoció a más lesiones con diagnóstico médico. La relación es con la tasa de carga, no con el talón en sí: un retropié con cadencia alta puede cargar poco.",c:["milner","davis"]},
+   {z:["tib","pf","ham"],n:"Lesiones por sobreuso en general",l:2,d:"En un equipo universitario de campo a través, quienes entraban de talón tenían alrededor del doble de lesiones por estrés repetitivo. Es un estudio retrospectivo con 52 corredores.",c:["daoud","burke21"]},
+   {z:["ham"],n:"Isquiotibiales",l:2,d:"En un estudio retrospectivo, la mayoría de los corredores con lesión de isquiotibiales pisaban de talón. Es un hallazgo aislado.",c:["burke21"]}
+  ],
+  take:"<b>Lectura clínica:</b> el talón no es una lesión. Si duele la rodilla o hay antecedentes óseos, suele bastar con reducir la tasa de carga (subir algo la cadencia, aterrizar más bajo el cuerpo) antes que forzar un cambio a antepié."},
+ ffs:{cap:"Perfil 2 · contacto de antepié",t:"El que entra de puntera",
+  intro:"Aterriza con el tobillo en flexión plantar y la rodilla más flexionada. Desaparece el pico de impacto, pero la carga no se va: se traslada al tobillo y a la pantorrilla.",
+  sig:[["Sin pico de impacto","la curva de fuerza vertical sube de forma más gradual ("+cites(["almeida"])+")."],
+       ["Tobillo y Aquiles","más momento flexor plantar y más fuerza en el Aquiles desde el primer instante ("+cites(["kulmala","kernozek"])+")."],
+       ["Rodilla","menos estrés patelofemoral que el retropié ("+cites(["kulmala"])+")."]],
+  inj:[
+   {z:["ach"],n:"Tendinopatía aquílea",l:2,d:"El Aquiles soporta más tensión durante todo el apoyo, sin que el tendón sea más grueso. En 550 corredores lesionados, el apoyo de mediopié diferenciaba las lesiones del Aquiles (OR 2,3).",c:["kernozek","hollander"]},
+   {z:["calf"],n:"Gemelo y sóleo",l:2,d:"El apoyo de antepié diferenciaba las lesiones de la pierna posterior (OR 2,6). En un seguimiento prospectivo de un año, la pantorrilla fue la zona más lesionada y quienes no pisaban de talón se lesionaron más, aunque la diferencia desapareció al ajustar por kilometraje.",c:["hollander","burke23"]},
+   {z:["met"],n:"Estrés óseo de los metatarsianos",l:2,d:"Sobre todo durante la transición: tras 10 semanas pasando a zapatilla minimalista, más corredores mostraban edema óseo en el pie; también se han descrito fracturas por estrés de metatarsianos en quienes cambiaron de calzado.",c:["ridge","salzler"]}
+  ],
+  take:"<b>Lectura clínica:</b> el antepié no es «la pisada natural sin lesiones»; cambia el reparto. El riesgo crece cuando se adopta de golpe: pantorrilla, Aquiles y metatarsianos necesitan semanas para adaptarse."},
+ pro:{cap:"Perfil 3 · pie que prona mucho",t:"El hiperpronador",
+  intro:"El retropié se evierte y el arco interno desciende más de lo habitual al cargar. Pronar es normal; aquí hablamos del extremo. La postura en estático predice el movimiento real solo en parte.",
+  sig:[["Retropié","el calcáneo se evierte más al cargar y el Aquiles trabaja en una línea más oblicua."],
+       ["Tibia","la eversión se acopla a una rotación interna de la tibia que tracciona del borde medial."],
+       ["Columna medial","el apoyo se desplaza hacia el borde interno del pie."]],
+  inj:[
+   {z:["mtss"],n:"Síndrome de estrés tibial medial",l:3,d:"Es la asociación más sólida: un metaanálisis de estudios prospectivos encontró evidencia fuerte de que un pie más pronado aumenta el riesgo, pero con un efecto pequeño (diferencia estandarizada 0,28). Pesan también la experiencia y el índice de masa corporal.",c:["neal"]},
+   {z:["tp","tpp","ach"],n:"Tendones que frenan la pronación",l:1,d:"El tibial posterior, los flexores largos y el Aquiles trabajan en excéntrico para frenar la eversión del calcáneo y la caída del arco. La tendinopatía del tibial posterior se asocia clásicamente al pie plano, pero en corredores no hay estudios prospectivos que la liguen a la pronación, y el metaanálisis no encontró relación entre la postura pronada y las lesiones de pie y tobillo.",c:["neal"]},
+   {z:["pes"],n:"Rodilla medial: pata de ganso",l:1,d:"El valgo dinámico y la rotación interna de la tibia traccionan de los tendones de la cara medial de la rodilla. Es una hipótesis biomecánica, sin estudios en corredores que la confirmen.",c:[]},
+   {z:["pf"],n:"Dolor patelofemoral",l:2,d:"Un único estudio prospectivo de calidad moderada asoció más caída del navicular con dolor patelofemoral, con efecto pequeño; los corredores de arco bajo refieren más lesiones de rodilla, de partes blandas y mediales.",c:["neal","williams"]},
+   {z:["pfh"],n:"Fascitis plantar",l:0,d:"Suele atribuirse al pie pronador, pero el metaanálisis no encontró relación entre la postura pronada y las lesiones de pie y tobillo.",c:["neal"]},
+   {z:[],n:"Lesión en general",l:0,d:"En 927 principiantes con zapatilla neutra, la pronación moderada no aumentó las lesiones (incluso tuvieron menos por cada 1000 km). Queda la duda para la pronación muy marcada.",c:["nielsen"]}
+  ],
+  take:"<b>Lectura clínica:</b> que un pie prone no justifica tratarlo. Pesa más cuando coincide con dolor en el borde medial de la tibia; ahí la postura del pie es un factor más dentro de una valoración multifactorial."},
+ cav:{cap:"Perfil 4 · arco alto y rígido",t:"El pie cavo",
+  intro:"El arco interno es alto y el pie amortigua poco. A menudo el retropié tiende al varo y el primer metatarsiano está más bajo: la carga se va al talón, al borde lateral y a las cabezas de los metatarsianos.",
+  sig:[["Retropié","el calcáneo tiende al varo y la carga se desplaza hacia el borde externo."],["Rigidez","el pie se deforma poco al cargar y la presión se concentra en el talón y el antepié ("+cites(["burns"])+")."],
+       ["Borde lateral","en el cavovaro el apoyo se desplaza hacia fuera y el tobillo queda expuesto a la inversión ("+cites(["younger"])+")."],
+       ["Menos superficie","menos área de apoyo para la misma fuerza."]],
+  inj:[
+   {z:["lat","latp"],n:"Esguince e inestabilidad lateral de tobillo",l:2,d:"El calcáneo en varo desplaza la carga al borde lateral y deja el tobillo expuesto a la inversión. Los corredores de arco alto refieren más lesiones de tobillo y laterales, y el cavovaro se asocia a inestabilidad crónica de tobillo en series clínicas.",c:["williams","fortin","younger"]},
+   {z:["per","perp"],n:"Tendinopatía de los peroneos",l:1,d:"Los peroneos trabajan contra el varo para estabilizar el borde lateral, y el cavovaro se asocia a tendinitis peronea. Procede de revisiones clínicas, no de estudios en corredores.",c:["younger"]},
+   {z:[],n:"Lesiones óseas y fracturas por estrés",l:2,d:"Los corredores de arco alto refieren más lesiones óseas que los de arco bajo. En un estudio prospectivo con aspirantes de fuerzas especiales, el pie cavo fue factor de riesgo de lesión por sobreuso.",c:["williams","kaufman"]},
+   {z:["mt5"],n:"Fractura por estrés del 5.º metatarsiano",l:1,d:"Se explica por la sobrecarga del borde lateral del pie en varo. Se apoya en el mecanismo y en la experiencia clínica.",c:["younger"]},
+   {z:["ach","pfh"],n:"Aquiles y fascia plantar",l:1,d:"Un pie rígido absorbe poco y concentra la presión bajo el talón: las personas con pie cavo acumulan más presión en el retropié y el antepié. Que eso sobrecargue el Aquiles o la fascia es una hipótesis.",c:["burns"]},
+   {z:["metp"],n:"Metatarsalgia y dolor de pie",l:2,d:"El 60 % de las personas con pie cavo refería dolor de pie frente al 23 % con pie normal, y el dolor se relacionaba con la presión acumulada bajo el talón y el antepié. El estudio no se hizo en corredores.",c:["burns"]}
+  ],
+  take:"<b>Lectura clínica:</b> en el cavo el problema suele ser lo que falta (amortiguación y superficie de apoyo), no lo que sobra. Si el tobillo se tuerce a menudo, conviene descartar un retropié en varo."}
+};
+
+/* Matriz: fila, [rfs,ffs,pro,cav] */
+const M=[
+ ["Dolor patelofemoral",[1,-1,2,-1]],
+ ["Fractura por estrés tibial",[2,-1,-1,2]],
+ ["Estrés tibial medial",[-1,-1,3,-1]],
+ ["Tendinopatía aquílea",[-1,2,-1,-1]],
+ ["Gemelo y sóleo",[-1,2,-1,-1]],
+ ["Estrés de metatarsianos",[-1,2,-1,2]],
+ ["Esguince lateral de tobillo",[-1,-1,-1,2]],
+ ["Tendinopatía de tibial posterior",[-1,-1,1,-1]],
+ ["Tendinopatía de peroneos",[-1,-1,-1,1]],
+ ["Rodilla medial (pata de ganso)",[-1,-1,1,-1]],
+ ["Fascitis plantar",[-1,-1,0,-1]]
+];
+const KEYS=["rfs","ffs","pro","cav"],NAMES=["Retropié","Antepié","Hiperpronador","Pie cavo"];
+
+const S={p:"rfs",hl:null};
+const svg=document.getElementById("leg");
+function figSVG(el,F,p,act,o){
+ const col=l=>["#9b958a","var(--e1)","var(--e2)","var(--e3)"][l];
+ const W=F.w||1122,H=F.h||1402,vb=F.vb||[-(F.pad||0),0,W+(F.pad||0),H];
+ el.setAttribute("viewBox",vb.join(" "));
+ let g=`<defs><filter id="glow${o}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>
+ <rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#f4f2ee"/><image href="${F.img}" x="0" y="0" width="${W}" height="${H}"/>
+ <text x="${vb[0]+vb[2]-22}" y="${vb[1]+vb[3]-18}" class="cap" text-anchor="end">${F.cap}</text>`;
+ let zs="",ls="";
+ for(const id in act){const z=F.zones[id];if(!z)continue;const a=act[id],c=col(a.l);
+  const hl=S.hl!==null&&p.inj[S.hl].z.includes(id),dim=S.hl!==null&&!hl,k=hl?1.25:1;
+  const tr=`rotate(${z.rot} ${z.cx} ${z.cy})`;
+  zs+=`<g class="zone" data-i="${a.i}" style="opacity:${dim?.22:1};cursor:pointer">
+   ${a.l?`<ellipse cx="${z.cx}" cy="${z.cy}" rx="${z.rx*k*1.15}" ry="${z.ry*k*1.15}" transform="${tr}" fill="${c}" fill-opacity=".75" filter="url(#glow${o})"/>`:""}
+   <ellipse cx="${z.cx}" cy="${z.cy}" rx="${z.rx*k}" ry="${z.ry*k}" transform="${tr}" fill="${a.l?c:"#fff"}" fill-opacity="${a.l?.35:.25}" stroke="${c}" stroke-width="3" ${a.l?"":'stroke-dasharray="9 6"'}/></g>`;
+  const ex=z.a==="end"?z.lx+8:z.lx-8;
+  ls+=`<g style="opacity:${dim?.22:1}"><line x1="${z.cx}" y1="${z.cy}" x2="${ex}" y2="${z.ly-9}" stroke="${c}" stroke-width="2.5"/>
+   <text x="${z.lx}" y="${z.ly}" class="lb" text-anchor="${z.a}">${z.n}</text>${z.s?`<text x="${z.lx}" y="${z.ly+30}" class="lb sub" text-anchor="${z.a}">${z.s}</text>`:""}</g>`;}
+ el.innerHTML=g+zs+ls;
+ el.querySelectorAll(".zone").forEach(z=>z.addEventListener("click",()=>{const i=+z.dataset.i;S.hl=S.hl===i?null:i;render()}));
+}
+function draw(){
+ const p=P[S.p],F=FIGS[S.p];
+ const act={};p.inj.forEach((it,i)=>it.z.forEach(z=>{if(!(z in act)||it.l>act[z].l)act[z]={l:it.l,i}}));
+ figSVG(svg,F,p,act,"a");
+ const s2=document.getElementById("leg2");
+ if(F.post){s2.style.display="block";figSVG(s2,F.post,p,act,"b")}else{s2.style.display="none";s2.innerHTML=""}
+}
+function render(){
+ const p=P[S.p];
+ document.querySelectorAll("#seg button").forEach(b=>{const on=b.dataset.p===S.p;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)});
+ document.getElementById("pCap").textContent=p.cap;
+ document.getElementById("pT").textContent=p.t;
+ document.getElementById("pIntro").textContent=p.intro;
+ document.getElementById("sig").innerHTML=p.sig.map(s=>`<li><b>${s[0]}:</b> ${s[1]}</li>`).join("");
+ document.getElementById("inj").innerHTML=p.inj.map((it,i)=>`<li data-i="${i}" class="${S.hl===i?'hl':''}" tabindex="0"><div class="t"><i class="dot ${LV[it.l][0]}"></i>${it.n}<span class="lv">${LV[it.l][1]}</span></div><p>${it.d}</p><div class="src">${cites(it.c)}</div></li>`).join("");
+ document.querySelectorAll("#inj li").forEach(li=>{const f=()=>{const i=+li.dataset.i;S.hl=S.hl===i?null:i;render()};li.addEventListener("click",e=>{if(e.target.closest("a"))return;f()});li.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();f()}})});
+ document.getElementById("take").innerHTML=p.take;
+ const ci=KEYS.indexOf(S.p);
+ document.getElementById("cmp").innerHTML=`<thead><tr><th>Lesión</th>${NAMES.map((n,i)=>`<th class="${i===ci?'on':''}">${n}</th>`).join("")}</tr></thead><tbody>${M.map(r=>`<tr><td>${r[0]}</td>${r[1].map((l,i)=>`<td class="${i===ci?'on':''}"><i class="dot ${LV[l][0]}" title="${LV[l][1]}"></i><span style="position:absolute;left:-9999px">${LV[l][1]}</span></td>`).join("")}</tr>`).join("")}</tbody>`;
+ draw();
+}
+document.querySelectorAll("#seg button").forEach(b=>b.addEventListener("click",()=>{S.p=b.dataset.p;S.hl=null;render()}));
+document.getElementById("refs").innerHTML=Object.values(R).sort((a,b)=>a[0].localeCompare(b[0])).map(r=>`<li><a class="c" href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a>. ${r[3]}${r[2]?"":' <span class="nr">(solo resumen)</span>'}</li>`).join("");
+render();
+</script>
+</body>
+</html>
