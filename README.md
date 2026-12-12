@@ -9,6 +9,8 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | `index.html` | Página de inicio y estructura de navegación. |
 | `app.js` | Pantallas de Inicio, Novedades, Modelos, Espumas y Aprende de Running. |
 | `data.js` | Fichas de zapatillas, versiones, espumas y enlaces a fuentes. |
+| `comunidad.js` | Comunidad (esqueleto): lista de vídeos, pregunta de la semana, newsletter y comentarios de ejemplo. Para publicar un vídeo, pon su identificador de YouTube en `youtube` y cambia `estado` a `publicado`. |
+| `comunidad.css` | Diseño de la Comunidad, la newsletter, los avisos y el perfil. |
 | `carreras.js` | Calendario de carreras: fecha, ciudad, distancias y enlace a la inscripción oficial. |
 | `scripts/revisar-carreras.mjs` | Revisión semanal del calendario (la lanza GitHub Actions cada lunes). |
 | `style.css`, `daylight.css` | Diseño de la web. |
@@ -53,3 +55,15 @@ La automatización no cambia la web: las correcciones se hacen a mano en `carrer
 ## Fuentes de las fichas
 
 Cada ficha toma datos técnicos sueltos, nunca textos: mediciones de laboratorio de RunRepeat, datos anunciados por la marca y, cuando existe, el peso y el drop que lista Solereview. Si las fuentes no coinciden, la ficha enseña el rango y quién da cada dato ("Contraste de fuentes"). El análisis está escrito desde cero. Los kilómetros salen del método de la biblioteca de espumas: rango de la familia de espuma × factor de suela.
+
+## Comunidad, newsletter y avisos (esqueleto)
+
+Pantallas de diseño para preparar el paso a la plataforma de newsletter y comunidad. Todavía no guardan nada: el alta y los comentarios muestran un aviso de que no están conectados.
+
+- `#comunidad`: pregunta de la semana, los 10 primeros vídeos y alta a la newsletter.
+- `#post/<vídeo>`: plantilla de post con vídeo, resumen, enlaces a la biblioteca, bloque de afiliados, aviso de salud y comentarios solo para suscriptores. `#post/espumas-eva-tpu-peba` es el ejemplo completo.
+- `#newsletter`: alta y estructura de cada edición de «La Suela del Lunes».
+- `#legal/...`: aviso de salud, cómo nos financiamos (afiliados), normas de la Comunidad, privacidad y cookies. Es un borrador para revisar con un abogado.
+- `#quien-soy`: hueco reservado para el perfil.
+
+Los vídeos de YouTube solo se cargan cuando el lector pulsa, desde `youtube-nocookie.com`.
