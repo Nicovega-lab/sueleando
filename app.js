@@ -401,13 +401,16 @@ function frontTile(shoe){
   const image=segmentVisual(shoe,{caption:true});
   return `<a class="front-tile" href="${href}">${image}${title}</a>`;
 }
+const frontLessons=[
+  ['biomecanica.html','media/lesiones-retropie.jpg','Programa interactivo','Biomecánica de la carrera','Fases, fuerzas y músculos de la zancada','50% 45%'],
+  ['pronacion.html','media/lesiones-posterior.jpg','Programa interactivo','Pronación y supinación','Presiones y articulación subtalar','50% 100%'],
+  ['lesiones.html','media/lesiones-frontal.jpg','Guía interactiva','Lesiones según cómo pisas','Dónde suele doler en cada perfil','50% 40%'],
+  ['#aprende','media/zapatilla-en-corte.webp','Guía','Partes de la zapatilla','Suela, mediasuela, drop, horma y más','50% 70%']
+];
 function frontEducation(){
-  return `<section class="front-shelf front-education">
-    <div class="front-section-head"><h2>Aprende de Running</h2><a class="text-link" href="#aprende">Ver guía</a></div>
-    <div class="front-programs">
-      <a href="biomecanica.html"><img src="media/zapatilla-en-corte.webp" alt=""><span><strong>Biomecánica de la carrera</strong><small>Fases, fuerzas y músculos</small></span></a>
-      <a href="pronacion.html"><img src="media/parts.svg" alt=""><span><strong>Pronación y supinación</strong><small>Presiones y articulación subtalar</small></span></a>
-    </div></section>`;
+  return `<section class="front-shelf front-education" aria-labelledby="front-learn-title">
+    <div class="front-section-head"><h2 id="front-learn-title">Aprende de Running</h2><a class="text-link" href="#aprende">Ver todas las clases</a></div>
+    <div class="lesson-mosaic">${frontLessons.map(([href,img,kicker,title,sub,pos])=>`<a class="lesson-tile" href="${href}"><img src="${img}" alt="" style="object-position:${pos}" loading="lazy" decoding="async"><span class="lesson-text"><small>${kicker}</small><strong>${title}</strong><span>${sub}</span></span></a>`).join('')}</div></section>`;
 }
 const frontMoments=[
   ['dorsal-preparado','#calendario','Calendario','Prepara tu próxima carrera','Camiseta con dorsal, imperdibles, gafas de sol y una zapatilla de running sobre piedra clara'],
@@ -426,19 +429,42 @@ function frontUpcoming(){
   const today=madridToday();
   return races.filter(race=>race.fecha&&raceDate(race.fecha)>=today).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,3);
 }
+const weekdays=['L','M','X','J','V','S','D'];
+const monthTitle=new Intl.DateTimeFormat('es-ES',{month:'long',year:'numeric',timeZone:'UTC'});
+const dayMonth=new Intl.DateTimeFormat('es-ES',{month:'short',timeZone:'UTC'});
+function monthGrid(active,today){
+  const d=raceDate(active.fecha), y=d.getUTCFullYear(), m=d.getUTCMonth();
+  const first=new Date(Date.UTC(y,m,1)), days=new Date(Date.UTC(y,m+1,0)).getUTCDate();
+  const offset=(first.getUTCDay()+6)%7;
+  const raceDays=new Map(races.filter(r=>r.fecha&&raceDate(r.fecha).getUTCFullYear()===y&&raceDate(r.fecha).getUTCMonth()===m).map(r=>[raceDate(r.fecha).getUTCDate(),r]));
+  const cells=Array.from({length:offset},()=>'<span></span>');
+  for(let n=1;n<=days;n++){
+    const r=raceDays.get(n), cls=[r?'has-race':'', r===active?'is-active':'', (today.getUTCFullYear()===y&&today.getUTCMonth()===m&&today.getUTCDate()===n)?'is-today':''].filter(Boolean).join(' ');
+    cells.push(`<span${cls?` class="${cls}"`:''}${r?` title="${escapeHtml(r.nombre)}"`:''}>${n}</span>`);
+  }
+  return `<div class="race-cal-month" aria-hidden="true"><p class="race-cal-month-name">${(t=>t[0].toUpperCase()+t.slice(1))(monthTitle.format(first))}</p><div class="race-cal-grid">${weekdays.map(w=>`<b>${w}</b>`).join('')}${cells.join('')}</div></div>`;
+}
 function raceHighlight(){
   const upcoming=frontUpcoming();
   const activeIndex=featuredRace < upcoming.length ? featuredRace : 0;
   const item=upcoming[activeIndex];
-  return `<section class="front-cover front-race-cover"><img src="media/carrera-atardecer.webp" alt="Carrera popular al atardecer">
-    <div><p class="front-eyebrow">CALENDARIO DE CARRERAS</p>
-    <h1>${item?escapeHtml(item.nombre):'Próximas carreras'}</h1>
-    <p>${item?`<time datetime="${item.fecha}">${shortDate.format(raceDate(item.fecha))}</time> · ${escapeHtml(item.ciudad)} · ${item.distancias_km.map(distLabel).join(' / ')}`:'Consulta las próximas pruebas de ruta en España.'}</p>
-    <a class="button primary" href="#calendario">Ver calendario de carreras</a></div></section>
-    ${upcoming.length>1?`<div class="front-race-picker" role="group" aria-label="Carrera destacada">${upcoming.map((race,i)=>`<button type="button" data-preview-race="${i}" aria-pressed="${activeIndex===i}"><strong>${escapeHtml(race.ciudad)}</strong><span>${shortDate.format(raceDate(race.fecha))}</span></button>`).join('')}</div>`:''}`;
+  const today=madridToday();
+  const inscription=item&&item.inscripcion_url?`<a class="text-link" href="${escapeHtml(item.inscripcion_url)}" target="_blank" rel="noopener${item.afiliado?' sponsored':''}">Inscripción ↗<span class="sr-only"> en ${escapeHtml(item.nombre)}, web oficial, se abre en otra pestaña</span></a>`:'';
+  return `<section class="race-cal" aria-labelledby="race-cal-title">
+    <div class="race-cal-rings" aria-hidden="true">${'<i></i>'.repeat(8)}</div>
+    <div class="race-cal-photo"><img src="media/carrera-atardecer.webp" alt="Corredores populares en una carrera junto al mar al atardecer" width="1440" height="960">
+      <div class="race-cal-caption"><p class="front-eyebrow">Calendario de carreras · ${activeIndex===0?'Próxima carrera':'Carrera seleccionada'}</p>
+      <h2 id="race-cal-title">${item?escapeHtml(item.nombre):'Próximas carreras'}</h2>
+      <p>${item?`<time datetime="${item.fecha}">${dateFormatter.format(raceDate(item.fecha))}</time> · ${escapeHtml(item.ciudad)} · ${item.distancias_km.map(distLabel).join(' / ')}`:'Consulta las próximas pruebas de ruta en España.'}</p></div></div>
+    ${item?`<div class="race-cal-body">${monthGrid(item,today)}
+      <div class="race-cal-next"><h3>Próximas 3 carreras</h3><ol class="race-cal-list" aria-label="Elige carrera">${upcoming.map((race,i)=>{const d=raceDate(race.fecha);return `<li><button type="button" data-preview-race="${i}" aria-pressed="${activeIndex===i}"><span class="race-cal-date" aria-hidden="true"><b>${d.getUTCDate()}</b><small>${dayMonth.format(d).replace('.','')}</small></span><span><strong>${escapeHtml(race.nombre)}</strong><small><span class="sr-only">${dateFormatter.format(d)} · </span>${escapeHtml(race.ciudad)} · ${race.distancias_km.map(distLabel).join(' / ')}</small></span></button></li>`;}).join('')}</ol>
+      <div class="race-cal-actions"><a class="button primary" href="#calendario">Ver calendario completo</a>${inscription}</div></div></div>`:`<div class="race-cal-body"><a class="button primary" href="#calendario">Ver calendario completo</a></div>`}
+  </section>`;
 }
 function homeFeed(){
-  return `<div id="front-race-highlight">${raceHighlight()}</div>${frontExplore()}
+  return `<h1 class="sr-only">Sueleando · Zapatillas de running, al detalle</h1>
+    ${frontExplore()}
+    <div id="front-race-highlight">${raceHighlight()}</div>
     <section class="front-shelf"><div class="front-section-head"><h2>Novedades de la semana</h2><a class="text-link" href="#novedades">Ver informe</a></div>
     <p class="small">Edición de muestra · modelos de archivo</p><div class="front-shelf-tiles">${shoes.slice(0,4).map(shoe=>frontTile(shoe)).join('')}</div></section>
     ${frontCommunity()}
@@ -463,8 +489,20 @@ function finderPanel(){
     </form>
   </aside>`;
 }
+function frontNewsletter(){
+  const n=C.newsletter;
+  return `<section class="side-nl" aria-labelledby="side-nl-title">
+    <button class="side-toggle nl-toggle" type="button" aria-expanded="false" aria-controls="side-nl-body"><span>Newsletter</span><span aria-hidden="true">✉</span></button>
+    <div class="side-nl-body" id="side-nl-body"><p class="kicker">Newsletter gratuita · cada lunes</p><h2 id="side-nl-title">${n.nombre||'Newsletter'}</h2>
+    <p class="small">La novedad de la semana, el vídeo, tu pregunta respondida y las próximas carreras.</p>
+    <form class="nl-form" novalidate><label for="side-nl-email" class="input-label">Tu email</label><input id="side-nl-email" class="input" type="email" autocomplete="email" placeholder="nombre@correo.com" required>
+    <label class="nl-consent"><input type="checkbox" required><span>Acepto recibir la newsletter, que incluye enlaces de afiliado, y la <a href="#legal/privacidad">política de privacidad</a>. Tengo 14 años o más.</span></label>
+    <button class="button primary" type="submit">Apuntarme gratis</button>
+    <p class="small nl-legal">Responsable: Sueleando. Finalidad: enviarte la newsletter. Base legal: tu consentimiento. Baja en cada email.</p>
+    <p class="nl-status small" role="status"></p></form></div></section>`;
+}
 function home(){
-  return `<div class="wrap home-layout front-layout">${finderPanel()}<div class="home-main" id="home-main" tabindex="-1">${homeFeed()}</div></div>`;
+  return `<div class="wrap front2"><aside class="front2-side" aria-label="Buscador y newsletter">${finderPanel()}${frontNewsletter()}</aside><div class="front2-main home-main" id="home-main" tabindex="-1">${homeFeed()}</div></div>`;
 }
 function finderNotes(){
   const notes=[];
@@ -588,12 +626,18 @@ function profile(){
   </div>`;
 }
 function frontCommunity(){
-  const featured=C.posts.find(p=>p.destacado)||C.posts[0];
-  if(!featured) return '';
-  return `<section class="front-shelf front-community"><div class="front-section-head"><h2>Comunidad</h2><a class="text-link" href="#comunidad">Ver vídeos</a></div>
-    <div class="front-community-grid"><a class="front-video" href="${postLink(featured)}">${videoThumb(featured,true)}<span><small>Vídeo de la semana</small><strong>${featured.titulo}</strong></span></a>
-    <div class="front-question"><small>Pregunta de la semana</small><strong>${C.pregunta.texto||''}</strong><a class="text-link" href="${postLink(featured)}/comentarios">Responder</a></div></div>
-    <a class="front-nl" href="#newsletter"><strong>${C.newsletter.nombre}</strong><span>Newsletter gratuita cada lunes</span></a></section>`;
+  const week=C.semana||{};
+  const video=C.posts.find(p=>p.slug===week.video)||C.posts.find(p=>p.destacado)||C.posts[0];
+  const article=C.posts.find(p=>p.slug===week.publicacion)||C.posts.find(p=>p!==video);
+  const question=C.pregunta||{};
+  if(!video) return '';
+  const sample=week.ejemplo!==false?'<span class="tag sample-tag">Ejemplo</span>':'';
+  return `<section class="front-shelf front-community" aria-labelledby="front-com-title"><div class="front-section-head"><h2 id="front-com-title">Comunidad</h2><a class="text-link" href="#comunidad">Ir a la Comunidad</a></div>
+    <div class="community-week">
+      ${article?`<a class="cw-card cw-post" href="${postLink(article)}"><small>Publicación de la semana ${sample}</small><strong>${article.titulo}</strong><span>${article.resumen}</span></a>`:''}
+      <a class="cw-card cw-video" href="${postLink(video)}">${videoThumb(video,true)}<small>Vídeo de la semana ${sample}</small><strong>${video.titulo}</strong></a>
+      <div class="cw-card cw-question"><small>Pregunta de la semana ${sample}</small><strong>«${question.texto||''}»</strong><a class="text-link" href="${postLink(C.posts.find(p=>p.slug===question.post)||video)}/comentarios">Responder en la Comunidad</a></div>
+    </div></section>`;
 }
 const screens = {inicio:home,novedades:news,modelos:models,espumas:foamPage,aprende:learn,calendario:calendar,comunidad:community,post,newsletter:newsletterPage,legal,'quien-soy':profile,diseno:design};
 const embedded = new URLSearchParams(location.search).has('vista');
@@ -659,6 +703,12 @@ main.addEventListener('click',event=>{
     featuredRace=Number(button.dataset.previewRace);
     document.querySelector('#front-race-highlight').innerHTML=raceHighlight();
     main.querySelector(`[data-preview-race="${featuredRace}"]`).focus({preventScroll:true});
+    return;
+  }
+  if(button.classList.contains('nl-toggle')){
+    const open=button.closest('.side-nl').classList.toggle('open');
+    button.setAttribute('aria-expanded',String(open));
+    if(open) document.querySelector('#side-nl-email').focus();
     return;
   }
   if(button.classList.contains('finder-toggle')){
