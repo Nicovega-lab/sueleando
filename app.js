@@ -200,7 +200,7 @@ function detail(s){
     return `<article class="wrap shoe-page">
       ${shoeHeading(s)}
       <div class="shoe-grid"><section class="shoe-versions" id="version"><h2>Qué cambia entre versiones</h2><p>${before?versionChange(before,s):'Es la versión más antigua de la biblioteca.'}</p>
-        ${compare(s,next,{highlightLatest:true})}<p class="small">La tabla la compara con la versión siguiente, ${next.name}.${s.lab?` Mediciones: ${outbound(labBase+s.id,'RunRepeat · '+s.name)}.`:''}</p>
+        ${compare(s,next,{highlightLatest:true})}<p class="small">La tabla la compara con la versión siguiente, ${next.name}.${s.lab?` Mediciones: ${outbound(labBase+s.id,'RunRepeat · '+s.name)}.`:''}${s.src?` Datos de esta versión: ${outbound(s.src.url,s.src.label)}. RunRepeat no la midió en laboratorio, así que faltan peso medido, alturas, absorción y retorno.`:''}</p>
         <a class="text-link small" href="${modelLink(family)}">Ver línea de tiempo</a></section>${technicalSummary(s)}</div>
       <a class="text-link" href="${detailLink(family)}">Ver análisis de ${family.name}</a>
     </article>`;
@@ -250,6 +250,17 @@ function brandCollection(brand, selectedBrand){
     }).join('')}</div>
   </section>`;
 }
+function originSection(current){
+  const o=typeof origins!=='undefined'&&origins[current.family];
+  if(!o) return '';
+  const miss='<span class="small">Sin dato en las fuentes consultadas</span>';
+  const rows=[['Modelo',o.name],['Año',o.year],['Espuma y mediasuela',o.foam],['Suela',o.sole],['Corte (upper)',o.upper],['Datos publicados',o.specs]];
+  return `<section class="flat-section" id="original"><h2>La versión original</h2>
+    ${o.goal?`<p>${o.goal}</p>`:''}${o.note?`<p class="small">${o.note}</p>`:''}
+    ${o.name?`<div class="table-scroll"><table><tbody>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b??miss}</td></tr>`).join('')}</tbody></table></div>`:''}
+    ${o.src.length?`<p class="small">Fuentes: ${o.src.map(([u,l])=>outbound(u,l)).join(' · ')}. Datos de historia de la marca, no de laboratorio.</p>`:''}
+  </section>`;
+}
 function models(param){
   const current=shoes.find(x=>x.id===param);
   if(!current){
@@ -269,6 +280,7 @@ function models(param){
         ${previous&&!previous.lab?'<p class="small">El guion indica que el dato de la versión anterior no está en la biblioteca.</p>':''}
         <a class="text-link small" href="${detailLink(current)}/fuentes">Ver fuentes de la comparación</a>
       </section>
+      ${originSection(current)}
       <section class="flat-section"><h2>Línea de tiempo</h2>
         <p class="small">Cambios calculados con las mediciones de RunRepeat de cada versión (una muestra por modelo). Solo se muestran las versiones que RunRepeat ha medido en laboratorio.</p>
         <ol class="timeline family-versions">${familyVersions(current).map((s,i,all)=>`<li><time datetime="${s.year}">${s.year}</time><h3>${s.name}</h3><p>${s.desc}</p>${i?`<p class="small">${versionChange(all[i-1],s)}</p>`:''}<a class="text-link small" href="${detailLink(s)}">Ver ${s.name}</a></li>`).join('')}</ol>
