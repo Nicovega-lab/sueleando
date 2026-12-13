@@ -5,16 +5,9 @@ const menu = document.querySelector('.menu');
 const learnTitle = 'Aprende de Running';
 const routes = {inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',espumas:'Biblioteca de espumas',aprende:learnTitle,calendario:'Calendario de carreras',comunidad:'Comunidad',post:'Vídeo',newsletter:'Newsletter','legal':'Avisos y normas','quien-soy':'Quién soy',diseno:'Sistema de diseño'};
 const views = [['Inicio','inicio'],['Novedades','novedades'],['Ficha','ficha/nike-pegasus-42'],['Modelos','modelos'],['Espumas','espumas'],[learnTitle,'aprende'],['Calendario','calendario'],['Comunidad','comunidad'],['Vídeo','post/espumas-eva-tpu-peba'],['Newsletter','newsletter']];
-// Modo reservado (Nico, 13-12-2026): hasta tener la afiliación, la web pública no enseña fichas, novedades,
-// biblioteca de modelos ni espumas. Sus datos se guardan en el repositorio privado sueleando-privado.
-// Para volver a publicarlas basta con devolver data.js y fotos.js completos: con datos, todo reaparece solo.
-const reservado = shoes.length===0;
-const reservedRoutes = ['novedades','ficha','modelos','espumas','diseno'];
-const isReservedLink = href => reservado && reservedRoutes.includes(String(href||'').replace(/^#/,'').split(/[/?]/)[0]);
-if(reservado){
-  reservedRoutes.forEach(r=>delete routes[r]);
-  document.querySelectorAll('#nav a, .footer-links a').forEach(a=>{if(isReservedLink(a.getAttribute('href'))) a.remove();});
-}
+// Bloques «Dónde comprar» apagados (Nico, 13-12-2026): no hay afiliación ni respuesta del colegio.
+// Las fichas son solo informativas. Para volver a enseñarlos, cambia false por true.
+const compraActiva = false;
 const number = new Intl.NumberFormat('es-ES');
 const segmentImages = ['diario','amortiguacion','estabilidad','ritmo','competicion','trail'];
 const imageCaption = 'Ilustración de Sueleando · Representa el segmento.';
@@ -279,7 +272,7 @@ function detail(s){
         <section class="panel"><h2>¿Dudas con esta zapatilla?</h2><p>Pregunta en la Comunidad: Nico responde en público.</p><a class="text-link" href="#comunidad">Ir a la Comunidad</a></section>
       </div>
       <section class="panel" id="fuentes"><h2>Fuentes</h2><ol class="refs">${s.official?`<li>${outbound(s.official,s.brand+' España · ficha oficial')} · construcción y drop anunciado.</li>`:''}<li>${outbound(labBase+s.id,'RunRepeat · '+s.name)} · mediciones de laboratorio${s.spec?' y datos anunciados por la marca':''}.</li>${s.sr?`<li>${outbound(solereviewList,'Solereview · lista de análisis')} · peso y drop de su análisis.</li>`:''}${previous&&previous.lab?`<li>${outbound(labBase+previous.id,'RunRepeat · '+previous.name)} · datos de la edición anterior.</li>`:''}</ol></section>
-      <section class="panel buy"><span class="tag">Enlaces de afiliado · por activar</span><h2>Dónde comprar</h2><p>Los enlaces afiliados podrán generar una comisión para Sueleando. En esta maqueta, el enlace lleva a la web oficial de la marca y no genera comisión.</p><div class="actions"><a class="button" href="${s.official||s.store}" target="_blank" rel="noopener noreferrer">Ver en ${s.brand}</a></div></section>
+      ${compraActiva?`<section class="panel buy"><span class="tag">Enlaces de afiliado · por activar</span><h2>Dónde comprar</h2><p>Los enlaces afiliados podrán generar una comisión para Sueleando. En esta maqueta, el enlace lleva a la web oficial de la marca y no genera comisión.</p><div class="actions"><a class="button" href="${s.official||s.store}" target="_blank" rel="noopener noreferrer">Ver en ${s.brand}</a></div></section>`:''}
     </div>
   </article>`;
 }
@@ -474,7 +467,7 @@ const frontMoments=[
 function frontExplore(){
   return `<section class="front-shelf front-moments" aria-labelledby="front-moments-title">
     <div class="front-section-head"><h2 id="front-moments-title">Explora Sueleando</h2></div>
-    <div class="front-moments-tiles">${frontMoments.filter(([,href])=>!isReservedLink(href)).map(([slug,href,label,title,alt])=>`<a class="front-moment" href="${href}"><span class="moment-media"><img class="moment-bg" src="media/inicio/${slug}-fondo.webp" alt="${alt}" width="960" height="540" loading="lazy" decoding="async"><img class="moment-fg" src="media/inicio/${slug}-primer-plano.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span><span class="front-tile-label">${label}</span><strong>${title}</strong></a>`).join('')}</div>
+    <div class="front-moments-tiles">${frontMoments.map(([slug,href,label,title,alt])=>`<a class="front-moment" href="${href}"><span class="moment-media"><img class="moment-bg" src="media/inicio/${slug}-fondo.webp" alt="${alt}" width="960" height="540" loading="lazy" decoding="async"><img class="moment-fg" src="media/inicio/${slug}-primer-plano.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span><span class="front-tile-label">${label}</span><strong>${title}</strong></a>`).join('')}</div>
   </section>`;
 }
 function frontUpcoming(){
@@ -517,8 +510,8 @@ function homeFeed(){
   return `<h1 class="sr-only">Sueleando · Zapatillas de running, al detalle</h1>
     ${frontExplore()}
     <div id="front-race-highlight">${raceHighlight()}</div>
-    ${reservado?'':`<section class="front-shelf"><div class="front-section-head"><h2>Novedades de la semana</h2><a class="text-link" href="#novedades">Ver informe</a></div>
-    <p class="small">Edición de muestra · modelos de archivo</p><div class="front-shelf-tiles">${shoes.slice(0,4).map(shoe=>frontTile(shoe)).join('')}</div></section>`}
+    <section class="front-shelf"><div class="front-section-head"><h2>Novedades de la semana</h2><a class="text-link" href="#novedades">Ver informe</a></div>
+    <p class="small">Edición de muestra · modelos de archivo</p><div class="front-shelf-tiles">${shoes.slice(0,4).map(shoe=>frontTile(shoe)).join('')}</div></section>
     ${frontCommunity()}
     ${frontEducation()}`;
 }
@@ -554,7 +547,7 @@ function frontNewsletter(){
     <p class="nl-status small" role="status"></p></form></div></section>`;
 }
 function home(){
-  return `<div class="wrap front2"><aside class="front2-side" aria-label="${reservado?'Newsletter':'Buscador y newsletter'}">${reservado?'':finderPanel()}${frontNewsletter()}</aside><div class="front2-main home-main" id="home-main" tabindex="-1">${homeFeed()}</div></div>`;
+  return `<div class="wrap front2"><aside class="front2-side" aria-label="Buscador y newsletter">${finderPanel()}${frontNewsletter()}</aside><div class="front2-main home-main" id="home-main" tabindex="-1">${homeFeed()}</div></div>`;
 }
 function finderNotes(){
   const notes=[];
@@ -630,8 +623,7 @@ function post(slug){
   if(!p) return pageHeading('Comunidad','Vídeo no encontrado','Vuelve a la Comunidad para ver los vídeos disponibles.')+'<div class="wrap"><a class="button primary" href="#comunidad">Ver vídeos</a></div>';
   const body=C.cuerpo[p.slug];
   const prev=C.posts[i-1], next=C.posts[i+1];
-  const links=p.enlaces.filter(([,h])=>!isReservedLink(h));
-  const fichas=links.filter(([,h])=>h.startsWith('#ficha/'));
+  const fichas=p.enlaces.filter(([,h])=>h.startsWith('#ficha/'));
   return `<article class="wrap compact-page post-page">
     <p class="breadcrumbs"><a href="#comunidad">Comunidad</a> / ${p.seccion}</p>
     <header class="compact-heading"><p class="kicker">${p.seccion}</p><h1>${p.titulo}</h1><p class="post-byline">Vídeo ${p.n} · ${p.minutos} min · Por Nico, kinesiólogo · <span class="post-state">${stateLabel[p.estado]||p.estado}</span></p></header>
@@ -643,8 +635,8 @@ function post(slug){
       ${commentsSection(p)}
     </div>
     <aside class="post-aside" aria-label="Relacionado">
-      ${links.length?`<section class="panel"><h2>En la biblioteca</h2><ul class="refs">${links.map(([l,h])=>`<li><a href="${h}">${l}</a></li>`).join('')}</ul></section>`:''}
-      ${fichas.length?`<section class="panel buy"><span class="tag">Enlaces de afiliado · por activar</span><h2>Dónde comprar</h2><p>Si compras desde estos enlaces, Sueleando puede recibir una comisión sin que pagues más. No cambia lo que contamos de la zapatilla.</p><div class="actions">${fichas.map(([l,h])=>`<a class="button" href="${h}">${l.replace('Ficha de la ','')}</a>`).join('')}</div></section>`:''}
+      <section class="panel"><h2>En la biblioteca</h2><ul class="refs">${p.enlaces.map(([l,h])=>`<li><a href="${h}">${l}</a></li>`).join('')}</ul></section>
+      ${compraActiva&&fichas.length?`<section class="panel buy"><span class="tag">Enlaces de afiliado · por activar</span><h2>Dónde comprar</h2><p>Si compras desde estos enlaces, Sueleando puede recibir una comisión sin que pagues más. No cambia lo que contamos de la zapatilla.</p><div class="actions">${fichas.map(([l,h])=>`<a class="button" href="${h}">${l.replace('Ficha de la ','')}</a>`).join('')}</div></section>`:''}
       <section class="panel"><h2>Cada lunes en tu email</h2><p>${C.newsletter.nombre}: novedad, vídeo y tu pregunta respondida.</p><a class="text-link" href="#newsletter">Apuntarme gratis</a></section>
     </aside></div>
     <nav class="post-nav" aria-label="Más vídeos">${prev?`<a href="${postLink(prev)}"><small>Anterior</small>${prev.titulo}</a>`:'<span></span>'}${next?`<a href="${postLink(next)}"><small>Siguiente</small>${next.titulo}</a>`:''}</nav>
@@ -712,7 +704,6 @@ function render(focus=false){
     document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(page==='ficha'&&shoe?shoe.name:page==='post'&&C.posts.find(p=>p.slug===param)?C.posts.find(p=>p.slug===param).titulo:routes[page])+' · Sueleando';
     if(page==='novedades') showResults();
     if(page==='calendario') showRaces();
-    if(reservado) main.querySelectorAll('a[href^="#"]').forEach(a=>{if(isReservedLink(a.getAttribute('href'))) a.replaceWith(...a.childNodes);});
   }
   nav.querySelectorAll('a').forEach(a=>{
     const active=a.hash==='#'+(page==='ficha'?'modelos':page==='post'?'comunidad':page);

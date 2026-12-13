@@ -7,9 +7,9 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | Archivo | Contenido |
 | --- | --- |
 | `index.html` | Página de inicio y estructura de navegación. |
-| `app.js` | Pantallas de Inicio, Aprende de Running, Calendario y Comunidad (y, cuando vuelvan, Novedades, Modelos y Espumas). |
-| `data.js` | Vacío a propósito mientras dure el modo reservado (ver más abajo). |
-| `fotos.js` | Vacío: las fotos de producto se retiraron porque no hay permiso escrito. |
+| `app.js` | Pantallas de Inicio, Novedades, Modelos, Espumas y Aprende de Running. |
+| `data.js` | Fichas de zapatillas, versiones, espumas y enlaces a fuentes. |
+| `fotos.js` | Vacío desde el 13-12-2026: las fotos de producto se retiraron por no tener permiso escrito. Las fichas enseñan la ilustración de su segmento. |
 | `comunidad.js` | Comunidad (esqueleto): lista de vídeos, pregunta de la semana, newsletter y comentarios de ejemplo. Para publicar un vídeo, pon su identificador de YouTube en `youtube` y cambia `estado` a `publicado`. |
 | `comunidad.css` | Diseño de la Comunidad, la newsletter, los avisos y el perfil. |
 | `carreras.js` | Calendario de carreras: fecha, ciudad, distancias y enlace a la inscripción oficial. |
@@ -35,13 +35,9 @@ Consulta la [guía de GitHub Pages](https://docs.github.com/es/pages/getting-sta
 
 El informe semanal conserva la edición de muestra del prototipo. Las fichas enlazan con las fuentes de sus mediciones y las ilustraciones de zapatillas representan su segmento.
 
-## Modo reservado (desde el 13-12-2026)
+## Fichas solo informativas (desde el 13-12-2026)
 
-Hasta tener la afiliación, la web pública solo enseña Inicio, Aprende de Running (diagramas y programas), Calendario y Comunidad. Las fichas, las novedades, la biblioteca de modelos, las espumas y las fotos de producto se guardan en el repositorio privado `sueleando-privado`.
-
-Para volver a publicarlas, copia desde ese repositorio el `data.js` completo encima del de aquí. La web detecta que hay fichas y vuelve a enseñar los menús, el buscador y las novedades. Las fotos solo vuelven si hay permiso escrito de la marca o una licencia libre comprobada.
-
-Lo que se subió antes sigue en el historial de este repositorio público (pestaña de commits). Ocultarlo del todo exige reescribir ese historial o hacer el repositorio privado.
+Hasta tener la afiliación, las fichas se publican sin fotos de producto y sin el bloque «Dónde comprar». Para volver a enseñar ese bloque, cambia `compraActiva` a `true` al principio de `app.js` (solo cuando el colegio lo confirme). Las fotos retiradas siguen en el historial de este repositorio público.
 
 ## Inicio y buscador
 
