@@ -36,6 +36,13 @@ El README explica qué contiene cada archivo.
 - Las licencias de cada recurso se guardan en `media/`.
 - No se debe etiquetar como EVA una espuma que parezca esponjosa: la EVA real es de célula cerrada y su corte es liso.
 
+## Referencia: Runnea
+
+- runnea.com es la referencia de Sueleando en diseño y comercialización (decisión de Nico, 13-12-2026). Los agentes analizan su estrategia y la adaptan con una identidad propia.
+- Nunca se copian sus textos, maquetas, colores, logotipos, código ni imágenes.
+- Que Runnea muestre fotos de las marcas no significa que Sueleando pueda hacerlo. Runnea las aloja en su propio servidor y las obtiene de acuerdos con marcas y tiendas o de los catálogos (feeds) de sus programas de afiliados. Sueleando solo podrá hacer lo mismo cuando tenga un permiso escrito o un programa de afiliados cuyas condiciones permitan mostrar esas imágenes; hasta entonces se aplican las reglas de «Imágenes».
+- Las partes de su modelo que chocan con estas reglas (precios, recomendaciones según la pisada) solo se adoptan si Nico cambia la regla en este archivo.
+
 ## Forma de trabajar
 
 - Hay que hacer cambios pequeños, con una pull request por tema, explicada en lenguaje llano porque Nico no es programador.
