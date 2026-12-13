@@ -41,4 +41,4 @@ El README explica qué contiene cada archivo.
 - Hay que hacer cambios pequeños, con una pull request por tema, explicada en lenguaje llano porque Nico no es programador.
 - Antes de proponer un cambio visual, hay que comprobar cómo se ve en móvil y en escritorio.
 - Nico también edita en local con GitHub Desktop. Antes de que edite, hay que recordarle que haga Fetch/Pull. Si después de fusionar no ve los cambios, suele ser la caché de Pages: que espere unos 10 minutos y pulse Ctrl+F5.
-- Nico tiene unas 2 horas a la semana para revisar lo que propongan los agentes. Cada agente tiene que entregar poco, claro y ya priorizado.
+- Nico tiene unas 2 horas al día para Sueleando, y de ese tiempo también salen los vídeos y la moderación de la comunidad. Para revisar lo que propongan los agentes hay un tope de unas 7 horas a la semana. Cada agente tiene que entregar poco, claro y ya priorizado, y decir cuánto tiempo calcula que llevará revisarlo.
