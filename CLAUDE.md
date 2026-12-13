@@ -28,6 +28,19 @@ El README explica qué contiene cada archivo.
 - Solo se usan enlaces de afiliado. Las fichas son neutrales y el bloque «Dónde comprar» va aparte y etiquetado.
 - Nunca se ordena ni se destaca un modelo por la comisión que paga.
 - No se activa ningún programa de afiliados mientras el colegio profesional de Nico no confirme que puede usarlos.
+- El bloque de compra empieza con la palabra «Publicidad» (por ejemplo, «Publicidad · Enlaces de afiliado»), y sus enlaces llevan `rel="sponsored"`. «Ad», «Colab» o una mención escondida no bastan.
+- Todas las tiendas se muestran con el mismo formato. Los precios solo salen del catálogo del programa de afiliados, con la tienda y la fecha de actualización. No se anuncia un descuento («-30 %») si el catálogo no da el precio más bajo de los 30 días anteriores.
+- En la newsletter y en las descripciones de vídeo con enlaces de afiliado o zapatillas cedidas, la mención «Publicidad» va al principio. Las zapatillas cedidas por una marca se declaran en la ficha.
+
+## Salud y publicidad
+
+Sueleando separa tres capas: el análisis técnico (fichas, espumas, historial), la divulgación de salud (biomecánica, lesiones, pronación) y la zona comercial (bloque «Dónde comprar» y newsletter). Lo pide el Código de Deontología de la Fisioterapia Española (arts. 78 y 81), además del RD 1907/1996 y el art. 44 de la Ley 44/2003.
+
+- A ninguna zapatilla se le atribuyen efectos sobre el cuerpo: ni que prevenga o cure lesiones, ni que proteja una articulación, ni que mejore el rendimiento. Se describen datos, sensaciones y usos («tirada larga», «terreno técnico»).
+- Las páginas de salud no llevan enlaces de compra ni presentan un modelo concreto como solución. Pueden enlazar a las fichas, nunca a una tienda.
+- No se hacen rankings ni sellos de «la mejor». Los listados se ordenan por criterios neutros (fecha, marca, peso).
+- El título profesional de Nico va en «Quién soy», junto a la declaración de que cobra comisiones de afiliado. No se usa como reclamo en las páginas que tienen bloque de compra, ni dentro de ese bloque, mientras el colegio no diga otra cosa.
+- En la publicidad profesional, Nico se identifica como «Fisioterapeuta» con su número de colegiado (art. 76 del código), y solo cuando esté colegiado.
 
 ## Imágenes
 
