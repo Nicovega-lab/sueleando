@@ -312,7 +312,7 @@ function models(param){
     const brand=brands.find(value=>brandId(value)===param);
     const visibleBrands=brand?[brand]:brands;
     return `<div class="wrap compact-page">${compactHeading('Biblioteca técnica',brand||'Modelos por marca','Explora las familias de zapatillas y compara sus versiones.')}
-      ${brandNav(brand)}<p class="catalog-meta">Ilustraciones por segmento</p>${visibleBrands.map(value=>brandCollection(value,brand)).join('')}
+      ${brandNav(brand)}${visibleBrands.map(value=>brandCollection(value,brand)).join('')}
     </div>`;
   }
   const previous=older.find(x=>x.id===current.prev);
