@@ -169,6 +169,7 @@
 .shoe-versions .table-scroll { margin-bottom: .55rem; }
 .version-table { table-layout: fixed; }
 .version-table th, .version-table td { padding: .39rem .45rem; overflow-wrap: anywhere; }
+.version-table thead th { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 10 4 4; }
 .version-table thead th:first-child { width: 33%; }
 .version-table thead th { color: var(--ink); }
 .version-table th:last-child, .version-table td:last-child { background: #faeee7; }
