@@ -164,7 +164,7 @@ function shoePhoto(s){
   const thumbs=p.fotos.length>1?`<div class="photo-thumbs">${p.fotos.map((_,i)=>`<button type="button" data-photo="${i+1}" aria-label="Ver foto ${i+1} de ${p.fotos.length}" aria-current="${!i}"><img src="${dir}${i+1}-480.webp" alt="" width="96" height="64" loading="lazy" decoding="async"></button>`).join('')}</div>`:'';
   return `<figure class="detail-photo shoe-photo" data-photo-dir="${dir}" data-photo-name="${s.brand} ${s.name}" data-photo-total="${p.fotos.length}">
       <div class="shoe-photo-main"><img src="${dir}1-1200.webp" srcset="${dir}1-480.webp 480w, ${dir}1-1200.webp 1200w" sizes="(min-width: 800px) 45vw, 100vw" alt="${alt(1)}" width="${w}" height="${h}" decoding="async"></div>
-      ${thumbs}<figcaption>Imagen: ${p.marca} · ${outbound(p.comunicado,p.origen.toLowerCase())}.</figcaption></figure>`;
+      ${thumbs}<figcaption>Imagen: ${p.marca} · ${outbound(p.comunicado,p.origen[0].toLowerCase()+p.origen.slice(1))}.</figcaption></figure>`;
 }
 const familyVersions = current => [...older.filter(x=>x.family===current.family),current].sort((a,b)=>a.year-b.year||(parseFloat((a.name.match(/[\d.]+(?!.*\d)/)||[0])[0])-parseFloat((b.name.match(/[\d.]+(?!.*\d)/)||[0])[0])));
 function versionChange(a,b){
