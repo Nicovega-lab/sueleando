@@ -33,11 +33,11 @@ Descomprime el ZIP y abre `index.html` en el navegador. También puedes abrir `b
 
 Consulta la [guía de GitHub Pages](https://docs.github.com/es/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). En un repositorio público, cualquiera puede consultar tanto el código como el contenido del programa.
 
-El informe semanal conserva la edición de muestra del prototipo. Las fichas enlazan con las fuentes de sus mediciones y las ilustraciones de zapatillas representan su segmento.
+El informe semanal conserva la edición de muestra del prototipo. Las fichas enlazan con las fuentes de sus mediciones.
 
 ## Fichas solo informativas (desde el 13-12-2026)
 
-Hasta tener la afiliación, las fichas se publican sin fotos de producto y sin el bloque «Dónde comprar». Para volver a enseñar ese bloque, cambia `compraActiva` a `true` al principio de `app.js` (solo cuando el colegio lo confirme). Las fotos retiradas siguen en el historial de este repositorio público.
+Hasta tener la afiliación, las fichas se publican sin fotos de producto y sin el bloque «Dónde comprar». Las fichas, las filas de Novedades y Modelos y las tarjetas de Inicio tampoco llevan ilustraciones: solo título y texto. Una foto solo vuelve a salir si tiene fecha de permiso escrito en `fotos.js`. Para volver a enseñar ese bloque, cambia `compraActiva` a `true` al principio de `app.js` (solo cuando el colegio lo confirme). Las fotos retiradas siguen en el historial de este repositorio público.
 
 ## Inicio y buscador
 

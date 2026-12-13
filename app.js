@@ -61,8 +61,7 @@ const segmentGroups = [
 ];
 function newsRow(s){
   const segment=segmentNames[s.segment];
-  return `<article><a class="news-row" href="${detailLink(s)}">
-    ${segmentVisual(s,{caption:true})}
+  return `<article><a class="news-row text-only" href="${detailLink(s)}">
     <div><p class="news-row-meta">${s.brand} · ${s.surface}</p><h3>${s.name}</h3><p class="news-row-desc">${s.desc}</p></div>
     <span class="news-row-action" aria-hidden="true">Ver ficha</span><span class="sr-only">Segmento ${segment}</span>
   </a></article>`;
@@ -96,7 +95,7 @@ function news(){
         <select id="brand-filter"><option value="all">Todas las marcas</option>${brands.map(b=>`<option value="${b}" ${state.brand===b?'selected':''}>${b}</option>`).join('')}</select>
         <button id="reset-filter" type="button" hidden>Restablecer</button></div>
       </div>
-      <div class="news-meta"><p id="result-count" aria-live="polite"></p><p>Ilustraciones por segmento</p></div>
+      <div class="news-meta"><p id="result-count" aria-live="polite"></p></div>
       <div id="results"></div>
     </section>
   </div>`;
@@ -155,13 +154,14 @@ function technicalSummary(s){
 function shoeHeading(s){
   const family=shoes.find(x=>x.family===s.family)||s;
   return `<div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="${brandLink(s.brand)}">${s.brand}</a> / <a href="${modelLink(family)}">${s.family}</a> / ${s.year}</div>
-    <header class="shoe-heading"><div><p class="kicker">${s.brand} · ${segmentNames[s.segment]} · ${s.surface}</p>
+    <header class="shoe-heading${shoePhoto(s)?'':' no-photo'}"><div><p class="kicker">${s.brand} · ${segmentNames[s.segment]} · ${s.surface}</p>
     <h1>${s.name}</h1><p class="lead">${s.desc}</p></div>
     ${shoePhoto(s)}</header>`;
 }
 function shoePhoto(s){
   const p=typeof shoePhotos!=='undefined'&&shoePhotos[s.id];
-  if(!p||!p.publicar) return `<figure class="detail-photo">${segmentVisual(s,{caption:true})}<figcaption>${imageCaption}</figcaption></figure>`;
+  // Sin foto con permiso, la ficha no lleva imagen (Nico, 13-12-2026: fichas solo con título y texto).
+  if(!p||!p.publicar||!p.permisoEscrito) return '';
   const dir=`media/fichas/${s.id}/`, alt=n=>`${s.brand} ${s.name}, foto ${n} de ${p.fotos.length}`;
   const [w,h]=p.fotos[0];
   const thumbs=p.fotos.length>1?`<div class="photo-thumbs">${p.fotos.map((_,i)=>`<button type="button" data-photo="${i+1}" aria-label="Ver foto ${i+1} de ${p.fotos.length}" aria-current="${!i}"><img src="${dir}${i+1}-480.webp" alt="" width="96" height="64" loading="lazy" decoding="async"></button>`).join('')}</div>`:'';
@@ -261,7 +261,7 @@ function detail(s){
         ${previous?versionSection(s,previous):`<section class="shoe-versions" id="version"><h2>Versiones</h2><p>${s.change}</p></section>`}
         <section class="panel" id="duracion"><h2>Vida útil orientativa</h2>${km(s.km)}</section>
       </div>
-      <section class="panel" id="sensaciones"><h2>Cómo se siente</h2><p>${s.feel}</p><h3>Ajuste y empeine</h3><p>${s.fit}</p>${cutawayFigure()}<div class="pros"><div><h3>A favor</h3><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>A tener en cuenta</h3><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
+      <section class="panel" id="sensaciones"><h2>Cómo se siente</h2><p>${s.feel}</p><h3>Ajuste y empeine</h3><p>${s.fit}</p><div class="pros"><div><h3>A favor</h3><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>A tener en cuenta</h3><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
       ${materialDetails}
       <section class="panel" id="laboratorio"><h2>Datos de laboratorio</h2><p>Mediciones publicadas por RunRepeat sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
       <div class="table-scroll"><table><caption class="sr-only">Mediciones de laboratorio</caption><thead><tr><th scope="col">Medición</th><th scope="col">Resultado</th></tr></thead><tbody>
@@ -288,8 +288,7 @@ function brandCollection(brand, selectedBrand){
     ${selectedBrand?'':`<h2><a href="${brandLink(brand)}">${brand}</a></h2>`}
     <div class="news-list">${families.map(s=>{
       const vs=familyVersions(s);
-      return `<article><a class="news-row" href="${modelLink(s)}">
-        ${segmentVisual(s,{caption:true})}
+      return `<article><a class="news-row text-only" href="${modelLink(s)}">
         <div><p class="news-row-meta">${segmentNames[s.segment]}</p><h3>${s.family}</h3><p class="news-row-desc">${vs.length>1?`${vs[0].year}–${s.year} · ${vs.length} versiones`:`${s.year} · 1 versión`}</p></div>
         <span class="news-row-action" aria-hidden="true">Ver versiones</span>
       </a></article>`;
@@ -443,8 +442,7 @@ let featuredRace = 0;
 function frontTile(shoe){
   const href=detailLink(shoe);
   const title=`<span class="front-tile-label">${shoe.brand} · ${segmentNames[shoe.segment]}</span><strong>${shoe.name}</strong>`;
-  const image=segmentVisual(shoe,{caption:true});
-  return `<a class="front-tile" href="${href}">${image}${title}</a>`;
+  return `<a class="front-tile text-only" href="${href}">${title}<span class="front-tile-desc">${shoe.desc}</span></a>`;
 }
 const frontLessons=[
   ['biomecanica.html','media/lesiones-retropie.jpg','Programa interactivo','Biomecánica de la carrera','Fases, fuerzas y músculos de la zancada','50% 45%'],
