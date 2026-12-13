@@ -7,9 +7,9 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | Archivo | Contenido |
 | --- | --- |
 | `index.html` | Página de inicio y estructura de navegación. |
-| `app.js` | Pantallas de Inicio, Novedades, Modelos, Espumas y Aprende de Running. |
-| `data.js` | Fichas de zapatillas, versiones, espumas y enlaces a fuentes. |
-| `fotos.js` | Fotos de producto de cada ficha, con su origen y el estado del permiso. Créditos en `media/CREDITOS-fotos-fichas.md`. |
+| `app.js` | Pantallas de Inicio, Aprende de Running, Calendario y Comunidad (y, cuando vuelvan, Novedades, Modelos y Espumas). |
+| `data.js` | Vacío a propósito mientras dure el modo reservado (ver más abajo). |
+| `fotos.js` | Vacío: las fotos de producto se retiraron porque no hay permiso escrito. |
 | `comunidad.js` | Comunidad (esqueleto): lista de vídeos, pregunta de la semana, newsletter y comentarios de ejemplo. Para publicar un vídeo, pon su identificador de YouTube en `youtube` y cambia `estado` a `publicado`. |
 | `comunidad.css` | Diseño de la Comunidad, la newsletter, los avisos y el perfil. |
 | `carreras.js` | Calendario de carreras: fecha, ciudad, distancias y enlace a la inscripción oficial. |
@@ -34,6 +34,14 @@ Descomprime el ZIP y abre `index.html` en el navegador. También puedes abrir `b
 Consulta la [guía de GitHub Pages](https://docs.github.com/es/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). En un repositorio público, cualquiera puede consultar tanto el código como el contenido del programa.
 
 El informe semanal conserva la edición de muestra del prototipo. Las fichas enlazan con las fuentes de sus mediciones y las ilustraciones de zapatillas representan su segmento.
+
+## Modo reservado (desde el 13-12-2026)
+
+Hasta tener la afiliación, la web pública solo enseña Inicio, Aprende de Running (diagramas y programas), Calendario y Comunidad. Las fichas, las novedades, la biblioteca de modelos, las espumas y las fotos de producto se guardan en el repositorio privado `sueleando-privado`.
+
+Para volver a publicarlas, copia desde ese repositorio el `data.js` completo encima del de aquí. La web detecta que hay fichas y vuelve a enseñar los menús, el buscador y las novedades. Las fotos solo vuelven si hay permiso escrito de la marca o una licencia libre comprobada.
+
+Lo que se subió antes sigue en el historial de este repositorio público (pestaña de commits). Ocultarlo del todo exige reescribir ese historial o hacer el repositorio privado.
 
 ## Inicio y buscador
 

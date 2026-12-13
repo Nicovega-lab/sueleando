@@ -8,6 +8,10 @@ Es una web estática (HTML, CSS y JavaScript, sin compilar) que se publica en Gi
 
 El README explica qué contiene cada archivo.
 
+### Modo reservado (Nico, 13-12-2026)
+
+Hasta que Nico tenga la afiliación, la web pública solo lleva diagramas, programas de Aprende de Running, Calendario y Comunidad. Las fichas, las novedades, la biblioteca de modelos, las espumas y las fotos de producto se trabajan en el repositorio privado `sueleando-privado` y no se suben a este repositorio público. En la Comunidad se puede hablar de zapatillas, sin fotos de marca, sin enlaces de compra y sin atribuirles beneficios para la salud.
+
 ## Lo que nunca se hace
 
 - Publicar sin que Nico dé el visto bueno. Todo cambio entra como pull request y Nico decide si se fusiona.
