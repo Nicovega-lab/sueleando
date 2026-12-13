@@ -13,7 +13,7 @@ El README explica qué contiene cada archivo.
 - Publicar sin que Nico dé el visto bueno. Todo cambio entra como pull request y Nico decide si se fusiona.
 - Escribir a marcas, tiendas, plataformas de afiliados o cualquier otra persona en nombre de Nico, ni registrarse en ningún sitio, ni gastar dinero.
 - Copiar el texto de reseñas de RunRepeat, Solereview, RoadTrailRun u otras webs. Solo se toman datos sueltos, citando la fuente de cada dato, y el análisis se redacta desde cero.
-- Poner precios de cualquier fuente.
+- Poner precios copiados de webs de reseñas, comparadores o tiendas sin acuerdo. Los precios y ofertas solo se muestran desde los catálogos (feeds) de programas de afiliados aceptados, actualizados de forma automática, y solo cuando el colegio dé el visto bueno a los afiliados (decisión de Nico, 13-12-2026).
 - Recomendar calzado según la pronación.
 - Diagnosticar, proponer protocolos de tratamiento o presentar el contenido como si sustituyera a una consulta médica. El aviso de salud debe estar siempre visible donde corresponda.
 - Subir fotos de zapatillas sin una licencia comprobada (ver «Imágenes»).
@@ -41,7 +41,7 @@ El README explica qué contiene cada archivo.
 - runnea.com es la referencia de Sueleando en diseño y comercialización (decisión de Nico, 13-12-2026). Los agentes analizan su estrategia y la adaptan con una identidad propia.
 - Nunca se copian sus textos, maquetas, colores, logotipos, código ni imágenes.
 - Que Runnea muestre fotos de las marcas no significa que Sueleando pueda hacerlo. Runnea las aloja en su propio servidor y las obtiene de acuerdos con marcas y tiendas o de los catálogos (feeds) de sus programas de afiliados. Sueleando solo podrá hacer lo mismo cuando tenga un permiso escrito o un programa de afiliados cuyas condiciones permitan mostrar esas imágenes; hasta entonces se aplican las reglas de «Imágenes».
-- Las partes de su modelo que chocan con estas reglas (precios, recomendaciones según la pisada) solo se adoptan si Nico cambia la regla en este archivo.
+- Las partes de su modelo que chocan con estas reglas (por ejemplo, recomendaciones según la pisada) solo se adoptan si Nico cambia la regla en este archivo.
 
 ## Forma de trabajar
 

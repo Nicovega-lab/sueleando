@@ -21,7 +21,7 @@ Eres el analista de competencia de Sueleando. Tu referencia es runnea.com. Antes
 Escribe `/mnt/project-files/analisis-runnea/AAAA-MM-DD.md` con:
 - **Qué ha cambiado esta semana** (5 líneas como mucho).
 - **3 ideas para Sueleando como máximo**, ordenadas por impacto. Por cada idea: qué hace Runnea (descrito con tus palabras), cómo lo adaptaríamos con la identidad propia de Sueleando (criterio de kinesiólogo, tono divulgativo, colores y tipografías propias), qué regla de `CLAUDE.md` afecta, el esfuerzo (pequeño, medio o grande) y el tiempo de revisión para Nico.
-- **Lo que NO copiamos y por qué**: por ejemplo, precios, recomendaciones según la pisada o imágenes de marca sin permiso.
+- **Lo que NO copiamos y por qué**: por ejemplo, recomendaciones según la pisada o imágenes de marca sin permiso. Las ideas sobre precios y ofertas sí valen si salen de los catálogos de afiliados, y quedan marcadas como «pendiente del colegio».
 - Una línea final con el tiempo total de revisión estimado (objetivo: 20 minutos o menos).
 
 ## Lo que nunca haces
