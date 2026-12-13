@@ -156,13 +156,14 @@
 .news-row-action { display: none; font-size: .8125rem; font-weight: 700; color: var(--warm); text-decoration: underline; text-underline-offset: .2em; }
 .design-components { margin-top: 1rem; }
 
-.shoe-heading .breadcrumbs { margin-bottom: .7rem; }
+.shoe-page { width: min(100% - 32px, 1160px); }
+.shoe-page > .breadcrumbs { margin-bottom: .7rem; }
 .shoe-heading .lead { font-size: 1rem; margin: 0; }
 .shoe-jump { display: flex; flex-wrap: wrap; gap: .15rem 1rem; border-block: 1px solid var(--line); margin-bottom: .8rem; }
 .shoe-jump a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); font-size: .85rem; font-weight: 650; }
 .shoe-jump a:hover { color: var(--warm); text-decoration: underline; }
 .shoe-grid { display: grid; gap: 1.1rem; }
-.shoe-grid > *, .shoe-analysis .panel { min-width: 0; }
+.shoe-grid > * { min-width: 0; }
 .shoe-grid h2 { font-size: clamp(1.25rem, 2.1vw, 1.55rem); margin-bottom: .5rem; }
 .shoe-versions > p { font-size: .9375rem; margin-bottom: .6rem; }
 .shoe-versions .table-scroll { margin-bottom: .55rem; }
@@ -172,20 +173,53 @@
 .version-table thead th { color: var(--ink); }
 .version-table th:last-child, .version-table td:last-child { background: #faeee7; }
 .version-table thead th:last-child { color: var(--warm); }
-.shoe-specs { border-top: 1px solid var(--line); padding-top: .65rem; }
-.shoe-specs .detail-photo { max-width: 20rem; border-radius: 8px; }
-.shoe-specs .detail-photo .card-media { aspect-ratio: 2 / 1; }
-.shoe-specs .detail-photo figcaption { font-size: .75rem; }
-.shoe-specs dl { margin: .55rem 0 0; }
-.shoe-specs dl div { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); gap: .45rem; padding: .36rem 0; border-bottom: 1px solid var(--line); font-size: .875rem; line-height: 1.42; }
-.shoe-specs dt { color: var(--muted); }
-.shoe-specs dd { margin: 0; text-align: right; font-weight: 680; overflow-wrap: anywhere; }
+.shoe-heading {
+  display: grid;
+  align-items: center;
+  gap: .75rem 1.4rem;
+  padding-bottom: .85rem;
+  border-bottom: 1px solid var(--line);
+}
+.shoe-heading .detail-photo { min-width: 0; margin: 0; border-radius: 7px; }
+.shoe-heading .detail-photo .card-media { aspect-ratio: 2.45; }
+.shoe-heading .detail-photo figcaption { font-size: .75rem; }
+.shoe-specs {
+  margin-bottom: .85rem;
+  padding: .8rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #edf2eb;
+}
+.shoe-specs h2, .shoe-analysis h2, .shoe-page > .shoe-versions h2 {
+  font-size: clamp(1.25rem, 2.1vw, 1.55rem);
+  margin: 0 0 .5rem;
+}
+.shoe-specs dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+  margin: 0;
+}
+.shoe-specs dl div { border-top: 1px solid var(--line); padding-top: .35rem; }
+.shoe-specs dt { color: var(--muted); font-size: .77rem; }
+.shoe-specs dd { margin: 0; line-height: 1.35; font-weight: 700; overflow-wrap: anywhere; }
 .shoe-specs dd small { display: block; color: var(--muted); font-weight: 400; }
-.shoe-analysis { margin-top: 1.2rem; }
-.shoe-analysis .panel:not(.criterion):not(.buy) { border: 0; border-radius: 0; border-top: 1px solid var(--line); background: transparent; padding: .75rem 0; }
-.shoe-analysis .criterion, .shoe-analysis .buy { padding: .85rem; border-radius: 8px; }
+.shoe-specs > p { margin: .55rem 0 0; }
+.shoe-analysis { margin-top: .85rem; }
+.shoe-pair { display: grid; gap: .8rem; margin-bottom: .8rem; }
+.shoe-analysis .panel, .shoe-page .shoe-versions {
+  min-width: 0;
+  padding: .85rem;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+}
+.shoe-page .shoe-versions { background: #fffdf8; }
+.shoe-analysis > .panel, .shoe-page > .shoe-versions { margin-bottom: .8rem; }
+.shoe-pair > .panel { margin: 0; }
+.shoe-analysis .panel > :last-child { margin-bottom: 0; }
 .shoe-analysis h3 { font-size: 1.05rem; }
-.shoe-analysis .cutaway-figure { max-width: 25rem; border-radius: 8px; }
+.shoe-analysis .cutaway-figure { border-radius: 7px; }
+.shoe-analysis #sensaciones { display: flow-root; }
 @media (min-width: 520px) {
   .news-row { grid-template-columns: 6.25rem minmax(0, 1fr) auto; }
   .news-row-action { display: inline; }
@@ -195,7 +229,22 @@
   .top nav a { min-height: 44px; display: inline-flex; align-items: center; }
   .compact-page, .shoe-page { padding-top: 1.6rem; }
   .shoe-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); column-gap: 1.5rem; }
-  .shoe-specs { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 0 1.2rem; }
+  .shoe-heading { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .shoe-specs dl { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .65rem; }
+  .shoe-specs dl div { border-top: 0; border-left: 1px solid var(--line); padding: 0 0 0 .65rem; }
+  .shoe-specs dl div:first-child { border-left: 0; padding-left: 0; }
+  .shoe-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .shoe-comparison-row { grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); }
+  .shoe-analysis .cutaway-figure { float: right; width: min(40%, 25rem); margin: .25rem 0 .55rem 1rem; }
+}
+@media (min-width: 980px) {
+  .shoe-analysis #materiales {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: .85rem;
+  }
+  .shoe-analysis #materiales > :not(.material-layer) { grid-column: 1 / -1; }
+  .shoe-analysis #materiales .material-layer { margin: .6rem 0; padding: .4rem 0 0; border-top: 1px solid var(--line); }
 }
 
 .brand-tabs { border-block: 1px solid var(--line); }

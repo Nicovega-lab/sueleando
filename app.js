@@ -120,30 +120,41 @@ function compare(a,b,{highlightLatest=false}={}){
   return `<div class="table-scroll"><table${highlightLatest?' class="version-table"':''}><caption class="sr-only">Comparación de ${a.name} y ${b.name}</caption><thead><tr><th scope="col">Característica</th><th scope="col">${a.name}</th><th scope="col">${b.name}</th></tr></thead><tbody>${fields.map(([name,value])=>`<tr><th scope="row">${name}</th><td>${value(a)}</td><td>${value(b)}</td></tr>`).join('')}</tbody></table></div>`;
 }
 function technicalSummary(s){
-  const l=s.lab;
-  const sp=s.spec, sr=s.sr;
-  const span=(vals,unit)=>{const v=vals.filter(x=>x!=null);if(!v.length)return '—';const lo=Math.min(...v),hi=Math.max(...v);return lo===hi?fmt(lo,unit):number.format(lo)+'–'+fmt(hi,unit);};
-  const who=(pairs,unit)=>pairs.filter(([,v])=>v!=null).map(([n,v])=>n+' '+fmt(v,unit)).join(' · ');
-  const fields=l?(sp?[
-    ['Peso',span([l[0],sp.w,sr&&sr.w],'g'),who([['RunRepeat',l[0]],['Marca',sp.w],['Solereview',sr&&sr.w]],'g')],
-    ['Drop',fmt(sp.drop,'mm'),measuredDiffers(s)?'Marca · medido en laboratorio '+fmt(l[1],'mm'):'Marca'],
-    ['Altura',number.format(l[3])+' / '+number.format(l[4])+' mm','Talón / antepié medidos'+(sp.heel!=null?' · marca '+number.format(sp.heel)+' / '+number.format(sp.fore)+' mm':'')]
-  ]:[
-    ['Peso',fmt(l[0],'g'),'Laboratorio'],
-    ['Drop',fmt(l[2],'mm'),measuredDiffers(s)?'Marca · medido en laboratorio '+fmt(l[1],'mm'):'Marca'],
-    ['Altura',number.format(l[3])+' / '+number.format(l[4])+' mm','Talón / antepié']
-  ]):[];
-  fields.push(['Espuma',s.foam],['Placa o varillas',s.plate]);
-  return `<aside class="shoe-specs" aria-labelledby="shoe-specs-title">
+  const [weight,measuredDrop,,heel,forefoot]=s.lab||[];
+  const spec=s.spec||{};
+  const announcedDrop=brandDrop(s);
+  const height=(h,f)=>h!=null&&f!=null?number.format(h)+' / '+fmt(f,'mm'):null;
+  const measuredHeight=height(heel,forefoot);
+  const announcedHeight=height(spec.heel,spec.fore);
+  const field=(label,measured,announced,thirdSource,announcedBy='Marca')=>{
+    const value=measured||announced||thirdSource||'—';
+    const note=[
+      measured&&'Laboratorio',
+      announced&&(announcedBy+(measured?' '+announced:'')),
+      thirdSource&&('Solereview'+(measured||announced?' '+thirdSource:''))
+    ].filter(Boolean).join(' · ');
+    return [label,value,note];
+  };
+  const measure=(value,unit)=>value!=null?fmt(value,unit):null;
+  const fields=[
+    field('Peso',measure(weight,'g'),measure(spec.w,'g'),measure(s.sr?.w,'g')),
+    field('Drop',measure(measuredDrop,'mm'),measure(announcedDrop,'mm'),null,s.src?.label.split(' · ')[0]||'Marca'),
+    field('Altura · talón / antepié',measuredHeight,announcedHeight),
+    ['Espuma',s.foam],
+    ['Placa o varillas',s.plate]
+  ];
+  return `<section class="shoe-specs" id="datos" aria-labelledby="shoe-specs-title">
     <h2 id="shoe-specs-title">Datos clave</h2>
-    <figure class="detail-photo">${segmentVisual(s,{caption:true})}<figcaption>${imageCaption}</figcaption></figure>
     <dl>${fields.map(([label,value,note])=>`<div><dt>${label}</dt><dd>${value}${note?`<small>${note}</small>`:''}</dd></div>`).join('')}</dl>
-    ${l?'':'<p class="small">Mediciones de laboratorio sin ficha de archivo.</p>'}
-  </aside>`;
+    ${s.lab?'':'<p class="small">Versión de archivo sin mediciones de laboratorio.</p>'}
+  </section>`;
 }
 function shoeHeading(s){
-  return `<header class="shoe-heading"><div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="${brandLink(s.brand)}">${s.brand}</a> / <a href="${modelLink(s)}">${s.family}</a> / ${s.year}</div>
-    <p class="kicker">${s.brand} · ${segmentNames[s.segment]}</p><h1>${s.name}</h1><p class="lead">${s.desc}</p></header>`;
+  const family=shoes.find(x=>x.family===s.family)||s;
+  return `<div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="${brandLink(s.brand)}">${s.brand}</a> / <a href="${modelLink(family)}">${s.family}</a> / ${s.year}</div>
+    <header class="shoe-heading"><div><p class="kicker">${s.brand} · ${segmentNames[s.segment]} · ${s.surface}</p>
+    <h1>${s.name}</h1><p class="lead">${s.desc}</p></div>
+    <figure class="detail-photo">${segmentVisual(s,{caption:true})}<figcaption>${imageCaption}</figcaption></figure></header>`;
 }
 const familyVersions = current => [...older.filter(x=>x.family===current.family),current].sort((a,b)=>a.year-b.year||(parseFloat((a.name.match(/[\d.]+(?!.*\d)/)||[0])[0])-parseFloat((b.name.match(/[\d.]+(?!.*\d)/)||[0])[0])));
 function versionChange(a,b){
@@ -209,37 +220,48 @@ function detail(s){
     const vs=familyVersions(family), i=vs.indexOf(s), before=vs[i-1], next=vs[i+1];
     return `<article class="wrap shoe-page">
       ${shoeHeading(s)}
-      <div class="shoe-grid"><section class="shoe-versions" id="version"><h2>Qué cambia entre versiones</h2><p>${before?versionChange(before,s):'Es la versión más antigua de la biblioteca.'}</p>
+      ${technicalSummary(s)}
+      <section class="shoe-versions" id="version"><h2>Qué cambia entre versiones</h2><p>${before?versionChange(before,s):'Es la versión más antigua de la biblioteca.'}</p>
         ${compare(s,next,{highlightLatest:true})}<p class="small">La tabla la compara con la versión siguiente, ${next.name}.${s.lab?` Mediciones: ${outbound(labBase+s.id,'RunRepeat · '+s.name)}.`:''}${s.src?` Datos de esta versión: ${outbound(s.src.url,s.src.label)}. RunRepeat no la midió en laboratorio, así que faltan peso medido, alturas, absorción y retorno.`:''}</p>
-        <a class="text-link small" href="${modelLink(family)}">Ver línea de tiempo</a></section>${technicalSummary(s)}</div>
+        <a class="text-link small" href="${modelLink(family)}">Ver línea de tiempo</a></section>
       <a class="text-link" href="${detailLink(family)}">Ver análisis de ${family.name}</a>
     </article>`;
   }
   const lab=s.lab;
   const alternatives=shoes.filter(x=>x.id!==s.id&&(x.segment===5)===(s.segment===5)).sort((a,b)=>Math.abs(a.segment-s.segment)-Math.abs(b.segment-s.segment)).slice(0,2);
   if(!alternatives.length) alternatives.push(shoes[0]);
+  const materialDetails=materialsSection(s);
   return `<article class="wrap shoe-page">
     ${shoeHeading(s)}
-    <nav class="shoe-jump" aria-label="Secciones de la ficha"><a href="${detailLink(s)}/version">Versiones</a><a href="${detailLink(s)}/sensaciones">Sensaciones</a><a href="${detailLink(s)}/materiales">Materiales</a><a href="${detailLink(s)}/laboratorio">Laboratorio</a><a href="${detailLink(s)}/duracion">Vida útil</a><a href="${detailLink(s)}/fuentes">Fuentes</a></nav>
-    <div class="shoe-grid">${previous?versionSection(s,previous):`<section class="shoe-versions" id="version"><h2>Versiones</h2><p>${s.change}</p></section>`}${technicalSummary(s)}</div>
-    <div class="shoe-grid shoe-analysis">
-    <div class="detail-main">
+    ${technicalSummary(s)}
+    <nav class="shoe-jump" aria-label="Secciones de la ficha">
+      <a href="${detailLink(s)}/encaje">Encaje y criterio</a><a href="${detailLink(s)}/version">Versiones</a>
+      <a href="${detailLink(s)}/sensaciones">Sensaciones</a>${materialDetails?`<a href="${detailLink(s)}/materiales">Materiales</a>`:''}
+      <a href="${detailLink(s)}/laboratorio">Laboratorio</a><a href="${detailLink(s)}/duracion">Vida útil</a><a href="${detailLink(s)}/fuentes">Fuentes</a>
+    </nav>
+    <div class="shoe-analysis">
+      <div class="shoe-pair">
+        <section class="panel" id="encaje"><h2>¿Encaja contigo?</h2><h3>Encaja con</h3><p>${s.yes}</p><h3>Mejor otra si</h3><p>${s.no}</p></section>
+        <section class="panel criterion" id="criterio"><p class="kicker">Criterio del kinesiólogo</p><h2>Lo que conviene probar</h2><p>${s.criterion}</p></section>
+      </div>
+      <div class="shoe-pair shoe-comparison-row">
+        ${previous?versionSection(s,previous):`<section class="shoe-versions" id="version"><h2>Versiones</h2><p>${s.change}</p></section>`}
+        <section class="panel" id="duracion"><h2>Vida útil orientativa</h2>${km(s.km)}</section>
+      </div>
       <section class="panel" id="sensaciones"><h2>Cómo se siente</h2><p>${s.feel}</p><h3>Ajuste y empeine</h3><p>${s.fit}</p>${cutawayFigure()}<div class="pros"><div><h3>A favor</h3><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>A tener en cuenta</h3><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
-      ${materialsSection(s)}
+      ${materialDetails}
       <section class="panel" id="laboratorio"><h2>Datos de laboratorio</h2><p>Mediciones publicadas por RunRepeat sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
       <div class="table-scroll"><table><caption class="sr-only">Mediciones de laboratorio</caption><thead><tr><th scope="col">Medición</th><th scope="col">Resultado</th></tr></thead><tbody>
       ${[['Absorción de impacto · talón',fmt(lab[5],'SA')],['Retorno de energía · antepié',fmt(lab[6],'%')],['Drop anunciado por la marca',fmt(brandDrop(s),'mm')],...(measuredDiffers(s)?[['Drop medido en la muestra',fmt(lab[1],'mm')]]:[]),['Peso medido',fmt(lab[0],'g')],...(s.extra?[['Blandura de la mediasuela (más bajo = más blanda)',fmt(s.extra[0],'AC')],['Ancho de la puntera',fmt(s.extra[1],'mm')],['Rigidez al doblarla',fmt(s.extra[2],'N')],['Rigidez a la torsión',fmt(s.extra[3],'Nm')],['Grosor de la suela',fmt(s.extra[4],'mm')]]:[])].map(([label,value])=>`<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}
       </tbody></table></div>${s.contrast?`<div style="margin-top:1.5rem"><h3>Contraste de fuentes</h3><p>${s.contrast}</p></div>`:''}</section>
+      <div class="shoe-pair">
+        <section class="panel"><h2>Alternativas</h2><ul class="refs">${alternatives.map(x=>`<li><a href="${detailLink(x)}">${x.brand} ${x.name}</a> · ${segmentNames[x.segment]}</li>`).join('')}</ul></section>
+        <section class="panel"><h2>¿Dudas con esta zapatilla?</h2><p>Pregunta en la Comunidad: Nico responde en público.</p><a class="text-link" href="#comunidad">Ir a la Comunidad</a></section>
+      </div>
       <section class="panel" id="fuentes"><h2>Fuentes</h2><ol class="refs">${s.official?`<li>${outbound(s.official,s.brand+' España · ficha oficial')} · construcción y drop anunciado.</li>`:''}<li>${outbound(labBase+s.id,'RunRepeat · '+s.name)} · mediciones de laboratorio${s.spec?' y datos anunciados por la marca':''}.</li>${s.sr?`<li>${outbound(solereviewList,'Solereview · lista de análisis')} · peso y drop de su análisis.</li>`:''}${previous&&previous.lab?`<li>${outbound(labBase+previous.id,'RunRepeat · '+previous.name)} · datos de la edición anterior.</li>`:''}</ol></section>
-    </div>
-    <aside class="detail-aside" aria-label="Criterio y uso">
-      <section class="panel criterion"><p class="kicker">Criterio del kinesiólogo</p><h2>Lo que conviene probar</h2><p>${s.criterion}</p></section>
-      <section class="panel"><h2>¿Encaja contigo?</h2><h3>Encaja con</h3><p>${s.yes}</p><h3>Mejor otra si</h3><p>${s.no}</p></section>
-      <section class="panel" id="duracion"><h2>Vida útil orientativa</h2>${km(s.km)}</section>
-      <section class="panel"><h2>Alternativas</h2><ul class="refs">${alternatives.map(x=>`<li><a href="${detailLink(x)}">${x.brand} ${x.name}</a> · ${segmentNames[x.segment]}</li>`).join('')}</ul></section>
-      <section class="panel"><h2>¿Dudas con esta zapatilla?</h2><p>Pregunta en la Comunidad: Nico responde en público.</p><a class="text-link" href="#comunidad">Ir a la Comunidad</a></section>
       <section class="panel buy"><span class="tag">Enlaces de afiliado · por activar</span><h2>Dónde comprar</h2><p>Los enlaces afiliados podrán generar una comisión para Sueleando. En esta maqueta, el enlace lleva a la web oficial de la marca y no genera comisión.</p><div class="actions"><a class="button" href="${s.official||s.store}" target="_blank" rel="noopener noreferrer">Ver en ${s.brand}</a></div></section>
-    </aside></div></article>`;
+    </div>
+  </article>`;
 }
 function brandNav(selected){
   return `<nav class="segment-tabs brand-tabs" aria-label="Marcas de zapatillas">
