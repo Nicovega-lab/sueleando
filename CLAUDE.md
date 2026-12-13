@@ -36,7 +36,8 @@ El README explica qué contiene cada archivo.
 
 Sueleando separa tres capas: el análisis técnico (fichas, espumas, historial), la divulgación de salud (biomecánica, lesiones, pronación) y la zona comercial (bloque «Dónde comprar» y newsletter). Lo pide el Código de Deontología de la Fisioterapia Española (arts. 78 y 81), además del RD 1907/1996 y el art. 44 de la Ley 44/2003.
 
-- A ninguna zapatilla se le atribuyen efectos sobre el cuerpo: ni que prevenga o cure lesiones, ni que proteja una articulación, ni que mejore el rendimiento. Se describen datos, sensaciones y usos («tirada larga», «terreno técnico»).
+- Regla marcada de Nico (13-12-2026): la web no publicita ningún beneficio para la salud, demostrado o no, de ningún calzado, ni de ninguna marca, modelo o tecnología. A ninguna zapatilla se le atribuyen efectos sobre el cuerpo: ni que prevenga o cure lesiones, ni que proteja una articulación, ni que mejore el rendimiento. Se describen datos, sensaciones y usos («tirada larga», «terreno técnico»).
+- Citar estudios sobre calzado y lesiones se permite solo en las páginas de salud, como divulgación general y sin nombrar un modelo a la venta como solución.
 - Las páginas de salud no llevan enlaces de compra ni presentan un modelo concreto como solución. Pueden enlazar a las fichas, nunca a una tienda.
 - No se hacen rankings ni sellos de «la mejor». Los listados se ordenan por criterios neutros (fecha, marca, peso).
 - El título profesional de Nico va en «Quién soy», junto a la declaración de que cobra comisiones de afiliado. No se usa como reclamo en las páginas que tienen bloque de compra, ni dentro de ese bloque, mientras el colegio no diga otra cosa.
