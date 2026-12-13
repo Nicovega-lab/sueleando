@@ -154,7 +154,17 @@ function shoeHeading(s){
   return `<div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="${brandLink(s.brand)}">${s.brand}</a> / <a href="${modelLink(family)}">${s.family}</a> / ${s.year}</div>
     <header class="shoe-heading"><div><p class="kicker">${s.brand} · ${segmentNames[s.segment]} · ${s.surface}</p>
     <h1>${s.name}</h1><p class="lead">${s.desc}</p></div>
-    <figure class="detail-photo">${segmentVisual(s,{caption:true})}<figcaption>${imageCaption}</figcaption></figure></header>`;
+    ${shoePhoto(s)}</header>`;
+}
+function shoePhoto(s){
+  const p=typeof shoePhotos!=='undefined'&&shoePhotos[s.id];
+  if(!p||!p.publicar) return `<figure class="detail-photo">${segmentVisual(s,{caption:true})}<figcaption>${imageCaption}</figcaption></figure>`;
+  const dir=`media/fichas/${s.id}/`, alt=n=>`${s.brand} ${s.name}, foto ${n} de ${p.fotos.length}`;
+  const [w,h]=p.fotos[0];
+  const thumbs=p.fotos.length>1?`<div class="photo-thumbs">${p.fotos.map((_,i)=>`<button type="button" data-photo="${i+1}" aria-label="Ver foto ${i+1} de ${p.fotos.length}" aria-current="${!i}"><img src="${dir}${i+1}-480.webp" alt="" width="96" height="64" loading="lazy" decoding="async"></button>`).join('')}</div>`:'';
+  return `<figure class="detail-photo shoe-photo" data-photo-dir="${dir}" data-photo-name="${s.brand} ${s.name}" data-photo-total="${p.fotos.length}">
+      <div class="shoe-photo-main"><img src="${dir}1-1200.webp" srcset="${dir}1-480.webp 480w, ${dir}1-1200.webp 1200w" sizes="(min-width: 800px) 45vw, 100vw" alt="${alt(1)}" width="${w}" height="${h}" decoding="async"></div>
+      ${thumbs}<figcaption>Imagen: ${p.marca} · ${outbound(p.comunicado,p.origen.toLowerCase())}.</figcaption></figure>`;
 }
 const familyVersions = current => [...older.filter(x=>x.family===current.family),current].sort((a,b)=>a.year-b.year||(parseFloat((a.name.match(/[\d.]+(?!.*\d)/)||[0])[0])-parseFloat((b.name.match(/[\d.]+(?!.*\d)/)||[0])[0])));
 function versionChange(a,b){
@@ -726,6 +736,14 @@ main.addEventListener('change',event=>{
 main.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
+  if(button.dataset.photo){
+    const fig=button.closest('.shoe-photo'), n=button.dataset.photo, dir=fig.dataset.photoDir, img=fig.querySelector('.shoe-photo-main img');
+    img.removeAttribute('width');img.removeAttribute('height');
+    img.srcset=`${dir}${n}-480.webp 480w, ${dir}${n}-1200.webp 1200w`;img.src=`${dir}${n}-1200.webp`;
+    img.alt=`${fig.dataset.photoName}, foto ${n} de ${fig.dataset.photoTotal}`;
+    fig.querySelectorAll('[data-photo]').forEach(b=>b.setAttribute('aria-current',String(b===button)));
+    return;
+  }
   if(button.dataset.loadVideo){
     const id=encodeURIComponent(button.dataset.loadVideo);
     button.parentElement.innerHTML=`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1" title="Vídeo de Sueleando" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
