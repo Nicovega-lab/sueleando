@@ -8,6 +8,10 @@ Es una web estática (HTML, CSS y JavaScript, sin compilar) que se publica en Gi
 
 El README explica qué contiene cada archivo.
 
+### Fichas solo informativas (Nico, 13-12-2026)
+
+Hasta que Nico tenga la afiliación, las fichas, las novedades, la biblioteca y las espumas siguen públicas, pero sin fotos de producto, sin enlaces de compra y sin el bloque «Dónde comprar» (`compraActiva = false` en `app.js`). Tampoco llevan imágenes de ningún tipo, ni ilustraciones de segmento: solo título y texto.
+
 ## Lo que nunca se hace
 
 - Publicar sin que Nico dé el visto bueno. Todo cambio entra como pull request y Nico decide si se fusiona.

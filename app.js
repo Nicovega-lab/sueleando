@@ -5,6 +5,9 @@ const menu = document.querySelector('.menu');
 const learnTitle = 'Aprende de Running';
 const routes = {inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',espumas:'Biblioteca de espumas',aprende:learnTitle,calendario:'Calendario de carreras',comunidad:'Comunidad',post:'Vídeo',newsletter:'Newsletter','legal':'Avisos y normas','quien-soy':'Quién soy',diseno:'Sistema de diseño'};
 const views = [['Inicio','inicio'],['Novedades','novedades'],['Ficha','ficha/nike-pegasus-42'],['Modelos','modelos'],['Espumas','espumas'],[learnTitle,'aprende'],['Calendario','calendario'],['Comunidad','comunidad'],['Vídeo','post/espumas-eva-tpu-peba'],['Newsletter','newsletter']];
+// Bloques «Dónde comprar» apagados (Nico, 13-12-2026): no hay afiliación ni respuesta del colegio.
+// Las fichas son solo informativas. Para volver a enseñarlos, cambia false por true.
+const compraActiva = false;
 const number = new Intl.NumberFormat('es-ES');
 const segmentImages = ['diario','amortiguacion','estabilidad','ritmo','competicion','trail'];
 const imageCaption = 'Ilustración de Sueleando · Representa el segmento.';
@@ -58,8 +61,7 @@ const segmentGroups = [
 ];
 function newsRow(s){
   const segment=segmentNames[s.segment];
-  return `<article><a class="news-row" href="${detailLink(s)}">
-    ${segmentVisual(s,{caption:true})}
+  return `<article><a class="news-row text-only" href="${detailLink(s)}">
     <div><p class="news-row-meta">${s.brand} · ${s.surface}</p><h3>${s.name}</h3><p class="news-row-desc">${s.desc}</p></div>
     <span class="news-row-action" aria-hidden="true">Ver ficha</span><span class="sr-only">Segmento ${segment}</span>
   </a></article>`;
@@ -93,7 +95,7 @@ function news(){
         <select id="brand-filter"><option value="all">Todas las marcas</option>${brands.map(b=>`<option value="${b}" ${state.brand===b?'selected':''}>${b}</option>`).join('')}</select>
         <button id="reset-filter" type="button" hidden>Restablecer</button></div>
       </div>
-      <div class="news-meta"><p id="result-count" aria-live="polite"></p><p>Ilustraciones por segmento</p></div>
+      <div class="news-meta"><p id="result-count" aria-live="polite"></p></div>
       <div id="results"></div>
     </section>
   </div>`;
@@ -152,13 +154,14 @@ function technicalSummary(s){
 function shoeHeading(s){
   const family=shoes.find(x=>x.family===s.family)||s;
   return `<div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="${brandLink(s.brand)}">${s.brand}</a> / <a href="${modelLink(family)}">${s.family}</a> / ${s.year}</div>
-    <header class="shoe-heading"><div><p class="kicker">${s.brand} · ${segmentNames[s.segment]} · ${s.surface}</p>
+    <header class="shoe-heading${shoePhoto(s)?'':' no-photo'}"><div><p class="kicker">${s.brand} · ${segmentNames[s.segment]} · ${s.surface}</p>
     <h1>${s.name}</h1><p class="lead">${s.desc}</p></div>
     ${shoePhoto(s)}</header>`;
 }
 function shoePhoto(s){
   const p=typeof shoePhotos!=='undefined'&&shoePhotos[s.id];
-  if(!p||!p.publicar) return `<figure class="detail-photo">${segmentVisual(s,{caption:true})}<figcaption>${imageCaption}</figcaption></figure>`;
+  // Sin foto con permiso, la ficha no lleva imagen (Nico, 13-12-2026: fichas solo con título y texto).
+  if(!p||!p.publicar||!p.permisoEscrito) return '';
   const dir=`media/fichas/${s.id}/`, alt=n=>`${s.brand} ${s.name}, foto ${n} de ${p.fotos.length}`;
   const [w,h]=p.fotos[0];
   const thumbs=p.fotos.length>1?`<div class="photo-thumbs">${p.fotos.map((_,i)=>`<button type="button" data-photo="${i+1}" aria-label="Ver foto ${i+1} de ${p.fotos.length}" aria-current="${!i}"><img src="${dir}${i+1}-480.webp" alt="" width="96" height="64" loading="lazy" decoding="async"></button>`).join('')}</div>`:'';
@@ -258,7 +261,7 @@ function detail(s){
         ${previous?versionSection(s,previous):`<section class="shoe-versions" id="version"><h2>Versiones</h2><p>${s.change}</p></section>`}
         <section class="panel" id="duracion"><h2>Vida útil orientativa</h2>${km(s.km)}</section>
       </div>
-      <section class="panel" id="sensaciones"><h2>Cómo se siente</h2><p>${s.feel}</p><h3>Ajuste y empeine</h3><p>${s.fit}</p>${cutawayFigure()}<div class="pros"><div><h3>A favor</h3><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>A tener en cuenta</h3><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
+      <section class="panel" id="sensaciones"><h2>Cómo se siente</h2><p>${s.feel}</p><h3>Ajuste y empeine</h3><p>${s.fit}</p><div class="pros"><div><h3>A favor</h3><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>A tener en cuenta</h3><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
       ${materialDetails}
       <section class="panel" id="laboratorio"><h2>Datos de laboratorio</h2><p>Mediciones publicadas por RunRepeat sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
       <div class="table-scroll"><table><caption class="sr-only">Mediciones de laboratorio</caption><thead><tr><th scope="col">Medición</th><th scope="col">Resultado</th></tr></thead><tbody>
@@ -269,7 +272,7 @@ function detail(s){
         <section class="panel"><h2>¿Dudas con esta zapatilla?</h2><p>Pregunta en la Comunidad: Nico responde en público.</p><a class="text-link" href="#comunidad">Ir a la Comunidad</a></section>
       </div>
       <section class="panel" id="fuentes"><h2>Fuentes</h2><ol class="refs">${s.official?`<li>${outbound(s.official,s.brand+' España · ficha oficial')} · construcción y drop anunciado.</li>`:''}<li>${outbound(labBase+s.id,'RunRepeat · '+s.name)} · mediciones de laboratorio${s.spec?' y datos anunciados por la marca':''}.</li>${s.sr?`<li>${outbound(solereviewList,'Solereview · lista de análisis')} · peso y drop de su análisis.</li>`:''}${previous&&previous.lab?`<li>${outbound(labBase+previous.id,'RunRepeat · '+previous.name)} · datos de la edición anterior.</li>`:''}</ol></section>
-      <section class="panel buy"><span class="tag">Enlaces de afiliado · por activar</span><h2>Dónde comprar</h2><p>Los enlaces afiliados podrán generar una comisión para Sueleando. En esta maqueta, el enlace lleva a la web oficial de la marca y no genera comisión.</p><div class="actions"><a class="button" href="${s.official||s.store}" target="_blank" rel="noopener noreferrer">Ver en ${s.brand}</a></div></section>
+      ${compraActiva?`<section class="panel buy"><span class="tag">Enlaces de afiliado · por activar</span><h2>Dónde comprar</h2><p>Los enlaces afiliados podrán generar una comisión para Sueleando. En esta maqueta, el enlace lleva a la web oficial de la marca y no genera comisión.</p><div class="actions"><a class="button" href="${s.official||s.store}" target="_blank" rel="noopener noreferrer">Ver en ${s.brand}</a></div></section>`:''}
     </div>
   </article>`;
 }
@@ -285,8 +288,7 @@ function brandCollection(brand, selectedBrand){
     ${selectedBrand?'':`<h2><a href="${brandLink(brand)}">${brand}</a></h2>`}
     <div class="news-list">${families.map(s=>{
       const vs=familyVersions(s);
-      return `<article><a class="news-row" href="${modelLink(s)}">
-        ${segmentVisual(s,{caption:true})}
+      return `<article><a class="news-row text-only" href="${modelLink(s)}">
         <div><p class="news-row-meta">${segmentNames[s.segment]}</p><h3>${s.family}</h3><p class="news-row-desc">${vs.length>1?`${vs[0].year}–${s.year} · ${vs.length} versiones`:`${s.year} · 1 versión`}</p></div>
         <span class="news-row-action" aria-hidden="true">Ver versiones</span>
       </a></article>`;
@@ -310,7 +312,7 @@ function models(param){
     const brand=brands.find(value=>brandId(value)===param);
     const visibleBrands=brand?[brand]:brands;
     return `<div class="wrap compact-page">${compactHeading('Biblioteca técnica',brand||'Modelos por marca','Explora las familias de zapatillas y compara sus versiones.')}
-      ${brandNav(brand)}<p class="catalog-meta">Ilustraciones por segmento</p>${visibleBrands.map(value=>brandCollection(value,brand)).join('')}
+      ${brandNav(brand)}${visibleBrands.map(value=>brandCollection(value,brand)).join('')}
     </div>`;
   }
   const previous=older.find(x=>x.id===current.prev);
@@ -440,8 +442,7 @@ let featuredRace = 0;
 function frontTile(shoe){
   const href=detailLink(shoe);
   const title=`<span class="front-tile-label">${shoe.brand} · ${segmentNames[shoe.segment]}</span><strong>${shoe.name}</strong>`;
-  const image=segmentVisual(shoe,{caption:true});
-  return `<a class="front-tile" href="${href}">${image}${title}</a>`;
+  return `<a class="front-tile text-only" href="${href}">${title}<span class="front-tile-desc">${shoe.desc}</span></a>`;
 }
 const frontLessons=[
   ['biomecanica.html','media/lesiones-retropie.jpg','Programa interactivo','Biomecánica de la carrera','Fases, fuerzas y músculos de la zancada','50% 45%'],
@@ -633,7 +634,7 @@ function post(slug){
     </div>
     <aside class="post-aside" aria-label="Relacionado">
       <section class="panel"><h2>En la biblioteca</h2><ul class="refs">${p.enlaces.map(([l,h])=>`<li><a href="${h}">${l}</a></li>`).join('')}</ul></section>
-      ${fichas.length?`<section class="panel buy"><span class="tag">Enlaces de afiliado · por activar</span><h2>Dónde comprar</h2><p>Si compras desde estos enlaces, Sueleando puede recibir una comisión sin que pagues más. No cambia lo que contamos de la zapatilla.</p><div class="actions">${fichas.map(([l,h])=>`<a class="button" href="${h}">${l.replace('Ficha de la ','')}</a>`).join('')}</div></section>`:''}
+      ${compraActiva&&fichas.length?`<section class="panel buy"><span class="tag">Enlaces de afiliado · por activar</span><h2>Dónde comprar</h2><p>Si compras desde estos enlaces, Sueleando puede recibir una comisión sin que pagues más. No cambia lo que contamos de la zapatilla.</p><div class="actions">${fichas.map(([l,h])=>`<a class="button" href="${h}">${l.replace('Ficha de la ','')}</a>`).join('')}</div></section>`:''}
       <section class="panel"><h2>Cada lunes en tu email</h2><p>${C.newsletter.nombre}: novedad, vídeo y tu pregunta respondida.</p><a class="text-link" href="#newsletter">Apuntarme gratis</a></section>
     </aside></div>
     <nav class="post-nav" aria-label="Más vídeos">${prev?`<a href="${postLink(prev)}"><small>Anterior</small>${prev.titulo}</a>`:'<span></span>'}${next?`<a href="${postLink(next)}"><small>Siguiente</small>${next.titulo}</a>`:''}</nav>

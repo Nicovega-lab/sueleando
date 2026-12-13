@@ -9,7 +9,7 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | `index.html` | Página de inicio y estructura de navegación. |
 | `app.js` | Pantallas de Inicio, Novedades, Modelos, Espumas y Aprende de Running. |
 | `data.js` | Fichas de zapatillas, versiones, espumas y enlaces a fuentes. |
-| `fotos.js` | Fotos de producto de cada ficha, con su origen y el estado del permiso. Créditos en `media/CREDITOS-fotos-fichas.md`. |
+| `fotos.js` | Vacío desde el 13-12-2026: las fotos de producto se retiraron por no tener permiso escrito. Las fichas enseñan la ilustración de su segmento. |
 | `comunidad.js` | Comunidad (esqueleto): lista de vídeos, pregunta de la semana, newsletter y comentarios de ejemplo. Para publicar un vídeo, pon su identificador de YouTube en `youtube` y cambia `estado` a `publicado`. |
 | `comunidad.css` | Diseño de la Comunidad, la newsletter, los avisos y el perfil. |
 | `carreras.js` | Calendario de carreras: fecha, ciudad, distancias y enlace a la inscripción oficial. |
@@ -33,7 +33,11 @@ Descomprime el ZIP y abre `index.html` en el navegador. También puedes abrir `b
 
 Consulta la [guía de GitHub Pages](https://docs.github.com/es/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site). En un repositorio público, cualquiera puede consultar tanto el código como el contenido del programa.
 
-El informe semanal conserva la edición de muestra del prototipo. Las fichas enlazan con las fuentes de sus mediciones y las ilustraciones de zapatillas representan su segmento.
+El informe semanal conserva la edición de muestra del prototipo. Las fichas enlazan con las fuentes de sus mediciones.
+
+## Fichas solo informativas (desde el 13-12-2026)
+
+Hasta tener la afiliación, las fichas se publican sin fotos de producto y sin el bloque «Dónde comprar». Las fichas, las filas de Novedades y Modelos y las tarjetas de Inicio tampoco llevan ilustraciones: solo título y texto. Una foto solo vuelve a salir si tiene fecha de permiso escrito en `fotos.js`. Para volver a enseñar ese bloque, cambia `compraActiva` a `true` al principio de `app.js` (solo cuando el colegio lo confirme). Las fotos retiradas siguen en el historial de este repositorio público.
 
 ## Inicio y buscador
 

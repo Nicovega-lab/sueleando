@@ -531,3 +531,12 @@ a.cw-card:hover strong { color:var(--warm); }
   .footer-links a { padding-block:.7rem; }
 }
 .accordion summary { padding-block:.6rem; margin-block:-.6rem; }
+
+/* Fichas sin imágenes (Nico, 13-12-2026): filas, tarjetas y cabecera solo con texto */
+.news-row.text-only { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: .75rem 0 .75rem .8rem; border-left: 3px solid var(--warm); margin-bottom: .35rem; }
+@media (min-width: 520px) { .news-row.text-only { grid-template-columns: minmax(0, 1fr) auto; } }
+.front-tile.text-only { display: flex; flex-direction: column; gap: .2rem; padding: .85rem .9rem 1rem; background: var(--panel, #fff); border: 1px solid var(--line); border-top: 3px solid var(--warm); border-radius: 8px; }
+.front-tile.text-only .front-tile-label { margin-top: 0; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; color: var(--warm); }
+.front-tile.text-only strong { font-size: 1.2rem; margin-top: 0; }
+.front-tile-desc { font-size: .8125rem; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+@media (min-width: 800px) { .shoe-heading.no-photo { grid-template-columns: minmax(0, 1fr); } .shoe-heading.no-photo .lead { max-width: 46rem; } }
