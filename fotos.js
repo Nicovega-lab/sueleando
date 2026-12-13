@@ -1,0 +1,22 @@
+// Fotos de producto de las fichas. Cada entrada guarda de dónde sale la foto.
+// Permiso: «permisoEscrito» guarda la fecha del permiso escrito de la marca (null = pendiente).
+// Nico decidió el 13-12-2026 publicarlas antes de tener ese permiso. Si una marca lo pide, se retiran poniendo publicar:false.
+// Con publicar:false la ficha vuelve a enseñar la ilustración del segmento.
+// Archivos: media/fichas/<id>/<n>-1200.webp y <n>-480.webp. La primera foto es la principal.
+const shoePhotos = {
+  'nike-air-zoom-alphafly-next-2': {marca:'Nike', origen:'Kit de prensa oficial', comunicado:'https://about.nike.com/en/newsroom/releases/nike-air-zoom-alphafly-next-2-official-images-release-date', publicar:true, permisoEscrito:null, fotos:[[1200,899], [1200,899], [1200,899]]},
+  'nike-alphafly-3': {marca:'Nike', origen:'Kit de prensa oficial', comunicado:'https://about.nike.com/en/newsroom/releases/nike-alphafly-3-official-images-release-date', publicar:true, permisoEscrito:null, fotos:[[1200,1200], [1200,900], [1200,900], [973,1200]]},
+  'nike-alphafly-4': {marca:'Nike', origen:'Kit de prensa oficial', comunicado:'https://about.nike.com/en/newsroom/releases/nike-alphafly-4-helps-more-runners-go-the-distance-with-speed-and-confidence', publicar:true, permisoEscrito:null, fotos:[[960,1200], [675,1200], [675,1200], [804,1200]]},
+  'nike-pegasus-40': {marca:'Nike', origen:'Kit de prensa oficial', comunicado:'https://about.nike.com/en/newsroom/releases/nike-2024-ekiden-pack-official-images', publicar:true, permisoEscrito:null, fotos:[[1000,1000]]},
+  'nike-pegasus-41': {marca:'Nike', origen:'Kit de prensa oficial', comunicado:'https://about.nike.com/en/newsroom/releases/nike-pegasus-41-official-images', publicar:true, permisoEscrito:null, fotos:[[1200,900], [1200,900]]},
+  'nike-pegasus-42': {marca:'Nike', origen:'Kit de prensa oficial', comunicado:'https://about.nike.com/en/newsroom/releases/nike-pegasus-42-official-images', publicar:true, permisoEscrito:null, fotos:[[1200,1200], [960,1200], [960,1200], [1200,1200]]},
+  'nike-vaporfly-4': {marca:'Nike', origen:'Kit de prensa oficial', comunicado:'https://about.nike.com/en/newsroom/releases/vaporfly-4-streakfly-2-official-images', publicar:true, permisoEscrito:null, fotos:[[1200,1200], [1200,675], [1200,1200], [1200,1200]]},
+  'nike-vomero-18': {marca:'Nike', origen:'Kit de prensa oficial', comunicado:'https://about.nike.com/en/newsroom/releases/nike-vomero-18-official-images', publicar:true, permisoEscrito:null, fotos:[[1200,799], [1200,797], [1200,794], [900,1200]]},
+  'nike-zoom-fly-5': {marca:'Nike', origen:'Kit de prensa oficial', comunicado:'https://about.nike.com/en/newsroom/releases/nike-2024-ekiden-pack-official-images', publicar:true, permisoEscrito:null, fotos:[[750,750]]},
+  'nike-zoom-fly-6': {marca:'Nike', origen:'Kit de prensa oficial', comunicado:'https://about.nike.com/en/newsroom/releases/zoom-fly-6-official-images', publicar:true, permisoEscrito:null, fotos:[[1200,800], [1200,987], [960,1200], [1001,1200]]},
+  'nike-zoom-x-vaporfly-next-3': {marca:'Nike', origen:'Kit de prensa oficial', comunicado:'https://about.nike.com/en/newsroom/releases/nike-vaporfly-3-official-images', publicar:true, permisoEscrito:null, fotos:[[1200,675], [1200,675], [1200,675], [1200,675]]},
+  'puma-deviate-nitro-4': {marca:'Puma', origen:'Kit de prensa oficial', comunicado:'https://mediahub.puma.com/articles/puma-unveils-new-levels-of-fast-with-deviate-nitro-4-deviate-nitro-elite-4', publicar:true, permisoEscrito:null, fotos:[[1200,800], [1200,800], [1200,800], [1200,800]]},
+  'puma-velocity-nitro-3': {marca:'Puma', origen:'Kit de prensa oficial', comunicado:'https://about.puma.com/en/newsroom/news/puma-reveals-velocity-nitrotm-3-perfect-training-partner', publicar:true, permisoEscrito:null, fotos:[[1200,800]]},
+  'puma-velocity-nitro-4': {marca:'Puma', origen:'Kit de prensa oficial', comunicado:'https://mediahub.puma.com/articles/puma-unveils-velocity-nitro-4-encouraging-you-to-experience-the-way-running-should-feel', publicar:true, permisoEscrito:null, fotos:[[1200,800], [1200,800], [1200,805], [1200,800]]},
+  'puma-velocity-nitro-5': {marca:'Puma', origen:'Kit de prensa oficial', comunicado:'https://mediahub.puma.com/articles/puma-introduces-the-velocity-5-the-way-running-should-feel', publicar:true, permisoEscrito:null, fotos:[[1200,1200], [1200,1200], [1200,1200], [1200,1200], [1200,1200]]},
+};
