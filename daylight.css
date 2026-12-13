@@ -169,6 +169,7 @@
 .shoe-versions .table-scroll { margin-bottom: .55rem; }
 .version-table { table-layout: fixed; }
 .version-table th, .version-table td { padding: .39rem .45rem; overflow-wrap: anywhere; }
+.version-table thead th { -webkit-hyphens: auto; hyphens: auto; hyphenate-limit-chars: 10 4 4; }
 .version-table thead th:first-child { width: 33%; }
 .version-table thead th { color: var(--ink); }
 .version-table th:last-child, .version-table td:last-child { background: #faeee7; }
@@ -516,3 +517,10 @@ a.cw-card:hover strong { color:var(--warm); }
   .section-hero .compact-heading { max-width:min(26rem,42%); }
   .section-hero .compact-heading h1 { font-size:clamp(2.4rem,5vw,3.6rem); }
 }
+
+/* Zonas táctiles de al menos 44 px en móvil (pie de página y preguntas de Aprende) */
+@media (max-width:759px) {
+  .footer-links { gap:0 1rem; }
+  .footer-links a { padding-block:.7rem; }
+}
+.accordion summary { padding-block:.6rem; margin-block:-.6rem; }

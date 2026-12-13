@@ -22,7 +22,7 @@ const brandDrop = s => s.spec&&s.spec.drop!=null?s.spec.drop:(s.lab?s.lab[2]:nul
 const measuredDiffers = s => s.lab&&brandDrop(s)!=null&&s.lab[1]!=null&&Math.abs(s.lab[1]-brandDrop(s))>2;
 const dropText = s => brandDrop(s)==null?'—':fmt(brandDrop(s),'mm')+(measuredDiffers(s)?` <small>(medido ${fmt(s.lab[1],'mm')})</small>`:'');
 const brands = [...new Set(shoes.map(s => s.brand))].sort((a,b) => a.localeCompare(b,'es'));
-const brandId = brand => 'marca-' + brand.toLowerCase();
+const brandId = brand => 'marca-' + brand.toLowerCase().replace(/\s+/g,'-');
 const brandLink = brand => '#modelos/' + brandId(brand);
 const detailLink = s => '#ficha/' + s.id;
 const outbound = (url,label,rel='noopener noreferrer') => `<a href="${url}" target="_blank" rel="${rel}">${label}</a>`;
