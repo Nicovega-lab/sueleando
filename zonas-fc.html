@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Zonas de frecuencia cardíaca · Aprende de Running</title>
+<style>
+:root{--bg:#f5f3ee;--paper:#fff;--ink:#1d2330;--muted:#5d6577;--line:#dcd8ce;--ext:#1c5bd0;
+--z1:#9cc3e6;--z2:#4f9bd9;--z3:#f2c14e;--z4:#ee8a3c;--z5:#d64532;--p1:#2f7fc4;--p2:#e7a33a;--p3:#c8362a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+header{max-width:1180px;margin:0 auto;padding:22px 16px 6px}
+.back{display:inline-block;margin-bottom:8px;font-size:14px;color:var(--ext);text-decoration:none;font-weight:600}
+h1{font-size:clamp(24px,3.6vw,34px);line-height:1.12;margin:0 0 6px;letter-spacing:-.02em}
+.lead{color:var(--muted);max-width:800px;margin:0}
+.warn{max-width:800px;margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--ink);background:#fff;border-radius:0 10px 10px 0;font-size:14.5px}
+.bar{position:sticky;top:0;z-index:5;background:rgba(245,243,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 0;margin-top:14px}
+.bar .in{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.seg button{font:inherit;font-size:14px;border:0;background:transparent;padding:8px 13px;cursor:pointer;color:var(--ink);min-height:38px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on,.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.inp{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted)}
+.inp input{width:64px;font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+main{max-width:1180px;margin:0 auto;padding:16px 16px 30px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.card h2{font-size:18px;margin:0 0 6px}
+.cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}
+.sticky{position:sticky;top:66px}
+#gauge{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+#gauge text{font-family:system-ui,sans-serif}
+.rd{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:center;margin-top:2px}
+.rd b{font-size:28px;letter-spacing:-.02em}.rd span{color:var(--muted);font-size:14px}.rd .chip{color:#fff;font-size:12.5px}
+input[type=range]{width:100%;accent-color:var(--ink);min-height:30px}
+.chip{display:inline-block;font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;color:#fff;margin-right:6px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.fact{background:#f7f5f0;border-radius:10px;padding:8px 10px;font-size:14px}
+.fact .k{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700;display:block;margin-bottom:2px}
+.blk{margin:10px 0 0}.blk h3{font-size:14.5px;margin:0 0 4px}.blk ul{margin:0;padding-left:18px}.blk li{margin:3px 0;font-size:14.5px}
+.foot{background:#eef4fb;border-radius:10px;padding:9px 12px;font-size:14px;margin-top:10px}
+.oj{background:#fbf1e6;border-radius:10px;padding:9px 12px;font-size:14px;margin-top:8px}
+details.more{border-top:1px solid var(--line);margin-top:12px;padding-top:8px}
+details.more summary{cursor:pointer;font-weight:700;font-size:14.5px}
+details.more li,details.more p{font-size:14px;color:var(--muted)}
+a.c{color:var(--ext);text-decoration:none}a.c:hover{text-decoration:underline}
+.nr{font-size:11.5px;color:var(--muted);font-style:italic}
+.ctl{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:8px 0}
+.pri{font:inherit;font-weight:700;border:0;border-radius:10px;padding:8px 16px;background:var(--ink);color:#fff;cursor:pointer;min-height:38px}
+.zt{display:grid;gap:6px;margin-top:8px}
+.zt .r{display:grid;grid-template-columns:62px 1fr 52px;gap:8px;align-items:center;font-size:13.5px}
+.zt .b{height:14px;border-radius:7px;background:#eee;overflow:hidden}.zt .b i{display:block;height:100%;border-radius:7px}
+#chart{width:100%;height:auto;display:block;margin-top:8px}
+.say{font-size:14.5px;margin:6px 0 0;min-height:44px}
+.mode{display:none}.m-panel .mode.panel,.m-ses .mode.ses,.m-dual .mode.dual{display:block}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12.5px;color:var(--muted);justify-content:center;margin-top:4px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.refs{font-size:13.5px;color:var(--muted);padding-left:18px}.refs li{margin:4px 0}
+@media (max-width:900px){.layout{grid-template-columns:1fr}.sticky{position:static}.facts{grid-template-columns:1fr}}
+@media (max-width:760px){.bar{position:static}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body class="m-panel">
+<header>
+<a class="back" href="./#aprende/zonas-fc">← Sueleando · Aprende de Running</a>
+<h1>Zonas de frecuencia cardíaca</h1>
+<p class="lead">Un velocímetro para recorrer la intensidad del esfuerzo: qué ocurre en el cuerpo en cada zona, cuánto tiempo se puede o se debe estar en ella y para qué sirve entrenarla.</p>
+<p class="warn"><b>Antes de empezar:</b> las zonas por frecuencia cardíaca son una aproximación. Los umbrales reales de cada persona se miden con una prueba de esfuerzo, y la frecuencia cardíaca llega tarde en los esfuerzos cortos y sube sola en los largos. Introduce tu FC máxima y de reposo para ver tus números.</p>
+</header>
+
+<div class="bar"><div class="in">
+  <div class="seg" id="segMode" role="group" aria-label="Modo">
+    <button data-m="panel" aria-pressed="true">Explorar zonas</button><button data-m="ses" aria-pressed="false">Sesión simulada</button><button data-m="dual" aria-pressed="false">Doble aguja</button>
+  </div>
+  <label class="inp">FC máx <input type="number" id="fcmax" value="190" min="120" max="230"></label>
+  <label class="inp">FC reposo <input type="number" id="fcrep" value="60" min="30" max="100"></label>
+  <label class="inp">Zonas del reloj <select id="base" style="font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:#fff"><option value="max">% FC máx (por defecto)</option><option value="hrr">% FC de reserva</option></select></label>
+  <label class="inp">VT1 <input type="number" id="vt1" placeholder="auto" min="80" max="220" title="Si conoces tu primer umbral por una prueba, escríbelo en lpm"></label>
+  <label class="inp">VT2 <input type="number" id="vt2" placeholder="auto" min="90" max="230" title="Si conoces tu segundo umbral por una prueba, escríbelo en lpm"></label>
+</div></div>
+
+<main>
+<div class="layout">
+  <section class="card sticky" aria-labelledby="gT">
+    <p class="cap">Velocímetro</p>
+    <h2 id="gT">Anillo exterior: 3 fases fisiológicas · interior: 5 zonas</h2>
+    <svg id="gauge" viewBox="0 -24 600 374" role="img" aria-label="Velocímetro de frecuencia cardíaca con fases y zonas"></svg>
+    <div class="rd"><b id="rLpm">—</b><span id="rPct"></span><span id="rZone"></span></div>
+    <div class="mode panel">
+      <input type="range" id="sl" min="50" max="100" step="0.5" value="65" aria-label="Frecuencia cardíaca en % de la máxima">
+      <p class="say" style="text-align:center;color:var(--muted)">Arrastra la aguja o el control para recorrer las zonas.</p>
+    </div>
+    <div class="mode ses dual">
+      <div class="ctl">
+        <div class="seg" id="segSes" role="group" aria-label="Sesión"></div>
+      </div>
+      <div class="ctl">
+        <button class="pri" id="play">Reproducir</button>
+        <div class="seg" id="segSpd" role="group" aria-label="Velocidad"><button data-v="20">×20</button><button data-v="60" aria-pressed="true">×60</button><button data-v="150">×150</button></div>
+        <span class="inp" id="clock">0:00</span>
+      </div>
+      <input type="range" id="tl" min="0" max="100" step="0.1" value="0" aria-label="Tiempo de la sesión">
+      <p class="say" id="sesSay"></p>
+    </div>
+    <div class="legend"><span><i style="background:var(--p1)"></i>Fase I</span><span><i style="background:var(--p2)"></i>Fase II</span><span><i style="background:var(--p3)"></i>Fase III</span></div>
+  </section>
+
+  <section>
+    <div class="card mode panel" id="zoneCard" aria-live="polite"></div>
+    <div class="card mode ses">
+      <p class="cap">Tiempo acumulado en cada zona</p>
+      <h2 id="sesT">—</h2>
+      <div class="zt" id="zt"></div>
+      <svg id="chart" viewBox="0 0 600 190" role="img" aria-label="Frecuencia cardíaca a lo largo de la sesión"></svg>
+      <p class="say" id="sesNote" style="color:var(--muted)"></p>
+    </div>
+    <div class="card mode dual">
+      <p class="cap">Por qué la FC engaña</p>
+      <h2>Intensidad real frente a frecuencia cardíaca</h2>
+      <p style="margin:0;color:var(--muted);font-size:14.5px">La aguja negra marca la intensidad que estás haciendo (expresada en la FC que le correspondería). La aguja de color es tu frecuencia cardíaca, que la sigue con retraso.</p>
+      <svg id="chart2" viewBox="0 0 600 190" role="img" aria-label="Intensidad y frecuencia cardíaca en el tiempo" style="width:100%;height:auto;margin-top:8px"></svg>
+      <div id="dualTxt"></div>
+    </div>
+  </section>
+</div>
+
+<section class="card" aria-labelledby="wT">
+  <p class="cap">Si entrenas con reloj</p>
+  <h2 id="wT">Las 5 zonas de Garmin y de otros relojes</h2>
+  <p style="margin:0 0 8px;font-size:14.5px">Las 5 zonas que muestra un Garmin <b>son las mismas del anillo interior</b>: por defecto, el reloj detecta tu FC máxima y reparte las zonas en tramos del 10 % (zona 1 del 50 al 60 %, zona 2 del 60 al 70 %… zona 5 del 90 al 100 %) (<a class="c" href="https://www8.garmin.com/manuals/webhelp/forerunner945/EN-US/GUID-A8716C0B-B267-4C42-B45F-B9C7928BCA19.html" target="_blank" rel="noopener">manual de Garmin</a>). Lo que el reloj no te dice es en qué <b>fase fisiológica</b> cae cada zona en tu caso: eso es lo que añade el anillo exterior.</p>
+  <ul style="margin:0;padding-left:18px;font-size:14.5px">
+    <li><b>Zonas 1 y 2:</b> casi siempre Fase I. Es donde va la mayor parte del volumen.</li>
+    <li><b>Zona 3:</b> la que más varía entre personas. En muchos corredores contiene el primer umbral (VT1): una parte es Fase I y otra Fase II.</li>
+    <li><b>Zona 4:</b> Fase II alta, cerca del segundo umbral (VT2).</li>
+    <li><b>Zona 5:</b> Fase III, la del HIIT.</li>
+  </ul>
+  <details class="more"><summary>Cómo ajustar las zonas en el reloj</summary>
+    <ul>
+      <li>Garmin permite basar las zonas en el % de la FC máxima, en el % de la FC de reserva (máxima menos reposo) o en el % de la FC del umbral de lactato, y fijarlas por deporte (<a class="c" href="https://www8.garmin.com/manuals/webhelp/forerunner735/EN-US/GUID-2212F884-BA9A-499F-95CC-5847045CD3D8.html" target="_blank" rel="noopener">manual de Garmin</a>). Usa el selector «Zonas del reloj» de arriba para ver cómo cambian tus zonas con la FC de reserva: todas suben unos latidos, sobre todo las bajas.</li>
+      <li>Muchos modelos pueden estimar tu umbral de lactato con una prueba guiada o detectarlo durante la actividad. Si tienes ese dato y una prueba de esfuerzo no te ha dado otro, puedes probar a escribirlo como VT2: el umbral de lactato del reloj suele quedar cerca del segundo umbral, aunque cada marca lo calcula a su manera.</li>
+      <li>Si el reloj ha estimado tu FC máxima por la edad, las zonas pueden estar desplazadas varios latidos. Una FC máxima medida en una prueba o en un esfuerzo máximo real es mejor referencia.</li>
+    </ul>
+  </details>
+  <details class="more"><summary>Ojo con los nombres de las zonas</summary>
+    <p>Los relojes describen la zona 3 como un buen entrenamiento cardiovascular, y es cierto, pero el nombre no dice cuánto tiempo conviene pasar en ella. Los atletas de resistencia de élite hacen la mayor parte de sus sesiones en las zonas bajas y una parte menor muy intensa, y pasan poco tiempo entre los dos umbrales (Seiler y Kjerland 2006; Seiler 2010). Además, el pulso del reloj llega tarde en series cortas y sube solo en esfuerzos largos (modo «Doble aguja»).</p>
+  </details>
+</section>
+
+<section class="card" aria-labelledby="mT">
+  <p class="cap">Cómo encajan los dos modelos</p>
+  <h2 id="mT">3 fases fisiológicas y 5 zonas prácticas</h2>
+  <p style="margin:0 0 8px;color:var(--muted);font-size:14.5px">Las <b>fases</b> las marcan dos umbrales del metabolismo (VT1 y VT2) y cambian de persona a persona. Las <b>zonas</b> son cortes fijos del pulsómetro (cada 10 % de la FC máxima). Por eso una misma zona puede caer en una fase u otra según la persona.</p>
+  <div id="phaseTbl"></div>
+  <details class="more"><summary>¿Cómo se calculan tus umbrales?</summary>
+    <p>Si no escribes tus umbrales, se estiman a partir de López Chicharro: VT1 suele aparecer al 60–70 % del VO2máx y VT2 al 80–90 % (se usan los valores medios, 65 % y 85 %). Ese % del VO2máx se pasa a % de la FC de reserva con la relación de su figura 31 (%FCR = 1,10 × %VO2máx − 6,1) y de ahí a latidos con la fórmula de Karvonen: FC = FCreposo + %FCR × (FCmáx − FCreposo). Es una estimación de grupo: tu umbral real puede estar varios latidos arriba o abajo.</p>
+  </details>
+  <details class="more"><summary>Lo que la frecuencia cardíaca no puede decirte</summary>
+    <ul>
+      <li>Al empezar un esfuerzo intenso, la FC tarda alrededor de un minuto en acercarse a su valor, igual que el VO2 (López Chicharro, figura 33). En series cortas o sprints, la FC no sirve para controlar la intensidad.</li>
+      <li>En esfuerzos largos y constantes, a partir de unos 10 minutos la FC sigue subiendo aunque el ritmo no cambie (deriva cardiovascular; López Chicharro, figura 36, a partir de Coyle y González-Alonso 2001).</li>
+      <li>En la Fase III la FC se estabiliza cerca de su máximo aunque la velocidad siga subiendo (López Chicharro, figura 23): por encima de ahí, la FC ya no distingue entre «muy duro» y «a tope».</li>
+    </ul>
+  </details>
+  <details class="more"><summary>Fuentes</summary>
+    <p style="margin:6px 0">«Solo resumen» indica que de ese artículo se ha leído el resumen y no el texto completo.</p>
+    <ol class="refs" id="refs"></ol>
+  </details>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const R={
+ hiit:["López Chicharro 2018",null,"López Chicharro J. HIIT: de la fisiología a la práctica. 2018."],
+ seiler10:["Seiler 2010","https://doi.org/10.1123/ijspp.5.3.276","What is best practice for training intensity and duration distribution in endurance athletes? Int J Sports Physiol Perform."],
+ seiler06:["Seiler y Kjerland 2006","https://doi.org/10.1111/j.1600-0838.2004.00418.x","Quantifying training intensity distribution in elite endurance athletes. Scand J Med Sci Sports."],
+ billat96:["Billat y Koralsztein 1996","https://doi.org/10.2165/00007256-199622020-00004","Significance of the velocity at VO2max and time to exhaustion at this velocity. Sports Med."],
+ billat94:["Billat y col. 1994","https://doi.org/10.3109/13813459409007541","Time to exhaustion at VO2max and lactate steady state velocity in sub elite long-distance runners. Arch Int Physiol Biochim Biophys."],
+ fontana:["Fontana y col. 2009","https://doi.org/10.1007/s00421-009-1111-9","Time to exhaustion at maximal lactate steady state is similar for cycling and running in moderately trained subjects. Eur J Appl Physiol."],
+ dittrich:["Dittrich y col. 2014","https://doi.org/10.1123/ijspp.2013-0403","Time to exhaustion at continuous and intermittent maximal lactate steady state during running exercise. Int J Sports Physiol Perform."],
+ stolen:["Stølen y col. 2005","https://doi.org/10.2165/00007256-200535060-00004","Physiology of soccer: an update. Sports Med."]
+};
+const cite=(k,fig)=>{const r=R[k];const t=r[0]+(fig?`, ${fig}`:"");return r[1]?`<a class="c" href="${r[1]}" target="_blank" rel="noopener">${t}</a> <span class="nr">(solo resumen)</span>`:t};
+
+/* ---------- Zonas prácticas (5) ---------- */
+const Z=[
+ {n:"Zona 1",t:"Recuperación",a:50,b:60,c:"var(--z1)",
+  sum:"Esfuerzo muy suave: se puede hablar sin dificultad. El corazón trabaja poco y el músculo usa sobre todo grasas.",
+  time:{sost:"Horas",ent:"Sesiones regenerativas, calentamientos y vueltas a la calma",comp:"No se compite aquí"},
+  body:["Trabajan casi solo las fibras tipo I (lentas y oxidativas)","Las grasas aportan una parte importante de la energía","Adrenalina y noradrenalina, prácticamente como en reposo"],
+  why:"Facilita la recuperación entre sesiones duras y suma volumen sin apenas fatiga.",
+  foot:"Recuperación activa el día después del partido y primeras fases de la readaptación.",
+  oj:"Si una sesión «suave» te deja cansado, probablemente no estabas en zona 1.",
+  tech:[`Fase I del modelo trifásico: por debajo del umbral láctico / VT1 (${cite("hiit","figuras 12 y 13")}).`,`Reclutamiento de fibras I en la Fase I según la actividad electromiográfica (${cite("hiit","figura 14")}).`,`Catecolaminas cerca de los valores de reposo hasta ~60 % del VO2máx (${cite("hiit","figura 15")}).`]},
+ {n:"Zona 2",t:"Aeróbico de base",a:60,b:70,c:"var(--z2)",
+  sum:"Ritmo cómodo y sostenido. Es la zona donde más grasa se quema por minuto y la que construye la base aeróbica.",
+  time:{sost:"Una a varias horas",ent:"La mayor parte del volumen: rodajes largos y continuos",comp:"Pruebas de ultradistancia"},
+  body:["Fibras tipo I","Máxima oxidación de grasas (FatMax) en torno al 63–65 % de la FC máx","A partir de unos 10 min la FC sube sola aunque no cambies el ritmo (deriva cardíaca)"],
+  why:"Mejora la capacidad de las fibras lentas, la red de capilares y el uso de grasas.",
+  foot:"Base aeróbica en pretemporada y trabajo continuo en la readaptación.",
+  oj:"Por la deriva cardíaca, al final de un rodaje largo la FC puede marcar zona 3 sin que hayas acelerado.",
+  tech:[`FatMax: intensidad de máxima oxidación de grasas, ~63–65 % FCmáx en la figura 18 (${cite("hiit")}).`,`Deriva cardiovascular: FC y VO2 aumentan con el tiempo a carga constante a partir de ~10 min al 50–75 % del VO2máx (${cite("hiit","figura 36")}).`,`Los atletas de resistencia de élite hacen cerca del 75–80 % de sus sesiones a baja intensidad (${cite("seiler06")}; ${cite("seiler10")}).`]},
+ {n:"Zona 3",t:"Tempo",a:70,b:80,c:"var(--z3)",
+  sum:"Ritmo exigente pero sostenible. Aquí suele cruzarse el primer umbral: empieza a acumularse lactato y la respiración se acelera.",
+  time:{sost:"Una o dos horas, según el nivel",ent:"Bloques continuos o tempo largo",comp:"Pruebas largas de ritmo sostenido"},
+  body:["Se suman fibras tipo IIa a las tipo I","El lactato en sangre empieza a subir por encima del umbral láctico","La noradrenalina empieza a subir a partir de ~60 % del VO2máx"],
+  why:"Prepara para sostener ritmos de competición y mejora el primer umbral.",
+  foot:"Juegos y tareas continuas de intensidad media.",
+  oj:"Los atletas de élite pasan poco tiempo aquí: cansa bastante y estimula menos que las zonas de los extremos.",
+  tech:[`Paso de la Fase I a la II en el umbral láctico / VT1, al 60–65 % del VO2máx con RPE 12–13 (${cite("hiit","figura 13")}).`,`Fase II: fibras I y IIa (${cite("hiit","figura 14")}).`,`En esquiadores júnior de élite, solo ~8 % de las sesiones entre VT1 y VT2 (${cite("seiler06")}).`]},
+ {n:"Zona 4",t:"Umbral",a:80,b:90,c:"var(--z4)",
+  sum:"Duro: frases cortas, respiración intensa. Cerca del máximo estado estable del lactato, el límite de lo que se puede sostener sin que el lactato se dispare.",
+  time:{sost:"Entre ~35 y ~70 min al máximo estado estable del lactato, según el nivel",ent:"Series largas o bloques de umbral",comp:"Media maratón (~83 % del VO2máx en corredores subélite)"},
+  body:["Fibras I y IIa trabajando a fondo","El lactato llega a su máximo estado estable (MLSS)","Catecolaminas en clara subida; RPE 15–16"],
+  why:"Sube el segundo umbral: poder correr más rápido sin entrar en la zona inestable.",
+  foot:"La FC media de un partido de élite está entre el 80 y el 90 % de la máxima.",
+  oj:"Un poco por encima del umbral, el tiempo sostenible cae mucho: no conviene «pasarse» en series largas.",
+  tech:[`MLSS / VT2 al 80–85 % del VO2máx con RPE 15–16; límite superior de la Fase II (${cite("hiit","figura 13")}).`,`Tiempo hasta el agotamiento al MLSS: ~34–38 min en sujetos moderadamente entrenados (${cite("fontana")}) y ~68 min en corredores entrenados (${cite("dittrich")}).`,`Media maratón al 83 ± 5 % del VO2máx en corredores subélite (${cite("billat94")}).`,`Partido de fútbol de élite a una intensidad media cercana al umbral anaeróbico, 80–90 % FCmáx (${cite("stolen")}).`]},
+ {n:"Zona 5",t:"VO2máx / HIIT",a:90,b:100,c:"var(--z5)",
+  sum:"Muy duro: no puedes hablar. Es la zona del entrenamiento interválico de alta intensidad: solo se aguanta unos minutos seguidos.",
+  time:{sost:"Unos 6 min de media a la velocidad del VO2máx, con mucha variación entre personas",ent:"Intervalos de 2–8 min; objetivo: ~10 min acumulados cerca del VO2máx (ej.: 7 × 3 min)",comp:"Pruebas de pocos minutos (1500 m, 3000 m)"},
+  body:["Se reclutan todas las fibras: I, IIa y IIx","Fuerte subida de adrenalina y noradrenalina, que acelera la glucólisis","Los hidratos de carbono son casi el único combustible; la oxidación de grasas cae","La FC se estabiliza cerca de su máximo"],
+  why:"Es el estímulo más eficaz para mejorar el VO2máx.",
+  foot:"Base fisiológica del entrenamiento interválico; los sprints repetidos van aún más allá y no se controlan por FC.",
+  oj:"En series cortas la FC no llega a tiempo: controla la intensidad por velocidad, potencia o sensación.",
+  tech:[`Fase III o de inestabilidad metabólica: por encima del MLSS / VT2; aquí se sitúa el HIIT (${cite("hiit","figuras 12 y 13")}).`,`Reclutamiento de fibras I, IIa y IIx (${cite("hiit","figura 14")}); aumento de catecolaminas y estímulo de la glucólisis (${cite("hiit","figura 15")}).`,`HIIT: intervalos de 2–8 min por encima del 90 % del VO2máx (${cite("hiit","figura 8")}); acumular ~10 min ≥ 95 % del VO2máx, con 7 × 3 min como punto de partida (${cite("hiit","figura 59")}).`,`Tiempo límite a la velocidad del VO2máx de ~6 min de media, con un coeficiente de variación de ~25 % (${cite("billat96")}).`]}
+];
+Z.forEach(z=>{z.a0=z.a;z.b0=z.b});
+const PH=[
+ {n:"Fase I",t:"Aeróbica",c:"var(--p1)",d:"Por debajo del primer umbral (VT1). Metabolismo casi totalmente aeróbico, fibras tipo I, lactato estable y bajo."},
+ {n:"Fase II",t:"Aeróbica-anaeróbica",c:"var(--p2)",d:"Entre VT1 y VT2. El lactato sube pero se estabiliza, se suman las fibras IIa y la ventilación aumenta más deprisa."},
+ {n:"Fase III",t:"Inestabilidad metabólica",c:"var(--p3)",d:"Por encima de VT2. El lactato no se estabiliza, entran las fibras IIx y solo se puede mantener durante periodos cortos: aquí se hace el HIIT."}
+];
+
+/* ---------- Estado ---------- */
+const S={mode:"panel",pct:65,ses:"rod",t:0,play:false,spd:60};
+const num=(id,d)=>{const v=+$(id).value;return v>0?v:d};
+function hr(){const mx=num("fcmax",190),rp=num("fcrep",60);return{mx,rp}}
+const vo2ToFcr=v=>1.10*v-6.1;               /* figura 31 */
+const fcrToPct=(fcr,h)=>(h.rp+fcr/100*(h.mx-h.rp))/h.mx*100;
+function thr(){const h=hr();const a=+$("vt1").value,b=+$("vt2").value;
+ return{v1:a>0?a/h.mx*100:fcrToPct(vo2ToFcr(65),h),v2:b>0?b/h.mx*100:fcrToPct(vo2ToFcr(85),h),
+  v1lo:fcrToPct(vo2ToFcr(60),h),v1hi:fcrToPct(vo2ToFcr(70),h),v2lo:fcrToPct(vo2ToFcr(80),h),v2hi:fcrToPct(vo2ToFcr(90),h),manual:{a:a>0,b:b>0}}}
+function applyBase(){const h=hr(),hrr=$("base").value==="hrr";Z.forEach(z=>{z.a=hrr?fcrToPct(z.a0,h):z.a0;z.b=hrr?fcrToPct(z.b0,h):z.b0})}
+const zoneOf=p=>{if(p<Z[0].a)return 0;const i=Z.findIndex(z=>p>=z.a&&p<z.b);return i<0?4:i};
+const baseLbl=()=>$("base").value==="hrr"?"% FC reserva":"% FC máx";
+const phaseOf=p=>{const t=thr();return p<t.v1?0:p<t.v2?1:2};
+const lpm=p=>Math.round(hr().mx*p/100);
+
+/* ---------- Velocímetro ---------- */
+const g=$("gauge"),CX=300,CY=310;
+const ang=p=>Math.PI*(1-(Math.max(50,Math.min(100,p))-50)/50);
+const pt=(p,r)=>[CX+r*Math.cos(ang(p)),CY-r*Math.sin(ang(p))];
+function arc(a,b,r1,r2){const[x1,y1]=pt(a,r2),[x2,y2]=pt(b,r2),[x3,y3]=pt(b,r1),[x4,y4]=pt(a,r1);const l=(b-a)>50?1:0;
+ return`M${x1} ${y1}A${r2} ${r2} 0 ${l} 1 ${x2} ${y2}L${x3} ${y3}A${r1} ${r1} 0 ${l} 0 ${x4} ${y4}Z`}
+function drawGauge(needles){
+ const t=thr();let s="";
+ const ph=[[50,t.v1],[t.v1,t.v2],[t.v2,100]];
+ ph.forEach(([a,b],i)=>{if(b>a)s+=`<path d="${arc(a,b,252,280)}" fill="${PH[i].c}"/>`});
+ /* bandas de incertidumbre de los umbrales estimados */
+ if(!t.manual.a)s+=`<path d="${arc(t.v1lo,t.v1hi,250,282)}" fill="#fff" fill-opacity=".28"/>`;
+ if(!t.manual.b)s+=`<path d="${arc(t.v2lo,Math.min(100,t.v2hi),250,282)}" fill="#fff" fill-opacity=".28"/>`;
+ ph.forEach(([a,b],i)=>{if(b-a>5){const m=(a+b)/2,[x,y]=pt(m,266),rot=90-ang(m)*180/Math.PI;s+=`<text x="${x}" y="${y}" transform="rotate(${rot.toFixed(1)} ${x} ${y})" dominant-baseline="middle" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">${PH[i].n}</text>`}});
+ [["VT1",t.v1],["VT2",t.v2]].forEach(([n,v])=>{const[x1,y1]=pt(v,246),[x2,y2]=pt(v,292),[xt,yt]=pt(v,304);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1d2330" stroke-width="3"/><text x="${xt}" y="${yt}" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2330">${n} · ${lpm(v)}</text>`});
+ const cz=zoneOf(needles[0].p);
+ if(Z[0].a>50.5)s+=`<path d="${arc(50,Z[0].a,196,244)}" fill="#e6e2d9" stroke="#fff" stroke-width="2"/>`;
+ Z.forEach((z,i)=>{s+=`<path d="${arc(z.a,z.b,196,244)}" fill="${z.c}" opacity="${i===cz?1:.55}" stroke="#fff" stroke-width="2"/>`;const[x,y]=pt((z.a+z.b)/2,220);s+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="17" font-weight="800" fill="#1d2330">Z${i+1}</text>`});
+ for(let p=50;p<=100;p+=10){const[x1,y1]=pt(p,188),[x2,y2]=pt(p,176),[xt,yt]=pt(p,160);s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#1d2330" stroke-width="2"/><text x="${xt}" y="${yt+4}" text-anchor="middle" font-size="14" fill="#5d6577">${p} %</text><text x="${xt}" y="${yt+19}" text-anchor="middle" font-size="12.5" fill="#8a909c">${lpm(p)}</text>`}
+ needles.forEach(n=>{const[x,y]=pt(n.p,n.r||232);const a=ang(n.p),w=n.w||7;const bx=CX+w*Math.sin(a),by=CY+w*Math.cos(a),cx2=CX-w*Math.sin(a),cy2=CY-w*Math.cos(a);
+  s+=`<path d="M${bx} ${by}L${x} ${y}L${cx2} ${cy2}Z" fill="${n.c}" ${n.dash?'fill-opacity=".9" stroke="#fff" stroke-width="1.5"':""}/>`});
+ s+=`<circle cx="${CX}" cy="${CY}" r="14" fill="#1d2330"/><circle cx="${CX}" cy="${CY}" r="5" fill="#fff"/>`;
+ g.innerHTML=s;
+}
+function readout(p){const z=zoneOf(p),f=phaseOf(p);$("rLpm").textContent=lpm(p)+" lpm";$("rPct").textContent=p.toFixed(0)+" % FC máx";
+ $("rZone").innerHTML=(p<Z[0].a?`<span class="chip" style="background:#e6e2d9;color:#1d2330">Por debajo de la zona 1</span>`:`<span class="chip" style="background:${Z[z].c};color:#1d2330">${Z[z].n} · ${Z[z].t}</span>`)+`<span class="chip" style="background:${PH[f].c}">${PH[f].n}</span>`}
+
+/* ---------- Ficha de zona ---------- */
+let lastZ=-1;
+function zoneCard(force){const p=S.pct,i=zoneOf(p);if(i===lastZ&&!force)return;lastZ=i;const z=Z[i],t=thr();
+ const phs=[...new Set([phaseOf(z.a),phaseOf(Math.min(99.9,z.b-0.01))])].map(k=>`<span class="chip" style="background:${PH[k].c}">${PH[k].n}</span>`).join("");
+ $("zoneCard").innerHTML=`<p class="cap">${z.n} · ${z.a0}–${z.b0} ${baseLbl()} · ${lpm(z.a)}–${lpm(z.b)} lpm</p>
+ <h2><span class="chip" style="background:${z.c};color:#1d2330">${z.n}</span>${z.t}</h2>
+ <div style="margin:2px 0 6px">Con tus datos cae en: ${phs}</div>
+ <p style="margin:0">${z.sum}</p>
+ <div class="facts"><div class="fact"><span class="k">Cuánto se aguanta</span>${z.time.sost}</div><div class="fact"><span class="k">Cómo se entrena</span>${z.time.ent}</div><div class="fact" style="grid-column:1/-1"><span class="k">En competición</span>${z.time.comp}</div></div>
+ <div class="blk"><h3>Qué pasa en el cuerpo</h3><ul>${z.body.map(b=>`<li>${b}</li>`).join("")}</ul></div>
+ <div class="blk"><h3>Para qué sirve</h3><p style="margin:0;font-size:14.5px">${z.why}</p></div>
+ <div class="foot"><b>En fútbol:</b> ${z.foot}</div>
+ <div class="oj"><b>Ojo:</b> ${z.oj}</div>
+ <details class="more"><summary>Para estudiantes: fisiología y fuentes</summary><ul>${z.tech.map(x=>`<li>${x}</li>`).join("")}</ul></details>`;
+}
+
+/* ---------- Tabla fases/zonas ---------- */
+function phaseTbl(){const t=thr();const rng=[[50,t.v1],[t.v1,t.v2],[t.v2,100]];
+ $("phaseTbl").innerHTML=PH.map((f,i)=>{const[a,b]=rng[i];const zs=Z.map((z,j)=>Math.min(z.b,b)-Math.max(z.a,a)>0.5?`Z${j+1}`:null).filter(Boolean).join(", ");
+  return`<div class="fact" style="margin:6px 0;border-left:5px solid ${f.c}"><span class="k">${f.n} · ${f.t} · ${Math.round(a)}–${Math.round(b)} % FC máx (${lpm(a)}–${lpm(b)} lpm)</span>${f.d} <b>Zonas:</b> ${zs||"—"}.</div>`}).join("");}
+
+/* ---------- Sesiones simuladas ---------- */
+/* intensidad en % VO2máx por tramos: [duración en s, %VO2máx, etiqueta] */
+const SES={
+ rod:{n:"Rodaje continuo 55 min",seg:[[600,50,"Calentamiento suave"],[2400,64,"Rodaje continuo en zona aeróbica"],[300,45,"Vuelta a la calma"]],
+  note:"Ritmo constante durante 40 min: fíjate en cómo la FC sigue subiendo poco a poco (deriva cardíaca) aunque la intensidad no cambia."},
+ hiit:{n:"HIIT 7 × 3 min",seg:[[600,60,"Calentamiento"],...Array.from({length:7},(_,i)=>[[180,95,`Intervalo ${i+1} de 7`],[120,55,"Recuperación activa"]]).flat().slice(0,-1),[300,45,"Vuelta a la calma"]],
+  note:"Propuesta de partida de López Chicharro: 7 × 3 min para acumular ~10 min cerca del VO2máx. En cada intervalo la FC tarda en llegar: los primeros segundos no cuentan como zona 5."},
+ sprint:{n:"Series cortas 10 × 30 s",seg:[[600,60,"Calentamiento"],...Array.from({length:10},(_,i)=>[[30,115,`Sprint ${i+1} de 10`],[60,50,"Recuperación"]]).flat().slice(0,-1),[300,45,"Vuelta a la calma"]],
+  note:"Esfuerzos de 30 s por encima del VO2máx: la FC nunca llega a reflejar lo duro que es cada sprint. Aquí la intensidad se controla por velocidad o sensación."},
+ match:{n:"Fragmento de partido (30 min)",seg:null,
+  note:"Simulación de 30 min de juego intermitente. La FC media queda alta (80–90 % de la máxima en la élite, según Stølen y col.) aunque el juego alterne carreras y pausas."}
+};
+(function(){let s=[],r=1;const rnd=()=>{r=(r*16807)%2147483647;return r/2147483647};let tt=0;
+ while(tt<1800){const k=rnd();const d=k<.2?Math.round(8+rnd()*10):Math.round(30+rnd()*90);const v=k<.2?110:k<.55?88:k<.85?72:55;s.push([d,v,k<.2?"Esprint o duelo":k<.55?"Presión y carrera intensa":k<.85?"Juego a ritmo medio":"Pausa o trote"]);tt+=d}
+ SES.match.seg=[[300,55,"Calentamiento"],...s];})();
+function build(key){const segs=SES[key].seg;const dt=1;let out=[],t=0,h=null;const H=hr();
+ const tot=segs.reduce((a,s)=>a+s[0],0);let steadyStart=0,lastV=null;
+ for(const[d,v,lab] of segs){if(v!==lastV){steadyStart=t;lastV=v}
+  for(let k=0;k<d;k+=dt){const vv=Math.min(100,v);let tgt=fcrToPct(Math.max(0,vo2ToFcr(vv)),H);
+   const el=t-steadyStart;if(v<80&&el>600)tgt*=1+0.0035*(el-600)/60;tgt=Math.min(100,tgt);
+   if(h===null)h=fcrToPct(vo2ToFcr(30),H);
+   const tau=tgt>h?(v>=90?25:30):40;h+=(tgt-h)*(1-Math.exp(-dt/tau));
+   out.push({t,int:Math.min(100,fcrToPct(Math.max(0,vo2ToFcr(Math.min(v,100))),H))+(v>100?Math.min(6,(v-100)/3):0),hr:h,lab});t+=dt}}
+ return{arr:out,tot};}
+let SIM=null;
+function setSes(key){S.ses=key;SIM=build(key);S.t=0;$("tl").max=SIM.tot-1;$("tl").value=0;
+ document.querySelectorAll("#segSes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===key));
+ $("sesT").textContent=SES[key].n;$("sesNote").textContent=SES[key].note;renderSim();}
+const fmt=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,"0")}`;
+function chartSVG(el,upto,dual){const W=600,Hh=190,L=40,Rr=8,T=10,B=24;const a=SIM.arr,n=a.length;const X=i=>L+(W-L-Rr)*i/(n-1),Y=p=>T+(Hh-T-B)*(1-(Math.max(50,Math.min(100,p))-50)/50);
+ let s="";Z.forEach(z=>{s+=`<rect x="${L}" y="${Y(z.b)}" width="${W-L-Rr}" height="${Y(z.a)-Y(z.b)}" fill="${z.c}" opacity=".22"/>`});
+ const t=thr();[["VT1",t.v1],["VT2",t.v2]].forEach(([nm,v])=>{s+=`<line x1="${L}" x2="${W-Rr}" y1="${Y(v)}" y2="${Y(v)}" stroke="#1d2330" stroke-dasharray="4 4" stroke-width="1"/><text x="${W-Rr-2}" y="${Y(v)-3}" text-anchor="end" font-size="11" fill="#1d2330">${nm}</text>`});
+ for(let p=50;p<=100;p+=10)s+=`<text x="${L-6}" y="${Y(p)+4}" text-anchor="end" font-size="10.5" fill="#5d6577">${p}</text>`;
+ const step=Math.max(1,Math.floor(n/600));const path=(k,lim)=>{let d="";for(let i=0;i<=lim;i+=step)d+=(d?"L":"M")+X(i).toFixed(1)+" "+Y(a[i][k]).toFixed(1);return d};
+ if(dual)s+=`<path d="${path("int",n-1)}" fill="none" stroke="#1d2330" stroke-width="1.6" opacity=".25"/><path d="${path("int",upto)}" fill="none" stroke="#1d2330" stroke-width="2"/>`;
+ s+=`<path d="${path("hr",n-1)}" fill="none" stroke="#d64532" stroke-width="1.6" opacity=".25"/><path d="${path("hr",upto)}" fill="none" stroke="#d64532" stroke-width="2.4"/>`;
+ s+=`<line x1="${X(upto)}" x2="${X(upto)}" y1="${T}" y2="${Hh-B}" stroke="#1d2330" stroke-width="1"/>`;
+ s+=`<text x="${L}" y="${Hh-6}" font-size="11" fill="#5d6577">0:00</text><text x="${W-Rr}" y="${Hh-6}" font-size="11" fill="#5d6577" text-anchor="end">${fmt(n)}</text><text x="${(L+W)/2}" y="${Hh-6}" font-size="11" fill="#5d6577" text-anchor="middle">% FC máx · ${dual?'<tspan fill="#1d2330" font-weight="700">intensidad</tspan> frente a <tspan fill="#d64532" font-weight="700">FC</tspan>':'<tspan fill="#d64532" font-weight="700">FC</tspan>'}</text>`;
+ el.innerHTML=s;}
+function renderSim(){const i=Math.min(SIM.arr.length-1,Math.floor(S.t));const c=SIM.arr[i];
+ $("clock").textContent=`${fmt(i)} / ${fmt(SIM.tot)}`;$("tl").value=i;
+ const nd=[{p:c.hr,c:Z[zoneOf(c.hr)].c==="var(--z1)"?"#4f9bd9":"#d64532",r:236}];
+ if(S.mode==="dual")nd.unshift({p:Math.min(100,c.int),c:"#1d2330",r:244,w:5});
+ drawGauge(nd);readout(c.hr);
+ $("sesSay").innerHTML=`<b>${c.lab}</b> · intensidad ≈ ${lpm(Math.min(100,c.int))} lpm · FC ${lpm(c.hr)} lpm${c.int-c.hr>4?' <span style="color:#d64532">· la FC todavía no ha llegado</span>':c.hr-c.int>4&&c.int<92?' <span style="color:#2f7fc4">· la FC va por encima de la intensidad</span>':""}`;
+ if(S.mode==="ses"){const acc=[0,0,0,0,0];for(let k=0;k<=i;k++)acc[zoneOf(SIM.arr[k].hr)]++;
+  const mx=Math.max(60,...acc);$("zt").innerHTML=Z.map((z,j)=>`<div class="r"><span>${z.n}</span><span class="b"><i style="width:${acc[j]/mx*100}%;background:${z.c}"></i></span><span style="text-align:right">${fmt(acc[j])}</span></div>`).join("");
+  chartSVG($("chart"),i,false)}
+ else{chartSVG($("chart2"),i,true);dualText(c)}}
+function dualText(c){const k=S.ses;const T={
+ rod:"<b>Deriva cardíaca.</b> La línea negra (intensidad) es plana durante el rodaje, pero la roja (FC) sube poco a poco a partir de unos 10 min: el volumen sistólico baja y el corazón compensa latiendo más rápido. Si te guías solo por la FC, acabarías frenando sin necesidad.",
+ hiit:"<b>Retraso al inicio de cada intervalo.</b> La intensidad salta de golpe y la FC tarda cerca de un minuto en alcanzarla. En intervalos de 3 min hay tiempo de llegar; en los de 1 min, apenas.",
+ sprint:"<b>La FC no ve los sprints.</b> Cada esfuerzo de 30 s está por encima de la zona 5 (la aguja negra se sale de la escala), pero la FC solo dibuja una ondulación. Para esfuerzos así, la FC no sirve como referencia.",
+ match:"<b>Juego intermitente.</b> La FC suaviza los cambios: refleja la carga media del partido, no cada esprint ni cada pausa."};
+ $("dualTxt").innerHTML=`<p class="say">${T[k]}</p><p class="nr" style="margin:4px 0 0">Modelo simplificado: la FC se acerca a su valor con una constante de tiempo de 25–40 s (López Chicharro, figura 33) y deriva ~0,35 %/min tras 10 min a intensidad moderada (figura 36). Sirve para ver el fenómeno, no para predecir tu pulso.</p>`;}
+let last=0,raf=0;
+function loop(ts){if(!S.play){raf=0;return}const dt=last?(ts-last)/1000:0;last=ts;S.t+=dt*S.spd;if(S.t>=SIM.tot-1){S.t=SIM.tot-1;setPlay(false)}renderSim();raf=requestAnimationFrame(loop)}
+function setPlay(v){S.play=v;$("play").textContent=v?"Pausa":"Reproducir";if(v&&!raf){last=0;raf=requestAnimationFrame(loop)}}
+
+/* ---------- Panel ---------- */
+function renderPanel(){drawGauge([{p:S.pct,c:"#1d2330"}]);readout(S.pct);zoneCard();}
+function setPct(p){S.pct=Math.max(50,Math.min(100,p));$("sl").value=S.pct;renderPanel()}
+let drag=false;
+function fromPtr(e){const r=g.getBoundingClientRect();const x=(e.clientX-r.left)/r.width*600,y=(e.clientY-r.top)/r.height*374-24;
+ let a=Math.atan2(CY-y,x-CX);if(a<0)a=x<CX?Math.PI:0;return 50+50*(1-a/Math.PI)}
+g.addEventListener("pointerdown",e=>{if(S.mode!=="panel")return;drag=true;g.setPointerCapture(e.pointerId);setPct(fromPtr(e))});
+g.addEventListener("pointermove",e=>{if(drag)setPct(fromPtr(e))});
+g.addEventListener("pointerup",()=>drag=false);
+$("sl").addEventListener("input",e=>setPct(+e.target.value));
+
+/* ---------- Modo y entradas ---------- */
+function setMode(m){S.mode=m;document.body.className="m-"+m;document.querySelectorAll("#segMode button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+ if(m==="panel"){setPlay(false);renderPanel()}else{if(!SIM)setSes(S.ses);renderSim()}}
+document.querySelectorAll("#segMode button").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.m)));
+$("segSes").innerHTML=Object.entries(SES).map(([k,v])=>`<button data-k="${k}">${{rod:"Rodaje",hiit:"HIIT 7×3'",sprint:"Sprints 30 s",match:"Partido"}[k]}</button>`).join("");
+document.querySelectorAll("#segSes button").forEach(b=>b.addEventListener("click",()=>{setPlay(false);setSes(b.dataset.k)}));
+document.querySelectorAll("#segSpd button").forEach(b=>b.addEventListener("click",()=>{S.spd=+b.dataset.v;document.querySelectorAll("#segSpd button").forEach(x=>x.setAttribute("aria-pressed",x===b))}));
+$("play").addEventListener("click",()=>{if(S.t>=SIM.tot-1)S.t=0;setPlay(!S.play)});
+$("tl").addEventListener("input",e=>{S.t=+e.target.value;renderSim()});
+["fcmax","fcrep","vt1","vt2","base"].forEach(id=>$(id).addEventListener("input",()=>{applyBase();phaseTbl();lastZ=-1;if(S.mode==="panel")renderPanel();else{SIM=build(S.ses);renderSim()}}));
+$("refs").innerHTML=Object.values(R).map(r=>`<li>${r[1]?`<a class="c" href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a>`:r[0]}. ${r[2]}${r[1]?' <span class="nr">(solo resumen)</span>':' Figuras 8, 12–15, 18, 23, 31, 33, 36, 49, 52, 55 y 59.'}</li>`).join("");
+applyBase();phaseTbl();setMode("panel");
+</script>
+</body>
+</html>

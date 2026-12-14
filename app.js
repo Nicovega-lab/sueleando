@@ -364,6 +364,10 @@ function learn(){
       <div><p class="kicker">Guía interactiva</p><h2>Lesiones según cómo pisa el corredor</h2><p>Retropié, antepié, hiperpronador y pie cavo: dónde suele doler en cada perfil, qué lesiones se le asocian y con qué nivel de evidencia.</p></div>
       <a class="text-link learn-program-link" href="lesiones.html">Abrir la guía</a>
     </section>
+    <section class="flat-section learn-program-panel" id="zonas-fc">
+      <div><p class="kicker">Velocímetro interactivo</p><h2>Zonas de frecuencia cardíaca</h2><p>Las 3 fases fisiológicas y las 5 zonas del pulsómetro: qué pasa en el cuerpo, cuánto tiempo se aguanta en cada zona y por qué la frecuencia cardíaca engaña en el HIIT.</p></div>
+      <a class="text-link learn-program-link" href="zonas-fc.html">Abrir el velocímetro</a>
+    </section>
     <div class="learn-grid learn-parts"><section class="flat-section"><h2>Partes de la zapatilla</h2><p>Toca un punto del dibujo o elige una pieza.</p><div class="drawing"><img src="media/partes-zapatilla.webp" alt="Vista lateral de una zapatilla de running con sus partes numeradas">
   ${parts.map((p,i)=>`<button class="spot" data-part="${i}" style="left:${p.x}%;top:${p.y}%" type="button" aria-label="${p.name}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${i+1}</button>`).join('')}</div>
   <div class="chips" aria-label="Partes">${parts.map((p,i)=>`<button type="button" class="chip" data-part="${i}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${p.name}</button>`).join('')}</div><div class="diagram-info" id="diagram-info" aria-live="polite">${diagramContent()}</div></section>
