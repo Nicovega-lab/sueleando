@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>Atlas de la zapatilla · Aprende de Running</title>
+<meta name="description" content="Atlas ilustrado de una zapatilla de running: cada parte, para qué sirve, sus variedades y qué dice la evidencia.">
+<style>
+:root{--bg:#faf9f5;--paper:#fff;--ink:#202b30;--muted:#4e6169;--line:#e2ded5;--teal:#0e5e5b;--warm:#a93e25;--orange:#ff6a3d;
+--g1:#2f6fb0;--g2:#8a4fb5;--g3:#c47a12;--g4:#2f8f86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 18px 40px}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--teal);text-decoration:none;font-weight:650}
+.back:hover{text-decoration:underline}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.12;margin:0 0 8px;letter-spacing:-.02em}
+.lead{color:var(--muted);max-width:76ch;margin:0 0 14px}
+/* selector de partes */
+.groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.grp{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 10px;border-top:4px solid var(--gc)}
+.grp h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.grp .chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 10px;cursor:pointer;color:var(--ink);min-height:34px}
+.chip:hover{border-color:var(--gc)}
+.chip[aria-pressed=true]{background:var(--gc);border-color:var(--gc);color:#fff}
+/* layout */
+.layout{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+.stage{position:sticky;top:10px;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sheet{position:relative;margin:14px auto 8px;width:calc(100% - 28px)}
+.sheet img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.sheet svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.pin{cursor:pointer}
+.pin ellipse{fill:#fff;stroke:var(--ink);stroke-width:2}
+.pin text{font:800 12px/1 system-ui;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin.on ellipse{fill:var(--gc);stroke:#fff;stroke-width:2.5}
+.pin.on text{fill:#fff}
+.pin:hover ellipse{stroke:var(--gc)}
+.ov{fill:none;stroke:var(--orange);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.ov.d{stroke-dasharray:7 6}
+.ovf{fill:rgba(255,106,61,.22);stroke:var(--orange);stroke-width:2;vector-effect:non-scaling-stroke}
+.ovl{font:800 13px/1 system-ui;fill:#a93e25;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 14px 12px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
+.legend button{font:inherit;font-size:13px;background:none;border:0;padding:3px 0;color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.legend b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink);font-size:11px}
+.legend button[aria-pressed=true] b{background:var(--ink);color:#fff}
+.vtabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);background:#faf9f5}
+.vtabs button{font:inherit;font-size:13.5px;font-weight:650;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;min-height:34px;color:var(--ink)}
+.vtabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hidden-note{font-size:12.5px;color:var(--muted);padding:0 14px 8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
+.seg button{font:inherit;font-size:13px;border:0;background:transparent;padding:6px 10px;cursor:pointer;color:var(--ink);min-height:34px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+/* panel */
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px;border-top:6px solid var(--gc)}
+.panel .grpname{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--gc)}
+.panel h2{font-size:24px;line-height:1.15;margin:2px 0 6px}
+.panel .goal{font-size:15.5px;margin:0 0 12px}
+.vars{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
+.vars button{font:inherit;font-size:14px;font-weight:650;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;color:var(--ink);min-height:38px}
+.vars button[aria-pressed=true]{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,#fff);color:var(--ink)}
+.k{font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 3px}
+.panel p{margin:4px 0;font-size:15px}
+.ev{display:inline-block;font-size:12px;font-weight:750;padding:3px 9px;border-radius:99px;margin-left:6px;vertical-align:1px;color:#fff}
+.ev.alta{background:#2f8f86}.ev.media{background:#c47a12}.ev.baja{background:#8a6a5a}.ev.desc{background:#7a8890}
+details.st{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+details.st summary{cursor:pointer;font-weight:750;color:var(--teal)}
+details.st ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+details.st li{margin:5px 0}
+details.st a{color:var(--teal)}
+.mark{font-size:12px;color:var(--muted)}
+/* secciones */
+h2.sec{font-size:clamp(20px,2.6vw,24px);margin:34px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:5px solid var(--ink)}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:4px 0;font-size:14.5px}
+.refs{font-size:13.5px;color:var(--muted);padding-left:18px}
+.refs li{margin:4px 0}.refs a{color:var(--teal)}
+.note{font-size:13.5px;color:var(--muted);margin-top:10px}
+@media (max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .stage{position:relative;top:0}
+  .groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards{grid-template-columns:1fr}
+}
+@media (max-width:480px){.groups{grid-template-columns:1fr}}
+/* tema laboratorio */
+body{background-color:#eef2f1;background-image:linear-gradient(rgba(14,94,91,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(14,94,91,.07) 1px,transparent 1px),linear-gradient(rgba(14,94,91,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(14,94,91,.035) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
+.mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+.labbar{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;padding:8px 12px;border:1px dashed rgba(14,94,91,.45);border-radius:10px;background:rgba(255,255,255,.7);font-size:12.5px;color:#28474a}
+.labbar b{color:#0e5e5b;font-weight:800;letter-spacing:.04em}
+.stage{box-shadow:0 1px 0 rgba(0,0,0,.03),0 10px 30px -18px rgba(14,60,70,.35)}
+.sheet::before,.sheet::after{content:"";position:absolute;width:22px;height:22px;border:2px solid #0e5e5b;opacity:.55;pointer-events:none}
+.sheet::before{left:-8px;top:-8px;border-right:0;border-bottom:0}
+.sheet::after{right:-8px;bottom:-8px;border-left:0;border-top:0}
+.ruler{height:14px;margin:0 14px 6px;background:repeating-linear-gradient(90deg,rgba(14,94,91,.55) 0 1px,transparent 1px 10px) bottom/100% 6px no-repeat,repeating-linear-gradient(90deg,rgba(14,94,91,.75) 0 1px,transparent 1px 50px) bottom/100% 12px no-repeat;border-bottom:1px solid rgba(14,94,91,.6)}
+.specimen{display:flex;justify-content:space-between;gap:10px;padding:2px 14px 8px;font-size:11.5px;color:#4e6169}
+.panel .grpname{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+.panel{position:relative}
+.panel::after{content:"INFORME";position:absolute;right:14px;top:12px;font:800 10.5px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:#0e5e5b;border:1.5px solid #0e5e5b;border-radius:4px;padding:3px 6px;opacity:.7;transform:rotate(3deg)}
+.vtabs{background:#f3f7f6}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./#aprende/atlas-zapatilla">← Sueleando · Aprende de Running</a>
+<h1>Atlas de la zapatilla</h1>
+<p class="lead">Elige una vista de la zapatilla y toca cualquier número. Cada pieza tiene un objetivo, y cada marca lo resuelve de formas distintas: en la ficha verás sus variedades, para qué sirve cada una y qué sabemos de ella.</p>
+
+<div class="labbar mono" aria-label="Ficha del análisis"><span><b>LAB SUELEANDO</b></span><span><b>Muestra:</b> zapatilla genérica de entrenamiento diario</span><span><b>Análisis:</b> anatomía y variedades de cada parte</span><span><b>Fuentes:</b> 22 referencias</span></div>
+<div class="groups" id="groups"></div>
+
+<div class="layout">
+  <div class="stage">
+    <div class="vtabs" role="tablist" aria-label="Vista de la zapatilla"></div>
+    <div class="sheet" id="sheet"><img id="sheetImg" alt=""><svg id="sheetSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="false"></svg></div>
+    <div class="ruler" aria-hidden="true"></div>
+    <div class="specimen mono" aria-hidden="true"><span id="specView">Vista: exterior</span><span>Escala orientativa</span></div>
+    <p class="hidden-note" id="hiddenNote"></p>
+    <div class="legend" id="legend"></div>
+  </div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</div>
+
+<h2 class="sec">Antes de elegir: tres ideas que pesan más que cualquier pieza</h2>
+<div class="cards">
+  <div class="card"><h3>La comodidad manda</h3><p>Las investigaciones recientes proponen que cada corredor tiende a elegir, por comodidad, la zapatilla que deja moverse a su pie «por su camino natural». Elegir la que te resulta cómoda es, hoy, el criterio con más respaldo.</p></div>
+  <div class="card"><h3>Ninguna pieza previene lesiones por sí sola</h3><p>Cuando se comparan tipos de zapatilla en ensayos, las diferencias en lesiones son pequeñas y la certeza es baja. Influyen mucho más cuánto, cuán rápido y con qué descanso entrenas.</p></div>
+  <div class="card"><h3>El peso cuenta</h3><p>Añadir 100 g a cada zapatilla empeoró el gasto de energía y el rendimiento en corredores entrenados. Cada pieza añade algo de peso: por eso las zapatillas de competición prescinden de todo lo que pueden.</p></div>
+</div>
+<details class="st" style="max-width:900px"><summary>Para estudiantes: fuentes de estas tres ideas</summary>
+<ul>
+<li>Patrón de movimiento preferido y «filtro de confort»: <a href="https://doi.org/10.1136/bjsports-2015-095054">Nigg 2015</a> <span class="mark">(solo resumen)</span>; aplicado a la consulta en <a href="https://doi.org/10.20986/revesppod.2020.1571/2020">Mosqueira 2020</a>.</li>
+<li>Revisión Cochrane de 12 ensayos (11 240 corredores): la mayoría de la evidencia sobre tipos de zapatilla y lesiones es de certeza baja o muy baja (<a href="https://doi.org/10.1002/14651858.CD013368.pub2">Relph 2022</a> <span class="mark">(solo resumen)</span>).</li>
+<li>+100 g por zapatilla: la economía de carrera empeoró un 7–10 % a 85–95 % del VT2 en 11 corredores entrenados (<a href="https://doi.org/10.3389/fphys.2020.573660">Rodrigo-Carranza 2020</a> <span class="mark">(solo resumen)</span>).</li>
+</ul></details>
+
+<h2 class="sec">Cómo leer los niveles de evidencia</h2>
+<p class="note" style="max-width:900px;font-size:14.5px;color:var(--ink)">
+<span class="ev alta" style="margin:0">Ensayos</span> hay ensayos con corredores que miden lesiones o rendimiento. &nbsp;
+<span class="ev media" style="margin:0">Laboratorio</span> estudios que miden cambios en la forma de correr, pero no lesiones. &nbsp;
+<span class="ev baja" style="margin:0">Escasa</span> pocos estudios o resultados contradictorios. &nbsp;
+<span class="ev desc" style="margin:0">Descriptiva</span> explicación de cómo está hecha la pieza, sin estudios que la comparen.</p>
+
+<h2 class="sec">Bibliografía</h2>
+<ol class="refs" id="refs"></ol>
+<p class="note">Las fuentes marcadas «solo resumen» se consultaron por su resumen en PubMed, no por el texto completo. Las de la bibliografía WAPS (Earls, Mosqueira, la tesis de Expósito Cañamero, Malisoux 2016 y el material del simposio) se leyeron completas.</p>
+</div>
+
+<script>
+/* ================= CONTENIDO ================= */
+const R = {
+ earls:{t:'Earls J. Understanding the Human Foot. Lotus Publishing; 2021. Cap. 10, «Anatomy of a shoe».',w:true},
+ mosq:{t:'Mosqueira Ourens M. ¿Cómo recomendar calzado deportivo a pacientes que practican running? Rev Esp Podol. 2020;31(1):46-54.',d:'10.20986/revesppod.2020.1571/2020',w:true},
+ tesis:{t:'Expósito Cañamero J. Estudio comparativo del comportamiento mecánico de tres polímeros celulares empleados en la fabricación de ortesis plantares a medida [tesis doctoral]. Universidad Complutense de Madrid.',w:true},
+ simp:{t:'Material docente «Simposio de running»: diapositiva «Anatomía de zapatillas de running» (sin referencias propias).',w:true},
+ malis16:{t:'Malisoux L, et al. Injury risk in runners using standard or motion control shoes: a randomised controlled trial with participant and assessor blinding. Br J Sports Med. 2016.',d:'10.1136/bjsports-2015-095031',w:true},
+ nigg15:{t:'Nigg BM, et al. Running shoes and running injuries: mythbusting and a proposal for two new paradigms. Br J Sports Med. 2015;49:1290-4.',d:'10.1136/bjsports-2015-095054'},
+ willems:{t:'Willems TM, et al. Motion-control shoes reduce the risk of pronation-related pathologies in recreational runners. J Orthop Sports Phys Ther. 2021;51(3):135-43.',d:'10.2519/jospt.2021.9710'},
+ drop:{t:'Malisoux L, et al. Influence of the heel-to-toe drop of standard cushioned running shoes on injury risk in leisure-time runners. Am J Sports Med. 2016.',d:'10.1177/0363546516654690'},
+ cush:{t:'Malisoux L, et al. Shoe cushioning influences the running injury risk according to body mass. Am J Sports Med. 2020.',d:'10.1177/0363546519892578'},
+ clarke:{t:'Clarke TE, Frederick EC, Hamill CL. The effects of shoe design parameters on rearfoot control in running. Med Sci Sports Exerc. 1983;15(5):376-81.',p:'6645865'},
+ healey:{t:'Healey LA, Hoogkamer W. Longitudinal bending stiffness does not affect running economy in Nike Vaporfly shoes. J Sport Health Sci. 2022.',d:'10.1016/j.jshs.2021.07.002'},
+ ortega:{t:'Ortega JA, et al. Energetics and biomechanics of running footwear with increased longitudinal bending stiffness: a narrative review. Sports Med. 2021.',d:'10.1007/s40279-020-01406-5'},
+ hebert:{t:'Hébert-Losier K, Pamment M. Advancements in running shoe technology and their effects on running economy and performance – a current concepts overview. Sports Biomech. 2023.',d:'10.1080/14763141.2022.2110512'},
+ muniz:{t:'Muniz-Pardos B, et al. Recent improvements in marathon run times are likely technological, not physiological. Sports Med. 2021.',d:'10.1007/s40279-020-01420-7'},
+ scf:{t:'Rodrigo-Carranza V, et al. Impact of running shoe midsole properties on energy cost of running: insights into midsole stiffness and resilience. Int J Sports Physiol Perform. 2026.',d:'10.1123/ijspp.2025-0475'},
+ mass:{t:'Rodrigo-Carranza V, et al. Influence of shoe mass on performance and running economy in trained runners. Front Physiol. 2020.',d:'10.3389/fphys.2020.573660'},
+ sobhani:{t:'Sobhani S, et al. Biomechanics of running with rocker shoes. J Sci Med Sport. 2017;20(1):38-44.',d:'10.1016/j.jsams.2016.04.008'},
+ hagen09:{t:'Hagen M, Hennig EM. Effects of different shoe-lacing patterns on the biomechanics of running shoes. J Sports Sci. 2009;27(3):267-75.',d:'10.1080/02640410802482425'},
+ hagen10:{t:'Hagen M, Hennig EM, Stieldorf P. Lower and upper extremity loading in nordic walking... / Effects of different shoe-lacing patterns on dorsal pressure distribution during running and perceived comfort. Res Sports Med. 2010;18(3):176-87.',d:'10.1080/15438627.2010.490180'},
+ escul:{t:'Esculier JF, et al. A consensus definition and rating scale for minimalist shoes. J Foot Ankle Res. 2015;8:42.',d:'10.1186/s13047-015-0094-5'},
+ relph:{t:'Relph N, et al. Running shoes for preventing lower limb running injuries in adults. Cochrane Database Syst Rev. 2022.',d:'10.1002/14651858.CD013368.pub2'},
+ alcan:{t:'Alcantara RS, et al. Calcaneus range of motion underestimated by markers on running shoe heel. Gait Posture. 2018;63:68-72.',d:'10.1016/j.gaitpost.2018.04.035'}
+};
+R.hagen10.t='Hagen M, Hennig EM. Effects of different shoe-lacing patterns on dorsal pressure distribution during running and perceived comfort. Res Sports Med. 2010;18(3):176-87.';
+const C = (k,extra='') => { const r=R[k]; const name={earls:'Earls 2021',mosq:'Mosqueira 2020',tesis:'Expósito Cañamero (tesis)',simp:'Simposio de running',malis16:'Malisoux 2016',nigg15:'Nigg 2015',willems:'Willems 2021',drop:'Malisoux 2016b',cush:'Malisoux 2020',clarke:'Clarke 1983',healey:'Healey 2022',ortega:'Ortega 2021',hebert:'Hébert-Losier 2023',muniz:'Muniz-Pardos 2021',scf:'Rodrigo-Carranza 2026',mass:'Rodrigo-Carranza 2020',sobhani:'Sobhani 2017',hagen09:'Hagen 2009',hagen10:'Hagen 2010',escul:'Esculier 2015',relph:'Relph 2022',alcan:'Alcantara 2018'}[k];
+  const href=r.d?'https://doi.org/'+r.d:(r.p?'https://pubmed.ncbi.nlm.nih.gov/'+r.p+'/':null);
+  return (href?`<a href="${href}">${name}</a>`:name)+(r.w?'':' <span class="mark">(solo resumen)</span>')+extra; };
+
+const GROUPS = [
+ {id:'base',name:'Base',c:'var(--g1)',parts:['suela','espuma','altura','drop','plantilla']},
+ {id:'geo',name:'Propulsión y geometría',c:'var(--g2)',parts:['placa','rocker']},
+ {id:'est',name:'Estabilidad',c:'var(--g3)',parts:['estabilidad','contrafuerte']},
+ {id:'arriba',name:'Parte de arriba',c:'var(--g4)',parts:['upper','cierre','puntera','collar']}
+];
+const EVN={alta:'Ensayos',media:'Laboratorio',baja:'Escasa',desc:'Descriptiva'};
+
+const PARTS = {
+ suela:{name:'Suela',goal:'Es la capa de goma que toca el suelo. Da agarre y protege la espuma del desgaste.',view:'bot',
+  vars:{
+   completa:{n:'Goma completa',what:'La goma cubre toda la base de la zapatilla.',when:'Rodajes diarios en asfalto y corredores que gastan mucho la suela: dura más y agarra bien en mojado, a cambio de algo más de peso.'},
+   segmentada:{n:'Goma por zonas',what:'Solo lleva goma donde más se gasta (talón y antepié). El resto es espuma al aire.',when:'Zapatillas ligeras y de competición: pesan menos, pero la espuma expuesta se desgasta antes.'},
+   trail:{n:'Tacos de montaña',what:'Tacos profundos que se clavan en tierra, barro y piedra suelta.',when:'Caminos y montaña. En asfalto se notan duros y se gastan rápido.'}},
+  ev:'desc',evtext:'Su diseño depende sobre todo de la superficie por la que corres. No hay ensayos que comparen tipos de suela y lesiones.',
+  st:()=>[`Material y dibujo de la suela según la superficie y, en segundo lugar, la forma de correr (${C('simp')}).`,`El desgaste del calzado induce compensaciones, reduce la absorción de impactos y altera la estabilidad; hay que revisar suela y upper y anotar kilómetros (${C('mosq')}).`,`Cada gramo cuenta: +100 g por zapatilla empeoró la economía (${C('mass')}).`]},
+ espuma:{name:'Mediasuela: la espuma',goal:'La espuma entre el pie y la suela. Amortigua cada apoyo y devuelve parte de la energía.',view:'lat',
+  vars:{
+   firme:{n:'EVA firme',what:'La espuma clásica, más densa. Se hunde poco y se nota estable.',when:'Quien busca una pisada firme y estable. En corredores ligeros, las zapatillas duras se asociaron a más lesiones.'},
+   blanda:{n:'EVA blanda',what:'La misma espuma, menos densa: se hunde más en cada apoyo.',when:'Quien prefiere un tacto blando. Ojo: más blanda no significa siempre «más amortiguación».'},
+   rebote:{n:'Alto rebote (PEBA y similares)',what:'Espumas modernas muy ligeras y elásticas: se hunden y devuelven más energía.',when:'Ritmos rápidos y competición: mejoran el gasto de energía. Suelen durar menos y ser más inestables.'}},
+  ev:'alta',evtext:'Hay un ensayo grande sobre dureza y lesiones, y estudios de laboratorio sobre el tipo de espuma y el gasto de energía.',
+  st:()=>[`Ensayo con 848 corredores: con la versión dura hubo más lesiones (SHR 1,52); el efecto protector de la versión blanda solo apareció en los corredores más ligeros (${C('cush')}).`,`Espuma más blanda no se traduce necesariamente en más amortiguación; las mediasuelas más blandas pueden aumentar las fuerzas de reacción (${C('mosq')}).`,`Con mediasuelas blandas (25 Shore A) el retropié pronó más que con medias o duras (${C('clarke')}).`,`Espuma supercrítica frente a EVA de igual dureza: ~2 % mejor economía, atribuida a su mayor resiliencia (${C('scf')}).`,`EVA y fatiga: tras ~500 km el pico de presión en el talón aumentaba un 100 % (Verdejo y Mills, citado en ${C('tesis')}). La tesis describe también resiliencia, histéresis y compresión permanente de EVA, PE y PU.`]},
+ altura:{name:'Altura de la suela (stack)',goal:'Cuánta espuma hay entre tu pie y el suelo.',view:'lat',
+  vars:{
+   baja:{n:'Baja (minimalista)',what:'Poca espuma: notas el suelo y la zapatilla dobla con facilidad.',when:'Corredores adaptados a sentir el suelo. Conviene una transición progresiva.'},
+   media:{n:'Media',what:'La altura «clásica» de una zapatilla de entrenamiento.',when:'La opción más común para el día a día.'},
+   alta:{n:'Alta (maximalista)',what:'Mucha espuma: más protección y, con espumas elásticas, más rebote.',when:'Tiradas largas y competición. En competición de élite está limitada a 40 mm.'}},
+  ev:'media',evtext:'La altura forma parte de la definición de zapatilla minimalista y de las «súper zapatillas». En lesiones, minimalista frente a acolchada apenas mostró diferencias.',
+  st:()=>[`El índice minimalista puntúa peso, altura de la suela, drop, flexibilidad y dispositivos de estabilidad (${C('escul')}).`,`La altura de la suela es uno de los rasgos de las «súper zapatillas» junto con la placa, la geometría y la espuma (${C('hebert')}).`,`Norma de World Athletics: suela de 40 mm como máximo y una sola placa rígida (${C('muniz')}).`,`Acolchada frente a minimalista: diferencia pequeña o nula en lesiones, certeza baja (${C('relph')}).`]},
+ drop:{name:'Drop',goal:'La diferencia de altura entre el talón y la parte delantera de la zapatilla.',view:'lat',
+  vars:{
+   d0:{n:'0 mm',what:'Talón y antepié a la misma altura.',when:'Más carga para el tendón de Aquiles y el gemelo al principio; requiere adaptación.'},
+   d6:{n:'4–6 mm',what:'Drop bajo-medio.',when:'Punto intermedio muy habitual.'},
+   d10:{n:'8–12 mm',what:'El talón queda claramente más alto.',when:'El drop «clásico». La altura del talón quita algo de tensión al Aquiles.'}},
+  ev:'alta',evtext:'Un ensayo comparó 0, 6 y 10 mm: en conjunto no cambió el riesgo de lesión, pero sí según la regularidad del corredor.',
+  st:()=>[`553 corredores con zapatillas de 0, 6 y 10 mm: riesgo global sin diferencias. Los drops bajos se asociaron a menos lesiones en corredores ocasionales (HR 0,48) y a más en corredores regulares (HR 1,67) (${C('drop')}).`,`«La altura elimina parte de la tensión del tendón de Aquiles» (${C('simp')}); la altura del tacón cambia los ángulos del tobillo y de las metatarsofalángicas (${C('earls')}).`]},
+ plantilla:{name:'Plantilla',goal:'La pieza extraíble sobre la que apoya el pie. Da el primer contacto, absorbe el sudor y algo de impacto.',view:'top',
+  vars:{
+   fina:{n:'Fina',what:'Una lámina delgada de espuma.',when:'Zapatillas ligeras o para meter una ortesis plantar.'},
+   acolchada:{n:'Acolchada',what:'Más gruesa y blanda en talón y antepié.',when:'Quien busca más confort al primer contacto.'},
+   arco:{n:'Con soporte de arco',what:'Tiene una elevación bajo el arco interno del pie.',when:'Si te resulta cómoda. El soporte debe estar justo bajo el arco y subir de forma gradual.'}},
+  ev:'baja',evtext:'Lo que más se repite en los estudios es la comodidad: elegir la plantilla que resulta cómoda se asoció a menos lesiones.',
+  st:()=>[`En la plantilla «predomina la absorción de la transpiración; algunas buscan absorber impacto» (${C('simp')}).`,`El grupo que eligió las plantillas más cómodas tuvo un 53 % menos de lesiones (Mündermann et al., citado en ${C('mosq')}).`,`El soporte de arco debe elevarse gradualmente y situarse bajo el arco longitudinal (${C('simp')}).`]},
+ placa:{name:'Placa',goal:'Una lámina rígida dentro de la espuma que hace la suela más difícil de doblar.',view:'lat',xray:true,
+  vars:{
+   none:{n:'Sin placa',what:'La espuma dobla libremente con el pie.',when:'La mayoría de las zapatillas de entrenamiento.'},
+   nylon:{n:'Placa de plástico',what:'Placa de nylon o TPU: algo de rigidez, más tolerante.',when:'Entrenamientos rápidos sin el coste de una de carbono.'},
+   carbono:{n:'Placa de carbono',what:'Placa curvada de fibra de carbono a lo largo de toda la suela.',when:'Competición, junto con espuma de alto rebote y suela alta.'},
+   varillas:{n:'Varillas',what:'Varillas de carbono, una por metatarsiano, en lugar de una placa entera.',when:'Busca rigidez con algo más de libertad en el antepié.'}},
+  ev:'media',evtext:'Sola, la placa no explica la mejora de las «súper zapatillas»: lo que funciona es la combinación con la espuma y la geometría.',
+  st:()=>[`Aumentar la rigidez a la flexión cambia la economía entre ~3 % peor y ~3 % mejor; influyen posición (arriba, embebida, abajo) y forma (plana o curva) de la placa (${C('ortega')}).`,`Cortar la placa de una Vaporfly no cambió la economía (0,55 %): el ahorro procede de la combinación de espuma, geometría y placa (${C('healey')}).`,`Las «súper zapatillas» mejoran la economía ~4 % y el rendimiento ~2 % (${C('hebert')}).`,`No hemos encontrado estudios que comparen varillas frente a placa entera.`]},
+ rocker:{name:'Balancín (rocker)',goal:'La curva de la suela, sobre todo por delante, que hace que el pie ruede en vez de doblarse.',view:'lat',
+  vars:{
+   plana:{n:'Suela casi plana',what:'Solo una ligera curva en la punta. El pie dobla por los dedos.',when:'Zapatillas flexibles y de poca altura.'},
+   moderado:{n:'Balancín moderado',what:'Curva clara en la punta y talón biselado.',when:'La mayoría de las zapatillas actuales con suela alta.'},
+   marcado:{n:'Balancín marcado',what:'Curva pronunciada delante y detrás: el pie «rueda» solo.',when:'Descarga el tobillo y el Aquiles, pero pasa más trabajo a la rodilla.'}},
+  ev:'media',evtext:'Estudios de laboratorio: menos trabajo en el tobillo y más en la rodilla. No hay ensayos sobre lesiones.',
+  st:()=>[`Con suela en balancín: −16 % de trabajo positivo y −32 % de trabajo negativo en el tobillo, −11 % de momento flexor plantar; en la rodilla, +14 % de trabajo positivo (${C('sobhani')}).`,`Un talón con borde afilado hace que el pie caiga más rápido y da más trabajo al tibial anterior; puede causar dolor tibial anterior (${C('earls')}).`]},
+ estabilidad:{name:'Estabilidad',goal:'Elementos que guían o frenan el hundimiento del pie hacia dentro (pronación).',view:'med',
+  vars:{
+   neutra:{n:'Neutra',what:'Sin elementos añadidos: la espuma es igual en todo el ancho.',when:'La mayoría de los corredores.'},
+   poste:{n:'Poste interno',what:'Una zona de espuma más dura en el lado interno, bajo el arco.',when:'El sistema clásico de «control de pronación».'},
+   railes:{n:'Raíles guía',what:'Bordes de espuma que suben por los lados del talón y guían el pie sin bloquearlo.',when:'El enfoque actual: acotar el movimiento sin frenarlo.'},
+   ancha:{n:'Base ancha',what:'Mediasuela más ancha que el pie, sobre todo en el talón.',when:'Da estabilidad sin piezas duras.'}},
+  ev:'alta',evtext:'Hay ensayos, pero con resultados en distintas direcciones. La pronación por sí sola no justifica elegir una zapatilla.',
+  st:()=>[`Ensayo con 372 corredores: las zapatillas de control de movimiento redujeron el riesgo de lesión (HR 0,55), sobre todo en pies pronados (HR 0,34) (${C('malis16')}).`,`Análisis secundario del mismo ensayo: menos lesiones relacionadas con la pronación (HR 0,41), sin efecto en el resto (${C('willems')}).`,`Otro estudio citado por Mosqueira: pies muy pronados con zapatillas de control se lesionaron más; un poste medial que se gasta de forma asimétrica podría favorecer esguinces. Las marcas pasan de «control de pronación» a «estabilidad» y raíles guía (${C('mosq')}).`,`Raíles guía y patrón de movimiento preferido (${C('nigg15')}).`,`Talones sin ensanchamiento (0°) permitieron más pronación que con 15° o 30° (${C('clarke')}).`]},
+ contrafuerte:{name:'Contrafuerte',goal:'La pieza rígida que rodea el talón y lo mantiene en su sitio.',view:'back',
+  vars:{
+   rigido:{n:'Rígido',what:'Plástico firme que abraza el talón.',when:'Sujeta el calcáneo. Si aprieta demasiado, impide su movimiento natural.'},
+   flexible:{n:'Flexible',what:'Refuerzo blando o más bajo.',when:'Más libertad y menos roce.'},
+   sin:{n:'Sin contrafuerte',what:'El talón solo lo envuelve el tejido.',when:'Zapatillas minimalistas y algunas de competición.'}},
+  ev:'baja',evtext:'Se describe bien cómo funciona, pero hay muy pocos estudios que lo comparen.',
+  st:()=>[`Si es demasiado ajustado impide la eversión del calcáneo; si queda flojo, el talón roza contra el material rígido. Más desgaste en la zona indica un calcáneo inestable (${C('earls')}).`,`Estabiliza el talón de rotaciones y deslizamientos; puede prolongarse hacia el arco interno (${C('simp')}).`,`Un contrafuerte menos rígido no cambió la rotación de la tibia (${C('alcan')}).`]},
+ upper:{name:'Empeine (upper)',goal:'El tejido que envuelve el pie: sujeta, deja respirar y debe dejar sitio al antepié para abrirse.',view:'lat',
+  vars:{
+   malla:{n:'Malla técnica',what:'Tejido con agujeros que ventila bien.',when:'La opción más habitual.'},
+   knit:{n:'Tejido de punto',what:'Una pieza tejida, elástica, que se adapta al pie.',when:'Quien busca un ajuste tipo calcetín.'},
+   refuerzos:{n:'Con refuerzos',what:'Malla con bandas termoselladas en los laterales.',when:'Más sujeción lateral, a cambio de algo de rigidez.'}},
+  ev:'desc',evtext:'Descripción de su función; no hay estudios que comparen tejidos.',
+  st:()=>[`Los laterales y la zona de cordones abrazan el mediopié; la pala aloja las cabezas de los metatarsianos y debe flexionar a la altura de la línea metatarsofalángica (${C('earls')}).`,`Los materiales buscan estabilidad, confort y ventilación (${C('simp')}). También el upper se desgasta y debe revisarse (${C('mosq')}).`]},
+ cierre:{name:'Lengüeta y cordones',goal:'Cierran la zapatilla sobre el empeine y la acoplan al pie.',view:'top',
+  vars:{
+   acolchada:{n:'Lengüeta acolchada',what:'Lengüeta gruesa que reparte la presión de los cordones.',when:'Empeines sensibles o cordones muy apretados.'},
+   fina:{n:'Lengüeta fina',what:'Lengüeta ligera y delgada.',when:'Zapatillas ligeras y de competición.'},
+   calcetin:{n:'Tipo calcetín',what:'La lengüeta va cosida a los laterales y no se mueve.',when:'Evita que la lengüeta se desplace.'},
+   ultimo:{n:'Atado hasta el último ojal',what:'Se usa el ojal extra junto al tobillo.',when:'Acopla mejor el talón. Es lo que más evidencia tiene en este apartado.'}},
+  ev:'media',evtext:'Estudios de laboratorio: un atado alto y firme acopla mejor el pie y reduce algunas cargas.',
+  st:()=>[`El atado más alto y firme redujo la tasa de carga y la velocidad de pronación; el atado de 7 ojales dio menos presión en talón que el de 6 (${C('hagen09')}).`,`El atado de 7 ojales aumentó la estabilidad percibida sin perder confort (${C('hagen10')}).`,`Los cordones elásticos se asociaron a más pico de presión en el antepié lateral y más pronación del retropié (estudio citado en ${C('mosq')}).`,`La lengüeta protege el dorso del roce y debe sentirse cómoda para no irritar nervios superficiales (${C('simp')}). Patrones de atado según el tipo de pie (${C('earls')}).`]},
+ puntera:{name:'Puntera y horma',goal:'La forma y el espacio delante del pie. Los dedos deben poder abrirse.',view:'top',
+  vars:{
+   estrecha:{n:'Estrecha',what:'La puntera se afina hacia los dedos.',when:'Pies finos. En pies normales puede apretar los dedos.'},
+   estandar:{n:'Estándar',what:'Forma habitual, con algo de margen.',when:'La mayoría de los pies.'},
+   ancha:{n:'Ancha (anatómica)',what:'Puntera con la forma real del antepié, más ancha en los dedos.',when:'Pies anchos o quien quiere que los dedos se abran.'}},
+  ev:'baja',evtext:'Descripción de su función y una idea muy repetida: el antepié natural es más ancho que la mayoría de las punteras.',
+  st:()=>[`Una pala estrecha impide que se abran los metatarsianos y empuja el primer dedo hacia dentro; la horma puede ser recta o curvada hacia dentro o hacia fuera (${C('earls')}).`,`Tamaño de la puntera: evitar ampollas y uñas negras (${C('simp')}). Ancho del antepié como pregunta de confort (${C('mosq')}).`]},
+ collar:{name:'Cuello y talonera',goal:'El borde acolchado alrededor del tobillo y la parte de atrás del talón.',view:'back',
+  vars:{
+   estandar:{n:'Acolchado estándar',what:'Un ribete acolchado alrededor del tobillo.',when:'La opción más habitual.'},
+   alto:{n:'Acolchado alto',what:'Más relleno y pared trasera más profunda.',when:'Más sujeción del tobillo. Si es profundo, debe estar bien acolchado.'},
+   pestana:{n:'Talonera levantada',what:'La parte de atrás se abre hacia fuera para no apretar el tendón de Aquiles.',when:'Quien nota roce o presión en el Aquiles.'}},
+  ev:'desc',evtext:'Descripción de su función; no hay estudios que comparen diseños.',
+  st:()=>[`La almohadilla aquílea envuelve el tendón para no irritar la piel ni «morder» el tendón; cuanto más profunda la pared trasera, más contención, y debe ir acolchada para que la cizalla no lacere la piel (${C('simp')}).`]}
+};
+const ORDER = GROUPS.flatMap(g=>g.parts);
+const state = {part:'espuma', v:{suela:'segmentada',espuma:'firme',altura:'media',drop:'d10',plantilla:'acolchada',placa:'none',rocker:'moderado',estabilidad:'neutra',contrafuerte:'rigido',upper:'malla',cierre:'acolchada',puntera:'estandar',collar:'estandar'}};
+const groupOf = p => GROUPS.find(g=>g.parts.includes(p));
+
+/* ================= LÁMINAS ================= */
+const VIEWS={
+ exterior:{n:'Exterior',alt:'Zapatilla vista desde el lado exterior, con la punta a la derecha',pins:{suela:[60,93],espuma:[38,73],altura:[8,76],drop:[84,79],placa:[58,81],rocker:[93.5,81],contrafuerte:[12,46],upper:[46,44],cierre:[60,24],puntera:[90,58],collar:[22,24]}},
+ interior:{n:'Interior',alt:'Zapatilla vista desde el lado interior, con la punta a la izquierda',pins:{estabilidad:[62,76],espuma:[30,76],upper:[50,48],puntera:[12,60],collar:[80,22],suela:[45,93]}},
+ arriba:{n:'Arriba',alt:'Zapatilla vista desde arriba, con la punta a la derecha',pins:{plantilla:[20,50],cierre:[52,50],puntera:[90,50],upper:[76,28],collar:[12,30],espuma:[50,90]}},
+ suela:{n:'Suela',alt:'Suela vista desde abajo, con el talón a la izquierda',pins:{suela:[70,56],estabilidad:[38,52]}},
+ talon:{n:'Talón',alt:'Zapatilla vista desde atrás',pins:{contrafuerte:[50,46],collar:[50,12],espuma:[50,72],suela:[50,91]}},
+ despiece:{n:'Despiece',alt:'La zapatilla separada en capas: empeine, plantilla, mediasuela, placa y suela',pins:{upper:[40,20],cierre:[56,13],contrafuerte:[13,25],collar:[21,10],puntera:[89,29],plantilla:[50,46],espuma:[45,62],placa:[55,79],suela:[50,92]}}
+};
+const BEST={suela:'suela',espuma:'exterior',altura:'exterior',drop:'exterior',plantilla:'despiece',placa:'despiece',rocker:'exterior',estabilidad:'interior',contrafuerte:'talon',upper:'exterior',cierre:'arriba',puntera:'arriba',collar:'talon'};
+const HIDDEN={placa:'La placa va dentro de la mediasuela: la línea discontinua marca dónde suele ir. En la pestaña «Despiece» se ve por separado.',plantilla:'La plantilla está dentro de la zapatilla; desde arriba se ve por la abertura.',altura:'La flecha marca la altura total de la suela en el talón.',drop:'Las dos flechas comparan la altura en el talón y en el antepié: la diferencia es el drop.',rocker:'La curva marca dónde la suela se levanta para que el pie ruede.',estabilidad:'La zona marcada es donde actúan los elementos de estabilidad: el lado interno, bajo el arco.'};
+const OVER={
+ exterior:{altura:'<line class="ov" x1="4.5" y1="59" x2="4.5" y2="94"/><line class="ov" x1="2.5" y1="59" x2="6.5" y2="59"/><line class="ov" x1="2.5" y1="94" x2="6.5" y2="94"/>',
+   drop:'<line class="ov" x1="13" y1="59" x2="13" y2="94"/><line class="ov" x1="80" y1="70" x2="80" y2="91"/><line class="ov d" x1="13" y1="59" x2="80" y2="59"/><line class="ov d" x1="13" y1="70" x2="80" y2="70"/><text class="ovl" x="47" y="66" text-anchor="middle">drop</text>',
+   placa:'<path class="ov d" d="M14 80 C 35 83, 62 82, 80 77 S 93 70, 95 66"/>',
+   rocker:'<path class="ov" d="M68 95 C 82 94, 92 89, 98 74"/>'},
+ interior:{estabilidad:'<ellipse class="ovf" cx="62" cy="76" rx="13" ry="9"/>'},
+ suela:{estabilidad:'<ellipse class="ovf" cx="38" cy="62" rx="16" ry="14"/>'}
+};
+let view='exterior';
+const ASPECT={exterior:554/1102,interior:554/1102,arriba:406/914,suela:405/902,talon:488/405,despiece:1528/1578};
+const $=s=>document.querySelector(s);
+function renderGroups(){
+  $('#groups').innerHTML=GROUPS.map(g=>`<div class="grp" style="--gc:${g.c}"><h2>${g.name}</h2><div class="chips">${g.parts.map(p=>`<button type="button" class="chip" data-part="${p}" aria-pressed="${p===state.part}">${PARTS[p].name.split(':')[0]}</button>`).join('')}</div></div>`).join('');
+}
+function renderSheet(){
+  const V=VIEWS[view],g=groupOf(state.part);
+  $('.vtabs').innerHTML=Object.entries(VIEWS).map(([k,v])=>`<button type="button" role="tab" data-view="${k}" aria-pressed="${k===view}" aria-selected="${k===view}">${v.n}</button>`).join('');
+  $('#specView').textContent='Vista: '+V.n.toLowerCase();
+  const img=$('#sheetImg');img.src=`media/atlas/lamina-${view}.webp`;img.alt=V.alt;
+  $('#sheet').style.maxWidth=view==='talon'?'330px':(view==='despiece'?'520px':'');
+  const num=p=>ORDER.indexOf(p)+1;const ps=Object.entries(V.pins).sort((a,b)=>num(a[0])-num(b[0]));
+  const W=$('#sheet').clientWidth||600;const Hh=W*ASPECT[view];const sx=100/W,sy=100/Hh;
+  const lab=(x,y,txt,cls,anchor)=>`<text class="${cls}" x="${x}" y="${y}" ${anchor?`text-anchor="${anchor}"`:''} transform="translate(${x} ${y}) scale(${sx} ${sy}) translate(${-x} ${-y})">${txt}</text>`;
+  let ov=((OVER[view]||{})[state.part]||'').replace(/<text class="ovl" x="([\d.]+)" y="([\d.]+)" text-anchor="middle">([^<]*)<\/text>/g,(m,x,y,t)=>lab(+x,+y,t,'ovl','middle'));
+  $('#sheetSvg').innerHTML=ov+ps.map(([p,[x,y]])=>{const on=p===state.part,R=on?15:12;return `<g class="pin${on?' on':''}" data-part="${p}" role="button" tabindex="0" aria-label="${num(p)}. ${PARTS[p].name}" style="--gc:${groupOf(p).c}"><ellipse cx="${x}" cy="${y}" rx="${R*sx}" ry="${R*sy}" vector-effect="non-scaling-stroke"/>${lab(x,y,num(p),'')}</g>`}).join('');
+  $('#hiddenNote').textContent=HIDDEN[state.part]&&(OVER[view]||{})[state.part]?HIDDEN[state.part]:(V.pins[state.part]?'':'Esta parte no se ve en esta vista: elige «'+VIEWS[BEST[state.part]].n+'».');
+  $('#legend').innerHTML=ps.map(([p])=>`<button type="button" data-part="${p}" aria-pressed="${p===state.part}"><b>${num(p)}</b>${PARTS[p].name.split(':')[0]}</button>`).join('');
+}
+function renderPanel(){
+  const p=PARTS[state.part], g=groupOf(state.part), v=p.vars[state.v[state.part]];
+  const el=$('#panel'); el.style.setProperty('--gc',g.c);
+  el.innerHTML=`<div class="grpname">${ORDER.indexOf(state.part)+1} · ${g.name}</div><h2>${p.name}</h2><p class="goal">${p.goal}</p>
+  <div class="k">Variedades</div><div class="vars" role="group" aria-label="Variedades de ${p.name}">${Object.entries(p.vars).map(([k,x])=>`<button type="button" data-var="${k}" aria-pressed="${k===state.v[state.part]}">${x.n}</button>`).join('')}</div>
+  <div class="k">Qué es</div><p>${v.what}</p>
+  <div class="k">Cuándo tiene sentido</div><p>${v.when}</p>
+  <div class="k">Qué sabemos <span class="ev ${p.ev}">${EVN[p.ev]}</span></div><p>${p.evtext}</p>
+  <details class="st"><summary>Para estudiantes: datos y fuentes</summary><ul>${p.st().map(x=>`<li>${x}</li>`).join('')}</ul></details>`;
+}
+function renderRefs(){
+  const order=['earls','mosq','tesis','simp','malis16','nigg15','willems','drop','cush','clarke','healey','ortega','hebert','muniz','scf','mass','sobhani','hagen09','hagen10','escul','relph','alcan'];
+  $('#refs').innerHTML=order.map(k=>{const r=R[k];const link=r.d?` <a href="https://doi.org/${r.d}">doi:${r.d}</a>`:(r.p?` <a href="https://pubmed.ncbi.nlm.nih.gov/${r.p}/">PubMed ${r.p}</a>`:'');return `<li>${r.t}${link}${r.w?' <span class="mark">· bibliografía WAPS</span>':' <span class="mark">· solo resumen</span>'}</li>`}).join('');
+}
+function selectPart(p,fromSheet){state.part=p;if(!fromSheet&&(!VIEWS[view].pins[p]||BEST[p]==='despiece'))view=BEST[p];if(!fromSheet&&(OVER[BEST[p]]||{})[p])view=BEST[p];renderGroups();renderSheet();renderPanel();}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-part]'); if(b){selectPart(b.dataset.part,!!b.closest('#sheetSvg'));if(innerWidth<900&&!b.closest('#sheetSvg')&&!b.closest('.legend'))$('.stage').scrollIntoView({behavior:'smooth',block:'start'});return}
+  const v=e.target.closest('[data-var]'); if(v){state.v[state.part]=v.dataset.var;renderPanel();return}
+  const w=e.target.closest('[data-view]'); if(w){view=w.dataset.view;renderSheet();}
+});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.pin');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectPart(g.dataset.part,true)}});
+new ResizeObserver(()=>renderSheet()).observe(document.querySelector('#sheet'));
+state.part='espuma';renderGroups();renderSheet();renderPanel();renderRefs();
+</script>
+</body>
+</html>
