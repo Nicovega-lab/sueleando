@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>El muelle de la carrera · Aprende de Running</title>
+<meta name="description" content="Correr es rebotar: el modelo masa-muelle y la rigidez explicados con una animación a cámara lenta. Qué cambia con la cadencia, la velocidad, la fatiga y la pisada.">
+<style>
+:root{--bg:#faf9f5;--paper:#fff;--ink:#202b30;--muted:#4e6169;--line:#e2ded5;--teal:#0e5e5b;--warm:#c8532c;--spring:#1c6fd0;--mass:#202b30;--ground:#8a7f6c;--soft:#eef3f2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:22px 18px 44px}
+.back{display:inline-block;margin-bottom:10px;font-size:14px;color:var(--teal);text-decoration:none;font-weight:650}
+.back:hover{text-decoration:underline}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.12;margin:0 0 8px;letter-spacing:-.02em}
+h2{font-size:clamp(20px,2.6vw,24px);line-height:1.2;margin:40px 0 12px;letter-spacing:-.01em}
+h3{margin:0 0 6px;font-size:18px;line-height:1.25}
+.lead{color:var(--muted);max-width:70ch;margin:0}
+.warn{max-width:780px;margin:14px 0 0;padding:10px 14px;border-left:4px solid var(--ink);background:#fff;border-radius:0 10px 10px 0;font-size:14.5px}
+a.c{color:var(--teal);text-decoration:none}a.c:hover{text-decoration:underline}
+.nr{font-size:12px;color:var(--muted);font-style:italic}
+
+/* laboratorio */
+.lab{margin-top:22px;background:var(--paper);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px 0}
+.chips button{font:inherit;font-size:14px;font-weight:650;border:1.5px solid var(--line);background:#fff;color:var(--ink);padding:7px 13px;border-radius:99px;cursor:pointer}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips button:focus-visible,.ctrl button:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:0}
+.scene{position:relative;padding:6px 8px 0}
+#sv{width:100%;height:auto;display:block}
+#sv .lbl{font:650 13px system-ui,sans-serif;fill:var(--ink)}
+#sv .lbs{font:500 12px system-ui,sans-serif;fill:var(--muted)}
+#sv .big{font:800 15px system-ui,sans-serif;fill:var(--ink)}
+.lgd{display:flex;flex-wrap:wrap;gap:2px 14px;margin:44px 8px 0;font-size:12.5px;color:var(--muted)}
+.phase{position:absolute;top:12px;left:16px;font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:8px;background:var(--soft);color:var(--teal)}
+.side{border-left:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.k{font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0}
+.read{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.read div{background:#f7f6f2;border-radius:10px;padding:8px 10px}
+.read b{display:block;font-size:19px;line-height:1.15}
+.read span{font-size:12.5px;color:var(--muted)}
+.read em{font-style:normal;font-size:12px;font-weight:750;margin-left:4px}
+.up{color:#b5361f}.dn{color:#1c6fd0}.eq{color:var(--muted)}
+.meter{height:12px;border-radius:6px;background:#eceae3;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#7fb3ee,var(--spring));border-radius:6px}
+.desc{font-size:14.5px;margin:0;padding:10px 12px;background:#fbf4e6;border-radius:10px}
+.desc p{margin:0 0 4px}.desc p:last-child{margin:0}
+.ctrl{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 16px 14px;border-top:1px solid var(--line)}
+.ctrl button{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:9px;padding:8px 14px;background:var(--teal);color:#fff;cursor:pointer}
+.ctrl button.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.ctrl input[type=range]{flex:1 1 200px;accent-color:var(--teal)}
+.ctrl label{font-size:13.5px;color:var(--muted)}
+
+/* tarjetas */
+.cards{display:grid;gap:14px}
+.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.c2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--paper);border-radius:14px;padding:16px 18px 18px;border:1px solid var(--line);border-top:6px solid var(--c,var(--teal))}
+.card p{margin:4px 0;font-size:14.5px}
+.card ul{margin:6px 0 0;padding-left:18px;font-size:14.5px}
+.card li{margin:4px 0}
+.fig{display:block;width:100%;height:auto;margin:6px 0 4px}
+.src{font-size:12.5px;color:var(--muted);margin-top:8px!important}
+.tbl{width:100%;border-collapse:collapse;font-size:14.5px;background:#fff;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.tbl th,.tbl td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl thead th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:#f7f6f2}
+.tbl td:first-child{font-weight:650}
+details.more{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+details.more summary{cursor:pointer;font-weight:750}
+details.more p,details.more li{font-size:14.5px}
+.f{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px;background:#f7f6f2;border-radius:8px;padding:8px 10px;overflow-x:auto;white-space:nowrap}
+.refs{font-size:13.5px;color:var(--muted);padding-left:18px}.refs li{margin:4px 0}
+
+@media (max-width:820px){
+  .lab{display:flex;flex-direction:column}
+  .stage{display:contents}
+  .scene{order:1}.ctrl{order:2}.side{order:3;border-left:0;border-top:1px solid var(--line)}
+  .c3,.c2{grid-template-columns:1fr}
+}
+@media (max-width:520px){#sv .lbl{font-size:20px}#sv .lbs{font-size:19px}.phase{font-size:11.5px;top:8px;left:10px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="./#aprende/masa-muelle">← Sueleando · Aprende de Running</a>
+<h1>Correr es rebotar: el muelle de la carrera</h1>
+<p class="lead">Al correr, el cuerpo se comporta como una pelota sobre un muelle. Cuando apoyas, la pierna se encoge y guarda energía; cuando despegas, la devuelve. Los biomecánicos lo llaman <b>modelo masa-muelle</b>. La animación lo muestra a cámara lenta, y los botones enseñan qué cambia cuando cambias la forma de correr.</p>
+<p class="warn"><b>Divulgación general.</b> Esto no es un diagnóstico ni un plan de entrenamiento. Ningún muelle es «el bueno»: cada corredor ajusta el suyo. Si tienes dolor, consulta con un profesional sanitario.</p>
+
+<section class="lab" aria-label="Animación del modelo masa-muelle">
+  <div class="chips" role="tablist" aria-label="Situación">
+    <button data-p="base" class="on">Ritmo base</button>
+    <button data-p="cad">Más cadencia</button>
+    <button data-p="rap">Más rápido</button>
+    <button data-p="fat">Con fatiga</button>
+    <button data-p="ffs">Entrar de antepié</button>
+  </div>
+  <div class="stage">
+    <div class="scene">
+      <span class="phase" id="phase">Vuelo</span>
+      <p class="lgd"><span style="color:var(--spring)">━ muelle = pierna</span><span>┅ pierna sin encoger (L₀)</span><span>Encogimiento dibujado ×2,5 para que se vea</span></p>
+      <svg id="sv" viewBox="0 100 560 320" role="img" aria-label="Una masa sobre una pierna-muelle que se comprime al apoyar y se estira al despegar, con un gráfico de la fuerza contra el suelo debajo"></svg>
+    </div>
+    <div class="side">
+      <p class="k">Qué ves</p>
+      <div class="desc" id="desc"></div>
+      <p class="k">Valores orientativos (corredor de 70 kg)</p>
+      <div class="read" id="read"></div>
+      <p class="k">Energía guardada en el muelle</p>
+      <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <button id="play" aria-pressed="true">⏸ Pausa</button>
+    <button class="ghost" id="slow">Más lento</button>
+    <label for="scrub">Mover a mano</label>
+    <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Momento del paso">
+  </div>
+</section>
+
+<h2>Tres ideas para entenderlo</h2>
+<div class="cards c3">
+  <div class="card" style="--c:var(--spring)">
+    <h3>1. La pierna es un muelle</h3>
+    <p>En el aterrizaje, tobillo, rodilla y cadera se doblan un poco. Tendones y músculos se estiran y guardan energía elástica, como un muelle que se aprieta. En el despegue la sueltan y te lanzan hacia arriba y hacia delante.</p>
+    <p>El cuerpo baja justo en mitad del apoyo y sube en mitad del vuelo.</p>
+  </div>
+  <div class="card" style="--c:var(--warm)">
+    <h3>2. Rigidez = cuánto cede</h3>
+    <p>La <b>rigidez</b> dice cuánta fuerza hace falta para encoger el muelle. Un muelle rígido cede poco y rebota rápido; uno blando cede más y tarda más en devolver.</p>
+    <p>Rigidez = fuerza ÷ cuánto se encoge.</p>
+  </div>
+  <div class="card" style="--c:var(--teal)">
+    <h3>3. Hay dos rigideces</h3>
+    <p><b>Vertical:</b> cuánto baja tu cuerpo (Δy) con la fuerza del apoyo.</p>
+    <p><b>De pierna:</b> cuánto se acorta la pierna (ΔL), contando también el giro de la pierna sobre el pie.</p>
+    <p>No siempre cambian juntas, y por eso se miran las dos.</p>
+  </div>
+</div>
+
+<h2>¿Quién hace de muelle?</h2>
+<div class="cards c3">
+  <div class="card" style="--c:#7a8f99">
+    <h3>Los tendones (muelle pasivo)</h3>
+    <p>El tendón de Aquiles es el gran muelle del corredor. Se estira al cargar y devuelve energía sin gastar apenas. En corredores habituales es más grueso en su parte baja que en quienes no corren.</p>
+    <p class="src" id="s-mag"></p>
+  </div>
+  <div class="card" style="--c:#3a8fd1">
+    <h3>Los músculos (muelle activo)</h3>
+    <p>Gemelo, sóleo y cuádriceps se activan <b>antes</b> de tocar el suelo (precontracción). Así el muelle ya está tenso cuando llega el golpe, y el sistema nervioso ajusta la rigidez paso a paso.</p>
+  </div>
+  <div class="card" style="--c:#3fae5a">
+    <h3>Las articulaciones</h3>
+    <p>Tobillo, rodilla y cadera se reparten el trabajo. Si una cede más, otra cede menos: una rodilla que se dobla más suele ir con un tobillo más firme, y al revés. A ritmos suaves el tobillo es el que más energía gestiona; al subir la velocidad gana peso la cadera.</p>
+    <p class="src">Reparto según las diapositivas del curso «Biomecánica de la carrera».</p>
+  </div>
+</div>
+
+<h2>Qué cambia el muelle</h2>
+<table class="tbl">
+  <thead><tr><th>Situación</th><th>Qué le pasa al muelle</th><th>Fuente</th></tr></thead>
+  <tbody id="tbl"></tbody>
+</table>
+
+<h2>¿Se puede entrenar el muelle?</h2>
+<div class="cards c3">
+  <div class="card" style="--c:var(--spring)">
+    <h3>Más pasos por minuto</h3>
+    <p>A la misma velocidad, pasos algo más cortos y frecuentes vuelven el muelle más rígido, acortan el apoyo y reducen el sube y baja del cuerpo.</p>
+    <p class="src" id="s-farley"></p>
+  </div>
+  <div class="card" style="--c:var(--warm)">
+    <h3>Tendones más fuertes</h3>
+    <p>Un tendón con más sección es un muelle más firme. El tendón se adapta despacio, a lo largo de meses de carga progresiva.</p>
+    <p class="src" id="s-mag2"></p>
+  </div>
+  <div class="card" style="--c:var(--teal)">
+    <h3>Mejor precontracción</h3>
+    <p>El trabajo de saltos y rebotes (pliometría) enseña a los músculos a tensarse antes del apoyo.</p>
+    <p class="src">Propuesta de las diapositivas del curso.</p>
+  </div>
+</div>
+<p class="warn" style="margin-top:14px">Cambiar la cadencia o la pisada redistribuye la carga entre articulaciones y tendones. Cualquier cambio conviene hacerlo de forma gradual y, si hay molestias, con un profesional.</p>
+
+<details class="more">
+  <summary>Para estudiantes: fórmulas y método</summary>
+  <p>El modelo representa al corredor como una masa puntual sobre un único muelle lineal sin masa (la pierna). Fue propuesto por Blickhan y desarrollado por McMahon y Cheng (<span id="s-blick"></span>).</p>
+  <p><b>Rigidez vertical y de pierna</b></p>
+  <div class="f">K<sub>vert</sub> = F<sub>max</sub> / Δy &nbsp;&nbsp;·&nbsp;&nbsp; K<sub>leg</sub> = F<sub>max</sub> / ΔL</div>
+  <p><b>Método seno de Morin</b> (<span id="s-morin"></span>): basta con la masa (m), la longitud de pierna (L), la velocidad (v), el tiempo de contacto (t<sub>c</sub>) y el de vuelo (t<sub>v</sub>).</p>
+  <div class="f">F<sub>max</sub> = m·g·(π/2)·(t<sub>v</sub>/t<sub>c</sub> + 1)</div>
+  <div class="f" style="margin-top:6px">Δy = F<sub>max</sub>·t<sub>c</sub>² / (m·π²) − g·t<sub>c</sub>² / 8</div>
+  <div class="f" style="margin-top:6px">ΔL = L − √(L² − (v·t<sub>c</sub>/2)²) + Δy</div>
+  <p>Los valores de la animación salen de estas fórmulas para m = 70 kg y L = 0,95 m (≈ 0,55 × una altura de 1,73 m, como propone el curso). Los tiempos de contacto y vuelo de cada situación son orientativos y van en la dirección que describen los estudios; no son medidas de un corredor real.</p>
+  <p><b>Otros términos:</b> <i>duty factor</i> = fracción del ciclo en apoyo (en carrera, el apoyo ocupa aproximadamente un 25-45 % de la zancada). El ángulo θ es la mitad del barrido de la pierna durante el apoyo: sen θ = (v·t<sub>c</sub>/2) / L.</p>
+  <p><b>Límites del modelo:</b> trata la pierna como un muelle ideal, no tiene en cuenta la masa de las piernas ni el pico de impacto del talón, y resume en un único número lo que en realidad reparten tres articulaciones.</p>
+</details>
+
+<details class="more">
+  <summary>Fuentes</summary>
+  <p style="margin:6px 0">«Solo resumen» indica que de ese trabajo se ha leído el resumen y no el texto completo. Parte del contenido procede de las diapositivas del curso «Biomecánica de la carrera», que se señalan en el texto.</p>
+  <ol class="refs" id="refs"></ol>
+</details>
+</div>
+
+<script>
+const R={
+ blick:["Blickhan 1989","https://doi.org/10.1016/0021-9290%2889%2990224-8",0,"The spring-mass model for running and hopping. J Biomech."],
+ mcm:["McMahon y Cheng 1990","https://doi.org/10.1016/0021-9290%2890%2990042-2",0,"The mechanics of running: how does stiffness couple with speed? J Biomech."],
+ farley93:["Farley 1993","https://doi.org/10.1242/jeb.185.1.71",0,"Running springs: speed and animal size. J Exp Biol."],
+ farley:["Farley y González 1996","https://doi.org/10.1016/0021-9290%2895%2900029-1",0,"Leg stiffness and stride frequency in human running. J Biomech."],
+ morin:["Morin 2005","https://doi.org/10.1123/jab.21.2.167",0,"A simple method for measuring stiffness during running. J Appl Biomech."],
+ gp19:["García-Pinillos 2019","https://doi.org/10.1016/j.gaitpost.2018.11.008",0,"How does the slope gradient affect spatiotemporal parameters during running? Gait Posture."],
+ gp20:["García-Pinillos 2020","https://doi.org/10.1016/j.gaitpost.2019.12.018",0,"Does fatigue alter step characteristics and stiffness during running? Gait Posture."],
+ hunter:["Hunter y Smith 2007","https://doi.org/10.1007/s00421-007-0456-1",0,"Preferred and optimal stride frequency, stiffness and economy: changes with fatigue during a 1-h high-intensity run. Eur J Appl Physiol."],
+ mag:["Magnusson y Kjaer 2003","https://doi.org/10.1007/s00421-003-0865-8",0,"Region-specific differences in Achilles tendon cross-sectional area in runners and non-runners. Eur J Appl Physiol."],
+ almeida:["Almeida 2015","https://doi.org/10.2519/jospt.2015.6019",0,"Biomechanical differences of foot-strike patterns during running: a systematic review with meta-analysis. J Orthop Sports Phys Ther."],
+ kulmala:["Kulmala 2013","https://doi.org/10.1249/MSS.0b013e31829efcf7",0,"Forefoot strikers exhibit lower running-induced knee loading than rearfoot strikers. Med Sci Sports Exerc."],
+ anderson:["Anderson 2020","https://doi.org/10.1007/s40279-019-01238-y",0,"What are the benefits and risks associated with changing foot strike pattern during running? Sports Med."]
+};
+const cite=k=>{const r=R[k];return `<a class="c" href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a>${r[2]?"":' <span class="nr">(solo resumen)</span>'}`};
+const cites=ks=>ks.map(cite).join("; ");
+document.getElementById("s-mag").innerHTML=cite("mag");
+document.getElementById("s-mag2").innerHTML=cite("mag");
+document.getElementById("s-farley").innerHTML=cite("farley");
+document.getElementById("s-blick").innerHTML=cites(["blick","mcm","farley93"]);
+document.getElementById("s-morin").innerHTML=cite("morin");
+document.getElementById("refs").innerHTML=Object.values(R).sort((a,b)=>a[0].localeCompare(b[0])).map(r=>`<li><a class="c" href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a>. ${r[3]}${r[2]?"":' <span class="nr">(solo resumen)</span>'}</li>`).join("");
+
+const TBL=[
+ ["Más cadencia (mismo ritmo)","Más rígido. Apoyo más corto y menos sube y baja del cuerpo.",["farley"]],
+ ["Más velocidad","Sube la rigidez vertical; la de la pierna cambia poco. El apoyo se acorta y el pico de fuerza crece.",["mcm","morin"]],
+ ["Fatiga (60 min a tope)","Baja la rigidez de la pierna y la vertical se mantiene. Apoyo más largo, vuelo más corto y pasos más irregulares. En otro estudio los cambios dependieron de cada corredor.",["gp20","hunter"]],
+ ["Cuesta arriba","El apoyo se alarga, el paso se acorta y la cadencia sube. Cambian las dos rigideces, en el mismo sentido en corredores populares y entrenados.",["gp19"]],
+ ["Superficie","En asfalto la pierna se vuelve menos rígida; en tierra, más: el cuerpo compensa la dureza del suelo.","curso"],
+ ["Entrar de antepié frente a talón","Muelle más rígido y más elástico. El tobillo y el Aquiles cargan más, y la rodilla menos.",["kulmala","anderson"]]
+];
+document.getElementById("tbl").innerHTML=TBL.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]==="curso"?'Diapositivas del curso':cites(r[2])}</td></tr>`).join("");
+
+/* --- modelo --- */
+const m=70,g=9.81,L0=0.95;
+const PRE={
+ base:{n:"Ritmo base",v:3.333,ct:.25,ft:.11,t:"<p><b>Punto de referencia:</b> un corredor de 70 kg a 12 km/h que entra de talón. Mira cómo la pierna se encoge al apoyar y el cuerpo baja en mitad del apoyo.</p><p>La curva de abajo es la fuerza contra el suelo: solo existe mientras el pie toca el suelo.</p>"},
+ cad:{n:"Más cadencia",v:3.333,ct:.232,ft:.095,t:"<p><b>Misma velocidad, un 10 % más de pasos.</b> El apoyo es más corto, la pierna se encoge menos y el cuerpo sube y baja menos: el muelle es más rígido.</p><p>"+cite("farley")+"</p>"},
+ rap:{n:"Más rápido",v:4.167,ct:.215,ft:.12,t:"<p><b>A 15 km/h.</b> El apoyo se acorta y el pico de fuerza sube. La rigidez vertical aumenta, pero la de la pierna casi no cambia: la pierna barre un ángulo mayor.</p><p>"+cites(["mcm"])+"</p>"},
+ fat:{n:"Con fatiga",v:3.333,ct:.262,ft:.098,t:"<p><b>Tras una hora a tope.</b> El apoyo se alarga y el vuelo se acorta. La pierna cede más (baja su rigidez), mientras que la rigidez vertical apenas cambia.</p><p>"+cite("gp20")+"</p>"},
+ ffs:{n:"Entrar de antepié",v:3.333,ct:.232,ft:.118,t:"<p><b>Comparado con entrar de talón.</b> El apoyo es más corto y el muelle más rígido y elástico. La carga se desplaza de la rodilla al tobillo y al Aquiles.</p><p>"+cites(["kulmala","anderson"])+"</p>"}
+};
+function calc(p){
+ const F=m*g*Math.PI/2*(p.ft/p.ct+1);
+ const dy=F*p.ct*p.ct/(m*Math.PI**2)-g*p.ct*p.ct/8;
+ const half=p.v*p.ct/2;
+ const dL=L0-Math.sqrt(L0*L0-half*half)+dy;
+ return {F,dy,dL,kv:F/dy/1000,kl:F/dL/1000,th:Math.asin(half/L0),spm:60/(p.ct+p.ft),bw:F/(m*g)};
+}
+const BASE=calc(PRE.base);
+let cur="base",P=PRE.base,C=BASE;
+const SLOW=[6,12];const EX=2.5;const REAL={dL:0,dy:0};let slowI=0;
+let playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;
+let t=0,last=null,travel=0;
+
+const sv=document.getElementById("sv");
+const S=150; /* px por metro */
+const GX=230, GY=300; /* centro horizontal de la masa, línea de suelo */
+function el(tag,attrs){const e=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
+sv.innerHTML=`
+<defs><pattern id="hatch" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="10" stroke="#c9bfae" stroke-width="2"/></pattern></defs>
+<g id="gr"></g>
+<rect x="0" y="${GY}" width="560" height="12" fill="url(#hatch)"/>
+<line x1="0" y1="${GY}" x2="560" y2="${GY}" stroke="var(--ground)" stroke-width="2"/>
+<line id="rest" stroke="#b9c3c8" stroke-width="2" stroke-dasharray="5 5"/>
+<path id="spring" fill="none" stroke="var(--spring)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle id="foot" r="6" fill="var(--ink)"/>
+<line id="dyLine" stroke="var(--warm)" stroke-width="2.5"/>
+<text id="dyTxt" class="lbl" fill="var(--warm)"></text>
+<line id="topRef" stroke="var(--warm)" stroke-width="1.5" stroke-dasharray="4 4"/>
+<circle id="mass" r="24" fill="var(--mass)"/>
+<text id="massT" class="big" text-anchor="middle" fill="#fff" style="fill:#fff">m</text>
+<text id="dLTxt" class="lbl" fill="var(--spring)"></text>
+<g id="chart" transform="translate(30,330)"></g>`;
+const $=id=>document.getElementById(id);
+
+function springPath(x1,y1,x2,y2,n){
+ const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,px=-uy,py=ux;
+ const lead=Math.min(18,len*.15),w=11;let d=`M${x1},${y1} L${x1+ux*lead},${y1+uy*lead}`;
+ const coil=len-2*lead;
+ for(let i=1;i<=n;i++){const s=lead+coil*(i-.5)/n,sgn=i%2?1:-1;d+=` L${x1+ux*s+px*w*sgn},${y1+uy*s+py*w*sgn}`}
+ d+=` L${x1+ux*(len-lead)},${y1+uy*(len-lead)} L${x2},${y2}`;return d;
+}
+
+/* gráfico de fuerza: 2 pasos */
+const CW=500,CH=70;
+function drawChart(){
+ const ch=$("chart");const Tstep=P.ct+P.ft;const yMax=2.8; /* × peso */
+ let d="";const N=200;
+ for(let i=0;i<=N;i++){const tt=i/N*2*Tstep;const ph=(tt%Tstep);const f=ph<P.ct?C.bw*Math.sin(Math.PI*ph/P.ct):0;const x=i/N*CW,y=CH-f/yMax*CH;d+=(i?"L":"M")+x.toFixed(1)+","+y.toFixed(1)}
+ const bwY=CH-1/yMax*CH,pkY=CH-C.bw/yMax*CH;
+ ch.innerHTML=`<rect x="0" y="0" width="${CW}" height="${CH}" fill="#f7f6f2" rx="6"/>
+ <line x1="0" x2="${CW}" y1="${bwY}" y2="${bwY}" stroke="#b9c3c8" stroke-dasharray="4 4"/>
+ <text x="${(P.ct/Tstep)*CW/2+4}" y="${bwY-4}" class="lbs">tu peso</text>
+ <path d="${d}" fill="none" stroke="var(--warm)" stroke-width="2.5"/>
+ <text x="${CW-6}" y="${pkY+12}" class="lbs" text-anchor="end">pico ${C.bw.toFixed(1).replace(".",",")} × peso</text>
+ <text x="0" y="${CH+16}" class="lbs">Fuerza contra el suelo · apoyo ${Math.round(P.ct*1000)} ms · vuelo ${Math.round(P.ft*1000)} ms</text>
+ <line id="cur" x1="0" x2="0" y1="0" y2="${CH}" stroke="var(--ink)" stroke-width="2"/>`;
+}
+
+function fmt(x,d){return x.toFixed(d).replace(".",",")}
+function arrow(v,b,tol){const r=(v-b)/b;if(Math.abs(r)<tol)return '<em class="eq">=</em>';return r>0?'<em class="up">▲</em>':'<em class="dn">▼</em>'}
+function readouts(){
+ const cmp=cur!=="base";const a=(v,b,tol=.03)=>cmp?arrow(v,b,tol):"";
+ $("read").innerHTML=`
+ <div><b>${Math.round(P.ct*1000)} ms${a(P.ct,PRE.base.ct)}</b><span>Tiempo de apoyo</span></div>
+ <div><b>${Math.round(P.ft*1000)} ms${a(P.ft,PRE.base.ft)}</b><span>Tiempo de vuelo</span></div>
+ <div><b>${Math.round(C.spm)}${a(C.spm,BASE.spm)}</b><span>Pasos por minuto</span></div>
+ <div><b>${fmt(C.bw,1)} × peso${a(C.bw,BASE.bw)}</b><span>Pico de fuerza</span></div>
+ <div><b>${fmt(C.kv,1)} kN/m${a(C.kv,BASE.kv)}</b><span>Rigidez vertical</span></div>
+ <div><b>${fmt(C.kl,1)} kN/m${a(C.kl,BASE.kl)}</b><span>Rigidez de pierna</span></div>`;
+ $("desc").innerHTML=PRE[cur].t;
+}
+
+function frame(u){ /* u = fracción del paso [0,1): primero apoyo, luego vuelo */
+ const T=P.ct+P.ft,dutyF=P.ct/T;
+ let massY,footX,Lnow,phase,comp=0;
+ const yTD=L0*Math.cos(C.th);
+ if(u<dutyF){
+  const s=u/dutyF;const ang=C.th*(1-2*s); /* + pie por delante */
+  comp=Math.sin(Math.PI*s);
+  const Lreal=L0-C.dL*comp;Lnow=L0-EX*C.dL*comp; /* dibujo exagerado, textos reales */
+  massY=Lnow*Math.cos(ang);
+  REAL.dL=L0-Lreal;REAL.dy=yTD-Lreal*Math.cos(ang);
+  footX=GX+Lnow*Math.sin(ang)*S;
+  phase=s<.12?"Aterrizaje":s<.42?"Carga: el muelle se encoge":s<.58?"Máxima compresión":s<.88?"Devolución: el muelle se estira":"Despegue";
+ }else{
+  const s=(u-dutyF)/(1-dutyF);const tt=s*P.ft;const vy=g*P.ft/2;
+  massY=yTD+EX*(vy*tt-g*tt*tt/2);Lnow=L0;
+  /* pierna de vuelo: pasa de atrás a delante */
+  const ang=-C.th+2*C.th*s;footX=GX+L0*Math.sin(ang)*S;phase="Vuelo";
+  const fy=GY-(massY-L0*Math.cos(ang))*S-Math.sin(Math.PI*s)*26;
+  return draw(massY,footX,fy,L0,phase,0,u,dutyF);
+ }
+ return draw(massY,footX,GY,Lnow,phase,comp,u,dutyF);
+}
+function draw(massY,footX,footY,Lnow,phase,comp,u,dutyF){
+ const mx=GX,my=GY-massY*S;
+ $("mass").setAttribute("cx",mx);$("mass").setAttribute("cy",my);
+ $("massT").setAttribute("x",mx);$("massT").setAttribute("y",my+5);
+ $("spring").setAttribute("d",springPath(mx,my,footX,footY,9));
+ $("foot").setAttribute("cx",footX);$("foot").setAttribute("cy",footY);
+ /* L0 fantasma sobre la línea de la pierna */
+ const dx=footX-mx,dy=footY-my,len=Math.hypot(dx,dy),k=L0*S/len;
+ const rest=$("rest");
+ if(comp>0.02){rest.setAttribute("x1",footX);rest.setAttribute("y1",footY);rest.setAttribute("x2",footX-dx*k);rest.setAttribute("y2",footY-dy*k);rest.style.opacity=1}else rest.style.opacity=0;
+ /* Δy: altura de aterrizaje frente a altura actual */
+ const yTDpx=GY-L0*Math.cos(C.th)*S;
+ const showDy=comp>0.02;
+ [$("dyLine"),$("dyTxt"),$("topRef")].forEach(e=>e.style.opacity=showDy?1:0);
+ $("topRef").setAttribute("x1",mx+30);$("topRef").setAttribute("x2",mx+120);$("topRef").setAttribute("y1",yTDpx);$("topRef").setAttribute("y2",yTDpx);
+ $("dyLine").setAttribute("x1",mx+110);$("dyLine").setAttribute("x2",mx+110);$("dyLine").setAttribute("y1",yTDpx);$("dyLine").setAttribute("y2",my);
+ $("dyTxt").setAttribute("x",mx+118);$("dyTxt").setAttribute("y",(yTDpx+my)/2+5);
+ $("dyTxt").textContent=showDy?`Δy ${Math.round(REAL.dy*100)} cm`:"";
+ $("dLTxt").setAttribute("x",Math.min(footX,mx)-10);$("dLTxt").setAttribute("y",(my+footY)/2);$("dLTxt").setAttribute("text-anchor","end");
+ $("dLTxt").textContent=comp>0.02?`ΔL ${Math.round(REAL.dL*100)} cm`:"";
+ $("phase").textContent=phase;
+ $("meter").style.width=(comp*comp*100).toFixed(1)+"%";
+ /* suelo que se desplaza */
+ const off=-(travel%40);
+ let gg="";for(let x=off;x<560;x+=40)gg+=`<line x1="${x}" y1="${GY+16}" x2="${x+14}" y2="${GY+16}" stroke="#d8d0c2" stroke-width="3" stroke-linecap="round"/>`;
+ $("gr").innerHTML=gg;
+ /* cursor del gráfico: primer paso */
+ const c=$("cur");if(c){const x=(u/2)*CW;c.setAttribute("x1",x);c.setAttribute("x2",x)}
+ $("scrub").value=Math.round(u*1000);
+}
+
+function setPreset(k){
+ cur=k;P=PRE[k];C=calc(P);
+ document.querySelectorAll(".chips button").forEach(b=>{b.classList.toggle("on",b.dataset.p===k);b.setAttribute("aria-selected",b.dataset.p===k)});
+ drawChart();readouts();frame(t%1);
+}
+document.querySelectorAll(".chips button").forEach(b=>b.addEventListener("click",()=>setPreset(b.dataset.p)));
+$("play").addEventListener("click",()=>{playing=!playing;last=null;updPlay();if(playing)requestAnimationFrame(loop)});
+function updPlay(){$("play").textContent=playing?"⏸ Pausa":"▶ Reproducir";$("play").setAttribute("aria-pressed",playing)}
+$("slow").addEventListener("click",()=>{slowI=1-slowI;$("slow").textContent=slowI?"Más rápido":"Más lento"});
+$("scrub").addEventListener("input",e=>{playing=false;updPlay();t=e.target.value/1000;travel=t*(P.ct+P.ft)*P.v*S;frame(t)});
+function loop(ts){
+ if(!playing)return;
+ if(last!==null){const dt=Math.min(.1,(ts-last)/1000)/SLOW[slowI];t=(t+dt/(P.ct+P.ft))%1;travel+=dt*P.v*S}
+ last=ts;frame(t);requestAnimationFrame(loop);
+}
+setPreset("base");updPlay();
+if(playing)requestAnimationFrame(loop);
+</script>
+</body>
+</html>
