@@ -64,6 +64,14 @@ td.on{background:#faf7f1}
 td .dot{width:13px;height:13px}
 .refs{font-size:13.5px;color:var(--muted);padding-left:18px}
 .refs li{margin:4px 0}
+.carga td,.carga th{text-align:left;vertical-align:top}
+.carga thead th:nth-child(2){color:#9a4a12}.carga thead th:nth-child(3){color:#1c5bd0}
+.carga tr.grp td{background:#f7f5f0;font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 8px}
+.carga td:last-child{font-size:12.5px;color:var(--muted);min-width:120px}
+.carga-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.carga-sum>div{background:#f7f5f0;border-radius:10px;padding:10px 12px}
+.carga-sum p{margin:0;font-size:14px}
+@media (max-width:620px){.carga-sum{grid-template-columns:1fr}.carga{min-width:560px}}
 @media (max-width:880px){.layout{grid-template-columns:1fr}.legend{margin-left:0}}
 @media (max-width:520px){table{font-size:12.5px}th,td{padding:6px 4px}thead th{font-size:10.5px;letter-spacing:0}.seg button{padding:7px 10px;font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -106,6 +114,40 @@ td .dot{width:13px;height:13px}
   </section>
 </div>
 
+<section class="card" aria-labelledby="cargaT">
+  <p class="cap">Talón frente a antepié</p>
+  <h2 id="cargaT">Dónde va la carga</h2>
+  <p style="margin:0 0 8px;color:var(--muted);font-size:14px">Entrar de talón o de antepié no reduce la carga: la cambia de sitio. Esta tabla resume qué cambia en cada caso y qué estructuras trabajan más.</p>
+  <div class="tblw"><table class="carga">
+    <thead><tr><th>Qué cambia</th><th>Talón (retropié)</th><th>Antepié</th><th>Fuente</th></tr></thead>
+    <tbody>
+      <tr class="grp"><td colspan="4">Impacto</td></tr>
+      <tr><td>Velocidad con que sube la fuerza al apoyar</td><td>Mayor, con pico de impacto</td><td>Menor, sin pico brusco</td><td data-c="almeida,anderson"></td></tr>
+      <tr class="grp"><td colspan="4">Al tocar el suelo</td></tr>
+      <tr><td>Tobillo</td><td>Punta del pie hacia arriba</td><td>Punta del pie hacia abajo</td><td data-c="almeida"></td></tr>
+      <tr><td>Rodilla</td><td>Más estirada</td><td>Más doblada</td><td data-c="almeida"></td></tr>
+      <tr class="grp"><td colspan="4">Tiempos del paso</td></tr>
+      <tr><td>Paso, cadencia, apoyo y vuelo</td><td>Paso más largo, menos cadencia, apoyo más largo y vuelo más corto</td><td>Paso más corto, más cadencia, apoyo más corto y vuelo más largo</td><td>Curso</td></tr>
+      <tr class="grp"><td colspan="4">Rodilla</td></tr>
+      <tr><td>Cuánto se dobla durante el apoyo</td><td>Más</td><td>Menos</td><td data-c="anderson"></td></tr>
+      <tr><td>Trabajo del cuádriceps y presión entre rótula y fémur</td><td>Más</td><td>Menos</td><td data-c="kulmala,anderson"></td></tr>
+      <tr class="grp"><td colspan="4">Tobillo y pie</td></tr>
+      <tr><td>Tibial anterior (frena la caída del pie)</td><td>Más activo</td><td>Menos activo</td><td>Curso</td></tr>
+      <tr><td>Gemelo, sóleo y tendón de Aquiles</td><td>Menos carga</td><td>Más carga: más momento flexor plantar y más fuerza en el Aquiles</td><td data-c="kulmala,anderson"></td></tr>
+      <tr><td>Fascia plantar</td><td>Menos trabajo</td><td>Más trabajo</td><td>Curso</td></tr>
+      <tr class="grp"><td colspan="4">El muelle de la pierna</td></tr>
+      <tr><td>Rigidez y rebote elástico</td><td>Menores</td><td>Mayores</td><td>Curso · <a class="c" href="masa-muelle.html">ver el muelle de la carrera</a></td></tr>
+    </tbody>
+  </table></div>
+  <div class="carga-sum">
+    <div><p class="cap">Talón: trabajan más</p><p>La tibia, que recibe el impacto; la rodilla por delante, con el cuádriceps y el tendón rotuliano; y el tibial anterior, en la cara delantera de la pierna.</p></div>
+    <div><p class="cap">Antepié: trabajan más</p><p>El tendón de Aquiles, el gemelo y el sóleo, y la fascia plantar, en la planta del pie.</p></div>
+  </div>
+  <p class="take"><b>La zancada larga lo agrava.</b> Si el pie aterriza muy por delante del cuerpo (y suele ser de talón, con la rodilla estirada y pocos pasos por minuto), el cuerpo sube y baja más y la fuerza sube más deprisa al apoyar. <span class="nr">Curso.</span></p>
+  <p style="margin:10px 0 0;color:var(--muted);font-size:14px">Ninguna de las dos columnas es mejor. En un corredor sano no se recomienda cambiar de pisada: no mejora la economía y desplaza la carga al tobillo y al Aquiles (<span data-c="anderson"></span>).</p>
+  <p style="margin:6px 0 0;color:var(--muted);font-size:12.5px">«Curso»: diapositivas del curso «Biomecánica de la carrera», sin estudio concreto citado en la diapositiva.</p>
+</section>
+
 <section class="card" aria-labelledby="itbT">
   <p class="cap">No todo empieza en el pie</p>
   <h2 id="itbT">Rodilla lateral: la cintilla iliotibial</h2>
@@ -142,7 +184,7 @@ td .dot{width:13px;height:13px}
   </details>
   <details class="more">
     <summary>Fuentes</summary>
-    <p style="margin:6px 0">«Solo resumen» indica que de ese trabajo se ha leído el resumen y no el texto completo.</p>
+    <p style="margin:6px 0">«Solo resumen» indica que de ese trabajo se ha leído el resumen y no el texto completo. La tabla «Dónde va la carga» usa además las diapositivas del curso «Biomecánica de la carrera».</p>
     <ol class="refs" id="refs"></ol>
   </details>
 </section>
@@ -319,6 +361,7 @@ function render(){
  draw();
 }
 document.querySelectorAll("#seg button").forEach(b=>b.addEventListener("click",()=>{S.p=b.dataset.p;S.hl=null;render()}));
+document.querySelectorAll("[data-c]").forEach(e=>e.innerHTML=cites(e.dataset.c.split(",")));
 document.getElementById("refs").innerHTML=Object.values(R).sort((a,b)=>a[0].localeCompare(b[0])).map(r=>`<li><a class="c" href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a>. ${r[3]}${r[2]?"":' <span class="nr">(solo resumen)</span>'}</li>`).join("");
 render();
 </script>
