@@ -352,23 +352,14 @@ function diagramContent(){
 function learn(){
   return `<div class="wrap compact-page learn-page">
     ${compactHeading('Guía de running',learnTitle,'Programas interactivos de biomecánica y las partes de una zapatilla.')}
-    <section class="flat-section learn-program-panel" id="programa">
-      <div><p class="kicker">Programa interactivo</p><h2>Biomecánica de la carrera</h2><p>Observa un ciclo de zancada, avanza fase por fase y compara cómo cambian las fuerzas, los momentos y la carga de los tendones según el tipo de apoyo.</p></div>
-      <a class="text-link learn-program-link" href="biomecanica.html">Abrir el programa</a>
-    </section>
-    <section class="flat-section learn-program-panel" id="programa-pronacion">
-      <div><p class="kicker">Programa interactivo</p><h2>Pronación y supinación del pie</h2><p>Compara un pie neutro, pronador y supinador: plataforma de presiones con centro de presiones, momentos en la articulación subtalar y músculos que trabajan en cada instante del apoyo.</p></div>
-      <a class="text-link learn-program-link" href="pronacion.html">Abrir el programa</a>
-    </section>
-    <section class="flat-section learn-program-panel" id="lesiones">
-      <div><p class="kicker">Guía interactiva</p><h2>Lesiones según cómo pisa el corredor</h2><p>Retropié, antepié, hiperpronador y pie cavo: dónde suele doler en cada perfil, qué lesiones se le asocian y con qué nivel de evidencia.</p></div>
-      <a class="text-link learn-program-link" href="lesiones.html">Abrir la guía</a>
-    </section>
-    <section class="flat-section learn-program-panel" id="zonas-fc">
-      <div><p class="kicker">Velocímetro interactivo</p><h2>Zonas de frecuencia cardíaca</h2><p>Las 3 fases fisiológicas y las 5 zonas del pulsómetro: qué pasa en el cuerpo, cuánto tiempo se aguanta en cada zona y por qué la frecuencia cardíaca engaña en el HIIT.</p></div>
-      <a class="text-link learn-program-link" href="zonas-fc.html">Abrir el velocímetro</a>
-    </section>
-    <div class="learn-grid learn-parts"><section class="flat-section"><h2>Partes de la zapatilla</h2><p>Toca un punto del dibujo o elige una pieza.</p><div class="drawing"><img src="media/partes-zapatilla.webp" alt="Vista lateral de una zapatilla de running con sus partes numeradas">
+    <nav class="learn-tiles" aria-label="Programas de Aprende de Running">
+      <a class="learn-tile" id="programa" href="biomecanica.html" style="--tile-pos:62% 50%"><img src="media/aprende/biomecanica.webp" alt="" loading="lazy" width="1400" height="601"><span class="learn-tile-text"><span class="learn-tile-tag">Programa interactivo</span><span class="learn-tile-title">Biomecánica de la carrera</span><span class="learn-tile-desc">Fases de la zancada, fuerzas, momentos y carga de los tendones.</span><span class="learn-tile-cta" aria-hidden="true">Abrir →</span></span></a>
+      <a class="learn-tile" id="programa-pronacion" href="pronacion.html" style="--tile-pos:65% 50%"><img src="media/aprende/pronacion.webp" alt="" loading="lazy" width="1400" height="601"><span class="learn-tile-text"><span class="learn-tile-tag">Programa interactivo</span><span class="learn-tile-title">Pronación y supinación del pie</span><span class="learn-tile-desc">Presiones, centro de presiones y músculos en cada instante del apoyo.</span><span class="learn-tile-cta" aria-hidden="true">Abrir →</span></span></a>
+      <a class="learn-tile" id="lesiones" href="lesiones.html" style="--tile-pos:68% 50%"><img src="media/aprende/lesiones.webp" alt="" loading="lazy" width="1400" height="601"><span class="learn-tile-text"><span class="learn-tile-tag">Guía interactiva</span><span class="learn-tile-title">Molestias según tu pisada</span><span class="learn-tile-desc">Retropié, antepié, hiperpronador y pie cavo: dónde suele doler.</span><span class="learn-tile-cta" aria-hidden="true">Abrir →</span></span></a>
+      <a class="learn-tile" id="zonas-fc" href="zonas-fc.html" style="--tile-pos:72% 50%"><img src="media/aprende/zonas-fc.webp" alt="" loading="lazy" width="1400" height="601"><span class="learn-tile-text"><span class="learn-tile-tag">Velocímetro interactivo</span><span class="learn-tile-title">Zonas de frecuencia cardíaca</span><span class="learn-tile-desc">Las 3 fases fisiológicas y las 5 zonas del pulsómetro.</span><span class="learn-tile-cta" aria-hidden="true">Abrir →</span></span></a>
+      <a class="learn-tile learn-tile-wide" href="#aprende/partes" style="--tile-pos:80% 50%"><img src="media/aprende/partes-zapatilla.webp" alt="" loading="lazy" width="1835" height="857"><span class="learn-tile-text"><span class="learn-tile-tag">Diagrama</span><span class="learn-tile-title">Partes de la zapatilla</span><span class="learn-tile-desc">Upper, plantilla, mediasuela y suela: qué hace cada capa.</span><span class="learn-tile-cta" aria-hidden="true">Ver el diagrama →</span></span></a>
+    </nav>
+    <div class="learn-grid learn-parts"><section class="flat-section" id="partes"><h2>Partes de la zapatilla</h2><p>Toca un punto del dibujo o elige una pieza.</p><div class="drawing"><img src="media/partes-zapatilla.webp" alt="Vista lateral de una zapatilla de running con sus partes numeradas">
   ${parts.map((p,i)=>`<button class="spot" data-part="${i}" style="left:${p.x}%;top:${p.y}%" type="button" aria-label="${p.name}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${i+1}</button>`).join('')}</div>
   <div class="chips" aria-label="Partes">${parts.map((p,i)=>`<button type="button" class="chip" data-part="${i}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${p.name}</button>`).join('')}</div><div class="diagram-info" id="diagram-info" aria-live="polite">${diagramContent()}</div></section>
   </div>
@@ -451,7 +442,7 @@ function frontTile(shoe){
 const frontLessons=[
   ['biomecanica.html','media/lesiones-retropie.jpg','Programa interactivo','Biomecánica de la carrera','Fases, fuerzas y músculos de la zancada','50% 45%'],
   ['pronacion.html','media/lesiones-posterior.jpg','Programa interactivo','Pronación y supinación','Presiones y articulación subtalar','50% 100%'],
-  ['lesiones.html','media/lesiones-frontal.jpg','Guía interactiva','Lesiones según cómo pisas','Dónde suele doler en cada perfil','50% 40%'],
+  ['lesiones.html','media/lesiones-frontal.jpg','Guía interactiva','Molestias según tu pisada','Dónde suele doler en cada perfil','50% 40%'],
   ['#aprende','media/zapatilla-en-corte.webp','Guía','Partes de la zapatilla','Suela, mediasuela, drop, horma y más','50% 70%']
 ];
 function frontEducation(){
