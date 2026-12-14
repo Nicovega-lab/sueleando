@@ -288,10 +288,6 @@
 .learn-program-panel .kicker { font-size: .75rem; margin-bottom: .4rem; }
 .learn-program-link { display: inline-flex; min-height: 44px; align-items: center; justify-self: start; white-space: nowrap; }
 .learn-page .learn-grid { gap: .35rem 1.35rem; }
-.learn-page .drawing { max-width: 28rem; border-radius: 7px; }
-.learn-page .diagram-info { min-height: 0; margin-top: .65rem; }
-.learn-page .diagram-info h3 { font-size: 1.1rem; }
-.learn-page .diagram-info p { font-size: .9rem; }
 .learn-page .cutaway-figure { max-width: 26rem; border-radius: 8px; }
 .learn-method ol { max-width: 70ch; color: var(--muted); font-size: .9375rem; }
 @media (min-width: 660px) {
@@ -386,11 +382,6 @@
 .material-layer table small { opacity: .7; }
 
 /* Aprende de Running: el diagrama de partes ocupa todo el ancho */
-.learn-page .learn-parts { grid-template-columns: 1fr; max-width: 960px; }
-.learn-page .drawing img { object-fit: contain; }
-.learn-page .learn-parts .drawing { max-width: 46rem; }
-.learn-page .learn-parts .drawing { aspect-ratio: 16 / 9; background: #1c222b; }
-.learn-page .learn-parts .drawing img { padding: 0; object-fit: cover; }
 /* Explora Sueleando · imágenes por capas de la portada */
 .front-moments-tiles { display:flex; gap:.7rem; overflow-x:auto; scrollbar-width:thin; padding:3px 3px .45rem; scroll-snap-type:x proximity; }
 .front-moment { flex:0 0 clamp(13rem,31%,19rem); min-width:0; display:block; color:var(--ink); text-decoration:none; scroll-snap-align:start; }

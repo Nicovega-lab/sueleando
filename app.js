@@ -11,14 +11,7 @@ const compraActiva = false;
 const number = new Intl.NumberFormat('es-ES');
 const segmentImages = ['diario','amortiguacion','estabilidad','ritmo','competicion','trail'];
 const imageCaption = 'Ilustración de Sueleando · Representa el segmento.';
-const parts = [
-  {name:'Corte superior',x:45,y:46,desc:'La malla y los refuerzos envuelven el pie. Sujeción, ventilación y espacio para el empeine dependen de cómo se combinan con los cordones.'},
-  {name:'Mediasuela',x:48,y:71,desc:'La capa entre el pie y la suela aporta gran parte del tacto. Importan la espuma, la altura y la forma de la base.'},
-  {name:'Suela exterior',x:64,y:82,desc:'Es la capa en contacto con el suelo. Dibujo, compuesto y tacos influyen en la tracción según la superficie.'},
-  {name:'Contrafuerte',x:15,y:50,desc:'La pieza posterior que rodea el talón puede dar estructura. Pruébala con tus calcetines habituales y comprueba si te roza.'},
-  {name:'Puntera',x:86,y:57,desc:'La parte delantera deja espacio para los dedos. Al probar la talla, comprueba el ancho y la altura con el pie en carga.'}
-];
-const state = {segment:'all',brand:'all',part:0,region:'all',dist:'all'};
+const state = {segment:'all',brand:'all',region:'all',dist:'all'};
 const fmt = (n,unit) => n == null ? '—' : number.format(n) + (unit === '%' ? ' %' : ' ' + unit);
 const modelLink = s => '#modelos/' + s.id;
 const brandDrop = s => s.spec&&s.spec.drop!=null?s.spec.drop:(s.lab?s.lab[2]:null);
@@ -345,10 +338,6 @@ function foamPage(){
     <section class="flat-section prose" id="metodo-espuma"><h2>Cómo leemos el rebote</h2><p>El laboratorio comprime el conjunto y mide la energía que devuelve. La geometría, los insertos y la suela también intervienen, así que este dato describe el modelo ensayado.</p><a href="#aprende/metodo">Ver el método de vida útil</a></section>
   </div>`;
 }
-function diagramContent(){
-  const p=parts[state.part];
-  return `<h3>${p.name}</h3><p>${p.desc}</p>`;
-}
 function learn(){
   return `<div class="wrap compact-page learn-page">
     ${compactHeading('Guía de running',learnTitle,'Programas interactivos de biomecánica y las partes de una zapatilla.')}
@@ -360,10 +349,6 @@ function learn(){
       <a class="learn-tile learn-tile-wide" id="masa-muelle" href="masa-muelle.html" style="--tile-pos:85% 50%"><img src="media/aprende/masa-muelle.webp" alt="" loading="lazy" width="1835" height="857"><span class="learn-tile-text"><span class="learn-tile-tag">Animación</span><span class="learn-tile-title">El muelle de la carrera</span><span class="learn-tile-desc">Rigidez y modelo masa-muelle a cámara lenta: qué cambia con la cadencia, la velocidad, la fatiga y la pisada.</span><span class="learn-tile-cta" aria-hidden="true">Ver el muelle →</span></span></a>
       <a class="learn-tile learn-tile-wide" id="atlas-zapatilla" href="atlas-zapatilla.html" style="--tile-pos:80% 50%"><img src="media/aprende/partes-zapatilla.webp" alt="" loading="lazy" width="1835" height="857"><span class="learn-tile-text"><span class="learn-tile-tag">Atlas ilustrado</span><span class="learn-tile-title">Partes de la zapatilla</span><span class="learn-tile-desc">Cada parte de la zapatilla, sus variedades y qué dice la evidencia.</span><span class="learn-tile-cta" aria-hidden="true">Abrir el atlas →</span></span></a>
     </nav>
-    <div class="learn-grid learn-parts"><section class="flat-section" id="partes"><h2>Partes de la zapatilla</h2><p>Toca un punto del dibujo o elige una pieza.</p><div class="drawing"><img src="media/partes-zapatilla.webp" alt="Vista lateral de una zapatilla de running con sus partes numeradas">
-  ${parts.map((p,i)=>`<button class="spot" data-part="${i}" style="left:${p.x}%;top:${p.y}%" type="button" aria-label="${p.name}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${i+1}</button>`).join('')}</div>
-  <div class="chips" aria-label="Partes">${parts.map((p,i)=>`<button type="button" class="chip" data-part="${i}" aria-controls="diagram-info" aria-pressed="${i===state.part}">${p.name}</button>`).join('')}</div><div class="diagram-info" id="diagram-info" aria-live="polite">${diagramContent()}</div></section>
-  </div>
   <section class="flat-section prose learn-faq" id="preguntas"><h2>Preguntas clave</h2>
   <details class="accordion" open><summary>¿Qué significa pronar?</summary><p>Es parte del movimiento habitual de muchos pies durante el apoyo. En un estudio de corredores principiantes con zapatillas neutras, la pronación moderada no se asoció a mayor riesgo de lesión.</p><p>${outbound('https://pubmed.ncbi.nlm.nih.gov/23766439/','Nielsen et al. · British Journal of Sports Medicine')}</p></details>
   <details class="accordion"><summary>¿Debería cambiar cómo apoyo el pie?</summary><p>El apoyo puede variar con la velocidad, el terreno y la fatiga. Al comparar dos zapatillas, fíjate en cómo te sientes en tu salida habitual.</p></details>
@@ -441,10 +426,10 @@ function frontTile(shoe){
   return `<a class="front-tile text-only" href="${href}">${title}<span class="front-tile-desc">${shoe.desc}</span></a>`;
 }
 const frontLessons=[
-  ['biomecanica.html','media/lesiones-retropie.jpg','Programa interactivo','Biomecánica de la carrera','Fases, fuerzas y músculos de la zancada','50% 45%'],
-  ['pronacion.html','media/lesiones-posterior.jpg','Programa interactivo','Pronación y supinación','Presiones y articulación subtalar','50% 100%'],
-  ['lesiones.html','media/lesiones-frontal.jpg','Guía interactiva','Molestias según tu pisada','Dónde suele doler en cada perfil','50% 40%'],
-  ['#aprende','media/zapatilla-en-corte.webp','Guía','Partes de la zapatilla','Suela, mediasuela, drop, horma y más','50% 70%']
+  ['biomecanica.html','media/aprende/biomecanica.webp','Programa interactivo','Biomecánica de la carrera','Fases, fuerzas y músculos de la zancada','62% 50%'],
+  ['pronacion.html','media/aprende/pronacion.webp','Programa interactivo','Pronación y supinación','Presiones y articulación subtalar','65% 50%'],
+  ['lesiones.html','media/aprende/lesiones.webp','Guía interactiva','Molestias según tu pisada','Dónde suele doler en cada perfil','68% 50%'],
+  ['atlas-zapatilla.html','media/aprende/partes-zapatilla.webp','Atlas ilustrado','Partes de la zapatilla','Suela, mediasuela, drop, horma y más','80% 50%']
 ];
 function frontEducation(){
   return `<section class="front-shelf front-education" aria-labelledby="front-learn-title">
@@ -779,11 +764,6 @@ main.addEventListener('click',event=>{
     state.dist=button.dataset.dist;
     main.querySelectorAll('[data-dist]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.dist===state.dist)));
     showRaces();
-  }
-  if(button.dataset.part!==undefined){
-    state.part=Number(button.dataset.part);
-    main.querySelectorAll('[data-part]').forEach(x=>x.setAttribute('aria-pressed',String(Number(x.dataset.part)===state.part)));
-    document.querySelector('#diagram-info').innerHTML=diagramContent();
   }
   if(button.dataset.view || button.dataset.size){
     const type=button.dataset.view?'view':'size';
