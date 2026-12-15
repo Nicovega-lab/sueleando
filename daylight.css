@@ -289,7 +289,7 @@
 .learn-program-link { display: inline-flex; min-height: 44px; align-items: center; justify-self: start; white-space: nowrap; }
 .learn-page .learn-grid { gap: .35rem 1.35rem; }
 .learn-page .cutaway-figure { max-width: 26rem; border-radius: 8px; }
-.learn-method ol { max-width: 70ch; color: var(--muted); font-size: .9375rem; }
+.method-section ol { max-width: 70ch; color: var(--muted); font-size: .9375rem; }
 @media (min-width: 660px) {
   .foam-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, 1fr); gap: 1rem; }
   .learn-program-panel { grid-template-columns: 1fr auto; }
@@ -554,12 +554,13 @@ a.cw-card:hover strong { color:var(--warm); }
   .learn-tile-desc { display: block; }
 }
 @media (min-width: 520px) { .learn-tile-desc { display: block; } }
+/* Una clase por fila. Ancho: 1,5 veces el de los antiguos recuadros de dos columnas (75 % - .75rem). Alto: 3/4 del de esos recuadros (relación 4:1). */
 @media (min-width: 760px) {
-  .learn-tiles { grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .learn-tile { aspect-ratio: 2 / 1; }
-  .learn-tile-desc { max-width: 30ch; }
-  .learn-tile-wide { grid-column: 1 / -1; aspect-ratio: 1835 / 857; }
-  .learn-tile-wide .learn-tile-text { max-width: 44%; padding: 1.5rem 1.8rem; justify-content: center; }
-  .learn-tile-wide .learn-tile-title { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+  .learn-tiles { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .learn-tile { aspect-ratio: 4 / 1; }
+  .learn-tile-text { max-width: 58%; justify-content: center; padding: .9rem 1.3rem; gap: .25rem; }
+  .learn-tile-desc { max-width: 42ch; }
 }
+/* En pantallas medianas el recuadro ocupa todo el ancho para que quepa el texto. */
+@media (min-width: 960px) { .learn-tiles { grid-template-columns: calc(75% - .75rem); } }
 @media (prefers-reduced-motion: reduce) { .learn-tile img { transition: none; } .learn-tile:hover img { transform: none; } }
