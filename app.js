@@ -437,17 +437,22 @@ function frontEducation(){
     <div class="front-section-head"><h2 id="front-learn-title">Aprende de Running</h2><a class="text-link" href="#aprende">Ver todas las clases</a></div>
     <div class="lesson-mosaic">${frontLessons.map(([href,img,kicker,title,sub,pos])=>`<a class="lesson-tile" href="${href}"><img src="${img}" alt="" style="object-position:${pos}" loading="lazy" decoding="async"><span class="lesson-text"><small>${kicker}</small><strong>${title}</strong><span>${sub}</span></span></a>`).join('')}</div></section>`;
 }
+// Imágenes de «Explora Sueleando» (960x540, media/inicio/). Con capas = fondo + primer plano con efecto; sin capas = una sola imagen.
 const frontMoments=[
-  ['dorsal-preparado','#calendario','Calendario','Prepara tu próxima carrera','Camiseta con dorsal, imperdibles, gafas de sol y una zapatilla de running sobre piedra clara'],
-  ['series-bajo-los-focos','#novedades','Novedades','Lo nuevo de la semana','Zapatillas de running claras con detalles naranjas y un reloj deportivo sobre una pista azul mojada, de noche, bajo los focos'],
-  ['primer-rodaje','#aprende','Aprende de Running','Empieza con criterio','Zapatillas verdes sobre una pista roja junto a un parque al amanecer, con un bidón y una toalla'],
-  ['equipo-de-trail','#modelos','Modelos','Elige tu calzado','Zapatilla de trail con suela de tacos naranjas y un frontal sobre una roca, con montañas al amanecer'],
-  ['despues-de-la-meta','#espumas','Espumas','¿Cuántos km le quedan?','Zapatillas gastadas y una medalla sobre una pista de atletismo al atardecer']
+  ['dorsal-preparado','#calendario','Calendario','Prepara tu próxima carrera','Camiseta con dorsal, imperdibles, gafas de sol y una zapatilla de running sobre piedra clara',true],
+  ['novedades-periodico','#novedades','Novedades','Lo nuevo de la semana','Periódico «Sueleando News!» con una zapatilla de running en portada, sobre una mesa celeste',true],
+  ['empieza-con-criterio','#aprende','Aprende de Running','Empieza con criterio','Corredor de espaldas en una pista de atletismo terracota, entre la bruma del amanecer',false],
+  ['armario-zapatillas','#modelos','Modelos','Elige tu calzado','Armario de madera con estantes llenos de zapatillas de running de muchos colores, mochilas de hidratación y gorras',false],
+  ['cuantos-km','#espumas','Espumas','¿Cuántos km le quedan?','Primer plano de una zapatilla de running con mediasuela blanca a mitad de zancada, en una plaza al atardecer',false]
 ];
+function frontMomentMedia(slug,alt,layered){
+  const img=(cls,file,text)=>`<img class="${cls}" src="media/inicio/${file}.webp" alt="${text}" width="960" height="540" loading="lazy" decoding="async">`;
+  return layered?img('moment-bg',`${slug}-fondo`,alt)+img('moment-fg',`${slug}-primer-plano`,''):img('moment-bg',slug,alt);
+}
 function frontExplore(){
   return `<section class="front-shelf front-moments" aria-labelledby="front-moments-title">
     <div class="front-section-head"><h2 id="front-moments-title">Explora Sueleando</h2></div>
-    <div class="front-moments-tiles">${frontMoments.map(([slug,href,label,title,alt])=>`<a class="front-moment" href="${href}"><span class="moment-media"><img class="moment-bg" src="media/inicio/${slug}-fondo.webp" alt="${alt}" width="960" height="540" loading="lazy" decoding="async"><img class="moment-fg" src="media/inicio/${slug}-primer-plano.webp" alt="" width="960" height="540" loading="lazy" decoding="async"></span><span class="front-tile-label">${label}</span><strong>${title}</strong></a>`).join('')}</div>
+    <div class="front-moments-tiles">${frontMoments.map(([slug,href,label,title,alt,layered])=>`<a class="front-moment" href="${href}"><span class="moment-media">${frontMomentMedia(slug,alt,layered)}</span><span class="front-tile-label">${label}</span><strong>${title}</strong></a>`).join('')}</div>
   </section>`;
 }
 function frontUpcoming(){
