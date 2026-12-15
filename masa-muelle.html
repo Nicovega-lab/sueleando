@@ -62,6 +62,9 @@ svg{display:block;width:100%;height:auto}
 .ctrl button.ghost{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
 .ctrl input[type=range]{flex:1 1 180px;accent-color:var(--teal)}
 .ctrl label{font-size:13.5px;color:var(--muted)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:10px;overflow:hidden}
+.ctrl .seg button{border:0;border-radius:0;background:#fff;color:var(--ink);padding:8px 11px;font-weight:700}
+.ctrl .seg button.on{background:var(--ink);color:#fff}
 
 /* tarjetas */
 .cards{display:grid;gap:14px}
@@ -133,6 +136,7 @@ details.more p,details.more li{font-size:14.5px}
     <button class="ghost" id="prev" aria-label="Fase anterior">◀ Fase</button>
     <button class="ghost" id="next" aria-label="Fase siguiente">Fase ▶</button>
     <button class="ghost" id="slow">Más lento</button>
+    <span class="seg" role="group" aria-label="Qué ver"><button data-v="fig" class="on" aria-pressed="true">Corredor</button><button data-v="model" aria-pressed="false">Solo modelo</button><button data-v="both" aria-pressed="false">Los dos</button></span>
     <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Mover el paso a mano">
   </div>
 </section>
@@ -314,6 +318,7 @@ const BASE=calc(PRE.base);
 let cur="base",P=PRE.base,C=BASE;
 const SLOW=[7,14];let slowI=0;
 const EX=.6;                 /* encogimiento dibujado ×0,75 para que la figura no se agache de más; las cifras son reales */
+let VIEW="fig";
 let playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;
 let t=0,last=null,travel=0,stepN=0;
 
@@ -342,21 +347,27 @@ const tdLine=mk("line",{stroke:"var(--warm)","stroke-width":1.5,"stroke-dasharra
 const tdTxt=mk("text",{class:"lbs",opacity:0});tdTxt.textContent="altura al aterrizar";
 
 /* piezas dibujadas (coordenadas de la hoja original; pivote = articulación) */
-const TH=.40*S, K=TH/415, SH=437*K;
+const TH=.40*S, K=TH/415, SH=475*K;
 const PC={
  pelvis:{w:329,h:515,p:[165,330]},
  thigh:{w:258,h:588,p:[126,105],q:[128,520]},
- shank:{w:196,h:563,p:[112,68],q:[96,505]},
- foot:{w:352,h:220,p:[86,95],heel:[40,213],toe:[300,211]}
+ shank:{w:196,h:563,p:[112,68],q:[95,543]},
+ foot:{w:823,h:446,p:[190,232],heel:[70,437],toe:[770,432],sc:.38}
 };
-const FH=(PC.foot.heel[1]-PC.foot.p[1])*K;              /* altura del tobillo */
-const HEELX=(PC.foot.heel[0]-PC.foot.p[0])*K, TOEX=(PC.foot.toe[0]-PC.foot.p[0])*K;
-function piece(name,file){return mk("image",{href:"media/muelle/"+file+".webp",width:PC[name].w,height:PC[name].h,preserveAspectRatio:"none"})}
+const FK=K*PC.foot.sc;
+const FH=(PC.foot.heel[1]-PC.foot.p[1])*FK;              /* altura del tobillo */
+const HEELX=(PC.foot.heel[0]-PC.foot.p[0])*FK, TOEX=(PC.foot.toe[0]-PC.foot.p[0])*FK;
+const figG=mk("g",{});
+function piece(name,file){return mk("image",{href:"media/muelle/"+file+".webp",width:PC[name].w,height:PC[name].h,preserveAspectRatio:"none"},figG)}
 const far={th:null,sh:null,ft:null},near={th:null,sh:null,ft:null};
-far.ft=piece("foot","footF");far.sh=piece("shank","shankF");far.th=piece("thigh","thighF");
-near.ft=piece("foot","footN");near.sh=piece("shank","shankN");near.th=piece("thigh","thighN");
+far.ft=piece("foot","foot2F");far.sh=piece("shank","shankF");far.th=piece("thigh","thighF");
+near.ft=piece("foot","foot2N");near.sh=piece("shank","shankN");near.th=piece("thigh","thighN");
 const pelvis=piece("pelvis","pelvis");
 const spring=mk("path",{fill:"none",stroke:"var(--spring)","stroke-width":4.5,"stroke-linejoin":"round","stroke-linecap":"round",opacity:.9});
+const mSpring=mk("path",{fill:"none",stroke:"var(--spring)","stroke-width":6,"stroke-linejoin":"round","stroke-linecap":"round"});
+const mFoot=mk("circle",{r:7,fill:"var(--ink)"});
+const mMass=mk("circle",{r:30,fill:"var(--warm)",stroke:"#fff","stroke-width":3});
+const mTxt=mk("text",{class:"lbl","text-anchor":"middle",fill:"#fff",style:"font-size:20px;stroke:none"});mTxt.textContent="m";
 const cop=mk("circle",{r:5,fill:"var(--spring)",opacity:0});
 const restLine=mk("line",{stroke:"#7fa6d6","stroke-width":2,"stroke-dasharray":"5 5",opacity:0});
 const com=mk("circle",{r:9,fill:"var(--warm)",stroke:"#fff","stroke-width":3});
@@ -377,7 +388,7 @@ function springPath(x1,y1,x2,y2,n){
  return d+` L${(x1+ux*(len-lead)).toFixed(1)},${(y1+uy*(len-lead)).toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)}`;
 }
 const DEG=180/Math.PI;
-function place(img,pc,x,y,rotDeg){img.setAttribute("transform",`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rotDeg.toFixed(2)}) scale(${K.toFixed(4)}) translate(${-pc.p[0]},${-pc.p[1]})`)}
+function place(img,pc,x,y,rotDeg){img.setAttribute("transform",`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rotDeg.toFixed(2)}) scale(${(K*(pc.sc||1)).toFixed(4)}) translate(${-pc.p[0]},${-pc.p[1]})`)}
 function segRot(pc,dx,dy){const b=Math.atan2(pc.q[0]-pc.p[0],pc.q[1]-pc.p[1]);return -(Math.atan2(dx,dy)-b)*DEG}
 /* pierna: cadera (hx,hy) → tobillo (ax,ay); phi = ángulo del pie respecto al suelo (+ = punta arriba) */
 function leg(L,hx,hy,ax,ay,phi){
@@ -415,24 +426,44 @@ function ankleText(s){
  if(s<.7)return "tobillo: la tibia avanza sobre el pie (dorsiflexión)";
  return "tobillo: el talón sube y empuja (flexión plantar)";
 }
+/* despegue: cadera extendida y rodilla casi recta. El pie gira sobre la punta y el tobillo
+   se coloca a la distancia que deja la pierna casi estirada */
+const TOEDY=(PC.foot.toe[1]-PC.foot.p[1])*FK, RT=Math.hypot(TOEX,TOEDY), A0=Math.atan2(-TOEDY,TOEX);
+function pushOff(hx,hy,mxPx,s,nat){
+ if(s<=.6)return nat;
+ const tx=mxPx+TOEX, ty=GY;
+ const dNat=Math.hypot(nat.ank[0]-hx,nat.ank[1]-hy), dMax=(TH+SH)*.975;
+ let D=lerp(dNat,Math.max(dNat,dMax),ease(Math.min(1,(s-.6)/.32)));
+ const dx=tx-hx,dy=ty-hy,dd=Math.hypot(dx,dy);
+ D=Math.min(D,dd+RT-1);D=Math.max(D,Math.abs(dd-RT)+1);
+ const a=(D*D-RT*RT+dd*dd)/(2*dd),h=Math.sqrt(Math.max(0,D*D-a*a));
+ const px=hx+a*dx/dd,py=hy+a*dy/dd;
+ /* dos soluciones: la que queda por detrás (x menor) */
+ const c1=[px+h*dy/dd,py-h*dx/dd],c2=[px-h*dy/dd,py+h*dx/dd];
+ const ank=c1[0]<c2[0]?c1:c2;
+ const phi=Math.atan2(-(ty-ank[1]),tx-ank[0])-A0;
+ return {ank,copX:tx,phi};
+}
 const BACK=[-.46,.30], MID=[-.12,.46];   /* tobillo de la pierna libre (m, rel. a la cadera; altura sobre el suelo) */
 function frame(u){
  const T=P.ct+P.ft,D=P.ct/T,yTD=L0*Math.cos(C.th);
  let hipY,comp=0,stance=u<D,s,real={dL:0,dy:0},sA,oA,sPhi,oPhi,copX=null;
  const hxp=GX, toPx=f=>[hxp+f[0]*S,GY-f[1]*S];
  const contactX=sw=>GX+L0*Math.sin(C.th*(1-2*sw))*S;      /* punto de apoyo del modelo */
- const tdFoot=stanceFoot(contactX(0),footPhi(0),0), toFoot=stanceFoot(contactX(1),footPhi(1),1);
+ const tdFoot=stanceFoot(contactX(0),footPhi(0),0);
+ const toNat=stanceFoot(contactX(1),footPhi(1),1), toFoot=pushOff(GX,GY-yTD*S,contactX(1),1,{...toNat,phi:footPhi(1)});
  if(stance){
   s=u/D;const ang=C.th*(1-2*s);comp=Math.sin(Math.PI*s);
   const Lr=L0-C.dL*comp,Ld=L0-EX*C.dL*comp;
   hipY=Ld*Math.cos(ang);real={dL:L0-Lr,dy:yTD-Lr*Math.cos(ang)};
-  sPhi=footPhi(s);const sf=stanceFoot(GX+Ld*Math.sin(ang)*S,sPhi,s);sA=sf.ank;copX=sf.copX;
+  const mxP=GX+Ld*Math.sin(ang)*S;sPhi=footPhi(s);let sf=stanceFoot(mxP,sPhi,s);
+  sf=pushOff(GX,GY-hipY*S,mxP,s,{...sf,phi:sPhi});sA=sf.ank;copX=sf.copX;sPhi=sf.phi;
   const e=ease(s);oA=toPx([lerp(BACK[0],MID[0],e),lerp(BACK[1],MID[1],e)+.06*Math.sin(Math.PI*e)]);oPhi=lerp(-55,-12,e)/DEG;
  }else{
   s=(u-D)/(1-D);const tt=s*P.ft,vy=g*P.ft/2;
   hipY=yTD+EX*(vy*tt-g*tt*tt/2);
   const e=ease(s),b=toPx(BACK),m=toPx(MID);
-  sA=[lerp(toFoot.ank[0],b[0],e),lerp(toFoot.ank[1],b[1],e)];sPhi=lerp(-62,-55,e)/DEG;
+  sA=[lerp(toFoot.ank[0],b[0],e),lerp(toFoot.ank[1],b[1],e)];sPhi=lerp(toFoot.phi*DEG,-55,e)/DEG;
   oA=[lerp(m[0],tdFoot.ank[0],e),lerp(m[1],tdFoot.ank[1],e)-10*Math.sin(Math.PI*e)];oPhi=lerp(-12,footPhi(0)*DEG,e)/DEG;
  }
  const hx=GX,hy=GY-hipY*S;
@@ -450,15 +481,31 @@ function frame(u){
  restLine.setAttribute("opacity",show&&comp>.05?.9:0);setL(restLine,cx,GY,cx-(cx-hx)*k,GY-(GY-hy)*k);
  com.setAttribute("cx",hx);com.setAttribute("cy",hy.toFixed(1));
  comTxt.setAttribute("x",hx-18);comTxt.setAttribute("y",(hy-14).toFixed(1));
+ /* modelo masa-muelle puro */
+ const fig=VIEW!=="model", mod=VIEW!=="fig";
+ figG.style.display=fig?"":"none";figG.style.opacity=VIEW==="both"?.35:1;
+ let mx,my;
+ if(stance){const ang=C.th*(1-2*s);mx=GX+(L0-EX*C.dL*comp)*Math.sin(ang)*S;my=GY}
+ else{mx=hx+L0*Math.sin(C.th)*S;my=hy+L0*Math.cos(C.th)*S}
+ mSpring.setAttribute("d",mod?springPath(hx,hy,mx,my,10):"");mSpring.setAttribute("opacity",stance?1:.35);
+ mFoot.setAttribute("opacity",mod?(stance?1:.35):0);mFoot.setAttribute("cx",mx.toFixed(1));mFoot.setAttribute("cy",my.toFixed(1));
+ mMass.setAttribute("opacity",mod?1:0);mMass.setAttribute("cx",hx);mMass.setAttribute("cy",hy.toFixed(1));
+ mTxt.setAttribute("opacity",mod?1:0);mTxt.setAttribute("x",hx);mTxt.setAttribute("y",(hy+7).toFixed(1));
+ com.setAttribute("opacity",mod?0:1);
+ if(mod){spring.setAttribute("d","");cop.setAttribute("opacity",0);ankTxt.setAttribute("opacity",0)}
+ const sx2=mod?mx:cx;
+ springLbl.setAttribute("x",(Math.min(hx,sx2)-(mod?40:30)).toFixed(1));
+ comTxt.textContent=mod?"masa (centro de masas)":"centro de masas";comTxt.setAttribute("x",hx-(mod?36:18));
+ if(mod){const len2=Math.hypot(mx-hx,my-hy),k2=L0*S/len2;setL(restLine,mx,my,mx-(mx-hx)*k2,my-(my-hy)*k2)}
  const yTDpx=GY-yTD*S, on=show&&comp>.05;
  [tdLine,tdTxt,dyArrow,dyTxt].forEach(e=>e.setAttribute("opacity",on?1:0));
  setL(tdLine,hx+12,yTDpx,hx+205,yTDpx);tdTxt.setAttribute("x",hx+205);tdTxt.setAttribute("y",yTDpx-8);tdTxt.setAttribute("text-anchor","end");
  setL(dyArrow,hx+170,yTDpx,hx+170,hy);
  dyTxt.setAttribute("x",hx+205);dyTxt.setAttribute("y",(Math.max(hy,yTDpx+14)+18).toFixed(1));dyTxt.textContent=`el cuerpo baja ${Math.round(real.dy*100)} cm`;
- dLTxt.setAttribute("opacity",on?1:0);dLTxt.setAttribute("x",(Math.min(hx,cx)-30).toFixed(1));dLTxt.setAttribute("y",((hy+GY)/2+28).toFixed(1));
+ dLTxt.setAttribute("opacity",on?1:0);dLTxt.setAttribute("x",(Math.min(hx,sx2)-(mod?40:30)).toFixed(1));dLTxt.setAttribute("y",((hy+GY)/2+28).toFixed(1));
  dLTxt.textContent=`se acorta ${Math.round(real.dL*100)} cm`;
  /* tobillo */
- ankTxt.setAttribute("opacity",show?1:0);ankTxt.setAttribute("x",Math.max(160,Math.min(340,sA[0])).toFixed(1));ankTxt.setAttribute("y",(GY+30).toFixed(1));
+ ankTxt.setAttribute("opacity",show&&VIEW!=="model"?1:0);ankTxt.setAttribute("x",Math.max(185,Math.min(325,sA[0])).toFixed(1));ankTxt.setAttribute("y",(GY+30).toFixed(1));
  ankTxt.textContent=show?ankleText(s):"";
  airTxt.setAttribute("opacity",stance?0:1);
  ticks.setAttribute("transform",`translate(${(-(travel%40)).toFixed(1)},0)`);
@@ -516,6 +563,7 @@ function setPreset(k){
 document.querySelectorAll(".chips button").forEach(b=>b.addEventListener("click",()=>setPreset(b.dataset.p)));
 $("play").addEventListener("click",()=>{playing=!playing;last=null;updPlay();if(playing)requestAnimationFrame(loop)});
 function updPlay(){$("play").textContent=playing?"⏸ Pausa":"▶ Reproducir";$("play").setAttribute("aria-pressed",playing)}
+document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{VIEW=b.dataset.v;document.querySelectorAll(".seg button").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b)});frame(t)}));
 $("slow").addEventListener("click",()=>{slowI=1-slowI;$("slow").textContent=slowI?"Más rápido":"Más lento"});
 $("next").addEventListener("click",()=>{const p=phaseAt(t);if(p===5){stepN++;goPhase(0)}else goPhase(p+1)});
 $("prev").addEventListener("click",()=>{const p=phaseAt(t);if(p===0){stepN=Math.max(0,stepN-1);goPhase(5)}else goPhase(p-1)});
