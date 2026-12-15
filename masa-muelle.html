@@ -35,6 +35,7 @@ button:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
 svg{display:block;width:100%;height:auto}
 .lbl{font:700 13px system-ui,sans-serif}
 .lbs{font:500 12px system-ui,sans-serif;fill:var(--muted)}
+#sv text{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .cap{margin:4px 6px 0;min-height:4.9em;padding:10px 12px;border-radius:12px;background:var(--soft)}
 .cap b{display:block;font-size:17px;color:var(--teal);line-height:1.25}
 .cap span{font-size:15px}
@@ -111,7 +112,7 @@ details.more p,details.more li{font-size:14.5px}
   </div>
   <div class="stage">
     <div class="scene">
-      <svg id="sv" viewBox="70 -8 410 348" role="img" aria-label="Un corredor visto de lado. Sobre la pierna que apoya aparece un muelle azul que se encoge al aterrizar y se estira al despegar; un punto naranja marca el centro de masas, que baja en mitad del apoyo."></svg>
+      <svg id="sv" viewBox="40 0 430 356" role="img" aria-label="Un corredor visto de lado. Sobre la pierna que apoya aparece un muelle azul que se encoge al aterrizar y se estira al despegar; un punto naranja marca el centro de masas, que baja en mitad del apoyo."></svg>
       <div class="cap" id="cap" aria-live="polite"></div>
       <div class="tl" id="tl" role="group" aria-label="Fases del paso: toca una para verla"></div>
       <div class="tl-note"><span>◼ azul claro: el pie toca el suelo</span><span>◼ gris: en el aire</span></div>
@@ -312,7 +313,7 @@ function calc(p){
 const BASE=calc(PRE.base);
 let cur="base",P=PRE.base,C=BASE;
 const SLOW=[7,14];let slowI=0;
-const EX=.75;                 /* encogimiento dibujado ×0,75 para que la figura no se agache de más; las cifras son reales */
+const EX=.6;                 /* encogimiento dibujado ×0,75 para que la figura no se agache de más; las cifras son reales */
 let playing=!matchMedia("(prefers-reduced-motion: reduce)").matches;
 let t=0,last=null,travel=0,stepN=0;
 
@@ -330,7 +331,7 @@ function phaseMid(i){const D=P.ct/(P.ct+P.ft);if(i===5)return D+(1-D)*.5;const p
 
 /* ---------- escena ---------- */
 const sv=$("sv");
-const S=180, GX=250, GY=300;
+const S=250, GX=250, GY=318;
 const NS="http://www.w3.org/2000/svg";
 function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||sv).appendChild(e);return e}
 mk("rect",{x:0,y:GY,width:560,height:40,fill:"#efe9de"});
@@ -339,22 +340,33 @@ for(let i=-1;i<16;i++)mk("line",{x1:i*40,y1:GY+14,x2:i*40+14,y2:GY+14,stroke:"#d
 mk("line",{x1:0,y1:GY,x2:560,y2:GY,stroke:"var(--ground)","stroke-width":2});
 const tdLine=mk("line",{stroke:"var(--warm)","stroke-width":1.5,"stroke-dasharray":"4 4",opacity:0});
 const tdTxt=mk("text",{class:"lbs",opacity:0});tdTxt.textContent="altura al aterrizar";
-/* pierna lejana, brazo lejano, tronco, cabeza, pierna cercana, brazo cercano */
-const far={th:mk("line",{stroke:"var(--skin2)","stroke-width":13,"stroke-linecap":"round"}),sh:mk("line",{stroke:"var(--skin2)","stroke-width":11,"stroke-linecap":"round"}),ft:mk("line",{stroke:"var(--skin2)","stroke-width":8,"stroke-linecap":"round"})};
-const armF={u:mk("line",{stroke:"var(--skin2)","stroke-width":9,"stroke-linecap":"round"}),l:mk("line",{stroke:"var(--skin2)","stroke-width":8,"stroke-linecap":"round"})};
-const torso=mk("line",{stroke:"var(--skin)","stroke-width":22,"stroke-linecap":"round"});
-const head=mk("circle",{r:17,fill:"var(--skin)"});
-const near={th:mk("line",{stroke:"var(--skin)","stroke-width":14,"stroke-linecap":"round"}),sh:mk("line",{stroke:"var(--skin)","stroke-width":12,"stroke-linecap":"round"}),ft:mk("line",{stroke:"var(--skin)","stroke-width":9,"stroke-linecap":"round"})};
-const armN={u:mk("line",{stroke:"var(--skin)","stroke-width":10,"stroke-linecap":"round"}),l:mk("line",{stroke:"var(--skin)","stroke-width":9,"stroke-linecap":"round"})};
-const spring=mk("path",{fill:"none",stroke:"var(--spring)","stroke-width":4,"stroke-linejoin":"round","stroke-linecap":"round",opacity:.95});
+
+/* piezas dibujadas (coordenadas de la hoja original; pivote = articulación) */
+const TH=.40*S, K=TH/415, SH=437*K;
+const PC={
+ pelvis:{w:329,h:515,p:[165,330]},
+ thigh:{w:258,h:588,p:[126,105],q:[128,520]},
+ shank:{w:196,h:563,p:[112,68],q:[96,505]},
+ foot:{w:352,h:220,p:[86,95],heel:[40,213],toe:[300,211]}
+};
+const FH=(PC.foot.heel[1]-PC.foot.p[1])*K;              /* altura del tobillo */
+const HEELX=(PC.foot.heel[0]-PC.foot.p[0])*K, TOEX=(PC.foot.toe[0]-PC.foot.p[0])*K;
+function piece(name,file){return mk("image",{href:"media/muelle/"+file+".webp",width:PC[name].w,height:PC[name].h,preserveAspectRatio:"none"})}
+const far={th:null,sh:null,ft:null},near={th:null,sh:null,ft:null};
+far.ft=piece("foot","footF");far.sh=piece("shank","shankF");far.th=piece("thigh","thighF");
+near.ft=piece("foot","footN");near.sh=piece("shank","shankN");near.th=piece("thigh","thighN");
+const pelvis=piece("pelvis","pelvis");
+const spring=mk("path",{fill:"none",stroke:"var(--spring)","stroke-width":4.5,"stroke-linejoin":"round","stroke-linecap":"round",opacity:.9});
+const cop=mk("circle",{r:5,fill:"var(--spring)",opacity:0});
 const restLine=mk("line",{stroke:"#7fa6d6","stroke-width":2,"stroke-dasharray":"5 5",opacity:0});
 const com=mk("circle",{r:9,fill:"var(--warm)",stroke:"#fff","stroke-width":3});
 const comTxt=mk("text",{class:"lbl",fill:"var(--warm)","text-anchor":"end"});comTxt.textContent="centro de masas";
 const dyArrow=mk("line",{stroke:"var(--warm)","stroke-width":2.5,opacity:0});
 const dyTxt=mk("text",{class:"lbl",fill:"var(--warm)",opacity:0,"text-anchor":"end"});
 const dLTxt=mk("text",{class:"lbl",fill:"var(--spring)","text-anchor":"end",opacity:0});
-const airTxt=mk("text",{class:"lbl",fill:"var(--muted)",x:GX+185,y:GY-14,"text-anchor":"end",opacity:0});airTxt.textContent="ningún pie en el suelo";
-const springLbl=mk("text",{class:"lbl",fill:"var(--spring)",opacity:0});springLbl.textContent="muelle = pierna";
+const airTxt=mk("text",{class:"lbl",fill:"var(--muted)",x:GX+205,y:GY-14,"text-anchor":"end",opacity:0});airTxt.textContent="ningún pie en el suelo";
+const springLbl=mk("text",{class:"lbl",fill:"var(--spring)",opacity:0,"text-anchor":"end"});springLbl.textContent="muelle = pierna";
+const ankTxt=mk("text",{class:"lbl","text-anchor":"middle",fill:"#6b5a44",opacity:0});
 
 function setL(el,x1,y1,x2,y2){el.setAttribute("x1",x1.toFixed(1));el.setAttribute("y1",y1.toFixed(1));el.setAttribute("x2",x2.toFixed(1));el.setAttribute("y2",y2.toFixed(1))}
 function springPath(x1,y1,x2,y2,n){
@@ -364,70 +376,92 @@ function springPath(x1,y1,x2,y2,n){
  for(let i=1;i<=n;i++){const s=lead+coil*(i-.5)/n,sg=i%2?1:-1;d+=` L${(x1+ux*s+px*w*sg).toFixed(1)},${(y1+uy*s+py*w*sg).toFixed(1)}`}
  return d+` L${(x1+ux*(len-lead)).toFixed(1)},${(y1+uy*(len-lead)).toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)}`;
 }
-const TH=.465*S, SH=.465*S, ANK=.05;
-function leg(L,hx,hy,ax,ay,toeAng){
- let dx=ax-hx,dy=ay-hy,d=Math.hypot(dx,dy);const mx=TH+SH-1;
+const DEG=180/Math.PI;
+function place(img,pc,x,y,rotDeg){img.setAttribute("transform",`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rotDeg.toFixed(2)}) scale(${K.toFixed(4)}) translate(${-pc.p[0]},${-pc.p[1]})`)}
+function segRot(pc,dx,dy){const b=Math.atan2(pc.q[0]-pc.p[0],pc.q[1]-pc.p[1]);return -(Math.atan2(dx,dy)-b)*DEG}
+/* pierna: cadera (hx,hy) → tobillo (ax,ay); phi = ángulo del pie respecto al suelo (+ = punta arriba) */
+function leg(L,hx,hy,ax,ay,phi){
+ let dx=ax-hx,dy=ay-hy,d=Math.hypot(dx,dy);const mx=TH+SH-.5;
  if(d>mx){ax=hx+dx/d*mx;ay=hy+dy/d*mx;dx=ax-hx;dy=ay-hy;d=mx}
- const phi=Math.atan2(dy,dx),al=Math.acos(Math.min(1,(TH*TH+d*d-SH*SH)/(2*TH*d)));
- const kx=hx+TH*Math.cos(phi-al),ky=hy+TH*Math.sin(phi-al);
- setL(L.th,hx,hy,kx,ky);setL(L.sh,kx,ky,ax,ay);
- setL(L.ft,ax-.04*S*Math.cos(toeAng),ay-.04*S*Math.sin(toeAng),ax+.15*S*Math.cos(toeAng),ay+.15*S*Math.sin(toeAng));
+ const ph=Math.atan2(dy,dx),al=Math.acos(Math.max(-1,Math.min(1,(TH*TH+d*d-SH*SH)/(2*TH*d))));
+ const kx=hx+TH*Math.cos(ph-al),ky=hy+TH*Math.sin(ph-al);
+ place(L.th,PC.thigh,hx,hy,segRot(PC.thigh,kx-hx,ky-hy));
+ place(L.sh,PC.shank,kx,ky,segRot(PC.shank,ax-kx,ay-ky));
+ place(L.ft,PC.foot,ax,ay,-phi*DEG);
+ return Math.atan2(ax-kx,ay-ky); /* inclinación de la pierna (tibia) */
 }
 const lerp=(a,b,e)=>a+(b-a)*e, ease=e=>.5-.5*Math.cos(Math.PI*e);
-/* pie de recobro: (x rel. a la cadera, altura sobre el suelo) en metros */
-const BACK=[-.48,.22], MID=[-.14,.40];
-
+const R2=(x,y,phi)=>[x*Math.cos(phi)+y*Math.sin(phi),-x*Math.sin(phi)+y*Math.cos(phi)];
+/* perfil del pie en el apoyo (grados, + = punta arriba) */
+function footPhi(s){
+ const ffs=cur==="ffs";
+ if(s<(ffs?.15:.12))return (ffs?-8:20)*(1-ease(s/(ffs?.15:.12)))/DEG;
+ if(s<.6)return 0;
+ return -62*Math.pow((s-.6)/.4,1.6)/DEG;
+}
+/* pie apoyado: devuelve tobillo y punto de apoyo (centro de presiones) en px */
+function stanceFoot(mxPx,phi,s){
+ const hx0=mxPx+HEELX, tx0=mxPx+TOEX;   /* talón y punta con el pie plano: el tobillo queda sobre el punto de apoyo del modelo */
+ let ank,copX;
+ if(phi>0){const v=R2(-HEELX,-FH,phi);ank=[hx0+v[0],GY+v[1]];copX=hx0}
+ else if(phi<0){const v=R2(-TOEX,-FH,phi);ank=[tx0+v[0],GY+v[1]];copX=tx0}
+ else{ank=[hx0-HEELX,GY-FH];copX=lerp(hx0,tx0,Math.max(0,Math.min(1,(s-.12)/.48)))}
+ return {ank,copX};
+}
+function ankleText(s){
+ const ffs=cur==="ffs";
+ if(s<(ffs?.15:.12))return ffs?"tobillo: entra de punta (flexión plantar)":"tobillo: entra de talón (punta hacia arriba)";
+ if(s<.3)return ffs?"tobillo: el talón baja (dorsiflexión)":"tobillo: la planta baja al suelo";
+ if(s<.7)return "tobillo: la tibia avanza sobre el pie (dorsiflexión)";
+ return "tobillo: el talón sube y empuja (flexión plantar)";
+}
+const BACK=[-.46,.30], MID=[-.12,.46];   /* tobillo de la pierna libre (m, rel. a la cadera; altura sobre el suelo) */
 function frame(u){
  const T=P.ct+P.ft,D=P.ct/T,yTD=L0*Math.cos(C.th);
- let hipY,comp=0,sFoot,oFoot,sToe=0,oToe=.5,stance=u<D,s,real={dL:0,dy:0};
- const xTD=L0*Math.sin(C.th);
+ let hipY,comp=0,stance=u<D,s,real={dL:0,dy:0},sA,oA,sPhi,oPhi,copX=null;
+ const hxp=GX, toPx=f=>[hxp+f[0]*S,GY-f[1]*S];
+ const contactX=sw=>GX+L0*Math.sin(C.th*(1-2*sw))*S;      /* punto de apoyo del modelo */
+ const tdFoot=stanceFoot(contactX(0),footPhi(0),0), toFoot=stanceFoot(contactX(1),footPhi(1),1);
  if(stance){
   s=u/D;const ang=C.th*(1-2*s);comp=Math.sin(Math.PI*s);
   const Lr=L0-C.dL*comp,Ld=L0-EX*C.dL*comp;
   hipY=Ld*Math.cos(ang);real={dL:L0-Lr,dy:yTD-Lr*Math.cos(ang)};
-  sFoot=[Ld*Math.sin(ang),0];sToe=s>.7?(s-.7)/.3*.5:0;
-  const e=ease(s);oFoot=[lerp(BACK[0],MID[0],e),lerp(BACK[1],MID[1],e)+.08*Math.sin(Math.PI*e)];oToe=.6;
+  sPhi=footPhi(s);const sf=stanceFoot(GX+Ld*Math.sin(ang)*S,sPhi,s);sA=sf.ank;copX=sf.copX;
+  const e=ease(s);oA=toPx([lerp(BACK[0],MID[0],e),lerp(BACK[1],MID[1],e)+.06*Math.sin(Math.PI*e)]);oPhi=lerp(-55,-12,e)/DEG;
  }else{
   s=(u-D)/(1-D);const tt=s*P.ft,vy=g*P.ft/2;
   hipY=yTD+EX*(vy*tt-g*tt*tt/2);
-  const e=ease(s);const xTO=-xTD;
-  sFoot=[lerp(xTO,BACK[0],e),lerp(0,BACK[1],e)];sToe=lerp(.5,1.45,e);
-  oFoot=[lerp(MID[0],xTD,e),lerp(MID[1],0,e)+.05*Math.sin(Math.PI*e)];oToe=lerp(.6,0,e);
+  const e=ease(s),b=toPx(BACK),m=toPx(MID);
+  sA=[lerp(toFoot.ank[0],b[0],e),lerp(toFoot.ank[1],b[1],e)];sPhi=lerp(-62,-55,e)/DEG;
+  oA=[lerp(m[0],tdFoot.ank[0],e),lerp(m[1],tdFoot.ank[1],e)-10*Math.sin(Math.PI*e)];oPhi=lerp(-12,footPhi(0)*DEG,e)/DEG;
  }
  const hx=GX,hy=GY-hipY*S;
- const lean=.16,sx=hx+.52*S*Math.sin(lean),sy=hy-.52*S*Math.cos(lean);
- setL(torso,hx,hy,sx,sy);head.setAttribute("cx",(sx+.14*S*Math.sin(lean)).toFixed(1));head.setAttribute("cy",(sy-.16*S).toFixed(1));
- /* piernas: la de apoyo alterna en cada paso */
  const nearIsStance=stepN%2===0;
  const A=nearIsStance?near:far,B=nearIsStance?far:near;
- const toPx=f=>[hx+f[0]*S,GY-(f[1]+ANK)*S];
- const sa=toPx(sFoot),oa=toPx(oFoot);
- leg(A,hx,hy,sa[0],sa[1],sToe);leg(B,hx,hy,oa[0],oa[1],oToe);
- /* brazos: contrarios a la pierna del mismo lado */
- const swing=f=>Math.max(-.9,Math.min(.9,-f[0]*1.6));
- const arm=(Arm,f)=>{const a=swing(f);const ex=sx+.27*S*Math.sin(a),ey=sy+.06*S+.27*S*Math.cos(a);setL(Arm.u,sx,sy+.06*S,ex,ey);setL(Arm.l,ex,ey,ex+.24*S*Math.cos(a*.6),ey-.06*S+.0*S)};
- arm(armN,nearIsStance?sFoot:oFoot);arm(armF,nearIsStance?oFoot:sFoot);
- /* muelle sobre la pierna de apoyo */
- const show=stance;
- spring.setAttribute("d",show?springPath(hx,hy,sa[0],GY,9):"");
- springLbl.setAttribute("opacity",show?1:0);
- springLbl.setAttribute("x",(Math.min(hx,sa[0])-26).toFixed(1));springLbl.setAttribute("y",((hy+GY)/2+30).toFixed(1));springLbl.setAttribute("text-anchor","end");
- const len=Math.hypot(sa[0]-hx,GY-hy),k=L0*S/len;
- restLine.setAttribute("opacity",show&&comp>.05?.9:0);setL(restLine,sa[0],GY,sa[0]-(sa[0]-hx)*k,GY-(GY-hy)*k);
+ const tib=leg(A,hx,hy,sA[0],sA[1],sPhi);leg(B,hx,hy,oA[0],oA[1],oPhi);
+ place(pelvis,PC.pelvis,hx,hy,4);
+ /* ángulo del tobillo de la pierna de apoyo: 0 = neutro (90°) */
+ /* muelle: cadera → centro de presiones */
+ const show=stance, cx=copX??sA[0];
+ spring.setAttribute("d",show?springPath(hx,hy,cx,GY,9):"");
+ cop.setAttribute("opacity",show?1:0);cop.setAttribute("cx",cx.toFixed(1));cop.setAttribute("cy",GY);
+ springLbl.setAttribute("opacity",show?1:0);springLbl.setAttribute("x",(Math.min(hx,cx)-30).toFixed(1));springLbl.setAttribute("y",((hy+GY)/2+10).toFixed(1));
+ const len=Math.hypot(cx-hx,GY-hy),k=L0*S/len;
+ restLine.setAttribute("opacity",show&&comp>.05?.9:0);setL(restLine,cx,GY,cx-(cx-hx)*k,GY-(GY-hy)*k);
  com.setAttribute("cx",hx);com.setAttribute("cy",hy.toFixed(1));
- comTxt.setAttribute("x",hx-16);comTxt.setAttribute("y",(hy-10).toFixed(1));
- /* bajada del cuerpo */
+ comTxt.setAttribute("x",hx-18);comTxt.setAttribute("y",(hy-14).toFixed(1));
  const yTDpx=GY-yTD*S, on=show&&comp>.05;
  [tdLine,tdTxt,dyArrow,dyTxt].forEach(e=>e.setAttribute("opacity",on?1:0));
- setL(tdLine,hx+10,yTDpx,hx+185,yTDpx);tdTxt.setAttribute("x",hx+185);tdTxt.setAttribute("y",yTDpx-8);tdTxt.setAttribute("text-anchor","end");
- setL(dyArrow,hx+150,yTDpx,hx+150,hy);
- dyTxt.setAttribute("x",hx+185);dyTxt.setAttribute("y",(Math.max(hy,yTDpx+14)+18).toFixed(1));dyTxt.textContent=`el cuerpo baja ${Math.round(real.dy*100)} cm`;
- dLTxt.setAttribute("opacity",on?1:0);dLTxt.setAttribute("x",(Math.min(hx,sa[0])-26).toFixed(1));dLTxt.setAttribute("y",((hy+GY)/2+48).toFixed(1));
+ setL(tdLine,hx+12,yTDpx,hx+205,yTDpx);tdTxt.setAttribute("x",hx+205);tdTxt.setAttribute("y",yTDpx-8);tdTxt.setAttribute("text-anchor","end");
+ setL(dyArrow,hx+170,yTDpx,hx+170,hy);
+ dyTxt.setAttribute("x",hx+205);dyTxt.setAttribute("y",(Math.max(hy,yTDpx+14)+18).toFixed(1));dyTxt.textContent=`el cuerpo baja ${Math.round(real.dy*100)} cm`;
+ dLTxt.setAttribute("opacity",on?1:0);dLTxt.setAttribute("x",(Math.min(hx,cx)-30).toFixed(1));dLTxt.setAttribute("y",((hy+GY)/2+28).toFixed(1));
  dLTxt.textContent=`se acorta ${Math.round(real.dL*100)} cm`;
+ /* tobillo */
+ ankTxt.setAttribute("opacity",show?1:0);ankTxt.setAttribute("x",Math.max(160,Math.min(340,sA[0])).toFixed(1));ankTxt.setAttribute("y",(GY+30).toFixed(1));
+ ankTxt.textContent=show?ankleText(s):"";
  airTxt.setAttribute("opacity",stance?0:1);
- /* suelo */
  ticks.setAttribute("transform",`translate(${(-(travel%40)).toFixed(1)},0)`);
- /* panel */
  $("meter").style.width=(comp*comp*100).toFixed(1)+"%";
  const ph=phaseAt(u);
  if(ph!==lastPh){lastPh=ph;$("cap").innerHTML=`<b>${PH[ph].cap[0]}</b><span>${PH[ph].cap[1]}</span>`;tlBtns.forEach((b,i)=>b.classList.toggle("on",i===ph))}
