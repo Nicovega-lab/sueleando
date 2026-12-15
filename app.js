@@ -515,6 +515,8 @@ function finderPanel(){
       <label for="finder-size" class="input-label">Talla (EU)</label>
       <select id="finder-size"><option value="">Sin indicar</option>${sizes.map(n=>`<option value="${n}" ${String(n)===finder.size?'selected':''}>${number.format(n)}</option>`).join('')}</select>
       <button class="button primary" type="submit">Ver análisis</button>
+      <nav class="finder-brands" aria-labelledby="finder-brands-title"><p id="finder-brands-title" class="input-label">O entra por marca</p>
+        <ul>${brands.map(b=>`<li><a href="${brandLink(b)}">${b}</a></li>`).join('')}</ul></nav>
       <p class="small finder-note">${shoes.length} modelos analizados y ${older.length} versiones anteriores. La talla y la versión no cambian el análisis: sirven para darte avisos al probarla.</p>
     </form>
   </aside>`;
