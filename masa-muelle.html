@@ -161,6 +161,14 @@ details.more p,details.more li{font-size:14.5px}
   </div>
 </div>
 
+<h2>¿Por qué la pierna se acorta 16 cm y el cuerpo solo baja 6?</h2>
+<p class="lead">Porque la pierna no aterriza vertical, sino <b>inclinada</b>. Pasa como con una escalera apoyada en la pared: al inclinarla, su extremo de arriba baja aunque la escalera no se acorte. Al aterrizar, la cadera ya está <b id="ex-tilt">10 cm</b> por debajo de lo que mide la pierna. Si la pierna no se encogiera, al ponerse vertical levantaría la cadera esos centímetros. Se encoge <b id="ex-dl">16 cm</b>: una parte solo compensa la inclinación y el resto, <b id="ex-dy">6 cm</b>, es lo que baja de verdad el cuerpo.</p>
+<div class="surf" style="margin-top:14px">
+  <svg id="expl" viewBox="0 0 615 345" role="img" aria-label="Tres piernas: vertical sin encoger, inclinada al aterrizar y vertical encogida en el punto más bajo, con líneas que marcan la altura de la cadera en cada caso"></svg>
+  <p class="f" style="margin:6px 4px 0;white-space:normal">ΔL = Δy + L₀ · (1 − cos θ) &nbsp;→&nbsp; <span id="ex-eq"></span></p>
+  <p class="note">Valores del ritmo base (70 kg, 12 km/h). Es la misma cuenta que hace el método de Morin, escrita de otra forma.</p>
+</div>
+
 <h2>¿Quién hace de muelle?</h2>
 <div class="cards c3">
   <div class="card" style="--c:#7a8f99">
@@ -244,6 +252,7 @@ details.more p,details.more li{font-size:14.5px}
   <div class="f" style="margin-top:6px">ΔL = L − √(L² − (v·t<sub>c</sub>/2)²) + Δy</div>
   <p>Los valores de la animación salen de estas fórmulas para m = 70 kg y L = 0,95 m (≈ 0,55 × una altura de 1,73 m, como propone el curso). Los tiempos de contacto y vuelo de cada situación son orientativos y van en la dirección que describen los estudios; no son medidas de un corredor real.</p>
   <p><b>Superficie:</b> la pierna y el suelo funcionan como dos muelles en serie: 1/K<sub>total</sub> = 1/K<sub>leg</sub> + 1/K<sub>suelo</sub>. Si K<sub>suelo</sub> baja, el corredor sube K<sub>leg</sub> para mantener K<sub>total</sub> y el movimiento del centro de masas (<span id="s-ferris"></span>).</p>
+  <p><b>Por qué ΔL es mayor que Δy:</b> como L·cos θ = √(L² − (v·t<sub>c</sub>/2)²), la fórmula de ΔL se puede escribir ΔL = Δy + L·(1 − cos θ). El segundo término es lo que baja la cadera solo por llegar con la pierna inclinada.</p>
   <p><b>Otros términos:</b> <i>duty factor</i> = fracción del ciclo en apoyo (en carrera, aproximadamente un 25-45 % de la zancada). El ángulo θ es la mitad del barrido de la pierna durante el apoyo: sen θ = (v·t<sub>c</sub>/2) / L.</p>
   <p><b>Límites del modelo:</b> trata la pierna como un muelle ideal, no tiene en cuenta la masa de las piernas ni el pico de impacto del talón, y resume en un único número lo que en realidad reparten tres articulaciones. La figura del corredor es orientativa: el muelle es lo que sale del modelo.</p>
 </details>
@@ -366,7 +375,12 @@ const pelvis=piece("pelvis","pelvis");
 const spring=mk("path",{fill:"none",stroke:"var(--spring)","stroke-width":4.5,"stroke-linejoin":"round","stroke-linecap":"round",opacity:.9});
 const mSpring=mk("path",{fill:"none",stroke:"var(--spring)","stroke-width":6,"stroke-linejoin":"round","stroke-linecap":"round"});
 const mFoot=mk("circle",{r:7,fill:"var(--ink)"});
+const L0Txt=mk("text",{class:"lbs",opacity:0});
+const thArc=mk("path",{fill:"none",stroke:"var(--muted)","stroke-width":1.5,opacity:0});
+const thVert=mk("line",{stroke:"var(--muted)","stroke-width":1.2,"stroke-dasharray":"3 3",opacity:0});
+const thTxt=mk("text",{class:"lbl",fill:"var(--muted)",opacity:0});thTxt.textContent="θ";
 const mMass=mk("circle",{r:30,fill:"var(--warm)",stroke:"#fff","stroke-width":3});
+const dLseg=mk("line",{stroke:"var(--spring)","stroke-width":8,"stroke-linecap":"round",opacity:0});
 const mTxt=mk("text",{class:"lbl","text-anchor":"middle",fill:"#fff",style:"font-size:20px;stroke:none"});mTxt.textContent="m";
 const cop=mk("circle",{r:5,fill:"var(--spring)",opacity:0});
 const restLine=mk("line",{stroke:"#7fa6d6","stroke-width":2,"stroke-dasharray":"5 5",opacity:0});
@@ -446,7 +460,7 @@ function pushOff(hx,hy,mxPx,s,nat){
 }
 const BACK=[-.46,.30], MID=[-.12,.46];   /* tobillo de la pierna libre (m, rel. a la cadera; altura sobre el suelo) */
 function frame(u){
- const T=P.ct+P.ft,D=P.ct/T,yTD=L0*Math.cos(C.th);
+ const T=P.ct+P.ft,D=P.ct/T,yTD=L0*Math.cos(C.th),EXv=VIEW==="model"?1:EX;
  let hipY,comp=0,stance=u<D,s,real={dL:0,dy:0},sA,oA,sPhi,oPhi,copX=null;
  const hxp=GX, toPx=f=>[hxp+f[0]*S,GY-f[1]*S];
  const contactX=sw=>GX+L0*Math.sin(C.th*(1-2*sw))*S;      /* punto de apoyo del modelo */
@@ -454,14 +468,14 @@ function frame(u){
  const toNat=stanceFoot(contactX(1),footPhi(1),1), toFoot=pushOff(GX,GY-yTD*S,contactX(1),1,{...toNat,phi:footPhi(1)});
  if(stance){
   s=u/D;const ang=C.th*(1-2*s);comp=Math.sin(Math.PI*s);
-  const Lr=L0-C.dL*comp,Ld=L0-EX*C.dL*comp;
+  const Lr=L0-C.dL*comp,Ld=L0-EXv*C.dL*comp;
   hipY=Ld*Math.cos(ang);real={dL:L0-Lr,dy:yTD-Lr*Math.cos(ang)};
   const mxP=GX+Ld*Math.sin(ang)*S;sPhi=footPhi(s);let sf=stanceFoot(mxP,sPhi,s);
   sf=pushOff(GX,GY-hipY*S,mxP,s,{...sf,phi:sPhi});sA=sf.ank;copX=sf.copX;sPhi=sf.phi;
   const e=ease(s);oA=toPx([lerp(BACK[0],MID[0],e),lerp(BACK[1],MID[1],e)+.06*Math.sin(Math.PI*e)]);oPhi=lerp(-55,-12,e)/DEG;
  }else{
   s=(u-D)/(1-D);const tt=s*P.ft,vy=g*P.ft/2;
-  hipY=yTD+EX*(vy*tt-g*tt*tt/2);
+  hipY=yTD+EXv*(vy*tt-g*tt*tt/2);
   const e=ease(s),b=toPx(BACK),m=toPx(MID);
   sA=[lerp(toFoot.ank[0],b[0],e),lerp(toFoot.ank[1],b[1],e)];sPhi=lerp(toFoot.phi*DEG,-55,e)/DEG;
   oA=[lerp(m[0],tdFoot.ank[0],e),lerp(m[1],tdFoot.ank[1],e)-10*Math.sin(Math.PI*e)];oPhi=lerp(-12,footPhi(0)*DEG,e)/DEG;
@@ -482,28 +496,36 @@ function frame(u){
  com.setAttribute("cx",hx);com.setAttribute("cy",hy.toFixed(1));
  comTxt.setAttribute("x",hx-18);comTxt.setAttribute("y",(hy-14).toFixed(1));
  /* modelo masa-muelle puro */
- const fig=VIEW!=="model", mod=VIEW!=="fig";
+ const fig=VIEW!=="model", mod=VIEW!=="fig", pure=VIEW==="model";
  figG.style.display=fig?"":"none";figG.style.opacity=VIEW==="both"?.35:1;
  let mx,my;
- if(stance){const ang=C.th*(1-2*s);mx=GX+(L0-EX*C.dL*comp)*Math.sin(ang)*S;my=GY}
+ if(stance){const ang=C.th*(1-2*s);mx=GX+(L0-EXv*C.dL*comp)*Math.sin(ang)*S;my=GY}
  else{mx=hx+L0*Math.sin(C.th)*S;my=hy+L0*Math.cos(C.th)*S}
  mSpring.setAttribute("d",mod?springPath(hx,hy,mx,my,10):"");mSpring.setAttribute("opacity",stance?1:.35);
  mFoot.setAttribute("opacity",mod?(stance?1:.35):0);mFoot.setAttribute("cx",mx.toFixed(1));mFoot.setAttribute("cy",my.toFixed(1));
- mMass.setAttribute("opacity",mod?1:0);mMass.setAttribute("cx",hx);mMass.setAttribute("cy",hy.toFixed(1));
- mTxt.setAttribute("opacity",mod?1:0);mTxt.setAttribute("x",hx);mTxt.setAttribute("y",(hy+7).toFixed(1));
+ mMass.setAttribute("opacity",mod?1:0);mMass.setAttribute("r",pure?19:30);mTxt.style.fontSize=pure?"15px":"20px";mMass.setAttribute("cx",hx);mMass.setAttribute("cy",hy.toFixed(1));
+ mTxt.setAttribute("opacity",mod?1:0);mTxt.setAttribute("x",hx);mTxt.setAttribute("y",(hy+(pure?5:7)).toFixed(1));
  com.setAttribute("opacity",mod?0:1);
  if(mod){spring.setAttribute("d","");cop.setAttribute("opacity",0);ankTxt.setAttribute("opacity",0)}
  const sx2=mod?mx:cx;
- springLbl.setAttribute("x",(Math.min(hx,sx2)-(mod?40:30)).toFixed(1));
+ springLbl.setAttribute("x",(Math.min(hx,sx2)-(mod?40:30)).toFixed(1));springLbl.textContent=pure?"muelle (pierna)":"muelle = pierna";
  comTxt.textContent=mod?"masa (centro de masas)":"centro de masas";comTxt.setAttribute("x",hx-(mod?36:18));
- if(mod){const len2=Math.hypot(mx-hx,my-hy),k2=L0*S/len2;setL(restLine,mx,my,mx-(mx-hx)*k2,my-(my-hy)*k2)}
+ const onP=pure&&stance&&comp>.05;
+ if(mod){const len2=Math.hypot(mx-hx,my-hy),k2=L0*S/len2,gx=mx-(mx-hx)*k2,gy=my-(my-hy)*k2;setL(restLine,mx,my,gx,gy);
+  setL(dLseg,hx,hy,gx,gy);L0Txt.setAttribute("x",(gx-14).toFixed(1));L0Txt.setAttribute("y",(gy-4).toFixed(1));L0Txt.setAttribute("text-anchor","end");L0Txt.textContent="L₀ = "+Math.round(L0*100)+" cm (sin encoger)";
+  /* ángulo θ en el pie */
+  const a=Math.atan2(hx-mx,my-hy),r=46;thVert.setAttribute("x1",mx);thVert.setAttribute("y1",my);thVert.setAttribute("x2",mx);thVert.setAttribute("y2",(my-r-14).toFixed(1));
+  const ex=mx+r*Math.sin(a),ey=my-r*Math.cos(a);thArc.setAttribute("d",`M${mx},${(my-r).toFixed(1)} A${r},${r} 0 0 ${a<0?0:1} ${ex.toFixed(1)},${ey.toFixed(1)}`);
+  thTxt.setAttribute("x",(mx+(a<0?-1:1)*20-4).toFixed(1));thTxt.setAttribute("y",(my-r-4).toFixed(1));}
+ dLseg.setAttribute("opacity",onP?.55:0);L0Txt.setAttribute("opacity",onP?1:0);
+ [thArc,thVert,thTxt].forEach(e=>e.setAttribute("opacity",pure&&stance&&Math.abs(s-.5)>.08?1:0));
  const yTDpx=GY-yTD*S, on=show&&comp>.05;
  [tdLine,tdTxt,dyArrow,dyTxt].forEach(e=>e.setAttribute("opacity",on?1:0));
  setL(tdLine,hx+12,yTDpx,hx+205,yTDpx);tdTxt.setAttribute("x",hx+205);tdTxt.setAttribute("y",yTDpx-8);tdTxt.setAttribute("text-anchor","end");
  setL(dyArrow,hx+170,yTDpx,hx+170,hy);
- dyTxt.setAttribute("x",hx+205);dyTxt.setAttribute("y",(Math.max(hy,yTDpx+14)+18).toFixed(1));dyTxt.textContent=`el cuerpo baja ${Math.round(real.dy*100)} cm`;
+ dyTxt.setAttribute("x",hx+205);dyTxt.setAttribute("y",(Math.max(hy,yTDpx+14)+18).toFixed(1));dyTxt.textContent=pure?`Δy = ${Math.round(real.dy*100)} cm (baja la masa)`:`el cuerpo baja ${Math.round(real.dy*100)} cm`;
  dLTxt.setAttribute("opacity",on?1:0);dLTxt.setAttribute("x",(Math.min(hx,sx2)-(mod?40:30)).toFixed(1));dLTxt.setAttribute("y",((hy+GY)/2+28).toFixed(1));
- dLTxt.textContent=`se acorta ${Math.round(real.dL*100)} cm`;
+ dLTxt.textContent=pure?`ΔL = ${Math.round(real.dL*100)} cm`:`se acorta ${Math.round(real.dL*100)} cm`;
  /* tobillo */
  ankTxt.setAttribute("opacity",show&&VIEW!=="model"?1:0);ankTxt.setAttribute("x",Math.max(185,Math.min(325,sA[0])).toFixed(1));ankTxt.setAttribute("y",(GY+30).toFixed(1));
  ankTxt.textContent=show?ankleText(s):"";
@@ -621,6 +643,34 @@ function surfFrame(ts){
  });
  bothT.textContent=c>.2?"el cuerpo baja lo mismo en los dos":"";
 }
+
+/* ---------- por qué 16 cm y 6 cm ---------- */
+(function(){
+ const ex=$("expl"),SS=260,G=305,tilt=L0*(1-Math.cos(BASE.th)),dl=BASE.dL,dyv=dl-tilt;
+ const cm=v=>Math.round(v*100);
+ $("ex-tilt").textContent=cm(tilt)+" cm";$("ex-dl").textContent=cm(dl)+" cm";$("ex-dy").textContent=cm(dyv)+" cm";
+ $("ex-eq").textContent=`${cm(dl)} cm ≈ ${cm(dyv)} cm + ${cm(tilt)} cm`;
+ const m=(t,a,p)=>mk(t,a,p||ex);
+ m("rect",{x:0,y:G,width:600,height:40,fill:"#efe9de"});m("line",{x1:0,y1:G,x2:600,y2:G,stroke:"var(--ground)","stroke-width":2});
+ const yA=G-L0*SS,yB=G-L0*Math.cos(BASE.th)*SS,yC=G-(L0-dl)*SS;
+ [[yA,"#9aa5aa","longitud de la pierna (L₀)"],[yB,"var(--warm)","altura al aterrizar"],[yC,"var(--spring)","punto más bajo"]].forEach(([y,c,t])=>{m("line",{x1:20,x2:420,y1:y,y2:y,stroke:c,"stroke-width":1.5,"stroke-dasharray":"5 5"})});
+ const panel=(x,ang,L,title,col)=>{
+  const fx=x+L*Math.sin(ang)*SS,hx=x,hy=G-L*Math.cos(ang)*SS;
+  m("path",{d:springPath(hx,hy,fx,G,9),fill:"none",stroke:col,"stroke-width":4.5,"stroke-linejoin":"round"});
+  m("circle",{cx:fx,cy:G,r:6,fill:"var(--ink)"});m("circle",{cx:hx,cy:hy,r:12,fill:"var(--warm)",stroke:"#fff","stroke-width":2.5});
+  const t=m("text",{x:(hx+fx)/2,y:G+24,class:"lbl","text-anchor":"middle",fill:"var(--ink)",style:"font-size:12px"});t.textContent=title;
+ };
+ panel(75,0,L0,"vertical, sin encoger","#9aa5aa");
+ panel(140,BASE.th,L0,"al aterrizar (inclinada)","var(--spring)");
+ panel(355,0,L0-dl,"lo más bajo (encogida)","var(--spring)");
+ const br=(x,y1,y2,c,txt)=>{m("line",{x1:x,x2:x,y1,y2,stroke:c,"stroke-width":3});m("line",{x1:x-5,x2:x+5,y1,y2:y1,stroke:c,"stroke-width":3});m("line",{x1:x-5,x2:x+5,y1:y2,y2,stroke:c,"stroke-width":3});
+  const t=m("text",{x:x+10,y:(y1+y2)/2+4,class:"lbl",fill:c});t.textContent=txt};
+ br(445,yA,yB,"var(--warm)",`−${cm(tilt)} cm: inclinarse`);
+ br(445,yB,yC,"var(--spring)",`−${cm(dyv)} cm = Δy`);
+ br(425,yA,yC,"#56626a","");
+ const t2=m("text",{x:420,y:yC+26,class:"lbl",fill:"#56626a"});t2.textContent=`ΔL = ${cm(dl)} cm en total`;
+ const cap=m("text",{x:20,y:yA-22,class:"lbs"});cap.textContent="Esquema a escala real";
+})();
 setPreset("base");updPlay();surfFrame(715);
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const sl=ts=>{surfFrame(ts);requestAnimationFrame(sl)};requestAnimationFrame(sl)}
 if(playing)requestAnimationFrame(loop);
