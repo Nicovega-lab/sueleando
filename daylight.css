@@ -426,10 +426,9 @@
 }
 
 /* Explora en mosaico dentro de la columna principal */
+/* Todas iguales: algo más chicas que media columna y más grandes que un tercio; se desliza en horizontal */
 @media (min-width:900px) {
-  .front-moments-tiles { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); overflow:visible; padding:0; }
-  .front-moment { grid-column:span 2; }
-  .front-moment:nth-child(-n+2) { grid-column:span 3; }
+  .front-moment { flex-basis:calc((100% - 1.4rem) * .42); }
 }
 
 /* Widget de calendario */
