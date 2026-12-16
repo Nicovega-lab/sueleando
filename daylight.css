@@ -255,7 +255,7 @@
   .shoe-analysis #materiales .material-layer { margin: .6rem 0; padding: .4rem 0 0; border-top: 1px solid var(--line); }
 }
 
-.brand-tabs { border-block: 1px solid var(--line); }
+.brand-tabs { border-block: 1px solid var(--line); margin-bottom: 1.1rem; }
 .brand-tabs a { display: inline-flex; align-items: center; white-space: nowrap; }
 .catalog-meta { margin: .55rem 0 1rem; font-size: .8125rem; }
 .compact-page > .breadcrumbs { margin-bottom: .65rem; }
@@ -586,6 +586,13 @@ a.cw-card:hover strong { color:var(--warm); }
 .top nav .mega a { display:block; min-height:0; padding:.22rem 0; font-size:.9rem; font-weight:500; color:var(--muted); box-shadow:none; }
 .top nav .mega a:hover, .top nav .mega a:focus-visible { color:var(--warm); }
 .mega a small { font-size:.75rem; color:var(--muted); opacity:.8; }
+/* Móvil: el menú abierto cabe en la pantalla y se desplaza por dentro; enlaces de 44 px para el dedo */
+@media (max-width:799px) {
+  .top nav.open { max-height:calc(100vh - 68px); max-height:calc(100dvh - 68px); overflow-y:auto; overscroll-behavior:contain; }
+  .top nav > a { display:flex; align-items:center; min-height:44px; }
+  .top nav .mega a { display:flex; align-items:center; gap:.3rem; min-height:44px; padding-block:0; }
+  .mega li + li { margin-top:0; }
+}
 @media (min-width:800px) {
   .nav-drop-btn { width:auto; }
   .nav-drop-btn[aria-current] { box-shadow:inset 0 -2px var(--orange); }
