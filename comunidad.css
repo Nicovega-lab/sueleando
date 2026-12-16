@@ -102,3 +102,39 @@
 @media(min-width:800px){.front-community-grid{grid-template-columns:1.2fr 1fr}}
 .front-video .video-label{display:none}
 .health-note a,.nl-consent a,.community-rules a,.comment-gate a,.legal-page a{color:var(--warm);text-decoration:underline;text-underline-offset:.18em}
+
+/* Secciones rotativas de Novedades (16-12-2026): solo texto, sin imágenes */
+.weekly-sections{margin:0 0 2rem}
+.weekly-sections .front-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap;margin-bottom:.8rem}
+.weekly-sections h2,.weekly-title{font-size:clamp(1.4rem,2.6vw,1.9rem);margin:0}
+.weekly-title{margin:0 0 .8rem;padding-top:1.2rem;border-top:1px solid var(--line)}
+.weekly-sub{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;font-size:1.1rem;margin:1.4rem 0 .7rem}
+.piece-grid{display:grid;gap:.75rem}
+.piece-card a{display:flex;flex-direction:column;gap:.35rem;height:100%;padding:1rem 1.1rem;border:1px solid var(--line);border-left:4px solid var(--orange);border-radius:12px;background:var(--panel);color:var(--ink)}
+.piece-card.piece-health a{border-left-color:var(--teal);background:#f3faf9}
+.piece-card h3{font-size:1.15rem;line-height:1.25;margin:0;letter-spacing:-.02em}
+.piece-card p{margin:0;font-size:.9rem}
+.piece-card a:hover h3{color:var(--warm)}
+.piece-meta{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;margin:0;font-size:.75rem;color:var(--muted)}
+.piece-type{font-weight:750;text-transform:uppercase;letter-spacing:.06em;color:var(--warm)}
+.piece-health .piece-type{color:var(--teal)}
+.piece-action{margin-top:auto;padding-top:.3rem;font-size:.8125rem;font-weight:700;color:var(--warm);text-decoration:underline;text-underline-offset:.2em}
+.rotation{margin-top:1.1rem;padding:.8rem 1rem;border:1px dashed var(--line);border-radius:12px;background:var(--panel)}
+.rotation summary{cursor:pointer;font-weight:750;color:var(--ink);min-height:28px}
+.rotation p{margin:.6rem 0}
+.rotation-list{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
+.rotation-list li{margin:0;padding:.55rem .7rem;border-radius:8px;background:var(--alt);display:grid;gap:.1rem;font-size:.875rem}
+.rotation-list li.current{background:#ffe5d9}
+.rotation-list span{color:var(--muted)}
+.piece-data th[scope=row]{width:32%}
+.piece-data td:last-child{font-size:.8125rem}
+.piece-question{padding:.7rem .9rem;border-left:3px solid var(--orange);background:var(--panel);border-radius:0 8px 8px 0;color:var(--ink)}
+.piece-page .health-note{margin:0 0 1.2rem}
+.news-archive .archive-month h3{font-size:1rem;text-transform:capitalize;margin:1rem 0 .4rem}
+.archive-list{list-style:none;padding:0;margin:0}
+.archive-list li{margin:0;padding:.6rem 0;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem}
+.archive-list a{display:grid;gap:.15rem;color:var(--ink)}
+.archive-list a:hover strong{color:var(--warm)}
+.archive-list strong{font-family:var(--head);font-size:1.02rem;line-height:1.3}
+.archive-now{color:var(--teal);font-weight:700}
+@media(min-width:700px){.piece-grid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}.rotation-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
