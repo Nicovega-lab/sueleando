@@ -29,7 +29,14 @@ const pageHeading = (label,title,desc) => `<header class="wrap page-head"><p cla
 const chip = (label,css='') => `<span class="chip ${css}">${label}</span>`;
 const estimate = '<span class="tag estimate">Estimación orientativa</span>';
 const dateFormatter = new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeZone:'UTC'});
-const issue = {name:'Edición de muestra', ids:shoes.map(s=>s.id)};
+// Novedades = solo las fichas de la última actualización del generador (Nico, 16-12-2026).
+// Las de semanas anteriores dejan Novedades y siguen en Modelos, por marca y por estilo.
+const lastUpdate = shoes.reduce((d,s)=>s.auto&&s.auto>d?s.auto:d,'');
+const isLatest = s => !!lastUpdate && s.auto===lastUpdate;
+const issue = lastUpdate
+  ? {name:'Actualización del '+dateFormatter.format(new Date(lastUpdate)), ids:shoes.filter(isLatest).map(s=>s.id)}
+  : {name:'Edición de muestra', ids:shoes.map(s=>s.id)};
+const issueBrands = brands.filter(b=>shoes.some(s=>s.brand===b&&issue.ids.includes(s.id)));
 function madridToday(){
   const local = new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
   const part = key => Number(local.find(x=>x.type===key).value);
@@ -42,7 +49,7 @@ function madridMonday(){
   day.setUTCDate(day.getUTCDate()-(day.getUTCDay()+6)%7);
   return dateFormatter.format(day);
 }
-const issueLabel = () => `<p class="edition"><b>${issue.name}</b> · Semana del lunes ${madridMonday()}. Modelos de archivo para probar el informe. La edición editorial se publica los lunes.</p>`;
+const issueLabel = () => `<p class="edition"><b>${issue.name}</b> · ${lastUpdate?'Zapatillas añadidas en la última actualización. Las anteriores están en Modelos.':`Semana del lunes ${madridMonday()}. Modelos de archivo para probar el informe. La edición editorial se publica los lunes.`}</p>`;
 function segmentVisual(s,{badge=false,caption=false}={}){
   const segment=segmentNames[s.segment];
   return `<div class="card-media segment-media" data-segment-image="${segmentImages[s.segment]}"><img src="media/segmentos/${segmentImages[s.segment]}.webp" alt="Ilustración de una zapatilla del segmento ${segment.toLowerCase()}" loading="lazy">${badge?chip(segment):''}${caption?'':'<span class="image-label">Imagen ilustrativa</span>'}</div>`;
@@ -81,14 +88,14 @@ function sectionHero(key,label,title,desc){
 }
 function news(){
   return `<div class="wrap compact-page">
-    ${sectionHero('novedades','Informe semanal','Novedades',`<b>${issue.name}</b> · Lunes ${madridMonday()} · Modelos de archivo`)}
+    ${sectionHero('novedades','Informe semanal','Novedades',lastUpdate?`<b>${issue.name}</b> · Las zapatillas anteriores están en <a href="#modelos">Modelos</a>`:`<b>${issue.name}</b> · Lunes ${madridMonday()} · Modelos de archivo`)}
     <section aria-label="Informe y filtros">
       <div class="news-toolbar">
         <div class="segment-tabs" role="group" aria-label="Filtrar por estilo">
           ${[['all','Todos'],...segmentNames.map((x,i)=>[i,x])].map(([value,label])=>`<button type="button" data-segment="${value}" aria-pressed="${String(value)===state.segment}">${label}</button>`).join('')}
         </div>
         <div class="news-brand-filter"><label for="brand-filter" class="sr-only">Marca</label>
-        <select id="brand-filter"><option value="all">Todas las marcas</option>${brands.map(b=>`<option value="${b}" ${state.brand===b?'selected':''}>${b}</option>`).join('')}</select>
+        <select id="brand-filter"><option value="all">Todas las marcas</option>${issueBrands.map(b=>`<option value="${b}" ${state.brand===b?'selected':''}>${b}</option>`).join('')}</select>
         <button id="reset-filter" type="button" hidden>Restablecer</button></div>
       </div>
       <div class="news-meta"><p id="result-count" aria-live="polite"></p></div>
@@ -599,7 +606,7 @@ function homeFeed(){
     ${frontExplore()}
     <div id="front-race-highlight">${raceHighlight()}</div>
     <section class="front-shelf"><div class="front-section-head"><h2>Novedades de la semana</h2><a class="text-link" href="#novedades">Ver informe</a></div>
-    <p class="small">Edición de muestra · modelos de archivo</p><div class="front-shelf-tiles">${shoes.slice(0,4).map(shoe=>frontTile(shoe)).join('')}</div></section>
+    <p class="small">${lastUpdate?issue.name:'Edición de muestra · modelos de archivo'}</p><div class="front-shelf-tiles">${shoes.filter(s=>issue.ids.includes(s.id)).slice(0,4).map(shoe=>frontTile(shoe)).join('')}</div></section>
     ${frontCommunity()}
     ${frontEducation()}`;
 }
