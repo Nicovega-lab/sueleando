@@ -9,6 +9,7 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | `index.html` | Página de inicio y estructura de navegación. |
 | `app.js` | Pantallas de Inicio, Novedades, Modelos, Espumas y Aprende de Running. |
 | `data.js` | Fichas de zapatillas, versiones, espumas y enlaces a fuentes. |
+| `espumas.js` | Catálogo de espumas: nombre, marca y cómo se reconoce cada una en las fichas. Cada espuma tiene su ficha (`#espumas/<id>`), calculada con los datos de las zapatillas que la llevan. |
 | `fotos.js` | Vacío desde el 13-12-2026: las fotos de producto se retiraron por no tener permiso escrito. Las fichas enseñan la ilustración de su segmento. |
 | `comunidad.js` | Comunidad (esqueleto): lista de vídeos, pregunta de la semana, newsletter y comentarios de ejemplo. Para publicar un vídeo, pon su identificador de YouTube en `youtube` y cambia `estado` a `publicado`. |
 | `comunidad.css` | Diseño de la Comunidad, la newsletter, los avisos y el perfil. |
@@ -41,7 +42,9 @@ Hasta tener la afiliación, las fichas se publican sin fotos de producto y sin e
 
 ## Inicio y buscador
 
-La portada (`#inicio`) muestra un carrusel con hasta tres carreras, seguido de las novedades de la semana y de los accesos a Aprende de Running. El botón **Buscar zapatilla** abre un buscador: busca por modelo o marca entre las zapatillas analizadas de `data.js` y enseña los resultados en la misma página. La versión (hombre/mujer) y la talla no filtran: añaden avisos para probarse la zapatilla.
+La portada (`#inicio`) muestra un carrusel con hasta tres carreras, seguido de las novedades de la semana y de los accesos a Aprende de Running. El botón **Buscar zapatilla** abre un buscador: busca por modelo o marca entre las zapatillas analizadas de `data.js` y enseña los resultados en la misma página. Debajo están los enlaces por marca.
+
+El menú **Modelos** es desplegable: reúne la biblioteca, las marcas y las espumas agrupadas por familia de material. Las tarjetas de «Explora Sueleando» se deslizan con flechas laterales.
 
 ## Calendario de carreras
 
