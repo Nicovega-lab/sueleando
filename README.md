@@ -80,6 +80,7 @@ node scripts/generar-fichas.mjs hoka-mach-x-3 brooks-ghost-max-4
 - Los textos se escriben desde cero comparando cada cifra con la media. Los kilómetros salen de la biblioteca de espumas (`scripts/espumas-km.json`).
 - Estilos: Trail si el terreno es trail o montaña; Estabilidad si la marca la diseña así (nunca por pisada); Competición si RunRepeat la clasifica así o Runnea la marca solo de competición; Ritmo si el ritmo es tempo o por debajo de 4:30 min/km; Máxima amortiguación si Runnea dice «Tope» o el talón mide 40 mm o más (salvo competición y trail); Diario si es para entrenar a ritmo cómodo.
 - El resultado va a `fichas-auto.js`. Esas fichas llevan un aviso de que son automáticas y su criterio sale como «sin revisar por el kinesiólogo». Para revisar una a mano, pásala a `data.js` y bórrala de `fichas-auto.js`.
+- Novedades y la franja de Inicio enseñan solo las fichas de la última actualización (la fecha más reciente de `fichas-auto.js`). Las anteriores siguen en Modelos, por marca y por estilo.
 - `node scripts/generar-fichas.mjs --clasificar` propone estilos y la ficha de Runnea para las fichas de `data.js` en `scripts/estilos-propuestos.json`, sin tocar los textos.
 
 ## Comunidad, newsletter y avisos (esqueleto)
