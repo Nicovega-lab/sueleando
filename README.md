@@ -13,6 +13,7 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | `fotos.js` | Vacío desde el 13-12-2026: las fotos de producto se retiraron por no tener permiso escrito. Las fichas enseñan la ilustración de su segmento. |
 | `comunidad.js` | Comunidad (esqueleto): lista de vídeos, pregunta de la semana, newsletter y comentarios de ejemplo. Para publicar un vídeo, pon su identificador de YouTube en `youtube` y cambia `estado` a `publicado`. |
 | `comunidad.css` | Diseño de la Comunidad, la newsletter, los avisos y el perfil. |
+| `novedades-secciones.js` | Secciones rotativas de Novedades (espuma nueva, cambio de versión, récord, normativa, historia y estudio): calendario de semanas A y B y las piezas, cada una con sus datos y fuentes. |
 | `carreras.js` | Calendario de carreras: fecha, ciudad, distancias y enlace a la inscripción oficial. |
 | `scripts/revisar-carreras.mjs` | Revisión semanal del calendario (la lanza GitHub Actions cada lunes). |
 | `style.css`, `daylight.css` | Diseño de la web. |
@@ -94,3 +95,19 @@ Pantallas de diseño para preparar el paso a la plataforma de newsletter y comun
 - `#quien-soy`: hueco reservado para el perfil.
 
 Los vídeos de YouTube solo se cargan cuando el lector pulsa, desde `youtube-nocookie.com`.
+
+## Secciones rotativas de Novedades (desde el 16-12-2026)
+
+Además de las fichas nuevas, Novedades tiene piezas cortas que se turnan por semanas. Están en `novedades-secciones.js`.
+
+| Día | Semana A | Semana B |
+| --- | --- | --- |
+| Lunes | Fichas nuevas + Espuma nueva + Cambio de versión | Fichas nuevas + Récord con zapatilla + Normativa |
+| Jueves | Historia | Estudio científico (en una página de Salud) |
+
+- La semana A de referencia es la del lunes indicado en `semanaA`; desde ahí se alternan A, B, A, B...
+- Cada pieza tiene una dirección propia: `#pieza/<id>`, o `#salud/<id>` si es un estudio. Las páginas de Salud no enlazan a fichas ni a tiendas y llevan el aviso de salud.
+- En Novedades, el estudio solo enseña su título: sus resultados se cuentan en la página de Salud.
+- Cuando una pieza deja de ser de la semana, se queda en **Comunidad → Archivo de Novedades** (`#comunidad/archivo`), con su hilo de comentarios (se conectará cuando la Comunidad tenga plataforma).
+- Las piezas con `borrador: true` salen con la etiqueta «Borrador». Para que no se vea ninguna, cambia `mostrarBorradores` a `false`.
+- Textos propios y datos sueltos con su fuente. No se ponen precios, fotos de terceros ni enlaces de compra.

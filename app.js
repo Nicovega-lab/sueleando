@@ -3,7 +3,7 @@ const main = document.querySelector('main');
 const nav = document.querySelector('#nav');
 const menu = document.querySelector('.menu');
 const learnTitle = 'Aprende de Running';
-const routes = {inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',espumas:'Biblioteca de espumas',aprende:learnTitle,calendario:'Calendario de carreras',comunidad:'Comunidad',post:'Vídeo',newsletter:'Newsletter','legal':'Avisos y normas','quien-soy':'Quién soy',diseno:'Sistema de diseño'};
+const routes = {inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',espumas:'Biblioteca de espumas',aprende:learnTitle,calendario:'Calendario de carreras',comunidad:'Comunidad',post:'Vídeo',pieza:'Novedades',salud:'Salud',newsletter:'Newsletter','legal':'Avisos y normas','quien-soy':'Quién soy',diseno:'Sistema de diseño'};
 const views = [['Inicio','inicio'],['Novedades','novedades'],['Ficha','ficha/nike-pegasus-42'],['Modelos','modelos'],['Espumas','espumas'],[learnTitle,'aprende'],['Calendario','calendario'],['Comunidad','comunidad'],['Vídeo','post/espumas-eva-tpu-peba'],['Newsletter','newsletter']];
 // Bloques «Dónde comprar» apagados (Nico, 13-12-2026): no hay afiliación ni respuesta del colegio.
 // Las fichas son solo informativas. Para volver a enseñarlos, cambia false por true.
@@ -89,7 +89,9 @@ function sectionHero(key,label,title,desc){
 function news(){
   return `<div class="wrap compact-page">
     ${sectionHero('novedades','Informe semanal','Novedades',lastUpdate?`<b>${issue.name}</b> · Las zapatillas anteriores están en <a href="#modelos">Modelos</a>`:`<b>${issue.name}</b> · Lunes ${madridMonday()} · Modelos de archivo`)}
-    <section aria-label="Informe y filtros">
+    ${weeklySections()}
+    <section aria-labelledby="fichas-semana-title">
+      <h2 class="weekly-title" id="fichas-semana-title">Fichas de la semana</h2>
       <div class="news-toolbar">
         <div class="segment-tabs" role="group" aria-label="Filtrar por estilo">
           ${[['all','Todos'],...segmentNames.map((x,i)=>[i,x])].map(([value,label])=>`<button type="button" data-segment="${value}" aria-pressed="${String(value)===state.segment}">${label}</button>`).join('')}
@@ -695,6 +697,7 @@ function community(){
     ${compactHeading('Comunidad','Vídeos y preguntas','Un vídeo cada semana sobre lo que explica la biblioteca y un espacio para preguntar. Aquí no recomendamos zapatillas: explicamos sus características y con qué necesidades encajan.')}
     ${draftNote()}
     <section class="week-question" aria-labelledby="pregunta-title"><p class="kicker">Pregunta de la semana</p><h2 id="pregunta-title">${C.pregunta.texto||''}</h2><a class="button primary" href="${featured?postLink(featured)+'/comentarios':'#comunidad'}">Responder en la Comunidad</a></section>
+    ${newsArchive()}
     <section class="flat-section" aria-labelledby="videos-title"><div class="front-section-head"><h2 id="videos-title">Vídeos</h2><p class="small">${C.posts.length} vídeos en preparación · uno nuevo cada lunes</p></div><div class="post-grid">${C.posts.map(postCard).join('')}</div></section>
     ${newsletterBox('nl-com')}
     <section class="flat-section community-rules"><h2>Cómo funciona</h2><ol><li><b>Te apuntas gratis</b> con tu email. No hace falta contraseña.</li><li><b>Comentas y preguntas</b> en cada vídeo. Nico responde en público tres veces al día.</li><li><b>Las mejores preguntas</b> se contestan en la newsletter del lunes o en un vídeo.</li></ol><p><a href="#legal/normas">Normas de la Comunidad</a> · <a href="#legal/aviso-salud">Aviso de salud</a> · <a href="#legal/afiliados">Cómo nos financiamos</a></p></section>
@@ -767,7 +770,98 @@ function frontCommunity(){
       <div class="cw-card cw-question"><small>Pregunta de la semana ${sample}</small><strong>«${question.texto||''}»</strong><a class="text-link" href="${postLink(C.posts.find(p=>p.slug===question.post)||video)}/comentarios">Responder en la Comunidad</a></div>
     </div></section>`;
 }
-const screens = {inicio:home,novedades:news,modelos:models,espumas:foamPage,aprende:learn,calendario:calendar,comunidad:community,post,newsletter:newsletterPage,legal,'quien-soy':profile,diseno:design};
+// ——— Secciones rotativas de Novedades (Nico, 16-12-2026) ———
+// Datos en novedades-secciones.js. Lunes: fichas + tanda A (espuma, versión) o B (récord, normativa).
+// Jueves: Historia (semanas A) o Estudio científico (semanas B, en página de Salud).
+const NS = typeof novedadesSecciones!=='undefined'?novedadesSecciones:{piezas:[],tipos:{}};
+const isoDay = d => d.toISOString().slice(0,10);
+const mondayOf = iso => isoDay(weekStart(raceDate(iso)));
+const thisMonday = () => isoDay(weekStart(madridToday()));
+const typeOrder = Object.keys(NS.tipos);
+const visiblePieces = () => NS.piezas.filter(p=>NS.tipos[p.tipo]&&(NS.mostrarBorradores||!p.borrador)).sort((a,b)=>b.fecha.localeCompare(a.fecha)||typeOrder.indexOf(a.tipo)-typeOrder.indexOf(b.tipo));
+const isHealth = p => !!NS.tipos[p.tipo].salud;
+const pieceLink = p => (isHealth(p)?'#salud/':'#pieza/')+p.id;
+const tandaOf = monday => {const weeks=Math.round((raceDate(monday)-raceDate(NS.semanaA))/864e5/7);return ((weeks%2)+2)%2===0?'A':'B';};
+const longDay = new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+const pieceTags = p => (p.borrador?'<span class="tag sample-tag">Borrador</span>':'')+(p.fecha>isoDay(madridToday())?`<span class="tag sample-tag">Sale el ${longDay.format(raceDate(p.fecha))}</span>`:'');
+function pieceCard(p){
+  const t=NS.tipos[p.tipo];
+  // El estudio no se resume en Novedades: sus resultados solo se cuentan en la página de Salud.
+  const desc=isHealth(p)?'Divulgación de salud. Se abre en una página aparte, sin fichas de zapatillas ni enlaces de compra.':p.entradilla;
+  return `<article class="piece-card${isHealth(p)?' piece-health':''}"><a href="${pieceLink(p)}"><p class="piece-meta"><span class="piece-type">${t.nombre}</span>${pieceTags(p)}</p><h3>${p.titulo}</h3><p>${desc}</p><span class="piece-action" aria-hidden="true">${isHealth(p)?'Leer en Salud':'Leer'}</span></a></article>`;
+}
+function rotationPlan(){
+  const start=raceDate(thisMonday()), types=Object.values(NS.tipos);
+  const names=(tanda,dia)=>types.filter(t=>t.tanda===tanda&&t.dia===dia);
+  const rows=[0,1,2,3].map(i=>{
+    const d=new Date(start);d.setUTCDate(d.getUTCDate()+7*i);
+    const tanda=tandaOf(isoDay(d));
+    const thursday=names(tanda,'jueves')[0];
+    return `<li${i===0?' class="current"':''}><b>${i===0?'Esta semana':'Semana del '+shortDate.format(d)}</b><span>Lunes: fichas nuevas, ${names(tanda,'lunes').map(t=>t.nombre.toLowerCase()).join(' y ')}</span>${thursday?`<span>Jueves: ${thursday.nombre.toLowerCase()}${thursday.salud?' (en Salud)':''}</span>`:''}</li>`;
+  }).join('');
+  return `<details class="rotation"><summary>Cómo se organiza Novedades</summary><p class="small">Cada lunes salen las fichas nuevas y dos secciones que se turnan por semanas. Cada jueves se alternan Historia y Estudio científico. Lo que sale de Novedades se queda guardado en el <a href="#comunidad/archivo">archivo de la Comunidad</a>.</p><ol class="rotation-list">${rows}</ol></details>`;
+}
+function weeklySections(){
+  const pieces=visiblePieces(), monday=thisMonday(), today=isoDay(madridToday());
+  if(!pieces.length) return '';
+  let current=pieces.filter(p=>mondayOf(p.fecha)===monday), title='Esta semana';
+  if(!current.length){
+    const past=pieces.filter(p=>p.fecha<=today);
+    if(past.length){const last=mondayOf(past[0].fecha);current=past.filter(p=>mondayOf(p.fecha)===last);title='Última edición';}
+  }
+  current=[...current].sort((a,b)=>a.fecha.localeCompare(b.fecha)||typeOrder.indexOf(a.tipo)-typeOrder.indexOf(b.tipo));
+  const upcoming=NS.mostrarBorradores?pieces.filter(p=>mondayOf(p.fecha)>monday).sort((a,b)=>a.fecha.localeCompare(b.fecha)||typeOrder.indexOf(a.tipo)-typeOrder.indexOf(b.tipo)):[];
+  return `<section class="weekly-sections" aria-labelledby="ws-title">
+    <div class="front-section-head"><h2 id="ws-title">${title}</h2><a class="text-link" href="#comunidad/archivo">Archivo en la Comunidad</a></div>
+    ${current.length?`<div class="piece-grid">${current.map(pieceCard).join('')}</div>`:'<p class="empty">Esta semana todavía no hay piezas publicadas.</p>'}
+    ${upcoming.length?`<h3 class="weekly-sub">En preparación <span class="tag sample-tag">Solo borradores</span></h3><div class="piece-grid">${upcoming.map(pieceCard).join('')}</div>`:''}
+    ${rotationPlan()}
+  </section>`;
+}
+function pieceComments(p){
+  return `<section class="comments" id="comentarios" aria-labelledby="comentarios-title"><h2 id="comentarios-title">Conversación</h2>
+  ${p.pregunta?`<p class="piece-question"><b>Para abrir el hilo:</b> ${p.pregunta}</p>`:''}
+  <div class="comment-gate"><p><b>Los comentarios se abrirán con la Comunidad.</b> Cada pieza tendrá su propio hilo, que sigue abierto aunque la pieza salga de Novedades.</p><p class="small">Antes de preguntar, lee las <a href="#legal/normas">normas de la Comunidad</a>. No respondemos consultas clínicas personales.</p></div></section>`;
+}
+function piecePage(id,health){
+  const p=visiblePieces().find(x=>x.id===id&&isHealth(x)===health);
+  if(!p) return pageHeading(health?'Salud':'Novedades','Pieza no encontrada','Puede que todavía sea un borrador o que haya cambiado de dirección.')+'<div class="wrap"><a class="button primary" href="#comunidad/archivo">Ver el archivo</a></div>';
+  const t=NS.tipos[p.tipo];
+  const pair=p.comparar&&p.comparar.map(x=>allShoes().find(s=>s.id===x));
+  const versions=pair&&pair.every(Boolean)?`<h2>Las dos versiones, cara a cara</h2><p>${versionChange(pair[0],pair[1])}</p>${compare(pair[0],pair[1],{highlightLatest:true})}<p class="small">Mediciones de laboratorio de RunRepeat, las mismas que usan las fichas.</p>`:'';
+  const data=p.datos?`<div class="table-scroll"><table class="piece-data"><caption class="sr-only">Datos con su fuente</caption><thead><tr><th scope="col">Dato</th><th scope="col">Valor</th><th scope="col">Fuente</th></tr></thead><tbody>${p.datos.map(([a,b,c])=>`<tr><th scope="row">${a}</th><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table></div>`:'';
+  // Páginas de salud: sin fichas ni tiendas, y ningún modelo presentado como solución (CLAUDE.md).
+  const links=health?[]:(p.enlaces||[]);
+  return `<article class="wrap compact-page post-page piece-page">
+    <p class="breadcrumbs"><a href="${health?'#aprende':'#novedades'}">${health?'Salud':'Novedades'}</a> / ${t.nombre}</p>
+    <header class="compact-heading"><p class="kicker">${health?'Salud · ':''}${t.nombre}</p><h1>${p.titulo}</h1><p class="post-byline">${longDay.format(raceDate(p.fecha))} · Sueleando ${pieceTags(p)}</p></header>
+    ${health?healthNotice():''}
+    <div class="post-layout"><div class="post-body prose">
+      <p class="lead">${p.entradilla}</p>
+      ${data}
+      ${(p.cuerpo||[]).map(([h,x])=>`<h2>${h}</h2><p>${x}</p>`).join('')}
+      ${versions}
+      <h2>Fuentes</h2><ul class="refs">${(p.fuentes||[]).map(([u,l])=>`<li>${outbound(u,l)}</li>`).join('')}</ul>
+      <p class="small">Texto propio de Sueleando. De cada fuente solo tomamos datos sueltos, citados uno a uno.</p>
+      ${pieceComments(p)}
+    </div>
+    <aside class="post-aside" aria-label="Relacionado">
+      ${links.length?`<section class="panel"><h2>En la biblioteca</h2><ul class="refs">${links.map(([l,h])=>`<li><a href="${h}">${l}</a></li>`).join('')}</ul></section>`:''}
+      ${health?'<section class="panel"><h2>Sobre esta página</h2><p>Es divulgación general sobre un estudio. No enlaza a fichas ni a tiendas, y no presenta ninguna zapatilla como solución.</p></section>':''}
+      <section class="panel"><h2>Se queda en la Comunidad</h2><p>Cuando Novedades cambia, esta pieza pasa al archivo con su conversación.</p><a class="text-link" href="#comunidad/archivo">Ver el archivo</a></section>
+    </aside></div>
+  </article>`;
+}
+const piece = id => piecePage(id,false);
+const healthPiece = id => piecePage(id,true);
+function newsArchive(){
+  const today=isoDay(madridToday()), monday=thisMonday();
+  const items=visiblePieces().filter(p=>p.fecha<=today);
+  const months=[...new Set(items.map(p=>p.fecha.slice(0,7)))];
+  const body=items.length?months.map(m=>`<section class="archive-month"><h3>${monthName.format(raceDate(m+'-01'))}</h3><ul class="archive-list">${items.filter(p=>p.fecha.startsWith(m)).map(p=>`<li><a href="${pieceLink(p)}"><span class="piece-meta"><span class="piece-type">${NS.tipos[p.tipo].nombre}</span> · ${shortDate.format(raceDate(p.fecha))}${mondayOf(p.fecha)===monday?' · <span class="archive-now">En Novedades esta semana</span>':''}</span><strong>${p.titulo}</strong></a>${p.borrador?'<span class="tag sample-tag">Borrador</span>':''}</li>`).join('')}</ul></section>`).join(''):'<p class="empty">Aquí se guardarán las piezas de Novedades cuando salgan.</p>';
+  return `<section class="flat-section news-archive" id="archivo" aria-labelledby="archivo-title"><div class="front-section-head"><h2 id="archivo-title">Archivo de Novedades</h2><a class="text-link" href="#novedades">Ir a Novedades</a></div><p class="small">Todo lo que pasa por Novedades se guarda aquí, con su hilo de comentarios abierto.</p>${body}</section>`;
+}
+const screens = {inicio:home,novedades:news,modelos:models,espumas:foamPage,aprende:learn,calendario:calendar,comunidad:community,post,pieza:piece,salud:healthPiece,newsletter:newsletterPage,legal,'quien-soy':profile,diseno:design};
 const embedded = new URLSearchParams(location.search).has('vista');
 if(embedded) document.body.classList.add('embedded');
 function render(focus=false){
@@ -780,14 +874,14 @@ function render(focus=false){
   const priorParam=main.dataset.param;
   const foamParam=page==='espumas'&&foamById(param);
   const groupParam=page==='espumas'&&groupByParam(param);
-  const scrollParam=page==='aprende'||page==='legal'||(page==='espumas'&&!foamParam&&!groupParam);
+  const scrollParam=page==='aprende'||page==='legal'||page==='comunidad'||(page==='espumas'&&!foamParam&&!groupParam);
   const changed=priorPage!==page || (!scrollParam&&priorParam!==(param||'')) || (page==='espumas'&&!foamParam&&!groupParam&&(foamById(priorParam)||groupByParam(priorParam)));
   if(changed){
     const shoe=[...shoes,...older].find(s=>s.id===param);
     main.innerHTML=foamParam?foamDetail(foamParam):groupParam?foamFamilyPage(groupParam):page==='ficha'?(shoe?detail(shoe):pageHeading('Biblioteca','Ficha no encontrada','Puedes explorar los modelos disponibles en la biblioteca de Sueleando.')+'<div class="wrap"><a class="button primary" href="#modelos">Ver biblioteca</a></div>'):screens[page](param);
     main.dataset.page=page;
     main.dataset.param=param||'';
-    document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(foamParam?foamParam.name+' · Ficha de espuma':groupParam?'Espumas · '+groupParam.label:page==='ficha'&&shoe?shoe.name:page==='post'&&C.posts.find(p=>p.slug===param)?C.posts.find(p=>p.slug===param).titulo:routes[page])+' · Sueleando';
+    document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(foamParam?foamParam.name+' · Ficha de espuma':groupParam?'Espumas · '+groupParam.label:page==='ficha'&&shoe?shoe.name:page==='post'&&C.posts.find(p=>p.slug===param)?C.posts.find(p=>p.slug===param).titulo:(page==='pieza'||page==='salud')&&NS.piezas.find(p=>p.id===param)?NS.piezas.find(p=>p.id===param).titulo:routes[page])+' · Sueleando';
     if(page==='novedades') showResults();
     if(page==='calendario') showRaces();
   }
@@ -795,7 +889,7 @@ function render(focus=false){
   if(page==='modelos'||page==='espumas'||page==='ficha') dropBtn.setAttribute('aria-current','page');
   else dropBtn.removeAttribute('aria-current');
   nav.querySelectorAll(':scope > a').forEach(a=>{
-    const active=a.hash==='#'+(page==='post'?'comunidad':page);
+    const active=a.hash==='#'+(page==='post'?'comunidad':page==='pieza'?'novedades':page);
     if(active) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
