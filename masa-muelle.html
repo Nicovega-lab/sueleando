@@ -115,7 +115,7 @@ details.more p,details.more li{font-size:14.5px}
   </div>
   <div class="stage">
     <div class="scene">
-      <svg id="sv" viewBox="40 0 430 356" role="img" aria-label="Un corredor visto de lado. Sobre la pierna que apoya aparece un muelle azul que se encoge al aterrizar y se estira al despegar; un punto naranja marca el centro de masas, que baja en mitad del apoyo."></svg>
+      <svg id="sv" viewBox="40 -60 430 416" role="img" aria-label="Un corredor visto de lado. Sobre la pierna que apoya aparece un muelle azul que se encoge al aterrizar y se estira al despegar; un punto naranja marca el centro de masas, que baja en mitad del apoyo."></svg>
       <div class="cap" id="cap" aria-live="polite"></div>
       <div class="tl" id="tl" role="group" aria-label="Fases del paso: toca una para verla"></div>
       <div class="tl-note"><span>◼ azul claro: el pie toca el suelo</span><span>◼ gris: en el aire</span></div>
@@ -345,6 +345,177 @@ function phaseMid(i){const D=P.ct/(P.ct+P.ft);if(i===5)return D+(1-D)*.5;const p
 
 /* ---------- escena ---------- */
 const sv=$("sv");
+sv.innerHTML=`<defs><filter id="tono-lejos" color-interpolation-filters="sRGB"><feColorMatrix type="saturate" values="0.55"/><feComponentTransfer><feFuncR type="linear" slope="0.62" intercept="0.37"/><feFuncG type="linear" slope="0.62" intercept="0.37"/><feFuncB type="linear" slope="0.62" intercept="0.37"/></feComponentTransfer></filter><g id="muslo_cerca">
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#9faab5" stroke-width="1"
+    d="M-2.7-3.5 C-6.2-3.1-8 .4-8 5.2 C-8.1 12-6.6 19.7-5.3 26
+       C-4.2 31.7-3.9 36.8-4 41.5 C-4.1 44.6-2.5 46.7 0 46.7
+       C2.5 46.7 3.9 44.9 4.1 42 C4.5 36.3 4.2 31.9 5.5 25.9
+       C6.7 20.6 8.1 13.3 8 6.7 C7.9 1.6 6.4-2.7 3-3.5
+       C1.2-3.9-.9-3.9-2.7-3.5Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#b9c2cc"
+    d="M-7 12.7 C-6.9 18-5.8 23.8-4.8 28.2 C-3.8 33.2-3.4 37.5-3.5 41.6
+       C-3.6 44.3-2.3 46-.4 46.2 C-1.6 44.5-1.7 42.8-1.6 40.3
+       C-1.5 34.8-1.6 29.7-2.8 24.7 C-3.6 20.8-4.5 16.8-4.7 13Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#15202b" stroke="#101922" stroke-width="1"
+    d="M-2.7-3.5 C-6.2-3.1-8 .4-8 5.2 C-8.1 8.4-7.9 12-7.2 15.9
+       C-3.2 17.4 2.4 17.5 7.1 16 C7.8 12.5 8.1 9.4 8 6.7
+       C7.9 1.6 6.4-2.7 3-3.5 C1.2-3.9-.9-3.9-2.7-3.5Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#2a3a49"
+    d="M2-3 C5.9-2.7 7.4 1.5 7.5 6.7 C7.6 9.7 7.2 12.8 6.7 15.6
+       C5.7 15.9 4.6 16.2 3.5 16.3 C4.5 11.6 4.7 7.3 4.1 3.9
+       C3.6.9 2.9-1.3 2-3Z"/>
+</g>
+<g id="muslo_lejos">
+  <use href="#muslo_cerca" filter="url(#tono-lejos)"/>
+</g>
+
+<g id="pierna_cerca">
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#9faab5" stroke-width="1"
+    d="M-1.1-3.6 C-4-3.5-4.9-1.5-5.1 1.4 C-5.2 4.3-6.8 7.3-7.5 11.5
+       C-8.8 18.1-7.2 23.9-5.1 28.4 C-3.5 32.1-3 36.9-3.1 41.9
+       C-3.2 44.7-2.1 46.7 0 46.7 C2.2 46.7 3.5 44.8 3.4 42
+       C3.2 38.3 2.7 34.4 2.9 30.3 C3.2 23.1 4.2 17.1 4.4 11.7
+       C4.6 7.8 4 5 4.3 1.3 C4.5-2.3 2.5-4-1.1-3.6Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#b9c2cc"
+    d="M-4.5 1.7 C-4.7 5.2-6.1 7.7-7 11.7 C-8.2 18.1-6.7 23.6-4.6 28.2
+       C-2.9 31.9-2.5 36.8-2.6 41.9 C-2.7 44.3-1.8 45.9-.4 46.2
+       C-1.2 44.6-1.1 42.7-1 40.7 C-.9 36.1-1 31.8-2.1 27.1
+       C-3.3 22.2-4.3 18.6-4.1 13.1 C-4 8.5-3.1 5.8-3.2 2.8
+       C-3.3 1.8-3.8 1.2-4.5 1.7Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#c6ced7"
+    d="M2.1 8.2 C2.9 12.6 2.1 19.5 1.6 24.4 C1.2 28.2 1.1 31.3 1.4 34.7
+       C0 32-.2 28 .1 24.3 C.4 18.9 1.2 12.3 2.1 8.2Z"/>
+</g>
+<g id="pierna_lejos">
+  <use href="#pierna_cerca" filter="url(#tono-lejos)"/>
+</g>
+
+<g id="pie_cerca">
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#9faab5" stroke-width="1"
+    d="M-3.8.4 C-3.8-2.2-2.4-3.7 0-3.7 C2.4-3.7 3.6-2.2 3.7.5
+       L3.9 3.4 C1.8 4.3-1.6 4.2-4 3.4Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#f5f7f9" stroke="#9faab5" stroke-width="1"
+    d="M-4 2.3 C-1.6 3.3.8 3.4 3.6 1.8 C5.1 2.6 6.7 4.1 8.8 4.6
+       C10.4 5 12.1 4.9 14 4.9 C16 4.9 17.6 6.2 17.6 8
+       C17.6 10 16.2 11.5 14 11.5 L-3.2 11.5
+       C-4.9 11.5-5.5 10.1-5.5 7.5 C-5.5 5.2-4.9 3.4-4 2.3Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#d9e0e7"
+    d="M-4.3 3.8 C-3.2 4.3-2.7 5.6-1.8 6.8 C-.8 8 .6 8.4 2.3 8.7
+       L-5 8.7 C-5.2 7.2-4.9 5.2-4.3 3.8Z
+       M4 2.7 C5.8 3.7 7 4.6 9.1 5.2 L10.5 5.4
+       C9.1 6.4 7.8 6.7 6.4 6.5 C4.8 6.2 3.6 5.4 2.5 4.6Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#afb9c4" stroke="#929da8" stroke-width="1"
+    d="M-5.2 8.9 C-2.2 9.3 1.4 9.2 4.9 9.1 L13.9 9.1
+       C15.3 9.1 16.5 8.9 17.5 8.4 C17.3 10.2 15.9 11.5 14 11.5
+       L-3.2 11.5 C-4.4 11.5-5 10.6-5.2 8.9Z"/>
+</g>
+<g id="pie_lejos">
+  <use href="#pie_cerca" filter="url(#tono-lejos)"/>
+</g>
+
+<g id="dedos_cerca">
+  <path vector-effect="non-scaling-stroke" fill="#f5f7f9" stroke="#9faab5" stroke-width="1"
+    d="M0-3.1 C2.5-3.1 6-2 6 0 C6 1.8 3.7 3.5 0 3.5
+       C-2.1 3.5-3.5 2-3.5 0 C-3.5-1.8-2-3.1 0-3.1Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#d9e0e7"
+    d="M-2.3-1.6 C-.9-1.6.2-.8.9.9 L-2.8 1 C-3.1-.1-2.9-1-2.3-1.6Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#afb9c4" stroke="#929da8" stroke-width="1"
+    d="M-3.3 1.1 C-1 1.2 1.1 1.1 2.9.9 C4.3.7 5.3.3 6 0
+       C6 1.8 3.7 3.5 0 3.5 C-1.7 3.5-2.9 2.6-3.3 1.1Z"/>
+</g>
+<g id="dedos_lejos">
+  <use href="#dedos_cerca" filter="url(#tono-lejos)"/>
+</g>
+
+<g id="brazo_cerca">
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#9faab5" stroke-width="1"
+    d="M-.8-3.7 C-4.2-3.4-5.6-.4-5.6 3.7 C-5.7 8.3-5.4 12.5-4.6 16.5
+       C-3.9 20.1-3.8 24.7-3.7 28.5 C-3.7 31.2-2.3 32.7 0 32.7
+       C2.2 32.7 3.6 30.9 3.8 28.4 C3.8 24.3 4 20.8 4.7 17.2
+       C5.5 13.5 5.9 8.8 5.7 4.6 C5.4-.7 3.2-4.1-.8-3.7Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#b9c2cc"
+    d="M-3.1-2.1 C-4.5-.8-5.1 1-5.1 3.7 C-5.2 8.2-4.9 12.4-4.1 16.4
+       C-3.4 20-3.3 24.7-3.2 28.5 C-3.2 30.4-2.5 31.7-.8 32.1
+       C-1.5 30.5-1.4 28.2-1.4 25.6 C-1.3 21.3-1.6 17.3-2.2 13.2
+       C-3 8.7-3.5 3.8-3.1-2.1Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#c6ced7"
+    d="M2.8.3 C4.9 2 5 6.5 4.8 10 C4.6 13.8 3.7 16.7 2.8 18.5
+       C3.3 14.6 3.6 10.6 3.5 7.1 C3.5 4.1 3.2 1.8 2.8.3Z"/>
+</g>
+<g id="brazo_lejos">
+  <use href="#brazo_cerca" filter="url(#tono-lejos)"/>
+</g>
+
+<g id="antebrazo_cerca">
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#9faab5" stroke-width="1"
+    d="M-1.1-3.5 C-3.4-3.1-4.4-1.2-4.4 1.2 C-4.4 3.9-5.1 6.3-5 9.4
+       C-4.8 13.7-3.9 17.6-3.4 21.2 C-3.1 23.1-3.1 24.5-3.5 26.4
+       C-3.9 28-3.3 29.8-1.9 30.5 C-.5 31.2 1.4 31.2 2.8 30.4
+       C4.2 29.6 4.6 28.1 4.2 26.7 C4 25.5 3.5 24.8 3 24.1
+       C2.6 23.1 2.6 21.7 2.9 20 C3.6 15.8 4.8 11.1 4.8 7.2
+       C4.8 4.8 4.2 2.4 3.9.4 C3.6-2.5 1.6-4-1.1-3.5Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#b9c2cc"
+    d="M-3.9 2.3 C-3.9 4.3-4.6 6.7-4.5 9.4 C-4.3 13.6-3.4 17.6-2.9 21.2
+       C-2.6 23.2-2.6 24.7-3 26.5 C-3.3 28.1-2.7 29.4-1.7 30
+       C-.9 30.4 0 30.6.8 30.5 C-.9 29.9-1.7 28.7-1.5 27
+       C-1 24.7-1 22.5-1.2 20.3 C-1.4 16.7-2.1 12.9-2.4 9.4
+       C-2.6 6.5-2.6 4-2.4 2.6 C-2.3 1.4-3.5 1.3-3.9 2.3Z"/>
+  <path vector-effect="non-scaling-stroke" fill="none" stroke="#aab4bf" stroke-width="1"
+    d="M2.6 25.4 C1.5 24.9.7 25.3.6 26.2 C.5 27 .9 27.6 1.8 28"/>
+</g>
+<g id="antebrazo_lejos">
+  <use href="#antebrazo_cerca" filter="url(#tono-lejos)"/>
+</g>
+
+<g id="tronco">
+  <path vector-effect="non-scaling-stroke" fill="#15202b" stroke="#101922" stroke-width="1"
+    d="M-8.7-10.4 C-11.4-7.2-13-3.1-12.5.1 C-12.2 2.3-9.2 3.6-5.6 3.8
+       C-.3 4.1 5.3 3.6 8 1.9 C10.3.4 9.6-4.7 8.3-10.6
+       C3.2-12.4-3.4-12.4-8.7-10.4Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#2a3a49"
+    d="M-8.4-9.8 C-10.8-7-12.2-3.6-12.1-.8 C-11.8.8-10.5 1.9-8.6 2.5
+       C-9.4-.4-8.5-4.4-6.4-8.9Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#15202b" stroke="#101922" stroke-width="1"
+    d="M-5.9-53.2 C-2.9-54 1.1-54.1 4-53.5 C5.2-51.2 7.1-49.3 9.2-47.4
+       C12.3-44.5 13.1-39.7 12.4-35.1 C11.8-31.2 9.8-28.6 8.6-25.3
+       C7.2-21.4 7.2-15.5 8.3-10.6 C3.1-8.9-3.4-8.7-8.7-10.4
+       C-7.7-15.8-7.4-20.4-8.6-26 C-9.5-30.5-12.8-34.4-13.2-39.8
+       C-13.6-45.5-10.6-50.7-5.9-53.2Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#2a3a49"
+    d="M4.6-49 C6.7-47.3 8.7-45.8 10.2-43.4 C11.7-41 12.4-38 11.9-35.2
+       C11.3-31.6 9.5-28.9 8.2-25.5 C6.7-21.4 6.7-15.7 7.7-11
+       C6.8-10.7 5.9-10.5 5.1-10.3 C3.3-15.9 3.3-22.1 4.7-27.8
+       C5.9-32.5 7.2-36.5 6.9-40.6 C6.7-43.5 5.9-46.1 4.6-49Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#101922" stroke-width="1"
+    d="M-4.6-51.8 C-2.1-53.3 1.5-52.9 3.7-50.9 C5.4-49.2 6.1-46.7 5.2-44
+       C4.4-41.7 2.4-40.3.2-40.9 C-2.2-41.5-4.1-43.9-5.1-46.2
+       C-6-48.4-6-50.5-4.6-51.8Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#b9c2cc"
+    d="M-4.5-51.1 C-5.6-49.8-5.3-48.1-4.6-46.4 C-3.7-44.2-1.9-42 .4-41.4
+       C1-41.2 1.7-41.2 2.3-41.4 C-.1-42.6-1.6-44.5-2.4-46.5
+       C-3.1-48.2-3.1-50.2-2.2-51.9 C-3.1-51.8-3.9-51.5-4.5-51.1Z"/>
+</g>
+
+<g id="cabeza">
+  <path vector-effect="non-scaling-stroke" fill="#d5dbe2" stroke="#9faab5" stroke-width="1"
+    d="M-5.7-4.8 C-5.6-8.2-7.6-9.4-9.2-12.3
+       C-10.2-14.2-10.5-15.6-10.5-17.5 C-10.5-23.3-6-28 0-28
+       C4.8-28 8.4-25.3 9.8-21.2 C10.4-19.6 10.3-18.2 11-16.8
+       L12.7-14.3 C13.1-13.6 12.7-13.1 11.9-12.9 L10.7-12.6
+       C10.6-11.8 10.9-11 10.4-10.3 C10.5-9.1 10-7.9 8.6-7.5
+       C7.1-7.1 5.7-8 4.5-7.1 C3.6-6.4 3.4-4.5 3.7-2.8
+       C4-1.3 5.2.3 4.4 1.8 C3.4 3.5.7 3.9-1.6 3.4
+       C-4.6 2.8-6.5 1.4-6.4-.7 C-6.3-2.1-5.9-3.5-5.7-4.8Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#b9c2cc"
+    d="M-9.7-20.2 C-10.5-17.8-10-14.9-8.7-12.5 C-7.1-9.7-5.1-8.4-5.2-4.8
+       C-5.4-3.4-5.8-2-5.9-.7 C-6.1.9-4.3 2.3-1.5 2.9
+       C-3 1.6-3.5.1-3.1-1.8 C-2.6-4.4-2.4-6.8-3.4-8.6
+       C-4.6-10.8-6.8-12-8-14.9 C-8.8-16.6-9.2-18.4-9.7-20.2Z"/>
+  <path vector-effect="non-scaling-stroke" fill="#c6ced7"
+    d="M-.1-17.8 C-1.3-18.3-2.5-17.3-2.4-15.8 C-2.3-14.3-1.4-13.2-.4-13.4
+       C.2-13.5.5-14.1.4-14.7 C-.3-14.6-.8-15.2-.8-15.9 C-.8-16.5-.5-17.1-.1-17.8Z"/>
+</g>
+</defs>`;
 const S=250, GX=250, GY=318;
 const NS="http://www.w3.org/2000/svg";
 function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||sv).appendChild(e);return e}
@@ -355,23 +526,18 @@ mk("line",{x1:0,y1:GY,x2:560,y2:GY,stroke:"var(--ground)","stroke-width":2});
 const tdLine=mk("line",{stroke:"var(--warm)","stroke-width":1.5,"stroke-dasharray":"4 4",opacity:0});
 const tdTxt=mk("text",{class:"lbs",opacity:0});tdTxt.textContent="altura al aterrizar";
 
-/* piezas dibujadas (coordenadas de la hoja original; pivote = articulación) */
-const TH=.40*S, K=TH/415, SH=475*K;
-const PC={
- pelvis:{w:329,h:515,p:[165,330]},
- thigh:{w:258,h:588,p:[126,105],q:[128,520]},
- shank:{w:196,h:563,p:[112,68],q:[95,543]},
- foot:{w:823,h:446,p:[190,232],heel:[70,437],toe:[770,432],sc:.38}
-};
-const FK=K*PC.foot.sc;
-const FH=(PC.foot.heel[1]-PC.foot.p[1])*FK;              /* altura del tobillo */
-const HEELX=(PC.foot.heel[0]-PC.foot.p[0])*FK, TOEX=(PC.foot.toe[0]-PC.foot.p[0])*FK;
+/* maniquí de «Biomecánica de la carrera» (dibujo en cm: 100 unidades = 1 m) */
+const SCL=.84, SM=S*SCL;                      /* escala para que la pierna encaje con L0 del modelo */
+const TH=.43*SM, SH=.43*SM, FH=.115*SM, HEELX=-.045*SM, TOEX=.14*SM, TOEDY=.115*SM;
+const HIPOFF=[-.02*SM,.10*SM];                 /* la cadera queda 10 cm por debajo y 2 cm por detrás del centro de masas */
+const LEAN=6;
 const figG=mk("g",{});
-function piece(name,file){return mk("image",{href:"media/muelle/"+file+".webp",width:PC[name].w,height:PC[name].h,preserveAspectRatio:"none"},figG)}
-const far={th:null,sh:null,ft:null},near={th:null,sh:null,ft:null};
-far.ft=piece("foot","foot2F");far.sh=piece("shank","shankF");far.th=piece("thigh","thighF");
-near.ft=piece("foot","foot2N");near.sh=piece("shank","shankN");near.th=piece("thigh","thighN");
-const pelvis=piece("pelvis","pelvis");
+const U=id=>mk("use",{href:"#"+id},figG);
+const far={ua:U("brazo_lejos"),fa:U("antebrazo_lejos"),th:U("muslo_lejos"),sh:U("pierna_lejos"),toe:U("dedos_lejos"),ft:U("pie_lejos")};
+const trunk=U("tronco"),headU=U("cabeza");
+const near={th:U("muslo_cerca"),sh:U("pierna_cerca"),toe:U("dedos_cerca"),ft:U("pie_cerca")};
+const jnt=[0,1,2].map(()=>mk("circle",{r:4,fill:"#fff",stroke:"var(--ink)","stroke-width":1.5},figG));
+near.ua=U("brazo_cerca");near.fa=U("antebrazo_cerca");
 const spring=mk("path",{fill:"none",stroke:"var(--spring)","stroke-width":4.5,"stroke-linejoin":"round","stroke-linecap":"round",opacity:.9});
 const mSpring=mk("path",{fill:"none",stroke:"var(--spring)","stroke-width":6,"stroke-linejoin":"round","stroke-linecap":"round"});
 const mFoot=mk("circle",{r:7,fill:"var(--ink)"});
@@ -384,7 +550,7 @@ const dLseg=mk("line",{stroke:"var(--spring)","stroke-width":8,"stroke-linecap":
 const mTxt=mk("text",{class:"lbl","text-anchor":"middle",fill:"#fff",style:"font-size:20px;stroke:none"});mTxt.textContent="m";
 const cop=mk("circle",{r:5,fill:"var(--spring)",opacity:0});
 const restLine=mk("line",{stroke:"#7fa6d6","stroke-width":2,"stroke-dasharray":"5 5",opacity:0});
-const com=mk("circle",{r:9,fill:"var(--warm)",stroke:"#fff","stroke-width":3});
+const com=mk("g",{});mk("circle",{r:8,fill:"#fff",stroke:"var(--warm)","stroke-width":2.5},com);mk("path",{d:"M0,0L-8,0A8,8 0 0,1 0,-8Z",fill:"var(--warm)"},com);mk("path",{d:"M0,0L8,0A8,8 0 0,1 0,8Z",fill:"var(--warm)"},com);
 const comTxt=mk("text",{class:"lbl",fill:"var(--warm)","text-anchor":"end"});comTxt.textContent="centro de masas";
 const dyArrow=mk("line",{stroke:"var(--warm)","stroke-width":2.5,opacity:0});
 const dyTxt=mk("text",{class:"lbl",fill:"var(--warm)",opacity:0,"text-anchor":"end"});
@@ -402,18 +568,26 @@ function springPath(x1,y1,x2,y2,n){
  return d+` L${(x1+ux*(len-lead)).toFixed(1)},${(y1+uy*(len-lead)).toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)}`;
 }
 const DEG=180/Math.PI;
-function place(img,pc,x,y,rotDeg){img.setAttribute("transform",`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${rotDeg.toFixed(2)}) scale(${(K*(pc.sc||1)).toFixed(4)}) translate(${-pc.p[0]},${-pc.p[1]})`)}
-function segRot(pc,dx,dy){const b=Math.atan2(pc.q[0]-pc.p[0],pc.q[1]-pc.p[1]);return -(Math.atan2(dx,dy)-b)*DEG}
+function put(el,x,y,r){el.setAttribute("transform",`translate(${x.toFixed(1)},${y.toFixed(1)}) rotate(${r.toFixed(2)}) scale(${(SM/100).toFixed(4)})`)}
 /* pierna: cadera (hx,hy) → tobillo (ax,ay); phi = ángulo del pie respecto al suelo (+ = punta arriba) */
-function leg(L,hx,hy,ax,ay,phi){
- let dx=ax-hx,dy=ay-hy,d=Math.hypot(dx,dy);const mx=TH+SH-.5;
- if(d>mx){ax=hx+dx/d*mx;ay=hy+dy/d*mx;dx=ax-hx;dy=ay-hy;d=mx}
+function leg(L,hx,hy,ax,ay,phi,stance){
+ let dx=ax-hx,dy=ay-hy,d=Math.hypot(dx,dy);const mx=TH+SH-.5;let shift=0;
+ if(d>mx){
+  if(stance&&Math.abs(dy)<mx){const nx=hx+Math.sign(dx||1)*Math.sqrt(mx*mx-dy*dy);shift=nx-ax;ax=nx}
+  else{ax=hx+dx/d*mx;ay=hy+dy/d*mx}
+  dx=ax-hx;dy=ay-hy;d=Math.hypot(dx,dy)}
  const ph=Math.atan2(dy,dx),al=Math.acos(Math.max(-1,Math.min(1,(TH*TH+d*d-SH*SH)/(2*TH*d))));
  const kx=hx+TH*Math.cos(ph-al),ky=hy+TH*Math.sin(ph-al);
- place(L.th,PC.thigh,hx,hy,segRot(PC.thigh,kx-hx,ky-hy));
- place(L.sh,PC.shank,kx,ky,segRot(PC.shank,ax-kx,ay-ky));
- place(L.ft,PC.foot,ax,ay,-phi*DEG);
- return Math.atan2(ax-kx,ay-ky); /* inclinación de la pierna (tibia) */
+ put(L.th,hx,hy,-Math.atan2(kx-hx,ky-hy)*DEG);
+ put(L.sh,kx,ky,-Math.atan2(ax-kx,ay-ky)*DEG);
+ const mj=R2(.14*SM,.08*SM,phi),ta=stance?Math.max(phi,0):phi+.15;
+ put(L.toe,ax+mj[0],ay+mj[1],-ta*DEG);
+ put(L.ft,ax,ay,-phi*DEG);
+ return {th:Math.atan2(kx-hx,ky-hy),shift,K:[kx,ky],A:[ax,ay]};
+}
+function arm(Arm,shx,shy,th){
+ const ar=-(th*DEG-6)*.8/DEG,ex=shx+.29*SM*Math.sin(ar),ey=shy+.29*SM*Math.cos(ar);
+ put(Arm.ua,shx,shy,-ar*DEG);put(Arm.fa,ex,ey,-(ar*DEG+88));
 }
 const lerp=(a,b,e)=>a+(b-a)*e, ease=e=>.5-.5*Math.cos(Math.PI*e);
 const R2=(x,y,phi)=>[x*Math.cos(phi)+y*Math.sin(phi),-x*Math.sin(phi)+y*Math.cos(phi)];
@@ -442,7 +616,7 @@ function ankleText(s){
 }
 /* despegue: cadera extendida y rodilla casi recta. El pie gira sobre la punta y el tobillo
    se coloca a la distancia que deja la pierna casi estirada */
-const TOEDY=(PC.foot.toe[1]-PC.foot.p[1])*FK, RT=Math.hypot(TOEX,TOEDY), A0=Math.atan2(-TOEDY,TOEX);
+const RT=Math.hypot(TOEX,TOEDY), A0=Math.atan2(-TOEDY,TOEX);
 function pushOff(hx,hy,mxPx,s,nat){
  if(s<=.6)return nat;
  const tx=mxPx+TOEX, ty=GY;
@@ -465,13 +639,13 @@ function frame(u){
  const hxp=GX, toPx=f=>[hxp+f[0]*S,GY-f[1]*S];
  const contactX=sw=>GX+L0*Math.sin(C.th*(1-2*sw))*S;      /* punto de apoyo del modelo */
  const tdFoot=stanceFoot(contactX(0),footPhi(0),0);
- const toNat=stanceFoot(contactX(1),footPhi(1),1), toFoot=pushOff(GX,GY-yTD*S,contactX(1),1,{...toNat,phi:footPhi(1)});
+ const toNat=stanceFoot(contactX(1),footPhi(1),1), toFoot=pushOff(GX+HIPOFF[0],GY-yTD*S+HIPOFF[1],contactX(1),1,{...toNat,phi:footPhi(1)});
  if(stance){
   s=u/D;const ang=C.th*(1-2*s);comp=Math.sin(Math.PI*s);
   const Lr=L0-C.dL*comp,Ld=L0-EXv*C.dL*comp;
   hipY=Ld*Math.cos(ang);real={dL:L0-Lr,dy:yTD-Lr*Math.cos(ang)};
   const mxP=GX+Ld*Math.sin(ang)*S;sPhi=footPhi(s);let sf=stanceFoot(mxP,sPhi,s);
-  sf=pushOff(GX,GY-hipY*S,mxP,s,{...sf,phi:sPhi});sA=sf.ank;copX=sf.copX;sPhi=sf.phi;
+  sf=pushOff(GX+HIPOFF[0],GY-hipY*S+HIPOFF[1],mxP,s,{...sf,phi:sPhi});sA=sf.ank;copX=sf.copX;sPhi=sf.phi;
   const e=ease(s);oA=toPx([lerp(BACK[0],MID[0],e),lerp(BACK[1],MID[1],e)+.06*Math.sin(Math.PI*e)]);oPhi=lerp(-55,-12,e)/DEG;
  }else{
   s=(u-D)/(1-D);const tt=s*P.ft,vy=g*P.ft/2;
@@ -483,8 +657,14 @@ function frame(u){
  const hx=GX,hy=GY-hipY*S;
  const nearIsStance=stepN%2===0;
  const A=nearIsStance?near:far,B=nearIsStance?far:near;
- const tib=leg(A,hx,hy,sA[0],sA[1],sPhi);leg(B,hx,hy,oA[0],oA[1],oPhi);
- place(pelvis,PC.pelvis,hx,hy,4);
+ const hjx=hx+HIPOFF[0],hjy=hy+HIPOFF[1];
+ const shx=hjx+Math.sin(LEAN/DEG)*.5*SM,shy=hjy-Math.cos(LEAN/DEG)*.5*SM;
+ const ra=leg(A,hjx,hjy,sA[0],sA[1],sPhi,stance),rb=leg(B,hjx,hjy,oA[0],oA[1],oPhi,false);
+ if(copX!=null)copX+=ra.shift;
+ put(trunk,hjx,hjy,LEAN);put(headU,shx,shy,LEAN);
+ const rn=nearIsStance?ra:rb,rf=nearIsStance?rb:ra;
+ arm(far,shx,shy,rn.th);arm(near,shx,shy,rf.th);
+ [[hjx,hjy],rn.K,rn.A].forEach((q,i)=>{jnt[i].setAttribute("cx",q[0].toFixed(1));jnt[i].setAttribute("cy",q[1].toFixed(1))});
  /* ángulo del tobillo de la pierna de apoyo: 0 = neutro (90°) */
  /* muelle: cadera → centro de presiones */
  const show=stance, cx=copX??sA[0];
@@ -493,7 +673,7 @@ function frame(u){
  springLbl.setAttribute("opacity",show?1:0);springLbl.setAttribute("x",(Math.min(hx,cx)-30).toFixed(1));springLbl.setAttribute("y",((hy+GY)/2+10).toFixed(1));
  const len=Math.hypot(cx-hx,GY-hy),k=L0*S/len;
  restLine.setAttribute("opacity",show&&comp>.05?.9:0);setL(restLine,cx,GY,cx-(cx-hx)*k,GY-(GY-hy)*k);
- com.setAttribute("cx",hx);com.setAttribute("cy",hy.toFixed(1));
+ com.setAttribute("transform",`translate(${hx},${hy.toFixed(1)})`);
  comTxt.setAttribute("x",hx-18);comTxt.setAttribute("y",(hy-14).toFixed(1));
  /* modelo masa-muelle puro */
  const fig=VIEW!=="model", mod=VIEW!=="fig", pure=VIEW==="model";
@@ -503,8 +683,8 @@ function frame(u){
  else{mx=hx+L0*Math.sin(C.th)*S;my=hy+L0*Math.cos(C.th)*S}
  mSpring.setAttribute("d",mod?springPath(hx,hy,mx,my,10):"");mSpring.setAttribute("opacity",stance?1:.35);
  mFoot.setAttribute("opacity",mod?(stance?1:.35):0);mFoot.setAttribute("cx",mx.toFixed(1));mFoot.setAttribute("cy",my.toFixed(1));
- mMass.setAttribute("opacity",mod?1:0);mMass.setAttribute("r",pure?19:30);mTxt.style.fontSize=pure?"15px":"20px";mMass.setAttribute("cx",hx);mMass.setAttribute("cy",hy.toFixed(1));
- mTxt.setAttribute("opacity",mod?1:0);mTxt.setAttribute("x",hx);mTxt.setAttribute("y",(hy+(pure?5:7)).toFixed(1));
+ mMass.setAttribute("opacity",mod?1:0);mMass.setAttribute("r",19);mTxt.style.fontSize="15px";sv.setAttribute("viewBox",pure?"40 0 430 356":"40 -60 430 416");mMass.setAttribute("cx",hx);mMass.setAttribute("cy",hy.toFixed(1));
+ mTxt.setAttribute("opacity",mod?1:0);mTxt.setAttribute("x",hx);mTxt.setAttribute("y",(hy+5).toFixed(1));
  com.setAttribute("opacity",mod?0:1);
  if(mod){spring.setAttribute("d","");cop.setAttribute("opacity",0);ankTxt.setAttribute("opacity",0)}
  const sx2=mod?mx:cx;
