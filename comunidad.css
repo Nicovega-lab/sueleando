@@ -138,3 +138,78 @@
 .archive-list strong{font-family:var(--head);font-size:1.02rem;line-height:1.3}
 .archive-now{color:var(--teal);font-weight:700}
 @media(min-width:700px){.piece-grid{grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}.rotation-list{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* Newsletter: vista previa de la edición por «dorsales» (Nico, 16-12-2026) */
+.nl-issue{margin:2rem 0 1.4rem}
+.nl-issue-intro h2{margin:0 0 .3rem;font-size:clamp(1.3rem,2.6vw,1.7rem)}
+.nl-issue-intro p{margin:0 0 1rem;max-width:62ch}
+.nl-paper{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:6px;overflow:hidden;box-shadow:0 12px 30px #20303514}
+.nl-track{display:grid;grid-template-rows:5px 3px 3px}
+.nl-track span:nth-child(odd){background:var(--orange)}.nl-track span:nth-child(2){background:#fff}
+.nl-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:.7rem 1rem;padding:1.3rem 1.2rem 1rem;border-bottom:2px dashed #cfd6d8}
+.nl-head p{margin:0}
+.nl-logo{color:var(--ink);font-family:var(--head);font-weight:800;font-size:clamp(1.7rem,5vw,2.2rem);letter-spacing:.04em;line-height:1}
+.nl-logo span{color:var(--warm)}
+.nl-claim{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:.3rem!important}
+.nl-date{border:1px solid var(--line);background:var(--alt);padding:.25rem .6rem;font-family:var(--head);font-weight:700;font-size:.85rem}
+.nl-lanes{display:flex;list-style:none;margin:0;padding:.55rem 1.2rem;gap:0;border-bottom:1px solid var(--line);background:#c9603f;color:#fff}
+.nl-lanes li{flex:1;margin:0;padding:0;text-align:center;font-family:var(--head);font-weight:800;font-size:.8rem;border-left:2px solid #ffffffb8;line-height:1.2}
+.nl-lanes li:first-child{border-left:0}
+.nl-block{padding:1.4rem 1.2rem}
+.nl-dorsal-head{display:flex;align-items:center;gap:.7rem;margin:0 0 .9rem;font-size:clamp(1.1rem,2.6vw,1.3rem);text-transform:uppercase;letter-spacing:.02em;line-height:1.2}
+.nl-dorsal{display:grid;place-items:center;flex:none;min-width:3.1rem;padding:.2rem .35rem;background:var(--ink);color:#fff;border-radius:3px;font-size:1.25rem;line-height:1;font-weight:800}
+.nl-dorsal small{font-size:.5rem;letter-spacing:.14em;font-weight:700;opacity:.85}
+.nl-sub{display:block;font-family:var(--body);font-size:.8rem;text-transform:none;letter-spacing:normal;color:var(--muted);font-weight:600;margin-top:.15rem}
+.nl-note{margin:0 0 .9rem;color:var(--muted);font-size:.9rem}
+.nl-cards{display:grid;gap:.8rem}
+.nl-card{border:1px solid var(--line);background:#fbfaf8;padding:.9rem;display:flex;flex-direction:column;border-top:3px solid var(--orange)}
+.nl-card-meta{margin:0;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;color:var(--warm);font-weight:700}
+.nl-card h4{margin:.2rem 0 .6rem;font-size:1.15rem;line-height:1.2}
+.nl-card dl{margin:0 0 .9rem;font-size:.85rem}
+.nl-card dl div{margin-bottom:.35rem}
+.nl-card dt{font-weight:700;color:var(--muted);font-size:.72rem;text-transform:uppercase;letter-spacing:.05em}
+.nl-card dd{margin:0}
+.nl-btn{display:inline-flex;justify-content:center;align-items:center;min-height:44px;margin-top:auto;padding:.5rem 1rem;background:#b44224;color:#fff!important;font-family:var(--head);font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:.85rem;border-radius:3px}
+.nl-btn:hover{background:#8f3219}
+.nl-btn.dark{background:var(--ink)}.nl-btn.dark:hover{background:#000}
+.nl-piece{margin:0 0 1.2rem}.nl-piece:last-child{margin-bottom:0}
+.nl-kicker{margin:0 0 .25rem;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;font-weight:750;color:var(--warm)}
+.nl-kicker .tag{margin-left:.35rem;vertical-align:middle}
+.nl-piece h4{margin:0 0 .4rem;font-size:1.2rem;line-height:1.25}
+.nl-piece h4 a:hover{color:var(--warm)}
+.nl-piece p{margin:0 0 .5rem;font-size:.95rem}
+.nl-link{color:var(--warm);font-weight:700;text-decoration:underline;text-underline-offset:.18em;font-size:.9rem}
+.nl-sep{display:flex;align-items:center;gap:.5rem;padding:0 1.2rem;color:#aeb8bb}
+.nl-sep-huella span{flex:1;border-top:2px dashed #d3dadc}
+.nl-sep-huella i{display:block;width:14px;height:22px}
+.nl-sep-huella i svg{width:100%;height:100%;fill:#b9c3c6}
+.nl-sep-huella i.l{transform:rotate(-12deg) scaleX(-1) translateY(-4px)}.nl-sep-huella i.r{transform:rotate(12deg) translateY(4px)}
+.nl-sep-perfil{position:relative;justify-content:center}
+.nl-sep-perfil svg{width:100%;height:30px;fill:none;stroke:#b9c3c6;stroke-width:2;vector-effect:non-scaling-stroke}
+.nl-sep-perfil b{position:absolute;background:#fff;padding:0 .5rem;font-size:.68rem;letter-spacing:.18em;text-transform:uppercase;color:#7f8c90}
+.nl-sep-pista{display:grid;gap:4px;padding:0 1.2rem}
+.nl-sep-pista span{height:2px;background:#e2e7e8}.nl-sep-pista span:nth-child(2){background:#f0b9a5}
+.nl-races{list-style:none;margin:0 0 .8rem;padding:0;border-top:2px solid var(--ink)}
+.nl-races li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.4rem 1rem;padding:.75rem .2rem;border-bottom:1px solid var(--line)}
+.nl-races li span{color:var(--muted)}
+.nl-races small{display:block;color:var(--muted);font-size:.82rem}
+.nl-races a{color:var(--warm);font-weight:750;font-family:var(--head);text-transform:uppercase;font-size:.85rem;min-height:44px;display:inline-flex;align-items:center}
+.nl-soon{font-size:.85rem;color:var(--muted)}
+.nl-health{margin:1rem 1.2rem;background:#f3f6f7;border:1px solid var(--line);border-left:4px solid var(--teal);padding:1.2rem 1rem}
+.nl-health .nl-dorsal{background:var(--teal)}
+.nl-health .nl-kicker{color:var(--teal)}
+.nl-health .nl-link{color:var(--teal)}
+.nl-health-note{margin:.9rem 0 0;font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:.6rem}
+.nl-question{text-align:center;margin:0 1.2rem 1.4rem;border:2px dashed #e89880;background:#fff8f5;padding:1.3rem 1rem}
+.nl-question .nl-dorsal-head{justify-content:center}
+.nl-quote{margin:0 0 1rem;font-size:1.05rem;font-weight:600;line-height:1.45}
+.nl-foot{background:var(--ink);color:#d5dcde;padding:1.2rem;font-size:.82rem}
+.nl-foot p{margin:0 0 .5rem;color:#d5dcde}.nl-foot p:last-child{margin:0}
+.nl-foot b{color:#fff}
+.nl-foot a,.nl-unsub{color:#ffb59c;text-decoration:underline}
+@media(min-width:720px){
+  .nl-head,.nl-block,.nl-foot{padding-inline:2rem}
+  .nl-sep,.nl-sep-pista,.nl-lanes{padding-inline:2rem}
+  .nl-health,.nl-question{margin-inline:2rem}
+  .nl-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+}

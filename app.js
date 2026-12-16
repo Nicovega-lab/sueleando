@@ -727,7 +727,7 @@ function postCard(p){
 }
 function newsletterBox(id='nl'){
   const n=C.newsletter;
-  return `<section class="nl-box" aria-labelledby="${id}-title"><div><p class="kicker">Newsletter gratuita</p><h2 id="${id}-title">${n.nombre}</h2><p>La novedad de la semana, el vídeo, tu pregunta respondida y las próximas carreras. ${n.envio}.</p></div>
+  return `<section class="nl-box" aria-labelledby="${id}-title"><div><p class="kicker">Newsletter gratuita</p><h2 id="${id}-title">${n.nombre}</h2><p>Las fichas nuevas, la sección de la semana, las próximas carreras y la pregunta de la Comunidad. ${n.envio}.</p></div>
   <form class="nl-form" novalidate><label for="${id}-email" class="input-label">Tu email</label><div class="nl-row"><input id="${id}-email" class="input" type="email" autocomplete="email" placeholder="nombre@correo.com" required><button class="button primary" type="submit">Apuntarme gratis</button></div>
   <label class="nl-consent"><input type="checkbox" required><span>Acepto recibir la newsletter, que incluye enlaces de afiliado, y la <a href="#legal/privacidad">política de privacidad</a>. Tengo 14 años o más.</span></label>
   <p class="small nl-legal">Responsable: Sueleando. Finalidad: enviarte la newsletter y permitirte comentar. Base legal: tu consentimiento. Te puedes dar de baja en cada email.</p>
@@ -776,13 +776,63 @@ function post(slug){
     <nav class="post-nav" aria-label="Más vídeos">${prev?`<a href="${postLink(prev)}"><small>Anterior</small>${prev.titulo}</a>`:'<span></span>'}${next?`<a href="${postLink(next)}"><small>Siguiente</small>${next.titulo}</a>`:''}</nav>
   </article>`;
 }
+// ——— Newsletter: vista previa de la próxima edición (Nico, 16-12-2026) ———
+// Esquema por «dorsales» con línea de pista. Los datos los arma edicionNewsletter() en newsletter.js.
+// Sin imágenes ni enlaces de compra (fichas solo informativas). El estudio va aislado y enlaza a Salud.
+const nlDay = new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const nlRaceDay = new Intl.DateTimeFormat('es-ES',{weekday:'short',day:'numeric',month:'short',timeZone:'UTC'});
+const nlCap = t => t.charAt(0).toUpperCase()+t.slice(1);
+const nlDraft = p => p.borrador?' <span class="tag sample-tag">Borrador</span>':'';
+const nlHead = (n,title,id,extra='') => `<h3 class="nl-dorsal-head" id="${id}"><span class="nl-dorsal" aria-hidden="true"><small>Dorsal</small>${n}</span><span>${title}${extra}</span></h3>`;
+const nlFoot = '<svg viewBox="0 0 24 40" aria-hidden="true"><ellipse cx="12" cy="25" rx="7" ry="11"/><circle cx="6" cy="9" r="2.4"/><circle cx="10.5" cy="6" r="2.4"/><circle cx="15" cy="6.3" r="2.2"/><circle cx="18.6" cy="9" r="1.9"/></svg>';
+function nlSeparator(kind){
+  if(kind==='huella') return `<div class="nl-sep nl-sep-huella" aria-hidden="true"><span></span>${[0,1,2,3].map(i=>`<i class="${i%2?'r':'l'}">${nlFoot}</i>`).join('')}<span></span></div>`;
+  if(kind==='perfil') return '<div class="nl-sep nl-sep-perfil" aria-hidden="true"><svg viewBox="0 0 600 34" preserveAspectRatio="none"><polyline points="0,30 70,30 110,22 150,26 200,10 235,18 270,6 320,24 360,20 410,28 460,14 500,22 540,30 600,30"/></svg><b>Perfil técnico</b></div>';
+  return '<div class="nl-sep nl-sep-pista" aria-hidden="true"><span></span><span></span><span></span></div>';
+}
+function nlCard(f){
+  return `<article class="nl-card"><p class="nl-card-meta">${f.marca} · ${f.estilo}</p><h4>${f.nombre}</h4><dl><div><dt>Espuma</dt><dd>${f.espuma}</dd></div><div><dt>Vida útil orientativa</dt><dd>${f.km?`${number.format(f.km[0])}–${number.format(f.km[1])} km`:'Sin estimación'}</dd></div></dl><a class="nl-btn" href="${f.enlace}">Ver ficha<span class="sr-only"> de ${f.marca} ${f.nombre}</span></a></article>`;
+}
+function newsletterIssue(ed){
+  const updated=ed.fichasFecha?dateFormatter.format(raceDate(ed.fichasFecha)):'';
+  const study=ed.quincenal&&ed.quincenal.salud;
+  return `<section class="nl-issue" aria-labelledby="nl-issue-title">
+    <div class="nl-issue-intro"><h2 id="nl-issue-title">Así será la próxima edición</h2><p class="small">Vista previa con los datos reales de la web para el envío del ${longDay.format(raceDate(ed.lunes))}. El correo lleva el mismo orden de bloques, adaptado a los programas de email.</p></div>
+    <article class="nl-paper" aria-label="Vista previa de ${ed.nombre}">
+      <div class="nl-track" aria-hidden="true"><span></span><span></span><span></span></div>
+      <header class="nl-head"><div><p class="nl-logo">SUELE<span>ANDO</span></p><p class="nl-claim">${ed.nombre} · Calzado de running y biomecánica</p></div><p class="nl-date"><span aria-hidden="true">⏱</span> ${nlCap(nlDay.format(raceDate(ed.lunes)))}</p></header>
+      <ol class="nl-lanes" aria-hidden="true">${[1,2,3,4,5].map(i=>`<li>${i}</li>`).join('')}</ol>
+      <section class="nl-block" aria-labelledby="nl-d1">${nlHead('01','Fichas de la semana','nl-d1')}
+        ${ed.fichas.length?`<p class="nl-note">${ed.fichas.length===1?'Una ficha nueva':ed.fichas.length+' fichas nuevas'} en la biblioteca${updated?' (actualización del '+updated+')':''}. Por marca, sin ranking.</p><div class="nl-cards">${ed.fichas.map(nlCard).join('')}</div>`:'<p class="nl-note">Esta semana no hay fichas nuevas.</p>'}
+      </section>
+      ${nlSeparator('huella')}
+      <section class="nl-block" aria-labelledby="nl-d2">${nlHead('02','Esta semana en Novedades','nl-d2',`<small class="nl-sub">Semana ${ed.tanda} · ${ed.tandaNombre}</small>`)}
+        ${ed.rotativo.length?ed.rotativo.map(p=>`<article class="nl-piece"><p class="nl-kicker">${p.tipo}${nlDraft(p)}</p><h4><a href="${p.enlace}">${p.titulo}</a></h4><p>${p.entradilla}</p><a class="nl-link" href="${p.enlace}">Leer en Novedades</a></article>`).join(''):'<p class="nl-note">Las piezas de esta semana todavía no están preparadas.</p>'}
+      </section>
+      ${nlSeparator('perfil')}
+      <section class="nl-block" aria-labelledby="nl-d3">${nlHead('03','Próximas carreras (España)','nl-d3')}
+        ${ed.carreras.length?`<ul class="nl-races">${ed.carreras.map(r=>`<li><div><b>${escapeHtml(r.nombre)}</b> <span>(${escapeHtml(r.ciudad)})</span><small>${nlCap(nlRaceDay.format(raceDate(r.fecha)))} · ${r.distancias.map(distLabel).join(' y ')}</small></div>${r.inscripcion?`<a href="${escapeHtml(r.inscripcion)}" target="_blank" rel="noopener${r.afiliado?' sponsored':''}">Inscripción<span class="sr-only"> en ${escapeHtml(r.nombre)} (web oficial)</span> ↗</a>`:'<span class="nl-soon">Enlace pronto</span>'}</li>`).join('')}</ul><a class="nl-link" href="#calendario">Todo el calendario</a>`:'<p class="nl-note">No hay carreras con fecha confirmada en las próximas semanas.</p>'}
+      </section>
+      ${nlSeparator('pista')}
+      ${ed.quincenal?`<section class="nl-block${study?' nl-health':''}" aria-labelledby="nl-d4">${nlHead('04',study?'Salud · Estudio científico':ed.quincenal.tipo,'nl-d4')}
+        <article class="nl-piece"><p class="nl-kicker">${study?'Divulgación general · sin zapatillas ni tiendas':'Cada dos semanas'}${nlDraft(ed.quincenal)}</p><h4><a href="${ed.quincenal.enlace}">${ed.quincenal.titulo}</a></h4><p>${study?'Lo contamos en una página de Salud aparte, sin fichas de zapatillas ni enlaces de compra.':ed.quincenal.entradilla}</p><a class="nl-link" href="${ed.quincenal.enlace}">${study?'Leer en Salud':'Leer la historia'}</a></article>
+        ${study?'<p class="nl-health-note">Contenido divulgativo. No sustituye la consulta con un profesional sanitario.</p>':''}
+      </section>`:''}
+      <section class="nl-block nl-question" aria-labelledby="nl-d5">${nlHead('05','Pregunta de la Comunidad','nl-d5')}
+        <p class="nl-quote">«${escapeHtml(ed.pregunta)}»</p><a class="nl-btn dark" href="#comunidad">Responder en la Comunidad</a>
+      </section>
+      <footer class="nl-foot"><p><b>Contenido informativo. No sustituye la consulta con un profesional sanitario.</b></p><p>Recibes este correo cada lunes porque te apuntaste a ${ed.nombre}. Sueleando no recomienda zapatillas: describe sus datos y con qué usos encajan.</p><p><span class="nl-unsub">Darse de baja</span> · <a href="#legal/privacidad">Privacidad</a></p></footer>
+    </article>
+  </section>`;
+}
 function newsletterPage(){
   const n=C.newsletter;
+  const ed=typeof edicionNewsletter==='function'?edicionNewsletter(proximoLunesNewsletter()):null;
   return `<div class="wrap compact-page newsletter-page">
     ${compactHeading('Newsletter',n.nombre,`Gratis. ${n.envio}.`)}
     ${draftNote()}
     ${newsletterBox('nl-page')}
-    <section class="flat-section"><h2>Así es cada edición</h2><ol class="nl-blocks">${n.bloques.map(([t,d])=>`<li><b>${t}</b><span>${d}</span></li>`).join('')}</ol></section>
+    ${ed?newsletterIssue(ed):''}
     ${healthNotice(true)}
   </div>`;
 }

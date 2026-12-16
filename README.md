@@ -14,6 +14,8 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | `comunidad.js` | Comunidad (esqueleto): lista de vídeos, pregunta de la semana, newsletter y comentarios de ejemplo. Para publicar un vídeo, pon su identificador de YouTube en `youtube` y cambia `estado` a `publicado`. |
 | `comunidad.css` | Diseño de la Comunidad, la newsletter, los avisos y el perfil. |
 | `novedades-secciones.js` | Secciones rotativas de Novedades (espuma nueva, cambio de versión, récord, normativa, historia y estudio): calendario de semanas A y B y las piezas, cada una con sus datos y fuentes. |
+| `newsletter.js` | Arma cada edición de la newsletter con los datos de la web, por «dorsales»: 01 fichas de la semana, 02 sección rotativa (A o B), 03 próximas carreras, 04 Historia o Estudio (el estudio aislado y enlazado a Salud) y 05 pregunta de la Comunidad. Lo usan la página `#newsletter` y el script del correo. |
+| `scripts/newsletter-email.mjs` | Genera el correo de la semana en `newsletter/plantilla-email.html` (`node scripts/newsletter-email.mjs`, o con la fecha de un lunes). Lo que va entre «INICIO GHOST» y «FIN GHOST» se pega en una tarjeta HTML de Ghost. |
 | `podios.js` | Podios (1.º a 3.º) de las World Marathon Majors de 2024 a 2026, con la zapatilla de cada atleta y su fuente. Alimenta la página `#podios` y el apartado «Victorias en las World Marathon Majors» de las fichas. Solo suman victorias los modelos a la venta que tienen ficha; los prototipos no. |
 | `carreras.js` | Calendario de carreras: fecha, ciudad, distancias y enlace a la inscripción oficial. |
 | `scripts/revisar-carreras.mjs` | Revisión semanal del calendario (la lanza GitHub Actions cada lunes). |
