@@ -61,6 +61,24 @@ La automatización no cambia la web: las correcciones se hacen a mano en `carrer
 
 Cada ficha toma datos técnicos sueltos, nunca textos: mediciones de laboratorio de RunRepeat, datos anunciados por la marca y, cuando existe, el peso y el drop que lista Solereview. Si las fuentes no coinciden, la ficha enseña el rango y quién da cada dato ("Contraste de fuentes"). El análisis está escrito desde cero. Los kilómetros salen del método de la biblioteca de espumas: rango de la familia de espuma × factor de suela.
 
+## Fichas automáticas y estilos
+
+Cada zapatilla puede tener varios estilos (Diario, Máxima amortiguación, Estabilidad, Ritmo, Competición, Trail). El primero es el principal. En Novedades, el filtro de estilo muestra todas las zapatillas que tienen ese estilo, y sin filtro cada una sale una sola vez, en su estilo principal.
+
+`scripts/generar-fichas.mjs` crea fichas nuevas a partir del nombre de RunRepeat del modelo (el final de su dirección):
+
+```
+node scripts/generar-fichas.mjs hoka-mach-x-3 brooks-ghost-max-4
+```
+
+- De RunRepeat toma solo las cifras del laboratorio, con la media de su categoría, y los datos que anuncia la marca.
+- De Runnea toma solo las etiquetas de su ficha técnica: peso, drop, superficie, uso, ritmo, distancias y amortiguación.
+- No toma nunca textos de reseñas, notas, fotos, precios, enlaces de compra, la etiqueta de pisada ni las lesiones que RunRepeat asocia a un modelo.
+- Los textos se escriben desde cero comparando cada cifra con la media. Los kilómetros salen de la biblioteca de espumas (`scripts/espumas-km.json`).
+- Estilos: Trail si el terreno es trail o montaña; Estabilidad si la marca la diseña así (nunca por pisada); Competición si RunRepeat la clasifica así o Runnea la marca solo de competición; Ritmo si el ritmo es tempo o por debajo de 4:30 min/km; Máxima amortiguación si Runnea dice «Tope» o el talón mide 40 mm o más (salvo competición y trail); Diario si es para entrenar a ritmo cómodo.
+- El resultado va a `fichas-auto.js`. Esas fichas llevan un aviso de que son automáticas y su criterio sale como «sin revisar por el kinesiólogo». Para revisar una a mano, pásala a `data.js` y bórrala de `fichas-auto.js`.
+- `node scripts/generar-fichas.mjs --clasificar` propone estilos y la ficha de Runnea para las fichas de `data.js` en `scripts/estilos-propuestos.json`, sin tocar los textos.
+
 ## Comunidad, newsletter y avisos (esqueleto)
 
 Pantallas de diseño para preparar el paso a la plataforma de newsletter y comunidad. Todavía no guardan nada: el alta y los comentarios muestran un aviso de que no están conectados.
