@@ -3,6 +3,8 @@
 // Todo lo demás (familia de material, retorno, blandura, km, modelos) se calcula a partir de las fichas
 // de data.js y fichas-auto.js, para que la ficha de una espuma nunca contradiga a la de una zapatilla.
 // Para añadir una espuma: una línea más con [id, nombre, marca, patrón]. El patrón busca en el texto «foam».
+// famSources: fuente de la familia de material. «fam» solo se usa si ninguna ficha actual da la familia
+// (por ejemplo, React: solo está en versiones anteriores, que no tienen sección «Materiales»).
 const foamCatalog = [
   ['zoomx','ZoomX','Nike',/ZoomX/],
   ['reactx','ReactX','Nike',/ReactX/],
@@ -41,6 +43,13 @@ const foamCatalog = [
   ['profly-plus','PROFLY+','HOKA',/PROFLY/],
   ['energycell-plus','EnergyCell+','Salomon',/EnergyCell/]
 ].map(([id,name,brand,re])=>({id,name,brand,re}));
+const foamGuide='https://runrepeat.com/guides/running-shoe-foams-guide';
+const famSources = {
+  // Nico, 16-12-2026: React = TPE + EVA según RunRepeat.
+  react:{fam:'TPE + EVA',src:[[foamGuide,'RunRepeat · Guía de espumas: «Nike React / ReactX (TPE + EVA)»']]},
+  // Nico, 16-12-2026: Infinion de entrenamiento = TPEE. RunRepeat da TPEE + EVA para la 1080 v15; la Infinion A-TPU es otra fórmula, de competición.
+  infinion:{src:[['https://runrepeat.com/new-balance-1080-v-15','RunRepeat · New Balance 1080 v15: espuma de base TPEE con un 20 % de EVA'],[foamGuide,'RunRepeat · Guía de espumas: Infinion de entrenamiento (TPEE + EVA); la de competición es A-TPU']]}
+};
 
 // Espumas que aparecen en el texto de una zapatilla, en el orden en que se nombran.
 function foamsIn(text){
@@ -62,6 +71,8 @@ function foamFamilies(foam){
     else if(list.length===1) value=fam.join(' + ');
     if(value) out.push({value,shoe:s});
   }
+  const extra=famSources[foam.id];
+  if(!out.length&&extra&&extra.fam) out.push({value:extra.fam,shoe:null});
   return out;
 }
 // Todas las zapatillas (actuales y anteriores) que llevan la espuma.
@@ -70,6 +81,6 @@ function foamShoes(foam){
 }
 // Grupo de la espuma en el menú: la familia de su zapatilla actual más reciente.
 function foamGroup(foam){
-  const fams=foamFamilies(foam).sort((a,b)=>b.shoe.year-a.shoe.year);
+  const fams=foamFamilies(foam).sort((a,b)=>(b.shoe?b.shoe.year:0)-(a.shoe?a.shoe.year:0));
   return fams.length?fams[0].value:'Sin clasificar todavía';
 }
