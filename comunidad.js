@@ -6,13 +6,13 @@ const comunidad = {
   newsletter: {
     nombre: 'La Suela del Lunes',
     envio: 'Cada lunes a las 14:00 (España) · 10:00 Buenos Aires · 7:00 Ciudad de México',
+    // Orden de cada edición (lo arma newsletter.js con los datos de la web; aquí solo se describe).
     bloques: [
-      ['La novedad de la semana', 'Una zapatilla nueva explicada con datos de laboratorio, materiales y vida útil orientativa. Con enlace a su ficha.'],
-      ['El vídeo de la semana', 'Diez minutos sobre una parte de la zapatilla, una espuma o una saga de modelos.'],
-      ['Respondemos tu pregunta', 'La pregunta más votada de la semana pasada, contestada en público.'],
-      ['Próximas carreras', 'Las pruebas de los próximos 15 días, con su enlace de inscripción.'],
-      ['Dónde comprar', 'Bloque separado y etiquetado: enlaces de afiliado a las zapatillas de la edición.'],
-      ['La pregunta de esta semana', 'El tema que abrimos para comentar en la Comunidad.']
+      ['01 · Fichas de la semana', 'Las zapatillas de la última actualización, con su espuma y su vida útil orientativa. Sin ranking.'],
+      ['02 · Esta semana en Novedades', 'Semana A: espuma nueva y cambio de versión. Semana B: récord con zapatilla y normativa.'],
+      ['03 · Próximas carreras', 'Tres carreras de España con su enlace oficial de inscripción.'],
+      ['04 · Historia o Estudio científico', 'Cada dos semanas. El estudio va aislado y se lee en Salud, sin zapatillas ni tiendas.'],
+      ['05 · Pregunta de la Comunidad', 'El tema que abrimos para comentar.']
     ]
   },
   // Lo que sale en la portada cada semana: cambia los "slug" por los de la lista de posts.
