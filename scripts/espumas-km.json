@@ -1,0 +1,376 @@
+{
+ "nota": "Copia de la biblioteca de espumas aprobada por Nico (calzado-borrador/espumas.json, 07-12-2026). Solo nombre comercial, marca, familia y rango de km.",
+ "familias": {
+  "EVA": {
+   "nombre": "EVA clásica (inyectada o comprimida, CMEVA/Phylon)",
+   "km": [
+    600,
+    900
+   ]
+  },
+  "EVA_MOD": {
+   "nombre": "EVA modificada o mezclada (EVA+X: OBC, POE, TPE, caucho)",
+   "km": [
+    600,
+    900
+   ]
+  },
+  "EVA_SC": {
+   "nombre": "EVA supercrítica (espumada con nitrógeno o CO2)",
+   "km": [
+    500,
+    800
+   ]
+  },
+  "ETPU": {
+   "nombre": "TPU expandido en perlas (eTPU)",
+   "km": [
+    800,
+    1100
+   ]
+  },
+  "ATPU": {
+   "nombre": "TPU alifático o supercrítico (A-TPU)",
+   "km": [
+    500,
+    800
+   ]
+  },
+  "TPEE": {
+   "nombre": "Elastómero de poliéster (TPEE)",
+   "km": [
+    500,
+    800
+   ]
+  },
+  "PEBA": {
+   "nombre": "PEBA / Pebax (poliéter-bloque-amida)",
+   "km": [
+    400,
+    600
+   ]
+  },
+  "PEBA_EVA": {
+   "nombre": "Mezcla PEBA + EVA",
+   "km": [
+    500,
+    750
+   ]
+  },
+  "CAUCHO": {
+   "nombre": "Espuma de caucho (isopreno)",
+   "km": [
+    700,
+    1000
+   ]
+  }
+ },
+ "espumas": [
+  {
+   "id": "nike-cushlon",
+   "nombre": "Cushlon",
+   "marca": "Nike",
+   "familia": "EVA"
+  },
+  {
+   "id": "nike-reactx",
+   "nombre": "ReactX",
+   "marca": "Nike",
+   "familia": "EVA_MOD"
+  },
+  {
+   "id": "nike-zoomx",
+   "nombre": "ZoomX",
+   "marca": "Nike",
+   "familia": "PEBA"
+  },
+  {
+   "id": "nike-zoomx-lt",
+   "nombre": "ZoomX LT",
+   "marca": "Nike",
+   "familia": "PEBA"
+  },
+  {
+   "id": "nike-air-zoom",
+   "nombre": "Air Zoom (cámara de aire)",
+   "marca": "Nike",
+   "familia": "NO_ESPUMA"
+  },
+  {
+   "id": "adidas-lightstrike-pro",
+   "nombre": "Lightstrike Pro",
+   "marca": "Adidas",
+   "familia": "TPEE"
+  },
+  {
+   "id": "adidas-lightstrike-2",
+   "nombre": "Lightstrike 2.0",
+   "marca": "Adidas",
+   "familia": "EVA_MOD"
+  },
+  {
+   "id": "adidas-boost",
+   "nombre": "Boost / Light Boost",
+   "marca": "Adidas",
+   "familia": "ETPU"
+  },
+  {
+   "id": "adidas-boost-plus",
+   "nombre": "Boost+",
+   "marca": "Adidas",
+   "familia": "ETPU"
+  },
+  {
+   "id": "adidas-dreamstrike-plus",
+   "nombre": "Dreamstrike+",
+   "marca": "Adidas",
+   "familia": "PEBA"
+  },
+  {
+   "id": "adidas-dreamstrike-pro",
+   "nombre": "Dreamstrike Pro",
+   "marca": "Adidas",
+   "familia": "ATPU"
+  },
+  {
+   "id": "adidas-hyperboost",
+   "nombre": "Hyperboost Edge / Pro",
+   "marca": "Adidas",
+   "familia": "PEBA"
+  },
+  {
+   "id": "asics-ff-blast-plus",
+   "nombre": "FF Blast+ (FlyteFoam Blast+)",
+   "marca": "Asics",
+   "familia": "EVA_MOD"
+  },
+  {
+   "id": "asics-ff-blast-max",
+   "nombre": "FF Blast Max",
+   "marca": "Asics",
+   "familia": "EVA_MOD"
+  },
+  {
+   "id": "asics-ff-turbo2",
+   "nombre": "FF Turbo² (Turbo Squared)",
+   "marca": "Asics",
+   "familia": "ATPU"
+  },
+  {
+   "id": "asics-ff-turbo-plus",
+   "nombre": "FF Turbo+",
+   "marca": "Asics",
+   "familia": "PEBA"
+  },
+  {
+   "id": "asics-ff-leap",
+   "nombre": "FF Leap",
+   "marca": "Asics",
+   "familia": "ATPU"
+  },
+  {
+   "id": "asics-puregel",
+   "nombre": "PureGEL",
+   "marca": "Asics",
+   "familia": "NO_ESPUMA"
+  },
+  {
+   "id": "nb-fresh-foam-x",
+   "nombre": "Fresh Foam X",
+   "marca": "New Balance",
+   "familia": "EVA_MOD"
+  },
+  {
+   "id": "nb-infinion",
+   "nombre": "Infinion",
+   "marca": "New Balance",
+   "familia": "TPEE"
+  },
+  {
+   "id": "nb-fuelcell-peba",
+   "nombre": "FuelCell (PEBA, gama alta)",
+   "marca": "New Balance",
+   "familia": "PEBA"
+  },
+  {
+   "id": "nb-fuelcell-mezcla",
+   "nombre": "FuelCell (mezcla PEBA+EVA)",
+   "marca": "New Balance",
+   "familia": "PEBA_EVA"
+  },
+  {
+   "id": "brooks-dna-loft-v3",
+   "nombre": "DNA Loft v3",
+   "marca": "Brooks",
+   "familia": "EVA_SC"
+  },
+  {
+   "id": "brooks-dna-flash",
+   "nombre": "DNA Flash v2",
+   "marca": "Brooks",
+   "familia": "EVA_SC"
+  },
+  {
+   "id": "brooks-dna-gold",
+   "nombre": "DNA Gold",
+   "marca": "Brooks",
+   "familia": "PEBA"
+  },
+  {
+   "id": "brooks-dna-tuned",
+   "nombre": "DNA Tuned / DNA Rise Tuned",
+   "marca": "Brooks",
+   "familia": "EVA_MOD"
+  },
+  {
+   "id": "brooks-dna-hype",
+   "nombre": "DNA Hype",
+   "marca": "Brooks",
+   "familia": "PEBA_EVA"
+  },
+  {
+   "id": "brooks-biomogo",
+   "nombre": "BioMoGo DNA",
+   "marca": "Brooks",
+   "familia": "EVA"
+  },
+  {
+   "id": "saucony-pwrrun",
+   "nombre": "PWRRUN",
+   "marca": "Saucony",
+   "familia": "EVA_MOD"
+  },
+  {
+   "id": "saucony-pwrrun-plus",
+   "nombre": "PWRRUN+",
+   "marca": "Saucony",
+   "familia": "ETPU"
+  },
+  {
+   "id": "saucony-pwrrun-pb",
+   "nombre": "PWRRUN PB / PBX",
+   "marca": "Saucony",
+   "familia": "PEBA"
+  },
+  {
+   "id": "saucony-pwrrun-hg",
+   "nombre": "PWRRUN HG",
+   "marca": "Saucony",
+   "familia": "PEBA"
+  },
+  {
+   "id": "saucony-incredirun",
+   "nombre": "IncrediRUN",
+   "marca": "Saucony",
+   "familia": "TPEE"
+  },
+  {
+   "id": "saucony-incredilux",
+   "nombre": "IncrediLUX",
+   "marca": "Saucony",
+   "familia": "ATPU"
+  },
+  {
+   "id": "hoka-eva",
+   "nombre": "EVA / CMEVA Hoka",
+   "marca": "Hoka",
+   "familia": "EVA"
+  },
+  {
+   "id": "hoka-sceva",
+   "nombre": "EVA supercrítica Hoka",
+   "marca": "Hoka",
+   "familia": "EVA_SC"
+  },
+  {
+   "id": "hoka-peba",
+   "nombre": "PEBA Hoka (sin nombre comercial)",
+   "marca": "Hoka",
+   "familia": "PEBA"
+  },
+  {
+   "id": "mizuno-enerzy-nxt",
+   "nombre": "Enerzy NXT",
+   "marca": "Mizuno",
+   "familia": "EVA_SC"
+  },
+  {
+   "id": "mizuno-enerzy-core",
+   "nombre": "Enerzy Core",
+   "marca": "Mizuno",
+   "familia": "CAUCHO"
+  },
+  {
+   "id": "mizuno-enerzy-lite-plus",
+   "nombre": "Enerzy Lite+",
+   "marca": "Mizuno",
+   "familia": "PEBA"
+  },
+  {
+   "id": "mizuno-enerzy-xp",
+   "nombre": "Enerzy XP",
+   "marca": "Mizuno",
+   "familia": "TPEE"
+  },
+  {
+   "id": "puma-nitro",
+   "nombre": "Nitro (NitroFoam)",
+   "marca": "Puma",
+   "familia": "ATPU"
+  },
+  {
+   "id": "puma-nitro-elite",
+   "nombre": "Nitro Elite",
+   "marca": "Puma",
+   "familia": "ATPU"
+  },
+  {
+   "id": "on-helion",
+   "nombre": "Helion",
+   "marca": "On",
+   "familia": "EVA_MOD"
+  },
+  {
+   "id": "on-helion-hf",
+   "nombre": "Helion HF",
+   "marca": "On",
+   "familia": "PEBA"
+  },
+  {
+   "id": "salomon-energy-foam",
+   "nombre": "Energy Foam",
+   "marca": "Salomon",
+   "familia": "EVA_MOD"
+  },
+  {
+   "id": "salomon-optifoam2",
+   "nombre": "optiFOAM²",
+   "marca": "Salomon",
+   "familia": "ATPU"
+  },
+  {
+   "id": "kiprun-vfoam",
+   "nombre": "VFOAM / VFOAM PLUS",
+   "marca": "Kiprun (Decathlon)",
+   "familia": "PEBA"
+  },
+  {
+   "id": "skechers-hyperburst",
+   "nombre": "Hyper Burst / Hyper Burst Pro",
+   "marca": "Skechers",
+   "familia": "EVA_SC"
+  },
+  {
+   "id": "ua-hovr-flow",
+   "nombre": "HOVR / Flow",
+   "marca": "Under Armour",
+   "familia": "EVA_MOD"
+  },
+  {
+   "id": "saucony-incredilyte",
+   "nombre": "IncrediLYTE",
+   "marca": "Saucony",
+   "familia": "PEBA"
+  }
+ ]
+}
