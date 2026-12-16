@@ -535,6 +535,11 @@ a.cw-card:hover strong { color:var(--warm); }
 .front-tile.text-only .front-tile-label { margin-top: 0; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; color: var(--warm); }
 .front-tile.text-only strong { font-size: 1.2rem; margin-top: 0; }
 .front-tile-desc { font-size: .8125rem; line-height: 1.45; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* Inicio · Novedades de la semana: tres por fila a todo el ancho, resumen completo */
+.front-shelf-tiles { display:grid; grid-template-columns:1fr; gap:.8rem; overflow:visible; padding:3px 0 .45rem; }
+.front-shelf-tiles .front-tile { flex:none; width:auto; }
+.front-shelf-tiles .front-tile-desc { display:block; -webkit-line-clamp:unset; overflow:visible; font-size:.875rem; line-height:1.5; }
+@media (min-width:640px){ .front-shelf-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); gap:1rem; } }
 @media (min-width: 800px) { .shoe-heading.no-photo { grid-template-columns: minmax(0, 1fr); } .shoe-heading.no-photo .lead { max-width: 46rem; } }
 
 /* Aprende de Running: recuadros con imagen */

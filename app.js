@@ -656,7 +656,7 @@ function homeFeed(){
     ${frontExplore()}
     <div id="front-race-highlight">${raceHighlight()}</div>
     <section class="front-shelf"><div class="front-section-head"><h2>Novedades de la semana</h2><a class="text-link" href="#novedades">Ver informe</a></div>
-    <p class="small">${lastUpdate?issue.name:'Edición de muestra · modelos de archivo'}</p><div class="front-shelf-tiles">${shoes.filter(s=>issue.ids.includes(s.id)).slice(0,4).map(shoe=>frontTile(shoe)).join('')}</div></section>
+    <p class="small">${lastUpdate?issue.name:'Edición de muestra · modelos de archivo'}</p><div class="front-shelf-tiles">${shoes.filter(s=>issue.ids.includes(s.id)).slice(0,6).map(shoe=>frontTile(shoe)).join('')}</div></section>
     ${frontCommunity()}
     ${frontEducation()}`;
 }
