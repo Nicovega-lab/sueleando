@@ -45,7 +45,7 @@ const novedadesSecciones = {
         ['Qué cambia frente a la Rebel v5','La v5 usaba FuelCell, una mezcla de PEBA y EVA. RoadTrailRun pesó la v6 en 180 g en la talla US 8,5, frente a los 212 g que le había dado a la v5 en esa misma talla. Las alturas se mantienen, y el mediopié se estrecha de 90 a 75 mm según sus mediciones de la plataforma.'],
         ['Qué falta por saber','No hay mediciones de laboratorio de dureza ni de retorno de energía. Tampoco sabemos el grosor de la goma, así que los kilómetros solo muestran el rango de la familia. Cuando RunRepeat publique la ficha, el generador la añadirá a Modelos y la estimación tendrá en cuenta la suela.']
       ],
-      enlaces:[['Ficha del material: TPU alifático','#espumas/familia-tpu-alifatico'],['Ficha de la espuma Infinion A-TPU','#espumas/infinion-atpu'],['Ficha de la Infinion TPEE (1080 v15)','#espumas/infinion'],['Ficha de la Rebel v5','#ficha/new-balance-fuel-cell-rebel-v-5'],['Cómo estimamos los km','#espumas/metodo']],
+      enlaces:[['Ficha del material: TPU alifático','#espumas/familia-tpu-alifatico'],['Ficha de la espuma Infinion A-TPU','#espumas/infinion-atpu'],['Ficha de la Rebel v5','#ficha/new-balance-fuel-cell-rebel-v-5'],['Cómo estimamos los km','#espumas/metodo']],
       fuentes:[
         ['https://gearjunkie.com/footwear/running-footwear/15-most-exciting-2027-shoes-the-running-event','GearJunkie · 15 zapatillas de 2027 (15-12-2026)'],
         ['https://www.roadtrailrun.com/2026/12/new-balance-rebel-run-v6-multi-tester.html','RoadTrailRun · Rebel Run v6 (diciembre de 2026)']
