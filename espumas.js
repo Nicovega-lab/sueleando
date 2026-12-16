@@ -32,7 +32,9 @@ const foamCatalog = [
   ['lightstrike-2','Lightstrike 2.0','adidas',/Lightstrike 2\.0/],
   ['fresh-foam-x','Fresh Foam X','New Balance',/Fresh Foam X/],
   ['fuelcell','FuelCell','New Balance',/FuelCell/],
-  ['infinion','Infinion','New Balance',/Infinion/],
+  // Nico, 16-12-2026: Infinion se separa en dos fichas, una por material.
+  ['infinion','Infinion TPEE','New Balance',/Infinion(?! A-TPU)/],
+  ['infinion-atpu','Infinion A-TPU','New Balance',/Infinion A-TPU/],
   ['enerzy-nxt','MIZUNO ENERZY NXT','Mizuno',/ENERZY NXT/],
   ['enerzy','MIZUNO ENERZY','Mizuno',/ENERZY(?! NXT)/],
   ['helion','Helion','On',/Helion/],
@@ -45,13 +47,15 @@ const foamCatalog = [
 ].map(([id,name,brand,re])=>({id,name,brand,re}));
 const foamGuide='https://runrepeat.com/guides/running-shoe-foams-guide';
 const famSources = {
-  'lightstrike-pro':{note:'adidas mantiene el nombre Lightstrike Pro aunque cambie la fórmula, y eso complica clasificarla. En la Boston 13 y la Adios Pro 5 es TPEE, y desde la Evo SL 2 es TPU alifático (A-TPU). Va en PEBA y TPEE porque es TPEE en dos de sus tres zapatillas actuales, aunque la ficha muestra las dos familias.',src:[[foamGuide,'RunRepeat · Guía de espumas: «adidas Lightstrike Pro (TPEE / PEBA / A-TPU)»']]},
+  'lightstrike-pro':{note:'adidas mantiene el nombre Lightstrike Pro aunque cambie la fórmula, y eso complica clasificarla. En la Boston 13 y la Adios Pro 5 es TPEE, y desde la Evo SL 2 es TPU alifático (A-TPU). Va en el grupo TPEE porque es TPEE en dos de sus tres zapatillas actuales, aunque la ficha muestra las dos familias.',src:[[foamGuide,'RunRepeat · Guía de espumas: «adidas Lightstrike Pro (TPEE / PEBA / A-TPU)»']]},
   // Nico, 16-12-2026: React = TPE + EVA según RunRepeat.
   reactx:{src:[[foamGuide,'RunRepeat · Guía de espumas: «Nike React / ReactX (TPE + EVA)»']],
     note:'ReactX está a medio camino entre dos grupos. Su base es EVA, así que su vida útil se calcula con el rango de la EVA. Lo que la separa de una EVA modificada es el elastómero termoplástico (TPE) que, según RunRepeat, lleva mezclado, y que le da su respuesta y su confort propios. Por eso figura como TPE + EVA, dentro del grupo EVA.'},
   react:{fam:'TPE + EVA',note:'React es la antecesora de ReactX y comparte su mezcla: EVA con un elastómero termoplástico (TPE), según RunRepeat. Ese TPE le da una respuesta más elástica que la de una EVA clásica. Las fichas de sus zapatillas no tienen sección «Materiales», así que su familia sale de esa fuente.',src:[[foamGuide,'RunRepeat · Guía de espumas: «Nike React / ReactX (TPE + EVA)»']]},
   // Nico, 16-12-2026: Infinion de entrenamiento = TPEE. RunRepeat da TPEE + EVA para la 1080 v15; la Infinion A-TPU es otra fórmula, de competición.
-  infinion:{note:'Con el nombre Infinion, New Balance vende dos espumas distintas. Esta ficha recoge la de entrenamiento, la de la 1080 v15: base TPEE con un 20 % de EVA. La de competición es otra fórmula, que RunRepeat clasifica como A-TPU. Por la de entrenamiento, Infinion va en PEBA y TPEE.',src:[['https://runrepeat.com/new-balance-1080-v-15','RunRepeat · New Balance 1080 v15: espuma de base TPEE con un 20 % de EVA'],[foamGuide,'RunRepeat · Guía de espumas: Infinion de entrenamiento (TPEE + EVA); la de competición es A-TPU']]}
+  // Nico, 16-12-2026: la Infinion de TPU alifático tiene ficha propia antes de enlazarle ninguna zapatilla.
+  'infinion-atpu':{fam:'TPU alifático (A-TPU)',note:'Es la segunda fórmula que New Balance vende con el nombre Infinion. Según RunRepeat, debutó en la SuperComp Elite v6; GearJunkie y RoadTrailRun la sitúan también en la Rebel Run v6, que llega en febrero de 2027. Ninguna de las dos está todavía en la biblioteca, así que esta ficha no tiene mediciones propias: se llenará cuando entre la primera zapatilla. No confundir con la <a href="#espumas/infinion">Infinion TPEE</a> de la 1080 v15.',src:[[foamGuide,'RunRepeat · Guía de espumas: «New Balance Infinion (A-TPU)», estrenada en la SuperComp Elite v6'],['https://gearjunkie.com/footwear/running-footwear/15-most-exciting-2027-shoes-the-running-event','GearJunkie · Rebel Run v6 con Infinion ATPU (15-12-2026)'],['https://www.roadtrailrun.com/2026/12/new-balance-rebel-run-v6-multi-tester.html','RoadTrailRun · Rebel Run v6: Infinion «probablemente ATPU»']]},
+  infinion:{note:'Con el nombre Infinion, New Balance vende dos espumas distintas. Esta ficha es la de la 1080 v15: base TPEE con un 20 % de EVA. La otra fórmula es TPU alifático y tiene su propia ficha, <a href="#espumas/infinion-atpu">Infinion A-TPU</a>.',src:[['https://runrepeat.com/new-balance-1080-v-15','RunRepeat · New Balance 1080 v15: espuma de base TPEE con un 20 % de EVA'],[foamGuide,'RunRepeat · Guía de espumas: Infinion de entrenamiento (TPEE + EVA); la de competición es A-TPU']]}
 };
 
 // Espumas que aparecen en el texto de una zapatilla, en el orden en que se nombran.

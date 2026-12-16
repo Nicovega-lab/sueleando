@@ -348,10 +348,55 @@ const foamById = id => foamCatalog.find(f=>f.id===id);
 const foamMenuGroups = [
   ['eva','EVA',g=>/^EVA (clásica|modificada|\(probable)/.test(g)||/^TPE \+ EVA/.test(g),'Espumas de etilvinilacetato (EVA), la base clásica de la mediasuela, y sus versiones modificadas o mezcladas con otros elastómeros.'],
   ['eva-supercritica','EVA supercrítica',g=>g==='EVA supercrítica','EVA espumada con un gas en estado supercrítico: celdas más finas y menos peso que la EVA clásica.'],
-  ['tpu','TPU (eTPU y A-TPU)',g=>/TPU/.test(g),'Poliuretano termoplástico, en perlas expandidas (eTPU) o en su versión alifática (A-TPU).'],
-  ['peba-tpee','PEBA y TPEE',g=>/PEBA|TPEE/.test(g),'Elastómeros de alto retorno: PEBA (poliéter-bloque-amida) y TPEE (elastómero de poliéster), solos o mezclados con EVA.'],
+  // Nico, 16-12-2026: TPU alifático y TPEE tienen ficha de material propia (materialSheets), separada de eTPU y PEBA.
+  ['tpu-alifatico','TPU alifático (A-TPU)',g=>/A-TPU|alifático/.test(g),'Poliuretano termoplástico alifático, la familia más reciente de espumas de alto retorno.'],
+  ['etpu','TPU expandido (eTPU)',g=>/TPU/.test(g),'Poliuretano termoplástico en perlas expandidas, unidas por vapor y presión.'],
+  ['tpee','TPEE',g=>/TPEE/.test(g),'Elastómero termoplástico de poliéster, solo o mezclado con EVA.'],
+  ['peba','PEBA',g=>/PEBA/.test(g),'Poliéter-bloque-amida (Pebax es la marca más conocida), solo o mezclado con EVA.'],
   ['sin-clasificar','Sin clasificar',g=>true,'Espumas cuyas fichas todavía no indican la familia de material.']
 ];
+// Ficha de cada material (Nico, 16-12-2026): existe antes de clasificar ninguna zapatilla en él.
+// Datos generales de la familia con su fuente. La vida útil es el rango de la biblioteca de espumas (scripts/espumas-km.json).
+const materialSheets = {
+  'tpu-alifatico':{
+    quimico:'Poliuretano termoplástico alifático (A-TPU)',
+    que:'Es un TPU hecho con isocianatos alifáticos en lugar de aromáticos. En las zapatillas se usa espumado, a menudo con gas supercrítico, como espuma principal de la mediasuela.',
+    datos:[
+      ['Retorno de energía','Alto','RunRepeat · tabla de familias'],
+      ['Durabilidad','Alta','RunRepeat · tabla de familias'],
+      ['Coste','Alto','RunRepeat · tabla de familias'],
+      ['Con frío','La FF Leap de la Metaspeed Ray perdió un 2 % de blandura tras 20 minutos en el congelador, la menor de las cuatro espumas premium del ensayo','RunRepeat · laboratorio'],
+      ['Otras propiedades','Mantiene mejor su comportamiento a lo largo de un maratón y resiste mejor la luz ultravioleta','RunRepeat (sobre la Nitro Elite)'],
+      ['Vida útil de la familia','500–800 km','Biblioteca de espumas de Sueleando · se ajusta con la suela de cada modelo']
+    ],
+    contexto:'Según RunRepeat, desde 2023 varias marcas han pasado de PEBA a A-TPU en sus espumas de gama alta: PUMA (Nitro Elite), ASICS (FF Turbo² y FF Leap), Saucony (incrediLUX), adidas (Dreamstrike Pro y parte de Lightstrike Pro) y New Balance (Infinion A-TPU).',
+    fuentes:[['https://runrepeat.com/guides/running-shoe-foams-guide','RunRepeat · Guía de espumas de running']]
+  },
+  tpee:{
+    quimico:'Elastómero termoplástico de poliéster (TPEE)',
+    que:'Es un elastómero de la familia de los poliésteres, distinto de las poliamidas (PEBA) y de los acetatos (EVA). En las zapatillas se usa espumado, solo o mezclado con EVA.',
+    datos:[
+      ['Retorno de energía','Alto','RunRepeat · tabla de familias'],
+      ['Durabilidad','Alta','RunRepeat · tabla de familias'],
+      ['Coste','Medio','RunRepeat · tabla de familias'],
+      ['Con frío','La Lightstrike Pro de la Adizero Takumi Sen 11 perdió un 5 % de blandura tras 20 minutos en el congelador','RunRepeat · laboratorio'],
+      ['Rodaje','En la Lightstrike Pro, RunRepeat observa que necesita 2 o 3 salidas de rodaje y que su mejor retorno está entre los 50 y los 250 km','RunRepeat (sobre Lightstrike Pro)'],
+      ['Vida útil de la familia','500–800 km','Biblioteca de espumas de Sueleando · se ajusta con la suela de cada modelo']
+    ],
+    contexto:'Según RunRepeat, usan TPEE la Lightstrike Pro de adidas (en parte de sus modelos), la Infinion de entrenamiento de New Balance (mezclada con EVA), la incrediRUN de Saucony y algunas versiones de NITRO de PUMA.',
+    fuentes:[['https://runrepeat.com/guides/running-shoe-foams-guide','RunRepeat · Guía de espumas de running']]
+  }
+};
+function materialSheet(id){
+  const m=materialSheets[id];
+  if(!m) return '';
+  return `<section class="flat-section material-sheet" aria-labelledby="material-title"><h2 id="material-title">Ficha del material</h2>
+    <p><b>${m.quimico}.</b> ${m.que}</p>
+    <div class="table-scroll"><table><caption class="sr-only">Datos del material con su fuente</caption><thead><tr><th scope="col">Dato</th><th scope="col">Valor</th><th scope="col">Fuente</th></tr></thead><tbody>${m.datos.map(([a,b,c])=>`<tr><th scope="row">${a}</th><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table></div>
+    <p>${m.contexto}</p>
+    <p class="small">Datos generales de la familia; cada espuma comercial puede variar. Fuentes: ${m.fuentes.map(([u,l])=>outbound(u,l)).join(' · ')}. La vida útil es una estimación orientativa, no una medición.</p>
+  </section>`;
+}
 const groupLink = id => '#espumas/familia-' + id;
 const groupByParam = param => param&&param.startsWith('familia-')?foamsByGroup().find(g=>g.id===param.slice(8)):null;
 function foamsByGroup(){
@@ -399,7 +444,7 @@ function foamPage(){
 }
 function foamSummary(f){
   const k=foamFacts(f), names=k.current.slice(0,3).map(s=>s.name);
-  const where=k.current.length?`Está en ${k.current.length===1?'1 zapatilla actual':k.current.length+' zapatillas actuales'} de la biblioteca (${names.join(', ')}${k.current.length>3?'…':''})`:`Solo aparece en ${k.previous.length===1?'1 versión anterior':k.previous.length+' versiones anteriores'} de la biblioteca`;
+  const where=k.current.length?`Está en ${k.current.length===1?'1 zapatilla actual':k.current.length+' zapatillas actuales'} de la biblioteca (${names.join(', ')}${k.current.length>3?'…':''})`:k.previous.length?`Solo aparece en ${k.previous.length===1?'1 versión anterior':k.previous.length+' versiones anteriores'} de la biblioteca`:'Todavía no hay zapatillas con esta espuma en la biblioteca';
   const ret=k.ret?` Retorno medido: ${k.ret}${k.mixed?', en mezcla con otra espuma':''}.`:'';
   const note=famSources[f.id]&&famSources[f.id].note?' Su clasificación tiene una aclaración en la ficha.':'';
   return `Espuma de ${f.brand}${k.famValues.length?`, familia ${k.famValues.join(' o ')}`:''}. ${where}.${ret}${note}`;
@@ -408,6 +453,7 @@ function foamFamilyPage(g){
   return `<div class="wrap compact-page foam-page">
     <div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="#espumas">Espumas</a> / ${g.label}</div>
     ${compactHeading('Clasificación de espumas',g.label,g.desc)}
+    ${materialSheet(g.id)}
     <p class="catalog-meta">${g.items.length===1?'1 espuma':g.items.length+' espumas'}, por orden alfabético. Los resúmenes salen de las fichas de zapatillas.</p>
     <div class="news-list">${g.items.map(f=>`<article><a class="news-row text-only" href="${foamLink(f)}"><div><p class="news-row-meta">${f.brand}</p><h3>${f.name}</h3><p class="news-row-desc">${foamSummary(f)}</p></div><span class="news-row-action" aria-hidden="true">Ver ficha</span></a></article>`).join('')}</div>
     <nav class="shoe-jump foam-groups-nav" aria-label="Otras clasificaciones">${foamsByGroup().filter(x=>x.id!==g.id).map(x=>`<a href="${groupLink(x.id)}">${x.label}</a>`).join('')}<a href="#espumas">Todas las espumas</a></nav>
@@ -417,7 +463,7 @@ function foamDetail(f){
   const k=foamFacts(f), first=k.all[0];
   const feel=foams.find(x=>x.name===f.name);
   const usesText=s=>soloFoam(s,f)?'Sola':'Combinada: '+s.foam;
-  const lead=`${f.name} es una espuma de ${f.brand}. En la biblioteca de Sueleando aparece en ${k.all.length===1?'1 zapatilla':k.all.length+' zapatillas'}${first?`, desde la ${first.name} (${first.year})`:''}.${k.famValues.length?` ${famSources[f.id]&&famSources[f.id].fam&&!foamFamilies(f).some(x=>x.shoe)?` Según RunRepeat, es de la familia ${k.famValues.join(' o ')}.`:` Según la sección «Materiales» de las fichas, es de la familia ${k.famValues.join(' o ')}.`}`:' Las fichas todavía no indican su familia de material.'}`;
+  const lead=`${f.name} es una espuma de ${f.brand}. ${k.all.length?`En la biblioteca de Sueleando aparece en ${k.all.length===1?'1 zapatilla':k.all.length+' zapatillas'}${first?`, desde la ${first.name} (${first.year})`:''}.`:'Todavía no hay ninguna zapatilla con esta espuma en la biblioteca.'}${k.famValues.length?` ${famSources[f.id]&&famSources[f.id].fam&&!foamFamilies(f).some(x=>x.shoe)?` Según RunRepeat, es de la familia ${k.famValues.join(' o ')}.`:` Según la sección «Materiales» de las fichas, es de la familia ${k.famValues.join(' o ')}.`}`:' Las fichas todavía no indican su familia de material.'}`;
   const facts=[
     ['Marca',f.brand],
     ['Familia de material',(k.famText||'Sin dato en las fichas')+(famSources[f.id]?`<small>Fuente: ${famSources[f.id].src.map(([u,l])=>outbound(u,l.split(':')[0])).join(' · ')}</small>`:'')],
@@ -433,19 +479,19 @@ function foamDetail(f){
   return `<article class="wrap shoe-page foam-detail">
     <div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="#espumas">Espumas</a> / ${f.name}</div>
     <header class="shoe-heading no-photo"><div><p class="kicker">Ficha de espuma · ${f.brand}</p><h1>${f.name}</h1><p class="lead">${lead}</p>${famSources[f.id]&&famSources[f.id].note?`<p class="foam-note"><b>Aclaración.</b> ${famSources[f.id].note}</p>`:''}
-      <p class="small auto-note">Ficha generada con los datos de las fichas de zapatillas de Sueleando. Si una ficha cambia, esta cambia con ella.</p></div></header>
+      <p class="small auto-note">${k.all.length?'Ficha generada con los datos de las fichas de zapatillas de Sueleando. Si una ficha cambia, esta cambia con ella.':'Ficha preparada antes de que llegue su primera zapatilla. Las mediciones aparecerán cuando entre en la biblioteca.'}</p></div></header>
     <section class="shoe-specs" id="datos" aria-labelledby="foam-specs-title"><h2 id="foam-specs-title">Datos clave</h2>
       <dl>${facts.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>
     <nav class="shoe-jump" aria-label="Secciones de la ficha"><a href="${foamLink(f)}/zapatillas">Zapatillas</a>${k.previous.length?`<a href="${foamLink(f)}/historial">Historial</a>`:''}<a href="${foamLink(f)}/vida-util">Vida útil</a><a href="${foamLink(f)}/fuentes">Fuentes</a></nav>
     <div class="shoe-analysis">
       ${feel?`<section class="panel" id="tacto"><h2>Cómo se nota</h2><p>${feel.feel}</p><p class="small">Retorno en esa muestra: ${feel.spring}</p></section>`:''}
       <section class="panel" id="zapatillas"><h2>Zapatillas actuales con ${f.name}</h2>
-        ${k.current.length?table(k.current,'Zapatillas actuales con '+f.name):'<p>Ninguna zapatilla actual de la biblioteca la lleva. Mira el historial.</p>'}
+        ${k.current.length?table(k.current,'Zapatillas actuales con '+f.name):`<p>Ninguna zapatilla actual de la biblioteca la lleva.${k.previous.length?' Mira el historial.':''}</p>`}
         <p class="small">«Sola» = es la única espuma de la mediasuela. Cuando va combinada, el retorno y la blandura son del conjunto, no de esta espuma.</p></section>
       ${k.previous.length?`<section class="flat-section" id="historial"><h2>Historial</h2><p class="small">Versiones anteriores de la biblioteca que llevaban ${f.name}.</p>
         <ol class="timeline family-versions">${k.previous.map(s=>`<li><time datetime="${s.year}">${s.year}</time><h3>${s.brand} ${s.name}</h3><p>${s.foam}</p><a class="text-link small" href="${detailLink(s)}">Ver ${s.name}</a></li>`).join('')}</ol></section>`:''}
       <section class="panel" id="vida-util"><h2>Vida útil orientativa</h2>${k.kmLo!=null?`<p class="km-value">${number.format(k.kmLo)}–${number.format(k.kmHi)} km</p><p>Es el rango que dan las fichas de las zapatillas actuales con ${f.name}. Cada ficha parte del rango de la familia de su espuma principal y lo ajusta según el grosor de la suela, por eso cambia de un modelo a otro.</p>`:'<p>Ninguna zapatilla actual con esta espuma tiene estimación de kilómetros.</p>'}<a class="text-link small" href="#espumas/metodo">Cómo estimamos los kilómetros</a></section>
-      <section class="panel" id="fuentes"><h2>Fuentes</h2><p class="small">Esta ficha no tiene datos propios: todo sale de las fichas de zapatillas enlazadas arriba${famSources[f.id]?', salvo la fuente de la familia de material':''}.</p>
+      <section class="panel" id="fuentes"><h2>Fuentes</h2><p class="small">${k.all.length?`Esta ficha no tiene datos propios: todo sale de las fichas de zapatillas enlazadas arriba${famSources[f.id]?', salvo la fuente de la familia de material':''}.`:'Todavía no hay zapatillas con esta espuma en la biblioteca. La familia de material y lo que se sabe de ella salen de estas fuentes.'}</p>
         ${famSources[f.id]?`<ul class="refs">${famSources[f.id].src.map(([u,l])=>`<li>${outbound(u,l)}.</li>`).join('')}</ul>`:''}
         ${labShoes.length?`<ol class="refs">${labShoes.map(s=>`<li>${outbound(labBase+s.id,'RunRepeat · '+s.brand+' '+s.name)} · mediciones de laboratorio.</li>`).join('')}</ol>`:''}</section>
     </div>

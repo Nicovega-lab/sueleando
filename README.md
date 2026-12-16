@@ -111,3 +111,9 @@ Además de las fichas nuevas, Novedades tiene piezas cortas que se turnan por se
 - Cuando una pieza deja de ser de la semana, se queda en **Comunidad → Archivo de Novedades** (`#comunidad/archivo`), con su hilo de comentarios (se conectará cuando la Comunidad tenga plataforma).
 - Las piezas con `borrador: true` salen con la etiqueta «Borrador». Para que no se vea ninguna, cambia `mostrarBorradores` a `false`.
 - Textos propios y datos sueltos con su fuente. No se ponen precios, fotos de terceros ni enlaces de compra.
+
+## Fichas de material (desde el 16-12-2026)
+
+Las clasificaciones de espumas «TPU alifático (A-TPU)» y «TPEE» tienen ficha de material propia (`materialSheets` en `app.js`): qué es, retorno, durabilidad, coste y vida útil de la familia, con su fuente. Existen antes de clasificar ninguna zapatilla en ellas. eTPU y PEBA van ahora en grupos separados.
+
+Infinion tiene dos fichas: **Infinion TPEE** (1080 v15) e **Infinion A-TPU** (SuperComp Elite v6 y Rebel Run v6, todavía sin zapatillas en la biblioteca). Para que una zapatilla vaya a la segunda, su campo `foam` debe decir «Infinion A-TPU».
