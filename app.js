@@ -3,7 +3,7 @@ const main = document.querySelector('main');
 const nav = document.querySelector('#nav');
 const menu = document.querySelector('.menu');
 const learnTitle = 'Aprende de Running';
-const routes = {inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',espumas:'Biblioteca de espumas',aprende:learnTitle,calendario:'Calendario de carreras',comunidad:'Comunidad',post:'Vídeo',pieza:'Novedades',salud:'Salud',newsletter:'Newsletter','legal':'Avisos y normas','quien-soy':'Quién soy',diseno:'Sistema de diseño'};
+const routes = {inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',espumas:'Biblioteca de espumas',aprende:learnTitle,calendario:'Calendario de carreras',podios:'Podios de maratón',comunidad:'Comunidad',post:'Vídeo',pieza:'Novedades',salud:'Salud',newsletter:'Newsletter','legal':'Avisos y normas','quien-soy':'Quién soy',diseno:'Sistema de diseño'};
 const views = [['Inicio','inicio'],['Novedades','novedades'],['Ficha','ficha/nike-pegasus-42'],['Modelos','modelos'],['Espumas','espumas'],[learnTitle,'aprende'],['Calendario','calendario'],['Comunidad','comunidad'],['Vídeo','post/espumas-eva-tpu-peba'],['Newsletter','newsletter']];
 // Bloques «Dónde comprar» apagados (Nico, 13-12-2026): no hay afiliación ni respuesta del colegio.
 // Las fichas son solo informativas. Para volver a enseñarlos, cambia false por true.
@@ -243,6 +243,7 @@ function detail(s){
       <section class="shoe-versions" id="version"><h2>Qué cambia entre versiones</h2><p>${before?versionChange(before,s):'Es la versión más antigua de la biblioteca.'}</p>
         ${compare(s,next,{highlightLatest:true})}<p class="small">La tabla la compara con la versión siguiente, ${next.name}.${s.lab?` Mediciones: ${outbound(labBase+s.id,'RunRepeat · '+s.name)}.`:''}${s.src?` Datos de esta versión: ${outbound(s.src.url,s.src.label)}. RunRepeat no la midió en laboratorio, así que faltan peso medido, alturas, absorción y retorno.`:''}</p>
         <a class="text-link small" href="${modelLink(family)}">Ver línea de tiempo</a></section>
+      ${victoriesSection(s)}
       <a class="text-link" href="${detailLink(family)}">Ver análisis de ${family.name}</a>
     </article>`;
   }
@@ -267,6 +268,7 @@ function detail(s){
         ${previous?versionSection(s,previous):`<section class="shoe-versions" id="version"><h2>Versiones</h2><p>${s.change}</p></section>`}
         <section class="panel" id="duracion"><h2>Vida útil orientativa</h2>${s.km?km(s.km):'<p>Sin estimación: las fuentes consultadas no identifican la espuma.</p>'}</section>
       </div>
+      ${victoriesSection(s)}
       <section class="panel" id="sensaciones"><h2>Cómo se siente</h2><p>${s.feel}</p><h3>Ajuste y empeine</h3><p>${s.fit}</p><div class="pros"><div><h3>A favor</h3><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>A tener en cuenta</h3><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
       ${materialDetails}
       <section class="panel" id="laboratorio"><h2>Datos de laboratorio</h2><p>Mediciones publicadas por RunRepeat sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
@@ -907,7 +909,64 @@ function newsArchive(){
   const body=items.length?months.map(m=>`<section class="archive-month"><h3>${monthName.format(raceDate(m+'-01'))}</h3><ul class="archive-list">${items.filter(p=>p.fecha.startsWith(m)).map(p=>`<li><a href="${pieceLink(p)}"><span class="piece-meta"><span class="piece-type">${NS.tipos[p.tipo].nombre}</span> · ${shortDate.format(raceDate(p.fecha))}${mondayOf(p.fecha)===monday?' · <span class="archive-now">En Novedades esta semana</span>':''}</span><strong>${p.titulo}</strong></a>${p.borrador?'<span class="tag sample-tag">Borrador</span>':''}</li>`).join('')}</ul></section>`).join(''):'<p class="empty">Aquí se guardarán las piezas de Novedades cuando salgan.</p>';
   return `<section class="flat-section news-archive" id="archivo" aria-labelledby="archivo-title"><div class="front-section-head"><h2 id="archivo-title">Archivo de Novedades</h2><a class="text-link" href="#novedades">Ir a Novedades</a></div><p class="small">Todo lo que pasa por Novedades se guarda aquí, con su hilo de comentarios abierto.</p>${body}</section>`;
 }
-const screens = {inicio:home,novedades:news,modelos:models,espumas:foamPage,aprende:learn,calendario:calendar,comunidad:community,post,pieza:piece,salud:healthPiece,newsletter:newsletterPage,legal,'quien-soy':profile,diseno:design};
+// ——— Podios de las World Marathon Majors (Nico, 16-12-2026) ———
+// Datos en podios.js. Solo informativo: no ordena ni destaca zapatillas por victorias.
+const podiumRaces=['Tokio','Boston','Londres','Sídney','Berlín','Chicago','Nueva York'];
+const podiumBrands=[['adidas','adidas'],['Nike','Nike'],['ASICS','ASICS'],['On','On'],['Under Armour','Under Armour'],['PUMA','PUMA'],['HOKA','HOKA'],['Brooks','Brooks'],['Xtep','Xtep'],['Anta','Anta']];
+const podiumBrand=z=>(podiumBrands.find(([k])=>z.toLowerCase().startsWith(k.toLowerCase()))||['','Otra'])[1];
+const brandClass=b=>'pb-'+b.toLowerCase().replace(/[^a-z]+/g,'-');
+const podiumDisclaimer='<p class="podium-note"><b>Solo informativo.</b> Sueleando no fomenta el uso de ninguna zapatilla. Los atletas de élite corren con la marca que los patrocina y a menudo con prototipos, así que una victoria habla del atleta y de su contrato, no de lo que la zapatilla hará por ti.</p>';
+const podiumWins=id=>(typeof podios==='undefined'?[]:podios).filter(p=>p.p===1&&p.ficha===id);
+const podiumSexLabel=x=>x==='H'?'hombres':'mujeres';
+function podiumShoe(p){
+  const target=p.ficha&&[...shoes,...older].find(x=>x.id===p.ficha);
+  const label=escapeHtml(p.proto?p.z.replace(/\s*\(prototipo\)/i,''):p.z);
+  const name=target?`<a class="text-link" href="${detailLink(target)}">${label}</a>`:label;
+  return `<span class="podium-shoe"><span class="brand-dot ${brandClass(podiumBrand(p.z))}" aria-hidden="true"></span>${name}${p.proto?' <span class="tag estimate">Prototipo</span>':''}</span>`;
+}
+function podiumSources(p){
+  return `<span class="podium-src">${p.src.map(([u,l])=>outbound(u,l)).join(' · ')}${p.nota?` · ${escapeHtml(p.nota)}`:''}</span>`;
+}
+function victoriesSection(s){
+  const wins=podiumWins(s.id);
+  if(!wins.length) return '';
+  const family=[...shoes,...older].filter(x=>x.family===s.family&&x.id!==s.id).map(x=>[x,podiumWins(x.id).length]).filter(([,n])=>n);
+  return `<section class="panel podium-wins" id="victorias"><h2>Victorias en las World Marathon Majors</h2>
+    <p class="podium-count"><b>${wins.length}</b> ${wins.length===1?'victoria':'victorias'} con esta zapatilla entre 2024 y 2026</p>
+    <ul class="refs">${wins.map(p=>`<li>${p.c} ${p.a}, ${podiumSexLabel(p.s)}: ${escapeHtml(p.atleta)}${p.t?` (${p.t})`:''}. Fuente: ${p.src.map(([u,l])=>outbound(u,l)).join(' · ')}${p.nota?`. ${escapeHtml(p.nota)}`:''}.</li>`).join('')}</ul>
+    ${family.length?`<p class="small">Otras versiones de la misma familia: ${family.map(([x,n])=>`<a class="text-link" href="${detailLink(x)}">${x.name}</a> (${n})`).join(' · ')}.</p>`:''}
+    <p class="small">Solo cuentan las victorias con este modelo exacto y a la venta; los prototipos no suman. <a class="text-link" href="#podios">Ver todos los podios</a></p>
+    ${podiumDisclaimer}</section>`;
+}
+function podiumShare(year){
+  const rows=podios.filter(p=>p.a===year), total=rows.length;
+  const counts=podiumBrands.map(([,b])=>[b,rows.filter(p=>podiumBrand(p.z)===b).length]).filter(([,n])=>n);
+  return `<div class="podium-share"><p class="small"><b>${year}</b> · reparto de los ${total} puestos de podio por marca</p>
+    <div class="share-bar" aria-hidden="true">${counts.map(([b,n])=>`<span class="${brandClass(b)}" style="width:${(n/total*100).toFixed(2)}%" title="${b}: ${n}"></span>`).join('')}</div>
+    <ul class="share-keys">${counts.map(([b,n])=>`<li><span class="brand-dot ${brandClass(b)}" aria-hidden="true"></span>${b} ${n}</li>`).join('')}</ul></div>`;
+}
+function podiosPage(param){
+  const sex=param==='mujeres'?'M':'H';
+  const years=[...new Set(podios.map(p=>p.a))].sort((a,b)=>b-a);
+  const tabs=`<nav class="segment-tabs" aria-label="Categoría"><a href="#podios" ${sex==='H'?'aria-current="page"':''}>Hombres</a><a href="#podios/mujeres" ${sex==='M'?'aria-current="page"':''}>Mujeres</a></nav>`;
+  const yearBlock=y=>{
+    const races=podiumRaces.filter(c=>podios.some(p=>p.a===y&&p.c===c&&p.s===sex));
+    return `<section class="podium-year" id="anio-${y}"><h2>${y}</h2>
+      <div class="table-scroll"><table class="podium-table"><caption class="sr-only">Podio de ${podiumSexLabel(sex)} en las Majors de ${y}</caption>
+      <thead><tr><th scope="col">Carrera</th><th scope="col">1.º</th><th scope="col">2.º</th><th scope="col">3.º</th></tr></thead><tbody>
+      ${races.map(c=>`<tr><th scope="row">${c}</th>${[1,2,3].map(n=>{const p=podios.find(x=>x.a===y&&x.c===c&&x.s===sex&&x.p===n);return `<td data-place="${n}.º">${p?`<span class="podium-athlete">${escapeHtml(p.atleta)}${p.t?` <small>${p.t}</small>`:''}</span>${podiumShoe(p)}${podiumSources(p)}`:'<span class="small">Sin dato verificado</span>'}</td>`;}).join('')}</tr>`).join('')}
+      </tbody></table></div></section>`;
+  };
+  return `${pageHeading('Historia','Podios de las grandes maratones','Los tres primeros de cada World Marathon Major de 2024 a 2026 y la zapatilla con la que llegaron a la meta, cada dato con su fuente.')}
+  <div class="wrap podiums">
+    <p class="edition"><b>Tokio, Boston, Londres, Berlín, Chicago y Nueva York</b>, y Sídney desde 2025, cuando pasó a ser Major. Ordenado por fecha. Si pulsas un modelo, abres su ficha; los prototipos no tienen ficha.</p>
+    ${tabs}
+    <section class="panel podium-shares" aria-label="Reparto por marca">${years.map(podiumShare).join('')}<p class="small">Cuenta hombres y mujeres. El reparto refleja sobre todo qué marca patrocina a cada atleta.</p></section>
+    ${years.map(yearBlock).join('')}
+    ${podiumDisclaimer}
+  </div>`;
+}
+const screens = {inicio:home,novedades:news,modelos:models,espumas:foamPage,aprende:learn,calendario:calendar,podios:podiosPage,comunidad:community,post,pieza:piece,salud:healthPiece,newsletter:newsletterPage,legal,'quien-soy':profile,diseno:design};
 const embedded = new URLSearchParams(location.search).has('vista');
 if(embedded) document.body.classList.add('embedded');
 function render(focus=false){
@@ -958,7 +1017,7 @@ const mega=document.querySelector('#nav-modelos');
 function megaMenu(){
   const col=(title,links,extra='')=>`<div class="mega-col"><p class="mega-title">${title}</p><ul>${links.map(([href,label])=>`<li><a href="${href}">${label}</a></li>`).join('')}</ul>${extra}</div>`;
   return `<div class="wrap mega-inner">
-    ${col('Biblioteca',[['#modelos','Todos los modelos'],['#espumas/metodo','Cómo estimamos los km']])}
+    ${col('Biblioteca',[['#modelos','Todos los modelos'],['#podios','Podios de las Majors'],['#espumas/metodo','Cómo estimamos los km']])}
     ${col('Marcas',brands.map(b=>[brandLink(b),b]))}
     ${col('Espumas',[...foamsByGroup().map(g=>[groupLink(g.id),`${g.label} <small>${g.items.length}</small>`]),['#espumas','Todas las espumas']])}
   </div>`;
