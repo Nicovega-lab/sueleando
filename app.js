@@ -392,7 +392,8 @@ function foamSummary(f){
   const k=foamFacts(f), names=k.current.slice(0,3).map(s=>s.name);
   const where=k.current.length?`Está en ${k.current.length===1?'1 zapatilla actual':k.current.length+' zapatillas actuales'} de la biblioteca (${names.join(', ')}${k.current.length>3?'…':''})`:`Solo aparece en ${k.previous.length===1?'1 versión anterior':k.previous.length+' versiones anteriores'} de la biblioteca`;
   const ret=k.ret?` Retorno medido: ${k.ret}${k.mixed?', en mezcla con otra espuma':''}.`:'';
-  return `Espuma de ${f.brand}${k.famValues.length?`, familia ${k.famValues.join(' o ')}`:''}. ${where}.${ret}`;
+  const note=famSources[f.id]&&famSources[f.id].note?' Su clasificación tiene una aclaración en la ficha.':'';
+  return `Espuma de ${f.brand}${k.famValues.length?`, familia ${k.famValues.join(' o ')}`:''}. ${where}.${ret}${note}`;
 }
 function foamFamilyPage(g){
   return `<div class="wrap compact-page foam-page">
@@ -422,7 +423,7 @@ function foamDetail(f){
   const labShoes=k.all.filter(s=>s.lab);
   return `<article class="wrap shoe-page foam-detail">
     <div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="#espumas">Espumas</a> / ${f.name}</div>
-    <header class="shoe-heading no-photo"><div><p class="kicker">Ficha de espuma · ${f.brand}</p><h1>${f.name}</h1><p class="lead">${lead}</p>
+    <header class="shoe-heading no-photo"><div><p class="kicker">Ficha de espuma · ${f.brand}</p><h1>${f.name}</h1><p class="lead">${lead}</p>${famSources[f.id]&&famSources[f.id].note?`<p class="foam-note"><b>Aclaración.</b> ${famSources[f.id].note}</p>`:''}
       <p class="small auto-note">Ficha generada con los datos de las fichas de zapatillas de Sueleando. Si una ficha cambia, esta cambia con ella.</p></div></header>
     <section class="shoe-specs" id="datos" aria-labelledby="foam-specs-title"><h2 id="foam-specs-title">Datos clave</h2>
       <dl>${facts.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>
