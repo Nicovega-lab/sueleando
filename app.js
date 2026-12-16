@@ -334,20 +334,24 @@ function models(param){
 const foamLink = f => '#espumas/' + f.id;
 const foamById = id => foamCatalog.find(f=>f.id===id);
 // Grupos del menú y de la biblioteca, por familia de material (orden neutro: del material más clásico al más reciente).
+// Clasificaciones del menú y de la biblioteca (orden neutro: del material más clásico al más reciente).
+// Cada una tiene su página (#espumas/familia-<id>) con sus espumas y un resumen de cada una (Nico, 16-12-2026).
 const foamMenuGroups = [
-  ['EVA',g=>/^EVA (clásica|modificada|\(probable)/.test(g)],
-  ['EVA supercrítica',g=>g==='EVA supercrítica'],
-  ['TPU (eTPU y A-TPU)',g=>/TPU/.test(g)],
-  ['PEBA y TPEE',g=>/PEBA|TPEE/.test(g)],
-  ['Sin clasificar',g=>true]
+  ['eva','EVA',g=>/^EVA (clásica|modificada|\(probable)/.test(g)||/^TPE \+ EVA/.test(g),'Espumas de etilvinilacetato (EVA), la base clásica de la mediasuela, y sus versiones modificadas o mezcladas con otros elastómeros.'],
+  ['eva-supercritica','EVA supercrítica',g=>g==='EVA supercrítica','EVA espumada con un gas en estado supercrítico: celdas más finas y menos peso que la EVA clásica.'],
+  ['tpu','TPU (eTPU y A-TPU)',g=>/TPU/.test(g),'Poliuretano termoplástico, en perlas expandidas (eTPU) o en su versión alifática (A-TPU).'],
+  ['peba-tpee','PEBA y TPEE',g=>/PEBA|TPEE/.test(g),'Elastómeros de alto retorno: PEBA (poliéter-bloque-amida) y TPEE (elastómero de poliéster), solos o mezclados con EVA.'],
+  ['sin-clasificar','Sin clasificar',g=>true,'Espumas cuyas fichas todavía no indican la familia de material.']
 ];
+const groupLink = id => '#espumas/familia-' + id;
+const groupByParam = param => param&&param.startsWith('familia-')?foamsByGroup().find(g=>g.id===param.slice(8)):null;
 function foamsByGroup(){
   const used=new Set();
-  return foamMenuGroups.map(([label,test])=>{
+  return foamMenuGroups.map(([id,label,test,desc])=>{
     const items=foamCatalog.filter(f=>!used.has(f)&&test(foamGroup(f))).sort((a,b)=>a.name.localeCompare(b.name,'es'));
     items.forEach(f=>used.add(f));
-    return [label,items];
-  }).filter(([,items])=>items.length);
+    return {id,label,desc,items};
+  }).filter(g=>g.items.length);
 }
 const rangeText = (values,unit) => {
   const v=values.filter(x=>x!=null);
@@ -361,7 +365,7 @@ function foamFacts(f){
   const solo=all.filter(s=>soloFoam(s,f));
   const base=solo.filter(s=>s.lab&&s.lab[6]!=null).length?solo:all;
   const fams=foamFamilies(f), famValues=[...new Set(fams.map(x=>x.value))];
-  const famText=famValues.length>1?famValues.map(v=>`${v} <small>(${fams.filter(x=>x.value===v).map(x=>x.shoe.name).join(', ')})</small>`).join('<br>'):famValues[0]||null;
+  const famText=famValues.length>1?famValues.map(v=>`${v} <small>(${fams.filter(x=>x.value===v&&x.shoe).map(x=>x.shoe.name).join(', ')})</small>`).join('<br>'):famValues[0]||null;
   const kmShoes=current.filter(s=>s.km);
   return {all,current,previous,solo,base,famValues,famText,
     ret:rangeText(base.map(s=>s.lab&&s.lab[6]),'%'),
@@ -375,7 +379,7 @@ function foamPage(){
     <div class="breadcrumbs"><a href="#modelos">Modelos</a> / Espumas</div>
     ${compactHeading('Biblioteca técnica','Espumas','Cada espuma tiene su ficha, con los datos de las zapatillas que la llevan.')}
     <p class="catalog-meta">${foamCatalog.length} espumas. Ordenadas por familia de material y, dentro de cada una, por orden alfabético. El retorno se mide en la zapatilla completa.</p>
-    ${foamsByGroup().map(([label,items])=>`<section class="news-group"><h2>${label}</h2><div class="news-list">${items.map(f=>{
+    ${foamsByGroup().map(({id,label,items})=>`<section class="news-group"><h2><a href="${groupLink(id)}">${label}</a></h2><div class="news-list">${items.map(f=>{
       const k=foamFacts(f);
       return `<article><a class="news-row text-only" href="${foamLink(f)}"><div><p class="news-row-meta">${f.brand} · ${k.famValues.join(' / ')||'Familia sin dato en las fichas'}</p><h3>${f.name}</h3><p class="news-row-desc">${k.all.length===1?'1 zapatilla':k.all.length+' zapatillas'} en la biblioteca${k.ret?` · retorno ${k.ret}${k.mixed?' (en mezcla)':''}`:''}</p></div><span class="news-row-action" aria-hidden="true">Ver ficha</span></a></article>`;
     }).join('')}</div></section>`).join('')}
@@ -384,14 +388,30 @@ function foamPage(){
   <ol><li><b>Registrar el contexto.</b> Anotar modelo, versión, talla, kilómetros, superficies y rotación de calzado.</li><li><b>Observar la evolución.</b> Repetir un recorrido comparable y registrar tracción, deformación, ajuste y sensación de rebote con el uso. Usar mediciones repetidas si están disponibles.</li><li><b>Publicar un intervalo.</b> La ventana de rebote óptimo resume el periodo con respuesta más consistente según el registro. El rango de vida útil comunica la variabilidad observada entre pares, con muestra y límites de la estimación.</li></ol><p>Si faltan datos de seguimiento, la ficha debe mantener la estimación como pendiente de validación. Cada corredor puede revisar su par cuando note cambios persistentes de tracción, ajuste o confort.</p></section>
   </div>`;
 }
+function foamSummary(f){
+  const k=foamFacts(f), names=k.current.slice(0,3).map(s=>s.name);
+  const where=k.current.length?`Está en ${k.current.length===1?'1 zapatilla actual':k.current.length+' zapatillas actuales'} de la biblioteca (${names.join(', ')}${k.current.length>3?'…':''})`:`Solo aparece en ${k.previous.length===1?'1 versión anterior':k.previous.length+' versiones anteriores'} de la biblioteca`;
+  const ret=k.ret?` Retorno medido: ${k.ret}${k.mixed?', en mezcla con otra espuma':''}.`:'';
+  const note=famSources[f.id]&&famSources[f.id].note?' Su clasificación tiene una aclaración en la ficha.':'';
+  return `Espuma de ${f.brand}${k.famValues.length?`, familia ${k.famValues.join(' o ')}`:''}. ${where}.${ret}${note}`;
+}
+function foamFamilyPage(g){
+  return `<div class="wrap compact-page foam-page">
+    <div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="#espumas">Espumas</a> / ${g.label}</div>
+    ${compactHeading('Clasificación de espumas',g.label,g.desc)}
+    <p class="catalog-meta">${g.items.length===1?'1 espuma':g.items.length+' espumas'}, por orden alfabético. Los resúmenes salen de las fichas de zapatillas.</p>
+    <div class="news-list">${g.items.map(f=>`<article><a class="news-row text-only" href="${foamLink(f)}"><div><p class="news-row-meta">${f.brand}</p><h3>${f.name}</h3><p class="news-row-desc">${foamSummary(f)}</p></div><span class="news-row-action" aria-hidden="true">Ver ficha</span></a></article>`).join('')}</div>
+    <nav class="shoe-jump foam-groups-nav" aria-label="Otras clasificaciones">${foamsByGroup().filter(x=>x.id!==g.id).map(x=>`<a href="${groupLink(x.id)}">${x.label}</a>`).join('')}<a href="#espumas">Todas las espumas</a></nav>
+  </div>`;
+}
 function foamDetail(f){
   const k=foamFacts(f), first=k.all[0];
   const feel=foams.find(x=>x.name===f.name);
   const usesText=s=>soloFoam(s,f)?'Sola':'Combinada: '+s.foam;
-  const lead=`${f.name} es una espuma de ${f.brand}. En la biblioteca de Sueleando aparece en ${k.all.length===1?'1 zapatilla':k.all.length+' zapatillas'}${first?`, desde la ${first.name} (${first.year})`:''}.${k.famValues.length?` Según la sección «Materiales» de las fichas, es de la familia ${k.famValues.join(' o ')}.`:' Las fichas todavía no indican su familia de material.'}`;
+  const lead=`${f.name} es una espuma de ${f.brand}. En la biblioteca de Sueleando aparece en ${k.all.length===1?'1 zapatilla':k.all.length+' zapatillas'}${first?`, desde la ${first.name} (${first.year})`:''}.${k.famValues.length?` ${famSources[f.id]&&famSources[f.id].fam&&!foamFamilies(f).some(x=>x.shoe)?` Según RunRepeat, es de la familia ${k.famValues.join(' o ')}.`:` Según la sección «Materiales» de las fichas, es de la familia ${k.famValues.join(' o ')}.`}`:' Las fichas todavía no indican su familia de material.'}`;
   const facts=[
     ['Marca',f.brand],
-    ['Familia de material',k.famText||'Sin dato en las fichas'],
+    ['Familia de material',(k.famText||'Sin dato en las fichas')+(famSources[f.id]?`<small>Fuente: ${famSources[f.id].src.map(([u,l])=>outbound(u,l.split(':')[0])).join(' · ')}</small>`:'')],
     ['Primera zapatilla en la biblioteca',first?`<a href="${detailLink(first)}">${first.name}</a> · ${first.year}`:'—'],
     ['Zapatillas que la llevan',`${k.current.length} actual${k.current.length===1?'':'es'} · ${k.previous.length} anterior${k.previous.length===1?'':'es'}`],
     ['Retorno de energía · antepié',k.ret?k.ret+`<small>${k.mixed?'Medido en zapatillas que la combinan con otra espuma':'Medido en las zapatillas que solo llevan esta espuma'} · RunRepeat</small>`:'—'],
@@ -403,7 +423,7 @@ function foamDetail(f){
   const labShoes=k.all.filter(s=>s.lab);
   return `<article class="wrap shoe-page foam-detail">
     <div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="#espumas">Espumas</a> / ${f.name}</div>
-    <header class="shoe-heading no-photo"><div><p class="kicker">Ficha de espuma · ${f.brand}</p><h1>${f.name}</h1><p class="lead">${lead}</p>
+    <header class="shoe-heading no-photo"><div><p class="kicker">Ficha de espuma · ${f.brand}</p><h1>${f.name}</h1><p class="lead">${lead}</p>${famSources[f.id]&&famSources[f.id].note?`<p class="foam-note"><b>Aclaración.</b> ${famSources[f.id].note}</p>`:''}
       <p class="small auto-note">Ficha generada con los datos de las fichas de zapatillas de Sueleando. Si una ficha cambia, esta cambia con ella.</p></div></header>
     <section class="shoe-specs" id="datos" aria-labelledby="foam-specs-title"><h2 id="foam-specs-title">Datos clave</h2>
       <dl>${facts.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>
@@ -416,7 +436,8 @@ function foamDetail(f){
       ${k.previous.length?`<section class="flat-section" id="historial"><h2>Historial</h2><p class="small">Versiones anteriores de la biblioteca que llevaban ${f.name}.</p>
         <ol class="timeline family-versions">${k.previous.map(s=>`<li><time datetime="${s.year}">${s.year}</time><h3>${s.brand} ${s.name}</h3><p>${s.foam}</p><a class="text-link small" href="${detailLink(s)}">Ver ${s.name}</a></li>`).join('')}</ol></section>`:''}
       <section class="panel" id="vida-util"><h2>Vida útil orientativa</h2>${k.kmLo!=null?`<p class="km-value">${number.format(k.kmLo)}–${number.format(k.kmHi)} km</p><p>Es el rango que dan las fichas de las zapatillas actuales con ${f.name}. Cada ficha parte del rango de la familia de su espuma principal y lo ajusta según el grosor de la suela, por eso cambia de un modelo a otro.</p>`:'<p>Ninguna zapatilla actual con esta espuma tiene estimación de kilómetros.</p>'}<a class="text-link small" href="#espumas/metodo">Cómo estimamos los kilómetros</a></section>
-      <section class="panel" id="fuentes"><h2>Fuentes</h2><p class="small">Esta ficha no tiene datos propios: todo sale de las fichas de zapatillas enlazadas arriba.</p>
+      <section class="panel" id="fuentes"><h2>Fuentes</h2><p class="small">Esta ficha no tiene datos propios: todo sale de las fichas de zapatillas enlazadas arriba${famSources[f.id]?', salvo la fuente de la familia de material':''}.</p>
+        ${famSources[f.id]?`<ul class="refs">${famSources[f.id].src.map(([u,l])=>`<li>${outbound(u,l)}.</li>`).join('')}</ul>`:''}
         ${labShoes.length?`<ol class="refs">${labShoes.map(s=>`<li>${outbound(labBase+s.id,'RunRepeat · '+s.brand+' '+s.name)} · mediciones de laboratorio.</li>`).join('')}</ol>`:''}</section>
     </div>
   </article>`;
@@ -751,14 +772,15 @@ function render(focus=false){
   const priorPage=main.dataset.page;
   const priorParam=main.dataset.param;
   const foamParam=page==='espumas'&&foamById(param);
-  const scrollParam=page==='aprende'||page==='legal'||(page==='espumas'&&!foamParam);
-  const changed=priorPage!==page || (!scrollParam&&priorParam!==(param||'')) || (page==='espumas'&&!foamParam&&foamById(priorParam));
+  const groupParam=page==='espumas'&&groupByParam(param);
+  const scrollParam=page==='aprende'||page==='legal'||(page==='espumas'&&!foamParam&&!groupParam);
+  const changed=priorPage!==page || (!scrollParam&&priorParam!==(param||'')) || (page==='espumas'&&!foamParam&&!groupParam&&(foamById(priorParam)||groupByParam(priorParam)));
   if(changed){
     const shoe=[...shoes,...older].find(s=>s.id===param);
-    main.innerHTML=foamParam?foamDetail(foamParam):page==='ficha'?(shoe?detail(shoe):pageHeading('Biblioteca','Ficha no encontrada','Puedes explorar los modelos disponibles en la biblioteca de Sueleando.')+'<div class="wrap"><a class="button primary" href="#modelos">Ver biblioteca</a></div>'):screens[page](param);
+    main.innerHTML=foamParam?foamDetail(foamParam):groupParam?foamFamilyPage(groupParam):page==='ficha'?(shoe?detail(shoe):pageHeading('Biblioteca','Ficha no encontrada','Puedes explorar los modelos disponibles en la biblioteca de Sueleando.')+'<div class="wrap"><a class="button primary" href="#modelos">Ver biblioteca</a></div>'):screens[page](param);
     main.dataset.page=page;
     main.dataset.param=param||'';
-    document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(foamParam?foamParam.name+' · Ficha de espuma':page==='ficha'&&shoe?shoe.name:page==='post'&&C.posts.find(p=>p.slug===param)?C.posts.find(p=>p.slug===param).titulo:routes[page])+' · Sueleando';
+    document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(foamParam?foamParam.name+' · Ficha de espuma':groupParam?'Espumas · '+groupParam.label:page==='ficha'&&shoe?shoe.name:page==='post'&&C.posts.find(p=>p.slug===param)?C.posts.find(p=>p.slug===param).titulo:routes[page])+' · Sueleando';
     if(page==='novedades') showResults();
     if(page==='calendario') showRaces();
   }
@@ -789,9 +811,9 @@ const mega=document.querySelector('#nav-modelos');
 function megaMenu(){
   const col=(title,links,extra='')=>`<div class="mega-col"><p class="mega-title">${title}</p><ul>${links.map(([href,label])=>`<li><a href="${href}">${label}</a></li>`).join('')}</ul>${extra}</div>`;
   return `<div class="wrap mega-inner">
-    ${col('Biblioteca',[['#modelos','Todos los modelos'],['#espumas','Todas las espumas'],['#espumas/metodo','Cómo estimamos los km']])}
+    ${col('Biblioteca',[['#modelos','Todos los modelos'],['#espumas/metodo','Cómo estimamos los km']])}
     ${col('Marcas',brands.map(b=>[brandLink(b),b]))}
-    ${foamsByGroup().map(([label,items])=>col('Espumas · '+label,items.map(f=>[foamLink(f),`${f.name} <small>${f.brand}</small>`]))).join('')}
+    ${col('Espumas',[...foamsByGroup().map(g=>[groupLink(g.id),`${g.label} <small>${g.items.length}</small>`]),['#espumas','Todas las espumas']])}
   </div>`;
 }
 mega.innerHTML=megaMenu();
