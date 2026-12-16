@@ -139,7 +139,7 @@ function technicalSummary(s){
     field('Peso',measure(weight,'g'),measure(spec.w,'g'),measure(s.sr?.w,'g')),
     field('Drop',measure(measuredDrop,'mm'),measure(announcedDrop,'mm'),null,s.src?.label.split(' · ')[0]||'Marca'),
     field('Altura · talón / antepié',measuredHeight,announcedHeight),
-    ['Espuma',s.foam],
+    ['Espuma',s.foam,foamsIn(s.foam).map(f=>`<a href="${foamLink(f)}">Ficha de ${f.name}</a>`).join(' · ')],
     ['Placa o varillas',s.plate]
   ];
   return `<section class="shoe-specs" id="datos" aria-labelledby="shoe-specs-title">
@@ -217,7 +217,7 @@ function materialsSection(s){
   const block=(title,rows,text)=>`<div class="material-layer"><h3>${title}</h3>${text}<div class="table-scroll"><table><tbody>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div></div>`;
   return `<section class="panel" id="materiales"><h2>Materiales</h2><p class="small">Mediciones y descripción de materiales: RunRepeat. Nombre de la espuma: la marca. La media es la de su categoría en el laboratorio. El texto es análisis de Sueleando.</p>
     ${block('Mediasuela',midRows,mid)}${block('Suela',soleRows,sole)}${block('Corte y malla',upRows,upper)}
-    <a class="text-link small" href="#espumas">Ver la biblioteca de espumas</a></section>`;
+    ${foamsIn(s.foam).map(f=>`<a class="text-link small" href="${foamLink(f)}">Ver la ficha de ${f.name}</a>`).join(' · ')||'<a class="text-link small" href="#espumas">Ver la biblioteca de espumas</a>'}</section>`;
 }
 function cutawayFigure(){
   return `<figure class="detail-photo cutaway-figure"><img src="media/zapatilla-en-corte.webp" alt="Vista lateral de una zapatilla cortada a lo largo, con el pie dentro y la plantilla, la mediasuela y la suela a la vista" width="1200" height="800" loading="lazy"><figcaption>Ilustración de Sueleando · Corte longitudinal de una zapatilla genérica.</figcaption></figure>`;
@@ -330,19 +330,96 @@ function models(param){
     </div>
   </div>`;
 }
+// ——— Espumas: cada espuma tiene su ficha (Nico, 16-12-2026). Los datos salen de las fichas de zapatillas (espumas.js). ———
+const foamLink = f => '#espumas/' + f.id;
+const foamById = id => foamCatalog.find(f=>f.id===id);
+// Grupos del menú y de la biblioteca, por familia de material (orden neutro: del material más clásico al más reciente).
+const foamMenuGroups = [
+  ['EVA',g=>/^EVA (clásica|modificada|\(probable)/.test(g)],
+  ['EVA supercrítica',g=>g==='EVA supercrítica'],
+  ['TPU (eTPU y A-TPU)',g=>/TPU/.test(g)],
+  ['PEBA y TPEE',g=>/PEBA|TPEE/.test(g)],
+  ['Sin clasificar',g=>true]
+];
+function foamsByGroup(){
+  const used=new Set();
+  return foamMenuGroups.map(([label,test])=>{
+    const items=foamCatalog.filter(f=>!used.has(f)&&test(foamGroup(f))).sort((a,b)=>a.name.localeCompare(b.name,'es'));
+    items.forEach(f=>used.add(f));
+    return [label,items];
+  }).filter(([,items])=>items.length);
+}
+const rangeText = (values,unit) => {
+  const v=values.filter(x=>x!=null);
+  if(!v.length) return null;
+  const lo=Math.min(...v), hi=Math.max(...v);
+  return lo===hi?fmt(lo,unit):`${number.format(lo)}–${fmt(hi,unit)}`;
+};
+const soloFoam = (s,f) => foamsIn(s.foam).length===1&&foamsIn(s.foam)[0]===f;
+function foamFacts(f){
+  const all=foamShoes(f), current=all.filter(s=>shoes.includes(s)), previous=all.filter(s=>!shoes.includes(s));
+  const solo=all.filter(s=>soloFoam(s,f));
+  const base=solo.filter(s=>s.lab&&s.lab[6]!=null).length?solo:all;
+  const fams=foamFamilies(f), famValues=[...new Set(fams.map(x=>x.value))];
+  const famText=famValues.length>1?famValues.map(v=>`${v} <small>(${fams.filter(x=>x.value===v).map(x=>x.shoe.name).join(', ')})</small>`).join('<br>'):famValues[0]||null;
+  const kmShoes=current.filter(s=>s.km);
+  return {all,current,previous,solo,base,famValues,famText,
+    ret:rangeText(base.map(s=>s.lab&&s.lab[6]),'%'),
+    soft:rangeText(base.map(s=>s.extra&&s.extra[0]),'AC'),
+    kmLo:kmShoes.length?Math.min(...kmShoes.map(s=>s.km[0])):null,
+    kmHi:kmShoes.length?Math.max(...kmShoes.map(s=>s.km[1])):null,
+    mixed:base!==solo||!solo.length};
+}
 function foamPage(){
   return `<div class="wrap compact-page foam-page">
-    ${compactHeading('Biblioteca técnica','Espumas','Material, tacto y retorno de energía por modelo.')}
-    <p class="catalog-meta">El retorno se mide en la zapatilla completa. Los rangos de kilómetros son orientativos.</p>
-    <div class="foam-list">${foams.map(f=>`<article class="foam-row">
-      <div><h2>${f.name}</h2><p>${f.material}</p></div>
-      <div><dl><div><dt>Tacto</dt><dd>${f.feel}</dd></div><div><dt>Rebote</dt><dd>${f.spring}</dd></div></dl><a class="text-link small" href="${detailLink(f.model)}/laboratorio">Ver muestra · ${f.model.name}</a></div>
-      <div class="foam-km">${km(f.model.km,false)}</div>
-    </article>`).join('')}</div>
+    <div class="breadcrumbs"><a href="#modelos">Modelos</a> / Espumas</div>
+    ${compactHeading('Biblioteca técnica','Espumas','Cada espuma tiene su ficha, con los datos de las zapatillas que la llevan.')}
+    <p class="catalog-meta">${foamCatalog.length} espumas. Ordenadas por familia de material y, dentro de cada una, por orden alfabético. El retorno se mide en la zapatilla completa.</p>
+    ${foamsByGroup().map(([label,items])=>`<section class="news-group"><h2>${label}</h2><div class="news-list">${items.map(f=>{
+      const k=foamFacts(f);
+      return `<article><a class="news-row text-only" href="${foamLink(f)}"><div><p class="news-row-meta">${f.brand} · ${k.famValues.join(' / ')||'Familia sin dato en las fichas'}</p><h3>${f.name}</h3><p class="news-row-desc">${k.all.length===1?'1 zapatilla':k.all.length+' zapatillas'} en la biblioteca${k.ret?` · retorno ${k.ret}${k.mixed?' (en mezcla)':''}`:''}</p></div><span class="news-row-action" aria-hidden="true">Ver ficha</span></a></article>`;
+    }).join('')}</div></section>`).join('')}
     <section class="flat-section prose" id="metodo-espuma"><h2>Cómo leemos el rebote</h2><p>El laboratorio comprime el conjunto y mide la energía que devuelve. La geometría, los insertos y la suela también intervienen, así que este dato describe el modelo ensayado.</p><a href="#espumas/metodo">Ver el método de vida útil</a></section>
   <section class="flat-section prose method-section" id="metodo"><p class="kicker">Metodología</p><h2>Cómo estimamos la vida útil</h2><p>Las barras muestran ejemplos de diseño. Un rango editorial validado requiere seguimiento de pares reales y registro de uso.</p>
   <ol><li><b>Registrar el contexto.</b> Anotar modelo, versión, talla, kilómetros, superficies y rotación de calzado.</li><li><b>Observar la evolución.</b> Repetir un recorrido comparable y registrar tracción, deformación, ajuste y sensación de rebote con el uso. Usar mediciones repetidas si están disponibles.</li><li><b>Publicar un intervalo.</b> La ventana de rebote óptimo resume el periodo con respuesta más consistente según el registro. El rango de vida útil comunica la variabilidad observada entre pares, con muestra y límites de la estimación.</li></ol><p>Si faltan datos de seguimiento, la ficha debe mantener la estimación como pendiente de validación. Cada corredor puede revisar su par cuando note cambios persistentes de tracción, ajuste o confort.</p></section>
   </div>`;
+}
+function foamDetail(f){
+  const k=foamFacts(f), first=k.all[0];
+  const feel=foams.find(x=>x.name===f.name);
+  const usesText=s=>soloFoam(s,f)?'Sola':'Combinada: '+s.foam;
+  const lead=`${f.name} es una espuma de ${f.brand}. En la biblioteca de Sueleando aparece en ${k.all.length===1?'1 zapatilla':k.all.length+' zapatillas'}${first?`, desde la ${first.name} (${first.year})`:''}.${k.famValues.length?` Según la sección «Materiales» de las fichas, es de la familia ${k.famValues.join(' o ')}.`:' Las fichas todavía no indican su familia de material.'}`;
+  const facts=[
+    ['Marca',f.brand],
+    ['Familia de material',k.famText||'Sin dato en las fichas'],
+    ['Primera zapatilla en la biblioteca',first?`<a href="${detailLink(first)}">${first.name}</a> · ${first.year}`:'—'],
+    ['Zapatillas que la llevan',`${k.current.length} actual${k.current.length===1?'':'es'} · ${k.previous.length} anterior${k.previous.length===1?'':'es'}`],
+    ['Retorno de energía · antepié',k.ret?k.ret+`<small>${k.mixed?'Medido en zapatillas que la combinan con otra espuma':'Medido en las zapatillas que solo llevan esta espuma'} · RunRepeat</small>`:'—'],
+    ['Blandura de la mediasuela',k.soft?k.soft+'<small>Más bajo = más blanda · RunRepeat</small>':'—'],
+    ['Vida útil en las fichas',k.kmLo!=null?`${number.format(k.kmLo)}–${number.format(k.kmHi)} km<small>Estimación orientativa · cambia con la suela de cada modelo</small>`:'—']
+  ];
+  const row=s=>`<tr><th scope="row"><a href="${detailLink(s)}">${s.brand} ${s.name}</a></th><td>${s.year}</td><td>${usesText(s)}</td><td>${fmt(s.lab&&s.lab[6],'%')}</td><td>${fmt(s.extra&&s.extra[0],'AC')}</td><td>${s.km?`${number.format(s.km[0])}–${number.format(s.km[1])} km`:'—'}</td></tr>`;
+  const table=(list,caption)=>`<div class="table-scroll"><table><caption class="sr-only">${caption}</caption><thead><tr><th scope="col">Zapatilla</th><th scope="col">Año</th><th scope="col">Cómo la lleva</th><th scope="col">Retorno</th><th scope="col">Blandura</th><th scope="col">Vida útil</th></tr></thead><tbody>${list.map(row).join('')}</tbody></table></div>`;
+  const labShoes=k.all.filter(s=>s.lab);
+  return `<article class="wrap shoe-page foam-detail">
+    <div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="#espumas">Espumas</a> / ${f.name}</div>
+    <header class="shoe-heading no-photo"><div><p class="kicker">Ficha de espuma · ${f.brand}</p><h1>${f.name}</h1><p class="lead">${lead}</p>
+      <p class="small auto-note">Ficha generada con los datos de las fichas de zapatillas de Sueleando. Si una ficha cambia, esta cambia con ella.</p></div></header>
+    <section class="shoe-specs" id="datos" aria-labelledby="foam-specs-title"><h2 id="foam-specs-title">Datos clave</h2>
+      <dl>${facts.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></section>
+    <nav class="shoe-jump" aria-label="Secciones de la ficha"><a href="${foamLink(f)}/zapatillas">Zapatillas</a>${k.previous.length?`<a href="${foamLink(f)}/historial">Historial</a>`:''}<a href="${foamLink(f)}/vida-util">Vida útil</a><a href="${foamLink(f)}/fuentes">Fuentes</a></nav>
+    <div class="shoe-analysis">
+      ${feel?`<section class="panel" id="tacto"><h2>Cómo se nota</h2><p>${feel.feel}</p><p class="small">Retorno en esa muestra: ${feel.spring}</p></section>`:''}
+      <section class="panel" id="zapatillas"><h2>Zapatillas actuales con ${f.name}</h2>
+        ${k.current.length?table(k.current,'Zapatillas actuales con '+f.name):'<p>Ninguna zapatilla actual de la biblioteca la lleva. Mira el historial.</p>'}
+        <p class="small">«Sola» = es la única espuma de la mediasuela. Cuando va combinada, el retorno y la blandura son del conjunto, no de esta espuma.</p></section>
+      ${k.previous.length?`<section class="flat-section" id="historial"><h2>Historial</h2><p class="small">Versiones anteriores de la biblioteca que llevaban ${f.name}.</p>
+        <ol class="timeline family-versions">${k.previous.map(s=>`<li><time datetime="${s.year}">${s.year}</time><h3>${s.brand} ${s.name}</h3><p>${s.foam}</p><a class="text-link small" href="${detailLink(s)}">Ver ${s.name}</a></li>`).join('')}</ol></section>`:''}
+      <section class="panel" id="vida-util"><h2>Vida útil orientativa</h2>${k.kmLo!=null?`<p class="km-value">${number.format(k.kmLo)}–${number.format(k.kmHi)} km</p><p>Es el rango que dan las fichas de las zapatillas actuales con ${f.name}. Cada ficha parte del rango de la familia de su espuma principal y lo ajusta según el grosor de la suela, por eso cambia de un modelo a otro.</p>`:'<p>Ninguna zapatilla actual con esta espuma tiene estimación de kilómetros.</p>'}<a class="text-link small" href="#espumas/metodo">Cómo estimamos los kilómetros</a></section>
+      <section class="panel" id="fuentes"><h2>Fuentes</h2><p class="small">Esta ficha no tiene datos propios: todo sale de las fichas de zapatillas enlazadas arriba.</p>
+        ${labShoes.length?`<ol class="refs">${labShoes.map(s=>`<li>${outbound(labBase+s.id,'RunRepeat · '+s.brand+' '+s.name)} · mediciones de laboratorio.</li>`).join('')}</ol>`:''}</section>
+    </div>
+  </article>`;
 }
 function learn(){
   return `<div class="wrap compact-page learn-page">
@@ -420,10 +497,9 @@ function showRaces(){
     return `<section class="race-week${current?' current':''}"><h2>${title} <small>${sub}</small></h2>${list.map(raceCard).join('')}</section>`;
   }).join('') : '<p class="empty">No hay carreras con esa combinación. Prueba otra distancia o comunidad.</p>';
 }
-const sizes = Array.from({length:27},(_,i)=>35+i/2);
 const allShoes = () => [...shoes,...older];
 const plain = v => String(v??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
-const finder = {q:'',size:'',gender:''};
+const finder = {q:''};
 let featuredRace = 0;
 function frontTile(shoe){
   const href=detailLink(shoe);
@@ -456,7 +532,9 @@ function frontMomentMedia(slug,alt,layered){
 function frontExplore(){
   return `<section class="front-shelf front-moments" aria-labelledby="front-moments-title">
     <div class="front-section-head"><h2 id="front-moments-title">Explora Sueleando</h2></div>
-    <div class="front-moments-tiles">${frontMoments.map(([slug,href,label,title,alt,layered])=>`<a class="front-moment" href="${href}"><span class="moment-media">${frontMomentMedia(slug,alt,layered)}</span><span class="front-tile-label">${label}</span><strong>${title}</strong></a>`).join('')}</div>
+    <div class="moments-slider"><button type="button" class="slide-arrow prev" data-slide="-1" aria-label="Ver tarjetas anteriores" aria-controls="front-moments-tiles" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="front-moments-tiles" id="front-moments-tiles">${frontMoments.map(([slug,href,label,title,alt,layered])=>`<a class="front-moment" href="${href}"><span class="moment-media">${frontMomentMedia(slug,alt,layered)}</span><span class="front-tile-label">${label}</span><strong>${title}</strong></a>`).join('')}</div>
+    <button type="button" class="slide-arrow next" data-slide="1" aria-label="Ver más tarjetas" aria-controls="front-moments-tiles"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
   </section>`;
 }
 function frontUpcoming(){
@@ -513,15 +591,10 @@ function finderPanel(){
       <label for="finder-q" class="input-label">Modelo o marca</label>
       <input id="finder-q" class="input" type="search" list="finder-names" placeholder="Ej.: Pegasus, Bondi, ASICS" autocomplete="off" value="${escapeHtml(finder.q)}">
       <datalist id="finder-names">${names}</datalist>
-      <fieldset class="finder-gender"><legend class="input-label">Versión</legend>
-        ${[['','Cualquiera'],['hombre','Hombre'],['mujer','Mujer']].map(([v,l])=>`<label><input type="radio" name="finder-gender" value="${v}" ${finder.gender===v?'checked':''}> ${l}</label>`).join('')}
-      </fieldset>
-      <label for="finder-size" class="input-label">Talla (EU)</label>
-      <select id="finder-size"><option value="">Sin indicar</option>${sizes.map(n=>`<option value="${n}" ${String(n)===finder.size?'selected':''}>${number.format(n)}</option>`).join('')}</select>
       <button class="button primary" type="submit">Ver análisis</button>
       <nav class="finder-brands" aria-labelledby="finder-brands-title"><p id="finder-brands-title" class="input-label">O entra por marca</p>
         <ul>${brands.map(b=>`<li><a href="${brandLink(b)}">${b}</a></li>`).join('')}</ul></nav>
-      <p class="small finder-note">${shoes.length} modelos analizados y ${older.length} versiones anteriores. La talla y la versión no cambian el análisis: sirven para darte avisos al probarla.</p>
+      <p class="small finder-note">${shoes.length} modelos analizados y ${older.length} versiones anteriores.</p>
     </form>
   </aside>`;
 }
@@ -540,13 +613,6 @@ function frontNewsletter(){
 function home(){
   return `<div class="wrap front2"><aside class="front2-side" aria-label="Buscador y newsletter">${finderPanel()}${frontNewsletter()}</aside><div class="front2-main home-main" id="home-main" tabindex="-1">${homeFeed()}</div></div>`;
 }
-function finderNotes(){
-  const notes=[];
-  if(finder.gender==='mujer') notes.push('La versión de mujer suele tener su propia horma y pesar algo menos. Las mediciones de laboratorio corresponden a la muestra que midió la fuente, que puede ser la de hombre.');
-  if(finder.gender==='hombre') notes.push('Las mediciones de laboratorio corresponden a la muestra que midió la fuente. El peso cambia con la talla.');
-  if(finder.size) notes.push(`Talla ${number.format(Number(finder.size))}: las tallas no son iguales entre marcas. Pruébala por la tarde, con tu calcetín de correr, y deja un dedo de espacio delante del dedo más largo.`);
-  return notes.length?`<div class="edition finder-tips">${notes.map(n=>`<p>${n}</p>`).join('')}</div>`:'';
-}
 function finderResults(){
   const q=plain(finder.q).trim();
   const words=q.split(/\s+/).filter(Boolean);
@@ -554,15 +620,13 @@ function finderResults(){
     .sort((a,b)=>b.year-a.year);
   const title=q?`Resultados para «${escapeHtml(finder.q.trim())}»`:'Todas las zapatillas analizadas';
   const body=found.length
-    ?`<p class="statline">${found.length===1?'1 zapatilla':found.length+' zapatillas'}</p>${finderNotes()}<div class="news-list">${found.map(newsRow).join('')}</div>`
+    ?`<p class="statline">${found.length===1?'1 zapatilla':found.length+' zapatillas'}</p><div class="news-list">${found.map(newsRow).join('')}</div>`
     :`<div class="empty"><h3>Todavía no hemos analizado «${escapeHtml(finder.q.trim())}»</h3><p>La biblioteca crece cada semana. Mientras tanto, estas son las zapatillas analizadas:</p><ul class="refs">${shoes.map(s=>`<li><a href="${detailLink(s)}">${s.brand} ${s.name}</a> · ${segmentNames[s.segment]}</li>`).join('')}</ul></div>`;
   return `<section class="home-block finder-results" aria-labelledby="finder-title"><div class="section-head"><div><p class="kicker">Buscador</p><h2 id="finder-title">${title}</h2></div><button type="button" class="text-link finder-clear" id="finder-clear">Volver a novedades</button></div>${body}</section>`;
 }
 function runFinder(){
   const form=document.querySelector('#finder-form');
   finder.q=form.querySelector('#finder-q').value;
-  finder.size=form.querySelector('#finder-size').value;
-  finder.gender=form.querySelector('[name=finder-gender]:checked')?.value||'';
   const target=document.querySelector('#home-main');
   target.innerHTML=finderResults();
   return target;
@@ -686,19 +750,23 @@ function render(focus=false){
   if(embedded && page==='diseno'){location.replace('#inicio');return;}
   const priorPage=main.dataset.page;
   const priorParam=main.dataset.param;
-  const scrollParam=page==='aprende'||page==='legal'||page==='espumas';
-  const changed=priorPage!==page || (!scrollParam&&priorParam!==(param||''));
+  const foamParam=page==='espumas'&&foamById(param);
+  const scrollParam=page==='aprende'||page==='legal'||(page==='espumas'&&!foamParam);
+  const changed=priorPage!==page || (!scrollParam&&priorParam!==(param||'')) || (page==='espumas'&&!foamParam&&foamById(priorParam));
   if(changed){
     const shoe=[...shoes,...older].find(s=>s.id===param);
-    main.innerHTML=page==='ficha'?(shoe?detail(shoe):pageHeading('Biblioteca','Ficha no encontrada','Puedes explorar los modelos disponibles en la biblioteca de Sueleando.')+'<div class="wrap"><a class="button primary" href="#modelos">Ver biblioteca</a></div>'):screens[page](param);
+    main.innerHTML=foamParam?foamDetail(foamParam):page==='ficha'?(shoe?detail(shoe):pageHeading('Biblioteca','Ficha no encontrada','Puedes explorar los modelos disponibles en la biblioteca de Sueleando.')+'<div class="wrap"><a class="button primary" href="#modelos">Ver biblioteca</a></div>'):screens[page](param);
     main.dataset.page=page;
     main.dataset.param=param||'';
-    document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(page==='ficha'&&shoe?shoe.name:page==='post'&&C.posts.find(p=>p.slug===param)?C.posts.find(p=>p.slug===param).titulo:routes[page])+' · Sueleando';
+    document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(foamParam?foamParam.name+' · Ficha de espuma':page==='ficha'&&shoe?shoe.name:page==='post'&&C.posts.find(p=>p.slug===param)?C.posts.find(p=>p.slug===param).titulo:routes[page])+' · Sueleando';
     if(page==='novedades') showResults();
     if(page==='calendario') showRaces();
   }
-  nav.querySelectorAll('a').forEach(a=>{
-    const active=a.hash==='#'+(page==='ficha'?'modelos':page==='post'?'comunidad':page);
+  if(page==='inicio') updateArrows();
+  if(page==='modelos'||page==='espumas'||page==='ficha') dropBtn.setAttribute('aria-current','page');
+  else dropBtn.removeAttribute('aria-current');
+  nav.querySelectorAll(':scope > a').forEach(a=>{
+    const active=a.hash==='#'+(page==='post'?'comunidad':page);
     if(active) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });
@@ -715,7 +783,27 @@ function render(focus=false){
     window.scrollTo({top:0,behavior:'instant'});
   }
 }
+// ——— Menú desplegable «Modelos»: marcas y espumas en columnas (Nico, 16-12-2026) ———
+const dropBtn=document.querySelector('.nav-drop-btn');
+const mega=document.querySelector('#nav-modelos');
+function megaMenu(){
+  const col=(title,links,extra='')=>`<div class="mega-col"><p class="mega-title">${title}</p><ul>${links.map(([href,label])=>`<li><a href="${href}">${label}</a></li>`).join('')}</ul>${extra}</div>`;
+  return `<div class="wrap mega-inner">
+    ${col('Biblioteca',[['#modelos','Todos los modelos'],['#espumas','Todas las espumas'],['#espumas/metodo','Cómo estimamos los km']])}
+    ${col('Marcas',brands.map(b=>[brandLink(b),b]))}
+    ${foamsByGroup().map(([label,items])=>col('Espumas · '+label,items.map(f=>[foamLink(f),`${f.name} <small>${f.brand}</small>`]))).join('')}
+  </div>`;
+}
+mega.innerHTML=megaMenu();
+function setMega(open){
+  dropBtn.setAttribute('aria-expanded',String(open));
+  mega.hidden=!open;
+}
+dropBtn.addEventListener('click',()=>setMega(mega.hidden));
+document.addEventListener('click',event=>{if(!mega.hidden&&!event.target.closest('.nav-drop')) setMega(false);});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!mega.hidden){setMega(false);dropBtn.focus();}});
 function closeMenu(){
+  setMega(false);
   nav.classList.remove('open');
   menu.setAttribute('aria-expanded','false');
 }
@@ -726,11 +814,28 @@ window.addEventListener('hashchange',()=>{closeMenu();render(true);});
 main.addEventListener('change',event=>{
   if(event.target.id==='brand-filter'){state.brand=event.target.value;showResults();}
   if(event.target.id==='race-region'){state.region=event.target.value;showRaces();}
-  if((event.target.id==='finder-size'||event.target.name==='finder-gender')&&document.querySelector('.finder-results')) runFinder();
 });
+// Flechas de «Explora Sueleando»: deslizan una tarjeta cada vez (Nico, 16-12-2026: sin barra de desplazamiento).
+function updateArrows(){
+  const track=document.querySelector('#front-moments-tiles');
+  if(!track) return;
+  const max=track.scrollWidth-track.clientWidth-2;
+  document.querySelector('.slide-arrow.prev').hidden=track.scrollLeft<=2;
+  document.querySelector('.slide-arrow.next').hidden=track.scrollLeft>=max;
+}
+main.addEventListener('scroll',event=>{if(event.target.id==='front-moments-tiles') updateArrows();},true);
+window.addEventListener('resize',updateArrows);
 main.addEventListener('click',event=>{
   const button=event.target.closest('button');
   if(!button)return;
+  if(button.dataset.slide){
+    const track=document.querySelector('#front-moments-tiles');
+    const card=track.querySelector('.front-moment');
+    const step=card.getBoundingClientRect().width+parseFloat(getComputedStyle(track).columnGap||0);
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollBy({left:Number(button.dataset.slide)*step,behavior:reduce?'auto':'smooth'});
+    return;
+  }
   if(button.dataset.photo){
     const fig=button.closest('.shoe-photo'), n=button.dataset.photo, dir=fig.dataset.photoDir, img=fig.querySelector('.shoe-photo-main img');
     img.removeAttribute('width');img.removeAttribute('height');
