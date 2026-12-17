@@ -13,6 +13,8 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | `fotos.js` | Vacío desde el 13-12-2026: las fotos de producto se retiraron por no tener permiso escrito. Las fichas enseñan la ilustración de su segmento. |
 | `comunidad.js` | Comunidad (esqueleto): lista de vídeos, pregunta de la semana, newsletter y comentarios de ejemplo. Para publicar un vídeo, pon su identificador de YouTube en `youtube` y cambia `estado` a `publicado`. |
 | `comunidad.css` | Diseño de la Comunidad, la newsletter, los avisos y el perfil. |
+| `mi-espacio.js` | Mi espacio (`#mi-espacio`): perfil de corredor o entrenador, menú de herramientas y tutoriales. Sin servidor, el perfil se guarda solo en el navegador (objeto `Almacen`, que se cambiará por la API cuando haya cuentas). Incluye la calculadora de carga (`#mi-espacio/carga`), que también lee el CSV «Workout Summary» de TrainingPeaks. |
+| `mi-espacio.css` | Diseño de Mi espacio y del botón de la cabecera. |
 | `novedades-secciones.js` | Secciones rotativas de Novedades (espuma nueva, cambio de versión, récord, normativa, historia y estudio): calendario de semanas A y B y las piezas, cada una con sus datos y fuentes. |
 | `newsletter.js` | Arma cada edición de la newsletter con los datos de la web, por «dorsales»: 01 fichas de la semana, 02 sección rotativa (A o B), 03 próximas carreras, 04 Historia o Estudio (el estudio aislado y enlazado a Salud) y 05 pregunta de la Comunidad. Lo usan la página `#newsletter` y el script del correo. |
 | `scripts/newsletter-email.mjs` | Genera el correo de la semana en `newsletter/plantilla-email.html` (`node scripts/newsletter-email.mjs`, o con la fecha de un lunes). Lo que va entre «INICIO GHOST» y «FIN GHOST» se pega en una tarjeta HTML de Ghost. |
