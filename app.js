@@ -11,7 +11,7 @@ const compraActiva = false;
 const number = new Intl.NumberFormat('es-ES');
 const segmentImages = ['diario','amortiguacion','estabilidad','ritmo','competicion','trail'];
 const imageCaption = 'Ilustración de Sueleando · Representa el segmento.';
-const state = {segment:'all',brand:'all',region:'all',dist:'all'};
+const state = {segment:'all',brand:'all',region:'all',dist:'all',month:'all',plan:false};
 const fmt = (n,unit) => n == null ? '—' : number.format(n) + (unit === '%' ? ' %' : ' ' + unit);
 const modelLink = s => '#modelos/' + s.id;
 // Estilos: una zapatilla puede tener varios. El primero (segment) es el principal.
@@ -566,39 +566,66 @@ const weekStart = d => {const x=new Date(d);x.setUTCDate(x.getUTCDate()-(x.getUT
 const distLabel = k => k>=42?'Maratón':k>=21?'Media maratón':number.format(k)+' km';
 const distGroups = [['all','Todas'],['10','Hasta 10 km'],['21','Media maratón'],['42','Maratón']];
 const escapeHtml = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// Mi plan: carreras marcadas por el corredor. Solo se guardan en su navegador (localStorage), nunca se envían.
+const planKey = 'sueleando-plan';
+const plan = new Set((()=>{try{return JSON.parse(localStorage.getItem(planKey))||[];}catch(e){return [];}})());
+function savePlan(){try{localStorage.setItem(planKey,JSON.stringify([...plan]));}catch(e){}}
+const raceMonth = r => (r.fecha||r.mes_aprox||'').slice(0,7);
+const monthChip = ym => {const m=new Intl.DateTimeFormat('es-ES',{month:'short',year:'numeric',timeZone:'UTC'}).format(raceDate(ym+'-01')).replace('.','');return m[0].toUpperCase()+m.slice(1);};
+const upcomingRaces = () => {const today=madridToday();return races.filter(r=>!r.fecha||raceDate(r.fecha)>=today);};
 function raceMatches(r){
+  if(state.plan&&!plan.has(r.id)) return false;
   if(state.region!=='all'&&r.comunidad!==state.region) return false;
+  if(state.month!=='all'&&raceMonth(r)!==state.month) return false;
   if(state.dist==='all') return true;
   return r.distancias_km.some(k=>state.dist==='10'?k<=10:state.dist==='21'?k>=21&&k<42:k>=42);
 }
 function calendar(){
   const updated = calendario?.actualizado ? dateFormatter.format(raceDate(calendario.actualizado)) : '';
-  return `${pageHeading('Calendario','Carreras de la semana','Las grandes carreras de ruta de España, semana a semana, con el enlace directo a la inscripción del organizador.')}`
-    + `<section class="wrap" aria-label="Calendario y filtros"><p class="edition"><b>Carreras top de ruta</b> · Fechas comprobadas el ${updated}. Confirma siempre en la web oficial antes de inscribirte.</p><div class="panel filterbar"><fieldset><legend>Distancia</legend><div class="chips">
-    ${distGroups.map(([value,label])=>`<button type="button" class="chip" data-dist="${value}" aria-pressed="${value===state.dist}">${label}</button>`).join('')}</div></fieldset><div class="filter-controls"><label><span class="input-label">Comunidad</span><select id="race-region"><option value="all">Toda España</option>${regions.map(r=>`<option value="${escapeHtml(r)}" ${state.region===r?'selected':''}>${escapeHtml(r)}</option>`).join('')}</select></label></div></div>
-    <p id="race-count" class="statline" aria-live="polite"></p><div id="race-results"></div></section>`;
+  const next = upcomingRaces();
+  const months = [...new Set(next.map(raceMonth).filter(Boolean))].sort();
+  if(state.month!=='all'&&!months.includes(state.month)) state.month='all';
+  const n = next.length, nRegions = new Set(next.map(r=>r.comunidad)).size;
+  return `<section class="wrap cal-hero" aria-labelledby="cal-title"><p class="cal-eyebrow">Calendario de carreras · España</p><h1 id="cal-title">Carreras de la semana</h1>
+    <p>Las grandes carreras de ruta de España, semana a semana, con el enlace directo a la inscripción del organizador.</p>
+    <ul class="cal-stats"><li>${n===1?'1 carrera próxima':n+' carreras próximas'}</li><li>${nRegions===1?'1 comunidad':nRegions+' comunidades'}</li>${calendario?.actualizado?`<li>Fechas comprobadas el ${shortDate.format(raceDate(calendario.actualizado)).replace('.','')}</li>`:''}</ul></section>`
+    + `<section class="wrap cal-tools" aria-label="Filtros del calendario"><div class="cal-filters">
+    <fieldset><legend>Distancia</legend><div class="chips">${distGroups.map(([value,label])=>`<button type="button" class="chip" data-dist="${value}" aria-pressed="${value===state.dist}">${label}</button>`).join('')}</div></fieldset>
+    <fieldset><legend>Mes</legend><div class="chips"><button type="button" class="chip" data-month="all" aria-pressed="${state.month==='all'}">Todos</button>${months.map(m=>`<button type="button" class="chip" data-month="${m}" aria-pressed="${state.month===m}">${monthChip(m)}</button>`).join('')}</div></fieldset>
+    <label class="cal-region"><span class="input-label">Comunidad</span><select id="race-region"><option value="all">Toda España</option>${regions.map(r=>`<option value="${escapeHtml(r)}" ${state.region===r?'selected':''}>${escapeHtml(r)}</option>`).join('')}</select></label>
+    <fieldset><legend>Tu temporada</legend><div class="chips"><button type="button" class="chip" data-plan-only aria-pressed="${state.plan}">Solo mi plan (<span id="plan-count">${plan.size}</span>)</button></div></fieldset></div>
+    <p class="cal-note">Confirma siempre la fecha en la web oficial antes de inscribirte. «Mi plan» se guarda solo en este navegador.</p></section>
+    <section class="wrap cal-list" aria-label="Carreras"><p id="race-count" class="statline" aria-live="polite"></p><div id="race-results"></div></section>`;
 }
 function raceCard(r){
+  const today = madridToday();
   const d = r.fecha ? raceDate(r.fecha) : null;
   const [day,month] = d ? shortDate.format(d).split(' ') : ['¿?',monthName.format(raceDate(r.mes_aprox+'-01')).split(' ')[0].slice(0,3)];
-  const closes = r.cierre_inscripcion ? `<span class="tag">Inscripción hasta el ${shortDate.format(raceDate(r.cierre_inscripcion))}</span>` : '';
+  let closes = '';
+  if(r.cierre_inscripcion){
+    const c = raceDate(r.cierre_inscripcion), days = Math.round((c-today)/864e5);
+    closes = days<0 ? '<span class="tag">Plazo de inscripción cerrado</span>' : `<span class="tag${days<=14?' alert':''}">Inscripción hasta el ${shortDate.format(c)}</span>`;
+  }
   const pending = r.fecha_confirmada ? '' : '<span class="tag estimate">Fecha por confirmar</span>';
-  const link = r.inscripcion_url ? `<a class="button primary" href="${escapeHtml(r.inscripcion_url)}" target="_blank" rel="noopener${r.afiliado?' sponsored':''}">Inscripción<span class="sr-only"> en ${escapeHtml(r.nombre)} (web oficial, se abre en otra pestaña)</span> ↗</a>` : '<span class="button race-soon">Enlace pronto</span>';
-  return `<article class="race panel"><div class="race-date" aria-hidden="true"><b>${day}</b><span>${month.replace('.','')}</span></div><div class="race-body"><h3>${escapeHtml(r.nombre)}</h3><p class="race-meta">${d?`<span class="sr-only">${dateFormatter.format(d)} · </span>`:''}${escapeHtml(r.ciudad)} · ${escapeHtml(r.comunidad)}${r.hora?' · '+escapeHtml(r.hora)+' h':''}</p><div class="race-tags">${r.distancias_km.map(k=>`<span class="tag">${distLabel(k)}</span>`).join('')}${pending}${closes}</div>${r.nota?`<p class="small">${escapeHtml(r.nota)}</p>`:''}</div>${link}</article>`;
+  const link = r.inscripcion_url ? `<a class="button primary" href="${escapeHtml(r.inscripcion_url)}" target="_blank" rel="noopener${r.afiliado?' sponsored':''}">Inscripción oficial<span class="sr-only"> en ${escapeHtml(r.nombre)} (web del organizador, se abre en otra pestaña)</span> ↗</a>` : '<span class="button race-soon">Enlace pronto</span>';
+  const saved = plan.has(r.id);
+  return `<article class="race"><div class="race-date" aria-hidden="true"><b>${day}</b><span>${month.replace('.','')}</span><small>${escapeHtml(r.ciudad)}</small></div><div class="race-body"><h3>${escapeHtml(r.nombre)}</h3><p class="race-meta">${d?`<span class="sr-only">${dateFormatter.format(d)} · </span>`:''}${escapeHtml(r.ciudad)} · ${escapeHtml(r.comunidad)}${r.hora?' · '+escapeHtml(r.hora)+' h':''}</p><div class="race-tags">${r.distancias_km.map(k=>`<span class="tag">${distLabel(k)}</span>`).join('')}${pending}${closes}</div>${r.nota?`<p class="small">${escapeHtml(r.nota)}</p>`:''}</div><div class="race-actions">${link}<button type="button" class="race-save" data-plan-race="${escapeHtml(r.id)}" aria-pressed="${saved}">${saved?'✓ En mi plan':'+ Añadir a mi plan'}<span class="sr-only">: ${escapeHtml(r.nombre)}</span></button></div></article>`;
 }
 function showRaces(){
   const today = madridToday(), thisWeek = weekStart(today).getTime();
-  const upcoming = races.filter(r=>(!r.fecha||raceDate(r.fecha)>=today)&&raceMatches(r))
+  const upcoming = upcomingRaces().filter(raceMatches)
     .sort((a,b)=>(a.fecha||a.mes_aprox+'-99').localeCompare(b.fecha||b.mes_aprox+'-99'));
   const groups = new Map();
   upcoming.forEach(r=>{const key=r.fecha?'s'+weekStart(raceDate(r.fecha)).getTime():'m'+r.mes_aprox;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);});
   document.querySelector('#race-count').textContent = upcoming.length===1?'1 carrera':upcoming.length+' carreras';
+  const count = document.querySelector('#plan-count'); if(count) count.textContent = plan.size;
+  const empty = state.plan&&!plan.size ? 'Aún no has añadido carreras a tu plan. Pulsa «+ Añadir a mi plan» en las que te interesen.' : 'No hay carreras con esa combinación. Prueba otra distancia, mes o comunidad.';
   document.querySelector('#race-results').innerHTML = upcoming.length ? [...groups].map(([key,list])=>{
     let title,sub,current=false;
     if(key[0]==='m'){const m=monthName.format(raceDate(key.slice(1)+'-01'));title=m[0].toUpperCase()+m.slice(1);sub='Día por confirmar';}
     else{const start=new Date(Number(key.slice(1))),end=new Date(start);end.setUTCDate(end.getUTCDate()+6);current=start.getTime()===thisWeek;title=current?'Esta semana':'Semana del '+shortDate.format(start);sub=`Del ${shortDate.format(start)} al ${shortDate.format(end)} de ${end.getUTCFullYear()}`;}
     return `<section class="race-week${current?' current':''}"><h2>${title} <small>${sub}</small></h2>${list.map(raceCard).join('')}</section>`;
-  }).join('') : '<p class="empty">No hay carreras con esa combinación. Prueba otra distancia o comunidad.</p>';
+  }).join('') : `<p class="empty">${empty}</p>`;
 }
 const allShoes = () => [...shoes,...older];
 const plain = v => String(v??'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -1181,6 +1208,18 @@ main.addEventListener('click',event=>{
     if(button.id==='reset-filter'){state.brand='all';document.querySelector('#brand-filter').value='all';}
     main.querySelectorAll('[data-segment]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.segment===state.segment)));
     showResults();
+  }
+  if(button.dataset.month!==undefined){
+    state.month=button.dataset.month;
+    main.querySelectorAll('[data-month]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.month===state.month)));
+    showRaces();
+  }
+  if(button.hasAttribute('data-plan-only')){
+    state.plan=!state.plan;button.setAttribute('aria-pressed',String(state.plan));showRaces();
+  }
+  if(button.dataset.planRace){
+    const id=button.dataset.planRace;plan.has(id)?plan.delete(id):plan.add(id);savePlan();
+    showRaces();main.querySelector(`[data-plan-race="${CSS.escape(id)}"]`)?.focus();
   }
   if(button.dataset.dist!==undefined){
     state.dist=button.dataset.dist;
