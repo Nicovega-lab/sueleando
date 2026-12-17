@@ -127,35 +127,57 @@ function compare(a,b,{highlightLatest=false}={}){
   const fields=[['Año',s=>s.year],['Espuma',s=>s.foam],['Placa o varillas',s=>s.plate],['Peso medido',s=>lab(s,0,'g')],['Drop (marca)',s=>dropText(s)],['Altura med. talón / antepié',s=>s.lab?lab(s,3,'mm')+' / '+lab(s,4,'mm'):'—']];
   return `<div class="table-scroll"><table${highlightLatest?' class="version-table"':''}><caption class="sr-only">Comparación de ${a.name} y ${b.name}</caption><thead><tr><th scope="col">Característica</th><th scope="col">${a.name}</th><th scope="col">${b.name}</th></tr></thead><tbody>${fields.map(([name,value])=>`<tr><th scope="row">${name}</th><td>${value(a)}</td><td>${value(b)}</td></tr>`).join('')}</tbody></table></div>`;
 }
-function technicalSummary(s){
+function keyFacts(s){
   const [weight,measuredDrop,,heel,forefoot]=s.lab||[];
   const spec=s.spec||{};
   const announcedDrop=brandDrop(s);
   const height=(h,f)=>h!=null&&f!=null?number.format(h)+' / '+fmt(f,'mm'):null;
   const measuredHeight=height(heel,forefoot);
   const announcedHeight=height(spec.heel,spec.fore);
+  // Cada dato guarda qué da cada fuente; solo se muestra junto, en «Fuentes», al final de la ficha (Nico, 16-12-2026).
   const field=(label,measured,announced,thirdSource,announcedBy='Marca')=>{
     const value=measured||announced||thirdSource||'—';
-    const note=[
-      measured&&'Laboratorio',
-      announced&&(announcedBy+(measured?' '+announced:'')),
-      thirdSource&&('Solereview'+(measured||announced?' '+thirdSource:''))
-    ].filter(Boolean).join(' · ');
-    return [label,value,note];
+    const bySource=[
+      measured&&'laboratorio de RunRepeat '+measured,
+      announced&&(announcedBy==='Marca'?'marca':announcedBy)+' '+announced,
+      thirdSource&&'Solereview '+thirdSource
+    ].filter(Boolean);
+    return [label,value,bySource];
   };
   const measure=(value,unit)=>value!=null?fmt(value,unit):null;
   const fields=[
     field('Peso',measure(weight,'g'),measure(spec.w,'g'),measure(s.sr?.w,'g')),
     field('Drop',measure(measuredDrop,'mm'),measure(announcedDrop,'mm'),null,s.src?.label.split(' · ')[0]||'Marca'),
     field('Altura · talón / antepié',measuredHeight,announcedHeight),
-    ['Espuma',s.foam,foamsIn(s.foam).map(f=>`<a href="${foamLink(f)}">Ficha de ${f.name}</a>`).join(' · ')],
+    ['Espuma',s.foam,null,foamsIn(s.foam).map(f=>`<a href="${foamLink(f)}">Ficha de ${f.name}</a>`).join(' · ')],
     ['Placa o varillas',s.plate]
   ];
+  return fields;
+}
+function technicalSummary(s){
+  const fields=keyFacts(s);
   return `<section class="shoe-specs" id="datos" aria-labelledby="shoe-specs-title">
     <h2 id="shoe-specs-title">Datos clave</h2>
-    <dl>${fields.map(([label,value,note])=>`<div><dt>${label}</dt><dd>${value}${note?`<small>${note}</small>`:''}</dd></div>`).join('')}</dl>
+    <dl>${fields.map(([label,value,,link])=>`<div><dt>${label}</dt><dd>${value}${link?`<small>${link}</small>`:''}</dd></div>`).join('')}</dl>
     ${s.lab?'':'<p class="small">Versión de archivo sin mediciones de laboratorio.</p>'}
   </section>`;
+}
+// Todas las fuentes de una ficha, juntas al final (Nico, 16-12-2026): nada de columna ni origen junto a cada dato.
+function shoeSources(s,previous){
+  const refs=[
+    s.official&&`${outbound(s.official,s.brand+' España · ficha oficial')} · construcción y drop anunciado.`,
+    s.lab&&`${outbound(labBase+s.id,'RunRepeat · '+s.name)} · ${[['mediciones de laboratorio'],typeof materials!=='undefined'&&materials[s.id]?['descripción de materiales']:[],s.spec?['datos anunciados por la marca']:[]].flat().join(', ').replace(/, ([^,]*)$/,' y $1')}.`,
+    s.src&&`${outbound(s.src.url,s.src.label)} · datos de esta versión.`,
+    s.runnea&&`${outbound(s.runnea,'Runnea · '+s.brand+' '+s.name)} · peso y drop que indica, y su clasificación por uso, superficie, ritmo y distancia (ayuda a asignar los estilos).`,
+    s.sr&&`${outbound(solereviewList,'Solereview · lista de análisis')} · peso y drop de su análisis.`,
+    previous&&previous.lab&&`${outbound(labBase+previous.id,'RunRepeat · '+previous.name)} · datos de la edición anterior.`,
+    ...podiumWins(s.id).map(p=>`${p.src.map(([u,l])=>outbound(u,l)).join(' · ')} · victoria en ${p.c} ${p.a}.`)
+  ].filter(Boolean);
+  const split=keyFacts(s).filter(([,,by])=>by&&by.length>1).map(([label,,by])=>`<li><b>${label}:</b> ${by.join(' · ')}.</li>`);
+  return `<section class="panel shoe-sources" id="fuentes"><h2>Fuentes</h2><ol class="refs">${refs.map(x=>`<li>${x}</li>`).join('')}</ol>
+    ${split.length?`<h3>Qué da cada fuente</h3><ul class="refs">${split.join('')}</ul>`:''}
+    ${s.contrast?`<h3>Contraste de fuentes</h3><p>${s.contrast}</p>`:''}
+    <p class="small">El nombre de la espuma y de la placa es el que da la marca. El texto de la ficha es análisis de Sueleando.</p></section>`;
 }
 function shoeHeading(s){
   const family=shoes.find(x=>x.family===s.family)||s;
@@ -224,7 +246,7 @@ function materialsSection(s){
   const upper=`<p>${m.up?'Tipo de corte: <strong>'+m.up+'</strong>.':'Las fuentes consultadas no detallan el tipo de malla.'} ${br}${toe}${counter}${insole}</p>`;
   const upRows=[['Tipo',m.up||'No detallado'],['Transpirabilidad',L.br?vs('br','BR'):L.brold?`${n(L.brold[0])}/5 <small>(media ${n(L.brold[1])})</small>`:'—'],['Resistencia de la puntera',L.toe?`${n(L.toe[0])}/5 <small>(media ${n(L.toe[1])})</small>`:'—'],['Resistencia del acolchado del talón',L.heel?`${n(L.heel[0])}/5 <small>(media ${n(L.heel[1])})</small>`:'—'],['Rigidez del contrafuerte',L.counter?`${n(L.counter[0])}/5 <small>(media ${n(L.counter[1])})</small>`:'—'],['Lengüeta',`${gus}${L.tongue?', '+fmt(L.tongue[0],'mm')+' de acolchado':''}`],['Plantilla',`${L.insole?fmt(L.insole[0],'mm'):'—'} · ${m.lab.removable?'extraíble':'fija'}${m.tech?' · '+m.tech:''}`]];
   const block=(title,rows,text)=>`<div class="material-layer"><h3>${title}</h3>${text}<div class="table-scroll"><table><tbody>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div></div>`;
-  return `<section class="panel" id="materiales"><h2>Materiales</h2><p class="small">Mediciones y descripción de materiales: RunRepeat. Nombre de la espuma: la marca. La media es la de su categoría en el laboratorio. El texto es análisis de Sueleando.</p>
+  return `<section class="panel" id="materiales"><h2>Materiales</h2><p class="small">La media es la de su categoría en el laboratorio. El texto es análisis de Sueleando.</p>
     ${block('Mediasuela',midRows,mid)}${block('Suela',soleRows,sole)}${block('Corte y malla',upRows,upper)}
     ${foamsIn(s.foam).map(f=>`<a class="text-link small" href="${foamLink(f)}">Ver la ficha de ${f.name}</a>`).join(' · ')||'<a class="text-link small" href="#espumas">Ver la biblioteca de espumas</a>'}</section>`;
 }
@@ -241,9 +263,10 @@ function detail(s){
       ${shoeHeading(s)}
       ${technicalSummary(s)}
       <section class="shoe-versions" id="version"><h2>Qué cambia entre versiones</h2><p>${before?versionChange(before,s):'Es la versión más antigua de la biblioteca.'}</p>
-        ${compare(s,next,{highlightLatest:true})}<p class="small">La tabla la compara con la versión siguiente, ${next.name}.${s.lab?` Mediciones: ${outbound(labBase+s.id,'RunRepeat · '+s.name)}.`:''}${s.src?` Datos de esta versión: ${outbound(s.src.url,s.src.label)}. RunRepeat no la midió en laboratorio, así que faltan peso medido, alturas, absorción y retorno.`:''}</p>
+        ${compare(s,next,{highlightLatest:true})}<p class="small">La tabla la compara con la versión siguiente, ${next.name}.${s.src?' RunRepeat no la midió en laboratorio, así que faltan peso medido, alturas, absorción y retorno.':''}</p>
         <a class="text-link small" href="${modelLink(family)}">Ver línea de tiempo</a></section>
       ${victoriesSection(s)}
+      ${shoeSources(s,null)}
       <a class="text-link" href="${detailLink(family)}">Ver análisis de ${family.name}</a>
     </article>`;
   }
@@ -271,15 +294,15 @@ function detail(s){
       ${victoriesSection(s)}
       <section class="panel" id="sensaciones"><h2>Cómo se siente</h2><p>${s.feel}</p><h3>Ajuste y empeine</h3><p>${s.fit}</p><div class="pros"><div><h3>A favor</h3><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>A tener en cuenta</h3><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
       ${materialDetails}
-      <section class="panel" id="laboratorio"><h2>Datos de laboratorio</h2><p>Mediciones publicadas por RunRepeat sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
+      <section class="panel" id="laboratorio"><h2>Datos de laboratorio</h2><p>Mediciones de laboratorio sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
       <div class="table-scroll"><table><caption class="sr-only">Mediciones de laboratorio</caption><thead><tr><th scope="col">Medición</th><th scope="col">Resultado</th></tr></thead><tbody>
       ${[['Absorción de impacto · talón',fmt(lab[5],'SA')],['Retorno de energía · antepié',fmt(lab[6],'%')],['Drop anunciado por la marca',fmt(brandDrop(s),'mm')],...(measuredDiffers(s)?[['Drop medido en la muestra',fmt(lab[1],'mm')]]:[]),['Peso medido',fmt(lab[0],'g')],...(s.extra?[['Blandura de la mediasuela (más bajo = más blanda)',fmt(s.extra[0],'AC')],['Ancho de la puntera',fmt(s.extra[1],'mm')],['Rigidez al doblarla',fmt(s.extra[2],'N')],['Rigidez a la torsión',fmt(s.extra[3],'Nm')],['Grosor de la suela',fmt(s.extra[4],'mm')]]:[])].map(([label,value])=>`<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}
-      </tbody></table></div>${s.contrast?`<div style="margin-top:1.5rem"><h3>Contraste de fuentes</h3><p>${s.contrast}</p></div>`:''}</section>
+      </tbody></table></div></section>
       <div class="shoe-pair">
         <section class="panel"><h2>Alternativas</h2><ul class="refs">${alternatives.map(x=>`<li><a href="${detailLink(x)}">${x.brand} ${x.name}</a> · ${segmentNames[x.segment]}</li>`).join('')}</ul></section>
         <section class="panel"><h2>¿Dudas con esta zapatilla?</h2><p>Pregunta en la Comunidad: Nico responde en público.</p><a class="text-link" href="#comunidad">Ir a la Comunidad</a></section>
       </div>
-      <section class="panel" id="fuentes"><h2>Fuentes</h2><ol class="refs">${s.official?`<li>${outbound(s.official,s.brand+' España · ficha oficial')} · construcción y drop anunciado.</li>`:''}<li>${outbound(labBase+s.id,'RunRepeat · '+s.name)} · mediciones de laboratorio${s.spec?' y datos anunciados por la marca':''}.</li>${s.runnea?`<li>${outbound(s.runnea,'Runnea · '+s.brand+' '+s.name)} · peso y drop que indica, y su clasificación por uso, superficie, ritmo y distancia (ayuda a asignar los estilos).</li>`:''}${s.sr?`<li>${outbound(solereviewList,'Solereview · lista de análisis')} · peso y drop de su análisis.</li>`:''}${previous&&previous.lab?`<li>${outbound(labBase+previous.id,'RunRepeat · '+previous.name)} · datos de la edición anterior.</li>`:''}</ol></section>
+      ${shoeSources(s,previous)}
       ${compraActiva?`<section class="panel buy"><span class="tag">Enlaces de afiliado · por activar</span><h2>Dónde comprar</h2><p>Los enlaces afiliados podrán generar una comisión para Sueleando. En esta maqueta, el enlace lleva a la web oficial de la marca y no genera comisión.</p><div class="actions"><a class="button" href="${s.official||s.store}" target="_blank" rel="noopener noreferrer">Ver en ${s.brand}</a></div></section>`:''}
     </div>
   </article>`;
@@ -394,9 +417,11 @@ function materialSheet(id){
   if(!m) return '';
   return `<section class="flat-section material-sheet" aria-labelledby="material-title"><h2 id="material-title">Ficha del material</h2>
     <p><b>${m.quimico}.</b> ${m.que}</p>
-    <div class="table-scroll"><table><caption class="sr-only">Datos del material con su fuente</caption><thead><tr><th scope="col">Dato</th><th scope="col">Valor</th><th scope="col">Fuente</th></tr></thead><tbody>${m.datos.map(([a,b,c])=>`<tr><th scope="row">${a}</th><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table></div>
+    <div class="table-scroll"><table><caption class="sr-only">Datos del material</caption><thead><tr><th scope="col">Dato</th><th scope="col">Valor</th></tr></thead><tbody>${m.datos.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div>
     <p>${m.contexto}</p>
-    <p class="small">Datos generales de la familia; cada espuma comercial puede variar. Fuentes: ${m.fuentes.map(([u,l])=>outbound(u,l)).join(' · ')}. La vida útil es una estimación orientativa, no una medición.</p>
+    <p class="small">Datos generales de la familia; cada espuma comercial puede variar. La vida útil es una estimación orientativa de la biblioteca de espumas de Sueleando, no una medición.</p>
+    <h3>Fuentes</h3><ul class="refs">${m.fuentes.map(([u,l])=>`<li>${outbound(u,l)}.</li>`).join('')}<li>Biblioteca de espumas de Sueleando · vida útil de la familia.</li></ul>
+    <h3>De dónde sale cada dato</h3><ul class="refs">${m.datos.map(([a,,c])=>`<li><b>${a}:</b> ${c}.</li>`).join('')}</ul>
   </section>`;
 }
 const groupLink = id => '#espumas/familia-' + id;
@@ -468,11 +493,11 @@ function foamDetail(f){
   const lead=`${f.name} es una espuma de ${f.brand}. ${k.all.length?`En la biblioteca de Sueleando aparece en ${k.all.length===1?'1 zapatilla':k.all.length+' zapatillas'}${first?`, desde la ${first.name} (${first.year})`:''}.`:'Todavía no hay ninguna zapatilla con esta espuma en la biblioteca.'}${k.famValues.length?` ${famSources[f.id]&&famSources[f.id].fam&&!foamFamilies(f).some(x=>x.shoe)?` Según RunRepeat, es de la familia ${k.famValues.join(' o ')}.`:` Según la sección «Materiales» de las fichas, es de la familia ${k.famValues.join(' o ')}.`}`:' Las fichas todavía no indican su familia de material.'}`;
   const facts=[
     ['Marca',f.brand],
-    ['Familia de material',(k.famText||'Sin dato en las fichas')+(famSources[f.id]?`<small>Fuente: ${famSources[f.id].src.map(([u,l])=>outbound(u,l.split(':')[0])).join(' · ')}</small>`:'')],
+    ['Familia de material',k.famText||'Sin dato en las fichas'],
     ['Primera zapatilla en la biblioteca',first?`<a href="${detailLink(first)}">${first.name}</a> · ${first.year}`:'—'],
     ['Zapatillas que la llevan',`${k.current.length} actual${k.current.length===1?'':'es'} · ${k.previous.length} anterior${k.previous.length===1?'':'es'}`],
-    ['Retorno de energía · antepié',k.ret?k.ret+`<small>${k.mixed?'Medido en zapatillas que la combinan con otra espuma':'Medido en las zapatillas que solo llevan esta espuma'} · RunRepeat</small>`:'—'],
-    ['Blandura de la mediasuela',k.soft?k.soft+'<small>Más bajo = más blanda · RunRepeat</small>':'—'],
+    ['Retorno de energía · antepié',k.ret?k.ret+`<small>${k.mixed?'Medido en zapatillas que la combinan con otra espuma':'Medido en las zapatillas que solo llevan esta espuma'}</small>`:'—'],
+    ['Blandura de la mediasuela',k.soft?k.soft+'<small>Más bajo = más blanda</small>':'—'],
     ['Vida útil en las fichas',k.kmLo!=null?`${number.format(k.kmLo)}–${number.format(k.kmHi)} km<small>Estimación orientativa · cambia con la suela de cada modelo</small>`:'—']
   ];
   const row=s=>`<tr><th scope="row"><a href="${detailLink(s)}">${s.brand} ${s.name}</a></th><td>${s.year}</td><td>${usesText(s)}</td><td>${fmt(s.lab&&s.lab[6],'%')}</td><td>${fmt(s.extra&&s.extra[0],'AC')}</td><td>${s.km?`${number.format(s.km[0])}–${number.format(s.km[1])} km`:'—'}</td></tr>`;
@@ -927,7 +952,7 @@ function piecePage(id,health){
   const t=NS.tipos[p.tipo];
   const pair=p.comparar&&p.comparar.map(x=>allShoes().find(s=>s.id===x));
   const versions=pair&&pair.every(Boolean)?`<h2>Las dos versiones, cara a cara</h2><p>${versionChange(pair[0],pair[1])}</p>${compare(pair[0],pair[1],{highlightLatest:true})}<p class="small">Mediciones de laboratorio de RunRepeat, las mismas que usan las fichas.</p>`:'';
-  const data=p.datos?`<div class="table-scroll"><table class="piece-data"><caption class="sr-only">Datos con su fuente</caption><thead><tr><th scope="col">Dato</th><th scope="col">Valor</th><th scope="col">Fuente</th></tr></thead><tbody>${p.datos.map(([a,b,c])=>`<tr><th scope="row">${a}</th><td>${b}</td><td>${c}</td></tr>`).join('')}</tbody></table></div>`:'';
+  const data=p.datos?`<div class="table-scroll"><table class="piece-data"><caption class="sr-only">Datos de la pieza</caption><thead><tr><th scope="col">Dato</th><th scope="col">Valor</th></tr></thead><tbody>${p.datos.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div>`:'';
   // Páginas de salud: sin fichas ni tiendas, y ningún modelo presentado como solución (CLAUDE.md).
   const links=health?[]:(p.enlaces||[]);
   return `<article class="wrap compact-page post-page piece-page">
@@ -940,7 +965,8 @@ function piecePage(id,health){
       ${(p.cuerpo||[]).map(([h,x])=>`<h2>${h}</h2><p>${x}</p>`).join('')}
       ${versions}
       <h2>Fuentes</h2><ul class="refs">${(p.fuentes||[]).map(([u,l])=>`<li>${outbound(u,l)}</li>`).join('')}</ul>
-      <p class="small">Texto propio de Sueleando. De cada fuente solo tomamos datos sueltos, citados uno a uno.</p>
+      ${p.datos?`<p><b>De dónde sale cada dato</b></p><ul class="refs">${p.datos.map(([a,,c])=>`<li><b>${a}:</b> ${c}.</li>`).join('')}</ul>`:''}
+      <p class="small">Texto propio de Sueleando. De cada fuente solo tomamos datos sueltos, y todas están en esta lista.</p>
       ${pieceComments(p)}
     </div>
     <aside class="post-aside" aria-label="Relacionado">
@@ -983,7 +1009,7 @@ function victoriesSection(s){
   const family=[...shoes,...older].filter(x=>x.family===s.family&&x.id!==s.id).map(x=>[x,podiumWins(x.id).length]).filter(([,n])=>n);
   return `<section class="panel podium-wins" id="victorias"><h2>Victorias en las World Marathon Majors</h2>
     <p class="podium-count"><b>${wins.length}</b> ${wins.length===1?'victoria':'victorias'} con esta zapatilla entre 2024 y 2026</p>
-    <ul class="refs">${wins.map(p=>`<li>${p.c} ${p.a}, ${podiumSexLabel(p.s)}: ${escapeHtml(p.atleta)}${p.t?` (${p.t})`:''}. Fuente: ${p.src.map(([u,l])=>outbound(u,l)).join(' · ')}${p.nota?`. ${escapeHtml(p.nota)}`:''}.</li>`).join('')}</ul>
+    <ul class="refs">${wins.map(p=>`<li>${p.c} ${p.a}, ${podiumSexLabel(p.s)}: ${escapeHtml(p.atleta)}${p.t?` (${p.t})`:''}${p.nota?`. ${escapeHtml(p.nota)}`:''}.</li>`).join('')}</ul>
     ${family.length?`<p class="small">Otras versiones de la misma familia: ${family.map(([x,n])=>`<a class="text-link" href="${detailLink(x)}">${x.name}</a> (${n})`).join(' · ')}.</p>`:''}
     <p class="small">Solo cuentan las victorias con este modelo exacto y a la venta; los prototipos no suman. <a class="text-link" href="#podios">Ver todos los podios</a></p>
     ${podiumDisclaimer}</section>`;
