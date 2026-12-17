@@ -238,7 +238,7 @@ function materialsSection(s){
 function cutawayFigure(){
   return `<figure class="detail-photo cutaway-figure"><img src="media/zapatilla-en-corte.webp" alt="Vista lateral de una zapatilla cortada a lo largo, con el pie dentro y la plantilla, la mediasuela y la suela a la vista" width="1200" height="800" loading="lazy"><figcaption>Ilustración de Sueleando · Corte longitudinal de una zapatilla genérica.</figcaption></figure>`;
 }
-// ── Ficha v2 (diseño de Nico, 17-12-2026): resumen en 10 segundos, geometría, capas e hitos.
+// ── Ficha v2 (diseño de Nico, 17-12-2026): resumen en 10 segundos, medidas, partes por color e hitos. Sin dibujos.
 // Todo sale de data.js; si falta un dato, el hueco no se muestra. Las fuentes siguen juntas al final.
 const mmText = v => v==null?'—':number.format(Math.round(v*10)/10)+' mm';
 const signedText = (d,unit) => (d>0?'+':d<0?'−':'±')+number.format(Math.abs(Math.round(d*10)/10))+' '+unit;
@@ -268,56 +268,35 @@ function fichaSummary(s,previous){
 function fichaGeometry(s,previous){
   const L=s.lab||[], P=previous&&previous.lab;
   const heel=L[3]??s.spec?.heel, fore=L[4]??s.spec?.fore, drop=brandDrop(s), weight=L[0]??s.spec?.w;
-  if(heel==null&&fore==null&&drop==null&&weight==null) return '';
   const pd=previous?brandDrop(previous):null;
-  const vs=(a,b,unit)=>a!=null&&b!=null?`${signedText(a-b,unit)} frente a la ${previous.name}`:'';
-  const rows=P?[
-    ['Drop anunciado',pd,drop,'mm'],['Altura antepié',P[4],fore,'mm'],['Altura talón',P[3],heel,'mm'],['Peso medido',P[0],weight,'g']
-  ].filter(([,a,b])=>a!=null&&b!=null).map(([l,a,b,u])=>`<div class="geo-row"><strong>${l}:</strong> <span>${number.format(a)} → ${number.format(b)} ${u} (${signedText(b-a,u)})</span></div>`).join(''):'';
-  const t=(x,y,txt,o='')=>`<text x="${x}" y="${y}" ${o}>${txt}</text>`;
-  return `<div class="panel geo-panel"><h2 class="panel-title">Perfil y geometría</h2>
-    <div class="geo-svg-wrap"><svg viewBox="0 0 540 200" width="100%" role="img" aria-label="Esquema lateral: talón ${mmText(heel)}, antepié ${mmText(fore)}, drop ${mmText(drop)}${weight!=null?', peso '+number.format(weight)+' g':''}">
-      <line x1="35" y1="158" x2="505" y2="158" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4 4"/>
-      <path d="M128,95 C135,72 155,66 175,78 C195,90 225,88 258,64 C280,48 298,52 325,76 C355,102 388,105 415,112 C428,116 432,126 426,133 L122,135 C115,120 120,106 128,95 Z" fill="#EDF2F7" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
-      <path d="M118,133 L426,128 C432,132 430,141 416,147 C360,159 220,159 124,154 C112,150 110,139 118,133 Z" fill="#FFF4EC" stroke="#334155" stroke-width="2"/>
-      <path d="M124,154 C220,159 360,159 416,147 C421,148 420,153 414,155 C355,163 220,163 128,158 Z" fill="#2D3238"/>
-      <g stroke="#475569" stroke-width="1.5"><line x1="98" y1="120" x2="98" y2="158"/><line x1="92" y1="120" x2="104" y2="120"/><line x1="92" y1="158" x2="104" y2="158"/><line x1="444" y1="128" x2="444" y2="158"/><line x1="438" y1="128" x2="450" y2="128"/><line x1="438" y1="158" x2="450" y2="158"/></g>
-      <g font-family="Inter, system-ui, sans-serif">
-      ${t(88,138,mmText(heel),'text-anchor="end" font-size="13" font-weight="800" fill="#1A1D21"')}${t(88,152,'TALÓN','text-anchor="end" font-size="11" font-weight="700" fill="#5F6670"')}
-      ${t(454,140,mmText(fore),'font-size="13" font-weight="800" fill="#1A1D21"')}${t(454,154,'ANTEPIÉ','font-size="11" font-weight="700" fill="#5F6670"')}
-      <line x1="300" y1="54" x2="412" y2="100" stroke="#64748B" stroke-width="1.5" stroke-dasharray="3 3"/>
-      ${t(348,24,'DROP: '+mmText(drop),'text-anchor="middle" font-size="13" font-weight="800" fill="#B8441B"')}
-      ${pd!=null&&drop!=null?t(348,40,vs(drop,pd,'mm'),'text-anchor="middle" font-size="11" fill="#5F6670"'):''}
-      ${weight!=null?t(270,182,'PESO: '+number.format(weight)+' g','text-anchor="middle" font-size="13" font-weight="800" fill="#1A1D21"'):''}
-      ${P&&weight!=null&&P[0]!=null?t(270,196,vs(weight,P[0],'g'),'text-anchor="middle" font-size="11" fill="#5F6670"'):''}
-      </g></svg></div>
-    ${rows?`<div class="geo-compare">${rows}</div>`:''}
-    <p class="small geo-note">Esquema genérico, no es el dibujo de este modelo. ${s.lab?'Alturas y peso medidos en una muestra; drop anunciado por la marca.':'Datos anunciados: esta versión no tiene mediciones de laboratorio.'}</p>
-  </div>`;
+  const boxes=[
+    ['Altura talón',heel,P?P[3]:null,'mm'],['Altura antepié',fore,P?P[4]:null,'mm'],
+    ['Drop anunciado',drop,pd,'mm'],['Peso medido',weight,P?P[0]:null,'g']
+  ].filter(([,v])=>v!=null);
+  if(!boxes.length) return '';
+  return `<section class="panel" id="geometria"><h2 class="panel-title">Medidas y geometría</h2>
+    <div class="metrics-grid">${boxes.map(([l,v,p,u])=>`<div class="metric-box"><p class="metric-label">${l}</p><p class="metric-value">${number.format(v)} ${u}</p>${p!=null?`<p class="metric-diff">${signedText(v-p,u)} frente a la ${previous.name} (${number.format(p)} ${u})</p>`:''}</div>`).join('')}</div>
+    <p class="small geo-note">${s.lab?'Alturas y peso medidos en una muestra; drop anunciado por la marca.':'Datos anunciados: esta versión no tiene mediciones de laboratorio.'}</p>
+  </section>`;
 }
-function fichaLayers(s){
-  const m=typeof materials!=='undefined'&&materials[s.id];
-  const none='<span class="muted">Las fuentes consultadas no lo detallan.</span>';
+function fichaParts(s){
+  const m=typeof materials!=='undefined'&&materials[s.id], L=m&&m.lab||{};
+  const none='Las fuentes consultadas no lo detallan.';
   const foamLinks=foamsIn(s.foam).map(f=>`<a class="text-link" href="${foamLink(f)}">Ficha de ${f.name}</a>`).join(' · ');
-  const layers=[
-    ['upper','Corte (upper)',m&&m.up?m.up:none],
-    ['foam','Mediasuela',`${s.foam}${m&&m.fam?` · familia ${m.fam.join(' + ')}`:''}${m&&m.note?`. ${m.note}`:''}.${foamLinks?' '+foamLinks:''}`],
-    ['plate','Placa o varillas',s.plate||none],
-    ['outsole','Suela',m&&m.comp?(m.comp.startsWith('No identificado')?'Las fuentes consultadas no nombran el compuesto de goma':m.comp)+(m.cov?'. '+m.cov:'')+'.':none]
-  ];
   const noPlate=/^sin placa/i.test(s.plate||'');
-  return `<div class="panel"><h2 class="panel-title">Despiece por capas</h2>
-    <div class="anatomy-layout">
-      <svg viewBox="0 0 260 220" width="100%" role="img" aria-label="Esquema de las cuatro capas de una zapatilla: corte, mediasuela, placa y suela">
-        <path d="M25,74 C38,44 65,38 88,52 C110,64 134,36 164,22 C180,15 198,35 232,58 C238,63 235,76 220,79 L32,86 C20,86 20,80 25,74 Z" fill="#4B7B9D" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M26,112 L226,102 C236,104 235,118 220,124 C170,136 80,136 30,128 C20,124 20,116 26,112 Z" fill="#F6D7B8" stroke="#1E293B" stroke-width="2"/>
-        <path d="M36,148 C95,156 168,154 218,140 C223,140 223,146 216,149 C168,162 95,164 36,155 Z" fill="${noPlate?'none':'#E05A2B'}" stroke="${noPlate?'#9CA3AF':'#1E293B'}" stroke-width="1.5" ${noPlate?'stroke-dasharray="4 3"':''}/>
-        <path d="M28,182 C92,190 170,189 222,175 C228,176 227,184 218,187 C168,200 90,200 32,192 C22,190 22,184 28,182 Z" fill="#2D3238" stroke="#1E293B" stroke-width="1.5"/>
-      </svg>
-      <dl class="layer-list">${layers.map(([k,l,d])=>`<div class="layer-item"><dt><span class="layer-pill ${k}">${l}</span></dt><dd class="layer-desc">${d}</dd></div>`).join('')}</dl>
-    </div>
-    <p class="small geo-note">Esquema genérico de capas.${noPlate?' La línea discontinua indica que no lleva placa.':''}</p>
-  </div>`;
+  const br=L.br?(L.br[0]>L.br[1]+8?'Transpirabilidad alta':L.br[0]<L.br[1]-8?'Transpirabilidad baja':'Transpirabilidad media'):'';
+  const wear=L.wear?(L.wear[0]<=L.wear[1]*0.8?'Desgaste bajo en el ensayo':L.wear[0]>=L.wear[1]*1.3?'Desgaste alto en el ensayo':'Desgaste medio en el ensayo'):'';
+  const comp=m&&m.comp&&!m.comp.startsWith('No identificado')?m.comp:null;
+  const parts=[
+    ['upper','Corte (upper)',br,m&&m.up?m.up+'.':none],
+    ['midsole','Mediasuela (espuma)',softBadge(s).replace('Tacto: ',''),`${s.foam}${m&&m.fam?`, de la familia ${m.fam.join(' + ')}`:''}.${m&&m.note?` ${m.note}.`:''}${foamLinks?' '+foamLinks:''}`],
+    ['plate','Placa o varillas',s.plate?(noPlate?'Sin placa':'Con placa o varillas'):'',s.plate?s.plate+'.':none],
+    ['outsole','Suela',wear,m?`${comp?comp+'.':'Las fuentes consultadas no nombran el compuesto de goma.'}${m.cov?' '+m.cov+'.':''}`:none],
+    ...(m&&m.lab?[['insole','Plantilla',m.lab.removable?'Extraíble':'Fija',`${L.insole?`${fmt(L.insole[0],'mm')} de grosor. `:''}${m.lab.removable?'Se puede sacar.':'No se puede sacar.'}${m.tech?' '+m.tech+'.':''}`]]:[])
+  ];
+  return `<section class="panel" id="partes"><h2 class="panel-title">Descripción por partes</h2>
+    <div class="parts-grid">${parts.map(([k,n,tag,d])=>`<article class="part-card ${k}"><div class="part-top"><h3 class="part-name">${n}</h3>${tag?`<span class="part-tag">${tag}</span>`:''}</div><p class="part-desc">${d}</p></article>`).join('')}</div>
+  </section>`;
 }
 function fichaTimeline(s){
   const family=shoes.find(x=>x.family===s.family)||s;
@@ -342,7 +321,7 @@ function detail(s){
     const family=shoes.find(x=>x.family===s.family);
     return `<article class="wrap shoe-page ficha-v2">
       ${shoeHeading(s)}
-      <section class="mid-grid">${fichaGeometry(s,null)}${fichaLayers(s)}</section>
+      ${fichaGeometry(s,null)}${fichaParts(s)}
       ${fichaTimeline(s)}
       ${victoriesSection(s)}
       ${shoeSources(s,null)}
@@ -356,7 +335,7 @@ function detail(s){
   return `<article class="wrap shoe-page ficha-v2">
     ${shoeHeading(s)}
     ${fichaSummary(s,previous)}
-    <section class="mid-grid">${fichaGeometry(s,previous)}${fichaLayers(s)}</section>
+    ${fichaGeometry(s,previous)}${fichaParts(s)}
     ${fichaTimeline(s)}
     <nav class="shoe-jump" aria-label="Más de esta ficha">
       <a href="${detailLink(s)}/criterio">Criterio</a><a href="${detailLink(s)}/duracion">Vida útil</a>
