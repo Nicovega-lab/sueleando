@@ -12,8 +12,6 @@ El README explica qué contiene cada archivo.
 
 Hasta que Nico tenga la afiliación, las fichas, las novedades, la biblioteca y las espumas siguen públicas, pero sin fotos de producto, sin enlaces de compra y sin el bloque «Dónde comprar» (`compraActiva = false` en `app.js`). Tampoco llevan imágenes de ningún tipo, ni ilustraciones de segmento: solo título y texto.
 
-Excepción (diseño de ficha de Nico, 17-12-2026): las fichas de zapatilla llevan dos esquemas genéricos dibujados con código, el perfil con alturas y drop y el despiece por capas. No representan el modelo concreto ni son fotos, y cada uno lo dice debajo.
-
 ## Lo que nunca se hace
 
 - Publicar sin que Nico dé el visto bueno. Todo cambio entra como pull request y Nico decide si se fusiona.

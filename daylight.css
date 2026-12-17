@@ -654,21 +654,25 @@ a.cw-card:hover strong { color:var(--warm); }
 .ficha-v2 .sc-not { color:var(--f-muted); }
 .sc-badge { display:inline-block; align-self:flex-start; padding:4px 10px; border-radius:5px; font-size:.72rem; font-weight:700; color:#fff; }
 .orange .sc-badge { background:var(--f-orange-ink); } .blue .sc-badge { background:var(--f-blue); } .green .sc-badge { background:var(--f-green); }
-/* 2 · Geometría y capas */
-.mid-grid { display:grid; gap:16px; margin-bottom:18px; }
-.geo-svg-wrap { width:100%; margin:6px 0 14px; }
-.geo-compare { border-top:1px solid #EFECE6; padding-top:12px; display:grid; gap:8px 18px; font-size:.82rem; }
-.geo-row strong { color:var(--ink); } .geo-row span { color:var(--f-muted); }
-.ficha-v2 .geo-note { margin:.7rem 0 0; color:var(--f-muted); font-size:.75rem; }
-.anatomy-layout { display:grid; align-items:center; gap:14px; }
-.anatomy-layout svg { max-width:280px; margin-inline:auto; }
-.layer-list { display:flex; flex-direction:column; gap:10px; margin:0; }
-.layer-item { display:flex; flex-direction:column; gap:3px; }
-.layer-item dt { margin:0; }
-.layer-pill { display:inline-block; padding:2px 9px; border-radius:5px; font-size:.72rem; font-weight:700; color:#fff; }
-.layer-pill.upper { background:#365F7D; } .layer-pill.foam { background:#9A5A1F; } .layer-pill.plate { background:var(--f-orange-ink); } .layer-pill.outsole { background:#2D3238; }
-.ficha-v2 .layer-desc { margin:0; font-size:.82rem; color:#374151; line-height:1.4; }
-.layer-desc .muted { color:var(--f-muted); }
+/* 2 · Medidas y partes (sin dibujos) */
+.ficha-v2 > .panel { margin-bottom:18px; }
+.metrics-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.metric-box { background:#FCFBF9; border:1px solid var(--f-border); border-radius:10px; padding:14px; min-width:0; }
+.ficha-v2 .metric-label { margin:0 0 4px; font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:var(--f-muted); }
+.ficha-v2 .metric-value { margin:0 0 4px; font-size:1.35rem; font-weight:800; color:var(--ink); line-height:1.2; }
+.ficha-v2 .metric-diff { margin:0; font-size:.78rem; color:var(--f-muted); line-height:1.4; }
+.ficha-v2 .geo-note { margin:.8rem 0 0; color:var(--f-muted); font-size:.75rem; }
+.parts-grid { display:grid; gap:12px; }
+.part-card { border-radius:10px; padding:15px 17px; border:1px solid; border-left-width:4px; min-width:0; }
+.part-card.upper { background:#EFF6FA; border-color:#C5DDF0; border-left-color:#2B5B7C; }
+.part-card.midsole { background:#FDF5EE; border-color:#F3D5B8; border-left-color:#C67D3B; }
+.part-card.plate { background:#FFF3ED; border-color:#FBCBB3; border-left-color:#C2410C; }
+.part-card.outsole { background:#F3F4F6; border-color:#D1D5DB; border-left-color:#2D3238; }
+.part-card.insole { background:#F0FDFA; border-color:#99F6E4; border-left-color:#0F766E; }
+.part-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:6px 8px; margin-bottom:6px; }
+.ficha-v2 .part-name { margin:0; font-family:Inter, system-ui, sans-serif; font-size:.9rem; font-weight:800; letter-spacing:0; color:var(--ink); }
+.part-tag { font-size:.7rem; font-weight:700; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.85); color:#374151; border:1px solid rgba(0,0,0,.08); }
+.ficha-v2 .part-desc { margin:0; font-size:.85rem; color:#2D3238; line-height:1.5; }
 /* 3 · Evolución por hitos */
 .ficha-v2 .timeline-panel { margin-bottom:18px; }
 .timeline-row { display:grid; grid-template-columns:1fr; align-items:stretch; gap:10px; }
@@ -683,10 +687,10 @@ a.cw-card:hover strong { color:var(--warm); }
 .lab-footer { margin-top:16px; display:flex; flex-wrap:wrap; justify-content:center; gap:.6rem; }
 .lab-btn { display:inline-flex; align-items:center; min-height:44px; padding:9px 18px; border-radius:8px; border:1px solid var(--f-border); background:#fff; color:var(--ink); font-size:.82rem; font-weight:600; }
 .lab-btn:hover { border-color:#9CA3AF; color:var(--ink); }
-@media (min-width: 680px) { .geo-compare { grid-template-columns:1fr 1fr; } .anatomy-layout { grid-template-columns:1.05fr 1fr; } .anatomy-layout svg { max-width:none; } }
+@media (min-width: 680px) { .parts-grid { grid-template-columns:1fr 1fr; } .part-card.insole:last-child:nth-child(odd) { grid-column:1 / -1; } }
 @media (min-width: 961px) {
   .summary-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
-  .mid-grid { grid-template-columns:1fr 1fr; }
+  .metrics-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .timeline-row { grid-template-columns:1fr auto 1fr auto 1fr; }
   .timeline-row:has(> .t-card:nth-of-type(2):last-child) { grid-template-columns:1fr auto 1fr; }
   .timeline-row:has(> .t-card:only-child) { grid-template-columns:1fr; }
