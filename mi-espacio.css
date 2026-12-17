@@ -1,0 +1,51 @@
+/* Mi espacio: botón de cabecera, perfil y herramientas */
+.me-btn{order:5;display:inline-flex;align-items:center;gap:.4rem;min-height:40px;padding:.35rem .8rem;border:1px solid var(--line);border-radius:99px;background:var(--panel);color:var(--ink);font-weight:750;font-size:.875rem;text-decoration:none;white-space:nowrap;margin-left:1rem}
+.me-btn:hover{border-color:#67737b;color:var(--ink)}
+.me-btn svg{width:18px;height:18px;flex:none}
+.me-btn.me-on{background:#ffe5d9;border-color:#e89880;color:#752713}
+.me-btn-txt{max-width:9rem;overflow:hidden;text-overflow:ellipsis}
+.top-inner .menu{order:6;margin-left:.5rem}
+@media (max-width:899px){.me-btn{margin-left:auto}}
+.me{padding-bottom:2rem}
+.me-note{margin:0 0 1.2rem;padding:.75rem 1rem;border-left:4px solid var(--teal,#1f6f6a);background:var(--panel);border-radius:0 10px 10px 0;font-size:.9375rem;max-width:70ch}
+.me-layout{display:grid;gap:1.2rem;align-items:start}
+.me-profile h2,.me-tools h2,.me-calc h2{font-size:clamp(1.35rem,2.4vw,1.8rem);margin:0 0 .8rem}
+.me-roles{border:0;padding:0;margin:0 0 1rem}
+.me-fields{display:grid;gap:.8rem}
+.me-runner,.me-coach{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.me-runner[hidden],.me-coach[hidden]{display:none}
+.me-field{display:grid;gap:.2rem;align-content:start}
+.me-field .input-label{margin:0}
+.me-check{display:flex;gap:.5rem;align-items:center;font-weight:650;min-height:44px}
+.me-check input{width:20px;height:20px}
+.me-status{font-size:.875rem;color:var(--warm);font-weight:650}
+.me-danger{border-color:#b3261e!important;color:#b3261e!important}
+.me-zones ul{margin:.5rem 0;padding-left:1.2rem}
+.me-grid{display:grid;gap:1rem}
+.me-tool{display:flex;flex-direction:column;align-items:start;gap:.45rem}
+.me-tool h3{margin:.2rem 0 0}
+.me-tool p{margin:0;font-size:.9375rem}
+.me-tool .button{margin-top:.4rem}
+.me-tags{display:flex;flex-wrap:wrap;gap:.35rem}
+.me-free{background:#e2f3ec;border-color:#9fd1bb;color:#165a42}
+.me-paid{background:#fff1d6;border-color:#e8c27a;color:#6d4a07}
+.me-soon{font-size:.875rem;color:var(--muted);margin-top:.3rem}
+.me-dim{opacity:.6}
+.me-modes{margin:0 0 1rem}
+.me-calc{margin-bottom:1rem}
+.me-week td,.me-week th{vertical-align:middle}
+.me-week .input{min-width:4.5rem;max-width:7rem}.me-week select{min-width:9.5rem}
+.me-tss{font-weight:750;color:var(--ink)}
+.me-stats{grid-template-columns:repeat(2,minmax(0,1fr));margin:.2rem 0 1rem}
+.me-chart{margin:0}
+.me-chart svg{width:100%;height:auto;display:block;background:#fffcf8;border:1px solid var(--line);border-radius:10px}
+.me-keys span::before{background:#2f6fd6!important}
+.me-keys .k-atl::before{background:#d8577e!important}
+.me-keys .k-tsb::before{background:#d6a200!important}
+@media (min-width:900px){.me-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.me-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:480px){.me-btn-txt{display:none}.me-btn{padding:.35rem .6rem;min-width:44px;justify-content:center}}
+
+.me-help{font-size:.8125rem;color:var(--muted);line-height:1.4}
+.me-how{margin:0 0 1.2rem;max-width:70ch}
+.me-how ol,.me-steps{margin:.5rem 0;padding-left:1.3rem}
+.me-how li,.me-steps li{margin:.35rem 0}
