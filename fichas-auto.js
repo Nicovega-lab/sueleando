@@ -197,6 +197,71 @@ const autoShoes = [
   ],
   "runnea": "https://www.runnea.com/zapatillas-running/nike/pegasus-plus-2/1061411/",
   "auto": "2026-12-16"
+ },
+ {
+  "id": "skechers-aero-elite",
+  "brand": "Skechers",
+  "name": "Aero Elite",
+  "family": "Aero Elite",
+  "year": 2026,
+  "segment": 4,
+  "styles": [
+   4,
+   3
+  ],
+  "surface": "Asfalto",
+  "foam": "Hyper Burst Pro",
+  "plate": "Placa de nailon reforzado con fibra de carbono (según RunRepeat)",
+  "lab": [
+   162,
+   10.4,
+   4,
+   39.7,
+   29.3,
+   158,
+   76.6
+  ],
+  "extra": [
+   36.5,
+   66.8,
+   19.2,
+   12.6,
+   2
+  ],
+  "desc": "Zapatilla de competición que también encaja en ritmo, con Hyper Burst Pro y 39,7 mm de altura en el talón.",
+  "feel": "Mediasuela de dureza media según el durómetro (36,5 AC; media 35,5). Retorno de energía alto para su categoría. Al doblarla resulta de flexión media.",
+  "fit": "Puntera estrecha según las mediciones (66,8 mm; media 73,2 mm). Pruébala con el pie en carga y comprueba la holgura de los dedos.",
+  "pros": [
+   "Retorno de energía alto en el antepié (76,6 %)",
+   "Absorción de impacto en el talón por encima de la media",
+   "Más ligera que la media de su categoría (162 g)"
+  ],
+  "cons": [
+   "Puntera estrecha",
+   "Suela fina",
+   "La suela se desgastó más que la media en el ensayo de abrasión (2,3 mm; media 1,1 mm)"
+  ],
+  "yes": "Buscas una zapatilla de competición o ritmo. Runnea la indica para 10k, media maratón, maratón.",
+  "no": "Tienes el antepié ancho.",
+  "criterion": "La marca anuncia 4 mm de drop y el laboratorio midió 10,4 mm. Con 39,7 mm bajo el talón y 29,3 mm bajo el antepié, la sensación cambia mucho de un corredor a otro: pruébala trotando, no solo caminando, antes de usarla en tiradas largas.",
+  "change": "Primera versión de esta familia en la biblioteca de Sueleando.",
+  "contrast": "Peso: la marca anuncia 167 g, RunRepeat midió 162 g, Runnea indica 167 g. Drop: la marca anuncia 4 mm, RunRepeat midió 10,4 mm, Runnea indica 4 mm.",
+  "spec": {
+   "w": 167,
+   "drop": 4,
+   "heel": 40,
+   "fore": 36
+  },
+  "sr": null,
+  "prev": null,
+  "km": [
+   450,
+   700,
+   50,
+   250
+  ],
+  "runnea": "https://www.runnea.com/zapatillas-running/skechers/aero-elite/1065451/",
+  "auto": "2026-12-21"
  }
 ];
 shoes.push(...autoShoes);

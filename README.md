@@ -89,6 +89,12 @@ node scripts/generar-fichas.mjs hoka-mach-x-3 brooks-ghost-max-4
 - Novedades y la franja de Inicio enseñan solo las fichas de la última actualización (la fecha más reciente de `fichas-auto.js`). Las anteriores siguen en Modelos, por marca y por estilo.
 - `node scripts/generar-fichas.mjs --clasificar` propone estilos y la ficha de Runnea para las fichas de `data.js` en `scripts/estilos-propuestos.json`, sin tocar los textos.
 
+- `FECHA=2026-12-21 node scripts/generar-fichas.mjs ...` agrupa las fichas nuevas en la actualización de esa fecha.
+
+### Fichas de avance (desde el 27-12-2026)
+
+`fichas-avance.js` guarda las zapatillas ya presentadas que RunRepeat todavía no ha medido. Llevan solo datos anunciados y un aviso de «Ficha de avance». Si son el relevo de un modelo de la biblioteca, conviven con él: la versión actual conserva su ficha con mediciones. Las comparaciones entre las dos usan siempre datos de la marca, sin mezclarlos con el laboratorio. Cuando RunRepeat la mida, se genera su ficha con el script y se borra de `fichas-avance.js`.
+
 ## Comunidad, newsletter y avisos (esqueleto)
 
 Pantallas de diseño para preparar el paso a la plataforma de newsletter y comunidad. Todavía no guardan nada: el alta y los comentarios muestran un aviso de que no están conectados.

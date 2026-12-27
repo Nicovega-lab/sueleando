@@ -11,6 +11,7 @@ const foamCatalog = [
   ['react','React','Nike',/\bReact\b(?!X)/],
   ['ff-blast-max','FF BLAST MAX','ASICS',/FF BLAST MAX/],
   ['ff-blast-plus','FF BLAST PLUS','ASICS',/FF BLAST PLUS/],
+  ['ff-luxe-plus','FF LUXE PLUS','ASICS',/FF LUXE PLUS/],
   ['ff-leap','FF LEAP','ASICS',/FF LEAP/],
   ['ff-turbo-2','FF TURBO²','ASICS',/FF TURBO²/],
   ['ff-turbo-plus','FF TURBO+','ASICS',/FF TURBO\+/],
@@ -19,6 +20,7 @@ const foamCatalog = [
   ['dna-flash','DNA Flash','Brooks',/DNA Flash/],
   ['dna-gold','DNA Gold','Brooks',/DNA Gold/],
   ['dna-tuned','DNA Tuned','Brooks',/DNA Tuned/],
+  ['dna-rise-tuned','DNA Rise Tuned','Brooks',/DNA Rise Tuned/],
   ['biomogo-dna','BioMoGo DNA','Brooks',/BioMoGo/],
   ['pwrrun','PWRRUN','Saucony',/PWRRUN(?!\+| PB| HG)/],
   ['pwrrun-plus','PWRRUN+','Saucony',/PWRRUN\+/],
@@ -43,7 +45,10 @@ const foamCatalog = [
   ['eva-supercritica-hoka','EVA supercrítica de HOKA','HOKA',/^EVA supercrítica$/],
   ['peba-hoka','PEBA de HOKA','HOKA',/PEBA Hoka/],
   ['profly-plus','PROFLY+','HOKA',/PROFLY/],
-  ['energycell-plus','EnergyCell+','Salomon',/EnergyCell/]
+  ['energycell-plus','EnergyCell+','Salomon',/EnergyCell/],
+  ['etpu-salomon','eTPU supercrítica de Salomon','Salomon',/^eTPU supercrítica$/],
+  // Nico, 27-12-2026: Hyper Burst Pro pasa de EVA supercrítica a A-TPU. La Hyper Burst normal sigue siendo EVA.
+  ['hyper-burst-pro','Hyper Burst Pro','Skechers',/Hyper Burst Pro/]
 ].map(([id,name,brand,re])=>({id,name,brand,re}));
 const foamGuide='https://runrepeat.com/guides/running-shoe-foams-guide';
 const famSources = {
@@ -55,6 +60,10 @@ const famSources = {
   // Nico, 16-12-2026: Infinion de entrenamiento = TPEE. RunRepeat da TPEE + EVA para la 1080 v15; la Infinion A-TPU es otra fórmula, de competición.
   // Nico, 16-12-2026: la Infinion de TPU alifático tiene ficha propia antes de enlazarle ninguna zapatilla.
   'infinion-atpu':{fam:'TPU alifático (A-TPU)',note:'Es la segunda fórmula que New Balance vende con el nombre Infinion. Según RunRepeat, debutó en la SuperComp Elite v6; GearJunkie y RoadTrailRun la sitúan también en la Rebel Run v6, que llega en febrero de 2027. Ninguna de las dos está todavía en la biblioteca, así que esta ficha no tiene mediciones propias: se llenará cuando entre la primera zapatilla. No confundir con la <a href="#espumas/infinion">Infinion TPEE</a> de la 1080 v15.',src:[[foamGuide,'RunRepeat · Guía de espumas: «New Balance Infinion (A-TPU)», estrenada en la SuperComp Elite v6'],['https://gearjunkie.com/footwear/running-footwear/15-most-exciting-2027-shoes-the-running-event','GearJunkie · Rebel Run v6 con Infinion ATPU (15-12-2026)'],['https://www.roadtrailrun.com/2026/12/new-balance-rebel-run-v6-multi-tester.html','RoadTrailRun · Rebel Run v6: Infinion «probablemente ATPU»']]},
+  'hyper-burst-pro':{fam:'TPU alifático (A-TPU)',note:'Skechers usa el nombre Hyper Burst para dos materiales. La Hyper Burst sin apellido es EVA supercrítica; la Pro es TPU alifático (A-TPU). La propia Pro ha cambiado: RunRepeat cuenta que la primera era de otro TPU y que la fórmula actual, en perlas de A-TPU, llegó con la Aero Razor. Si tienes una zapatilla más antigua con Hyper Burst Pro, esta clasificación puede no valer para ella.',src:[[foamGuide,'RunRepeat · Guía de espumas: «Skechers Hyper Burst Pro (A-TPU)»'],['https://runrepeat.com/skechers-aero-elite','RunRepeat · Aero Elite: Hyper Burst Pro es A-TPU supercrítico'],['https://www.roadtrailrun.com/2026/12/michael-ellenbergers-skechers.html','RoadTrailRun · SKX Aero Elite: A-TPU supercrítico']]},
+  'ff-luxe-plus':{fam:'EVA modificada',by:'la biblioteca de Sueleando',note:'RoadTrailRun la describe como un elastómero de poliolefina (POE) sin proceso supercrítico, no como EVA. La biblioteca no tiene un grupo POE y ya coloca en «EVA modificada» a la FF BLAST MAX, así que esta va al mismo sitio. Es una asignación provisional: ASICS no ha publicado la composición.',src:[['https://www.roadtrailrun.com/2026/12/michael-ellenbergers-gel-nimbus-29.html','RoadTrailRun · GEL-Nimbus 29: FF LUXE PLUS, espuma de tipo POE']]},
+  'dna-rise-tuned':{fam:'EVA modificada',by:'la biblioteca de Sueleando',note:'Es una mezcla con un 75 % de EVA y un 25 % de TPEE, espumada con nitrógeno. Cabría también en EVA supercrítica, pero la biblioteca la agrupa por la mezcla y no por el proceso. Con el rango de la EVA supercrítica, su vida útil estimada bajaría a 500–800 km.',src:[[foamGuide,'RunRepeat · Guía de espumas: DNA Rise Tuned, 75 % EVA y 25 % TPEE con nitrógeno'],['https://www.roadtrailrun.com/2026/12/brooks-glycerin-24-multi-tester-review.html','RoadTrailRun · Glycerin 24: mezcla supercrítica de EVA y TPEE']]},
+  'etpu-salomon':{fam:'TPU expandido en perlas (eTPU)',by:'RoadTrailRun',src:[['https://www.roadtrailrun.com/2026/12/salomon-slab-slr-max-in-deptj-review.html','RoadTrailRun · S/Lab SLR Max: eTPU supercrítica en perlas']]},
   infinion:{note:'Con el nombre Infinion, New Balance vende dos espumas distintas. Esta ficha es la de la 1080 v15: base TPEE con un 20 % de EVA. La otra fórmula es TPU alifático y tiene su propia ficha, <a href="#espumas/infinion-atpu">Infinion A-TPU</a>.',src:[['https://runrepeat.com/new-balance-1080-v-15','RunRepeat · New Balance 1080 v15: espuma de base TPEE con un 20 % de EVA'],[foamGuide,'RunRepeat · Guía de espumas: Infinion de entrenamiento (TPEE + EVA); la de competición es A-TPU']]}
 };
 

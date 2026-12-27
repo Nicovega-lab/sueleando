@@ -356,9 +356,15 @@
   },
   {
    "id": "skechers-hyperburst",
-   "nombre": "Hyper Burst / Hyper Burst Pro",
+   "nombre": "Hyper Burst",
    "marca": "Skechers",
    "familia": "EVA_SC"
+  },
+  {
+   "id": "skechers-hyperburst-pro",
+   "nombre": "Hyper Burst Pro",
+   "marca": "Skechers",
+   "familia": "ATPU"
   },
   {
    "id": "ua-hovr-flow",
@@ -371,6 +377,18 @@
    "nombre": "IncrediLYTE",
    "marca": "Saucony",
    "familia": "PEBA"
+  },
+  {
+   "id": "asics-ff-luxe-plus",
+   "nombre": "FF LUXE PLUS",
+   "marca": "Asics",
+   "familia": "EVA_MOD"
+  },
+  {
+   "id": "salomon-etpu-slr",
+   "nombre": "eTPU supercrítica de Salomon",
+   "marca": "Salomon",
+   "familia": "ETPU"
   }
  ]
 }
