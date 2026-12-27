@@ -1,0 +1,67 @@
+// Fichas de avance: zapatillas ya presentadas que RunRepeat todavía no ha medido en laboratorio.
+// Solo llevan datos que anuncia la marca, recogidos en reseñas (RoadTrailRun) y en la ficha técnica de Runnea.
+// Texto propio, sin copiar reseñas. Sin fotos, sin precios y sin enlaces de compra.
+// Conviven con la versión actual (que conserva su ficha con mediciones) hasta que haya laboratorio.
+// Cuando RunRepeat la mida: node scripts/generar-fichas.mjs <slug>, y se borra de aquí.
+// avance = cuándo sale a la venta. lab: null = la web no muestra ninguna medición. El id es el slug previsto de RunRepeat.
+// km = rango de la familia de espuma sin factor de suela (×1), porque nadie ha medido todavía el grosor de la goma.
+const previewShoes = [
+  {id:'asics-gel-nimbus-29',brand:'ASICS',name:'GEL-NIMBUS 29',family:'GEL-NIMBUS',year:2026,segment:1,styles:[1,0],surface:'Asfalto',
+    foam:'FF LUXE PLUS + PureGEL en el talón',plate:'Sin placa',lab:null,extra:null,spec:{w:279,drop:8,heel:43.5,fore:35.5},sr:null,
+    avance:'A la venta desde el 1 de diciembre de 2026, según Runnea.',auto:'2026-12-21',
+    desc:'La Nimbus cambia de espuma por primera vez en varias versiones y mantiene la altura y el drop.',
+    feel:'La marca presenta la FF LUXE PLUS como más blanda que la espuma anterior. La base tiene un dibujo ondulado por debajo para que la espuma se comprima más. Falta medirlo en laboratorio.',
+    fit:'Malla técnica en lugar del tejido de punto de la 28, con lengüeta de punto y cuello acolchado. No hay medidas de la puntera: pruébala con el pie en carga.',
+    pros:['Misma altura y mismo drop que la 28: el cambio de versión no altera las medidas','Peso anunciado algo menor (279 g frente a 283 g)','Conserva el PureGEL en el talón'],
+    cons:['Espuma nueva, sin mediciones de retorno ni de blandura','Base alta: se nota poco el suelo'],
+    yes:'Buscas una zapatilla alta y blanda para rodajes tranquilos y tiradas largas.',no:'Buscas una zapatilla ligera o para cambios de ritmo.',
+    criterion:'Si vienes de la 28, la altura y el drop no cambian: lo que hay que probar es la espuma. Trota unos minutos con cada una y compara cuánto se hunde el talón y cómo se dobla el antepié.',
+    prev:'asics-gel-nimbus-28',change:'Pasa de FF BLAST PLUS ECO a FF LUXE PLUS y de tejido de punto a malla técnica. La marca anuncia la misma altura, el mismo drop y 4 g menos.',
+    contrast:'RoadTrailRun recoge 8 mm de drop. La ficha técnica de Runnea también indica 8 mm, aunque su artículo lo da como pendiente de confirmación oficial.',
+    parts:{upper:'Malla técnica (engineered mesh) con lengüeta de punto.',outsole:'Goma HYBRID ASICSGRIP.'},km:[600,900,50,350],
+    src:{url:'https://www.roadtrailrun.com/2026/12/michael-ellenbergers-gel-nimbus-29.html',label:'RoadTrailRun · GEL-Nimbus 29'},runnea:'https://www.runnea.com/zapatillas-running/asics/gel-nimbus-29/1067410/'},
+  {id:'brooks-glycerin-24',brand:'Brooks',name:'Glycerin 24',family:'Glycerin',year:2027,segment:1,styles:[1,0],surface:'Asfalto',
+    foam:'DNA Rise Tuned',plate:'Sin placa',lab:null,extra:null,spec:{w:306,drop:10,heel:38,fore:28},sr:null,
+    avance:'Lanzamiento previsto: 1 de febrero de 2027. La fecha en España está por confirmar.',auto:'2026-12-21',
+    desc:'La Glycerin estrena espuma, vuelve a los 10 mm de drop y estrecha la base.',
+    feel:'Dos tamaños de celda en la misma espuma: más grandes en el talón, para un tacto blando, y más pequeñas en el antepié, para una respuesta más firme. Falta medirla en laboratorio.',
+    fit:'Malla blanda con cuello muy acolchado y contrafuerte rígido. Habrá versión ancha y extraancha en algunos colores. No hay medidas de la puntera.',
+    pros:['Goma abundante en las zonas de más desgaste','Habrá versión ancha y extraancha','Espuma nueva con TPEE en la mezcla'],
+    cons:['306 g anunciados: pesa más que la 23','Base más estrecha que la 23 en el mediopié y el antepié','Drop alto: 10 mm anunciados'],
+    yes:'Buscas una zapatilla acolchada para rodajes tranquilos y te gusta un drop alto.',no:'Buscas poco peso o ya te habías acostumbrado a los 8 mm de la 23.',
+    criterion:'El cambio que más se nota sobre el papel es el drop: sube de 8 a 10 mm porque el antepié baja 2 mm. Además, la base mide 80 mm en el mediopié frente a 88 mm en la 23. Pruébala en curvas y compara las dos si vienes de la anterior.',
+    prev:'brooks-glycerin-23',change:'Pasa de DNA Tuned a DNA Rise Tuned. El drop anunciado sube de 8 a 10 mm, el antepié baja 2 mm y pesa 3 g más.',
+    contrast:'Drop: RoadTrailRun recoge 10 mm (38 mm en el talón y 28 mm en el antepié) y Runnea indica 8 mm, el dato de la versión anterior. Base medida por RoadTrailRun en una muestra: 90 mm en el talón, 80 mm en el mediopié y 110 mm en el antepié. Peso de esa muestra: 300 g en la talla US 8,5.',
+    parts:{upper:'Malla blanda con pequeños orificios de ventilación.',outsole:'Goma gruesa en las zonas de más desgaste, sin medida publicada.'},km:[600,900,50,350],
+    src:{url:'https://www.roadtrailrun.com/2026/12/brooks-glycerin-24-multi-tester-review.html',label:'RoadTrailRun · Glycerin 24'},runnea:'https://www.runnea.com/zapatillas-running/brooks/glycerin-24/1078912/'},
+  {id:'saucony-guide-20',brand:'Saucony',name:'Guide 20',family:'Guide',year:2027,segment:2,styles:[2,0],surface:'Asfalto',
+    foam:'PWRRUN',plate:'Sin placa',lab:null,extra:null,spec:{w:295,drop:6,heel:39,fore:33},sr:null,
+    avance:'Lanzamiento previsto: marzo de 2027.',auto:'2026-12-21',
+    desc:'La Guide mantiene la espuma y el drop, y suma altura y peso en los datos anunciados.',
+    feel:'Misma espuma PWRRUN que la 19, con el pie encajado entre paredes laterales altas. La estabilidad viene de la forma de la base, sin piezas duras. Falta medirla en laboratorio.',
+    fit:'Empeine de entrenamiento convencional y contrafuerte rígido en el talón. Comprueba que el borde no te roce. No hay medidas de la puntera.',
+    pros:['Mantiene los 6 mm de drop de la 19','Base ancha con mucha superficie de contacto','Espuma conocida, ya medida en versiones anteriores'],
+    cons:['20 g más que la 19 en los datos anunciados','Contrafuerte del talón muy rígido','Sin cambio de espuma'],
+    yes:'Quieres una base ancha y drop moderado para rodajes tranquilos.',no:'Buscas una zapatilla ligera o con mucho rebote.',
+    criterion:'La estabilidad es un rasgo de diseño (base ancha y paredes altas), no una indicación para un tipo de pisada. Decide por comodidad: pruébala trotando y fíjate en el talón, que es la parte más rígida.',
+    prev:'saucony-guide-19',change:'Mantiene la espuma PWRRUN y los 6 mm de drop. En los datos anunciados gana 4 mm de altura y 20 g de peso.',
+    contrast:'Peso y drop: RoadTrailRun y Runnea coinciden en 295 g y 6 mm. La diferencia de altura con la 19 es orientativa: la marca anunciaba 35 / 29 mm y el laboratorio midió 37,4 / 31,4 mm, así que parte de los 4 mm puede deberse a cómo se mide.',
+    parts:{upper:'Empeine de entrenamiento con estructura en el talón. Las fuentes no detallan la malla.',outsole:'Superficie de contacto amplia. Las fuentes no nombran el compuesto de goma.'},km:[600,900,50,350],
+    src:{url:'https://www.roadtrailrun.com/2026/12/saucony-guide-20-review-very-good-very.html',label:'RoadTrailRun · Guide 20'},runnea:'https://www.runnea.com/zapatillas-running/saucony/guide-20/1078359/'},
+  {id:'salomon-s-lab-slr-max',brand:'Salomon',name:'S/Lab SLR Max',family:'S/Lab SLR Max',year:2027,segment:1,styles:[1],surface:'Asfalto',
+    foam:'eTPU supercrítica',plate:'Sin placa',lab:null,extra:null,spec:{w:293,drop:8,heel:59,fore:51},sr:null,
+    avance:'Lanzamiento previsto: mediados de enero de 2027.',auto:'2026-12-21',
+    desc:'59 mm de espuma en el talón y huecos en la suela para una zapatilla de tirada larga.',
+    feel:'Muchísima altura con espuma de perlas de TPU. Los huecos de la base (Relieve Spheres) buscan que una zapatilla tan alta se doble y ruede mejor. Falta medirla en laboratorio.',
+    fit:'Malla fina que no cede y lengüeta elástica con fuelle. El pie va encajado dentro de la mediasuela. No hay medidas de la puntera.',
+    pros:['293 g anunciados, poco para 59 mm de altura','Base ancha: 100 mm en el talón y 120 mm en el antepié','Suela casi completa'],
+    cons:['Se nota muy poco el suelo','Mediopié de 75 mm, mucho más estrecho que el talón y el antepié','Altura fuera del límite de World Athletics para ruta (40 mm)'],
+    yes:'Buscas la máxima altura para tiradas largas a ritmo medio.',no:'Prefieres notar el suelo o ruedas muy despacio con apoyo de talón.',
+    criterion:'Con 59 mm bajo el talón, pruébala en curvas, bordillos y bajadas, no solo en recta. World Athletics limita a 40 mm la suela en ruta: si compites en una prueba que aplica esa norma, déjala para entrenar.',
+    prev:null,change:'Primera versión de esta familia en la biblioteca de Sueleando.',
+    contrast:'Peso: RoadTrailRun recoge 293 g y Runnea indica 315 g. Lanzamiento: RoadTrailRun da dos fechas en la misma reseña (enero y julio de 2027) y Runnea indica mediados de enero.',
+    parts:{upper:'Malla fina, tejida y sin elasticidad, con refuerzos impresos en el mediopié.',outsole:'Goma de tipo CPU en casi toda la base, salvo en los huecos.'},km:[800,1100,50,450],
+    src:{url:'https://www.roadtrailrun.com/2026/12/salomon-slab-slr-max-in-deptj-review.html',label:'RoadTrailRun · S/Lab SLR Max'},runnea:'https://www.runnea.com/zapatillas-running/salomon/slab-slr-max/1078351/'}
+];
+// Si la zapatilla ya tiene ficha con mediciones, la de avance no se carga.
+shoes.push(...previewShoes.filter(p=>!shoes.some(s=>s.id===p.id)));

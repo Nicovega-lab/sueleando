@@ -31,6 +31,9 @@ const estimate = '<span class="tag estimate">Estimación orientativa</span>';
 const dateFormatter = new Intl.DateTimeFormat('es-ES',{dateStyle:'long',timeZone:'UTC'});
 // Novedades = solo las fichas de la última actualización del generador (Nico, 16-12-2026).
 // Las de semanas anteriores dejan Novedades y siguen en Modelos, por marca y por estilo.
+// Ficha de avance (fichas-avance.js): datos anunciados, sin mediciones de laboratorio todavía.
+const currentOf = family => shoes.find(x=>x.family===family&&!x.avance)||shoes.find(x=>x.family===family);
+const previousOf = s => [...older,...shoes].find(x=>x.id===s.prev);
 const lastUpdate = shoes.reduce((d,s)=>s.auto&&s.auto>d?s.auto:d,'');
 const isLatest = s => !!lastUpdate && s.auto===lastUpdate;
 const issue = lastUpdate
@@ -172,10 +175,10 @@ function shoeSources(s,previous){
     <p class="small">El nombre de la espuma y de la placa es el que da la marca. El texto de la ficha es análisis de Sueleando.</p></section>`;
 }
 function shoeHeading(s){
-  const family=shoes.find(x=>x.family===s.family)||s;
+  const family=currentOf(s.family)||s;
   return `<div class="ficha-topbar"><div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="${brandLink(s.brand)}">${s.brand}</a> / <a href="${modelLink(family)}">${s.family}</a> / ${s.year}</div>${modelSwitcher(s)}</div>
     <header class="shoe-heading${shoePhoto(s)?'':' no-photo'}"><div><p class="eyebrow">${s.brand} · ${styleLabel(s)} · ${s.surface}</p>
-    <h1>${s.name}</h1><p class="lead">${s.desc}</p>${s.auto?`<p class="small auto-note">Ficha generada automáticamente el ${dateFormatter.format(new Date(s.auto))} con datos sueltos de RunRepeat${s.runnea?' y Runnea':''}. El texto sale de las cifras: no copia reseñas.</p>`:''}</div>
+    <h1>${s.name}</h1><p class="lead">${s.desc}</p>${s.avance?`<p class="small auto-note"><b>Ficha de avance</b> · Actualización del ${dateFormatter.format(new Date(s.auto))}. Datos anunciados por la marca, recogidos en las fuentes del final. Todavía no hay mediciones de laboratorio. ${s.avance}</p>`:s.auto?`<p class="small auto-note">Ficha automática de la actualización del ${dateFormatter.format(new Date(s.auto))}, con datos sueltos de RunRepeat${s.runnea?' y Runnea':''}. El texto sale de las cifras: no copia reseñas.</p>`:''}</div>
     ${shoePhoto(s)}</header>`;
 }
 function shoePhoto(s){
@@ -189,7 +192,8 @@ function shoePhoto(s){
       <div class="shoe-photo-main"><img src="${dir}1-1200.webp" srcset="${dir}1-480.webp 480w, ${dir}1-1200.webp 1200w" sizes="(min-width: 800px) 45vw, 100vw" alt="${alt(1)}" width="${w}" height="${h}" decoding="async"></div>
       ${thumbs}<figcaption>Imagen: ${p.marca} · ${outbound(p.comunicado,p.origen[0].toLowerCase()+p.origen.slice(1))}.</figcaption></figure>`;
 }
-const familyVersions = current => [...older.filter(x=>x.family===current.family),current].sort((a,b)=>a.year-b.year||(parseFloat((a.name.match(/[\d.]+(?!.*\d)/)||[0])[0])-parseFloat((b.name.match(/[\d.]+(?!.*\d)/)||[0])[0])));
+// Incluye la versión anunciada (avance) junto a la actual, si las dos están en la biblioteca.
+const familyVersions = current => [...older,...shoes].filter(x=>x.family===current.family).sort((a,b)=>a.year-b.year||(parseFloat((a.name.match(/[\d.]+(?!.*\d)/)||[0])[0])-parseFloat((b.name.match(/[\d.]+(?!.*\d)/)||[0])[0])));
 function versionChange(a,b){
   const out=[], signed=(d,unit,more,less)=>`${number.format(Math.abs(Math.round(d*10)/10))} ${unit} ${d>0?more:less}`;
   const norm=t=>String(t).replace(/\s*\([^)]*\)/g,'').toLowerCase().trim();
@@ -202,6 +206,11 @@ function versionChange(a,b){
     if(f1!=null&&f2!=null&&Math.abs(f2-f1)>=1) out.push('antepié: '+signed(f2-f1,'mm','más alto','más bajo'));
     if(d1!=null&&d2!=null&&d1!==d2) out.push(`drop anunciado: ${fmt(d1,'mm')} → ${fmt(d2,'mm')}`);
     if(r1!=null&&r2!=null&&Math.abs(r2-r1)>=2) out.push(`retorno de energía: ${fmt(r1,'%')} → ${fmt(r2,'%')}`);
+  }
+  // Una versión anunciada se compara por los datos de la marca, nunca con mediciones de la otra.
+  else if(b.avance&&a.spec&&b.spec){
+    for(const [k,label,unit] of [['w','peso anunciado','g'],['heel','talón anunciado','mm'],['fore','antepié anunciado','mm'],['drop','drop anunciado','mm']])
+      if(a.spec[k]!=null&&b.spec[k]!=null&&a.spec[k]!==b.spec[k]) out.push(`${label}: ${fmt(a.spec[k],unit)} → ${fmt(b.spec[k],unit)}`);
   }
   if(!out.length) return a.lab&&b.lab?`Frente a la ${a.name}, sin cambios grandes en las mediciones.`:`Frente a la ${a.name}: no hay mediciones de las dos versiones para compararlas.`;
   return `Frente a la ${a.name}: ${out.join('; ')}.`;
@@ -266,12 +275,14 @@ function fichaSummary(s,previous){
   </section>`;
 }
 function fichaGeometry(s,previous){
-  const L=s.lab||[], P=previous&&previous.lab;
+  // Sin laboratorio, se comparan datos de la marca con datos de la marca.
+  const ps=previous&&previous.spec;
+  const L=s.lab||[], P=s.lab?previous&&previous.lab:ps&&[ps.w,null,ps.drop,ps.heel,ps.fore];
   const heel=L[3]??s.spec?.heel, fore=L[4]??s.spec?.fore, drop=brandDrop(s), weight=L[0]??s.spec?.w;
   const pd=previous?brandDrop(previous):null;
   const boxes=[
     ['Altura talón',heel,P?P[3]:null,'mm'],['Altura antepié',fore,P?P[4]:null,'mm'],
-    ['Drop anunciado',drop,pd,'mm'],['Peso medido',weight,P?P[0]:null,'g']
+    ['Drop anunciado',drop,pd,'mm'],[s.lab?'Peso medido':'Peso anunciado',weight,P?P[0]:null,'g']
   ].filter(([,v])=>v!=null);
   if(!boxes.length) return '';
   return `<section class="panel" id="geometria"><h2 class="panel-title">Medidas y geometría</h2>
@@ -288,10 +299,10 @@ function fichaParts(s){
   const wear=L.wear?(L.wear[0]<=L.wear[1]*0.8?'Desgaste bajo en el ensayo':L.wear[0]>=L.wear[1]*1.3?'Desgaste alto en el ensayo':'Desgaste medio en el ensayo'):'';
   const comp=m&&m.comp&&!m.comp.startsWith('No identificado')?m.comp:null;
   const parts=[
-    ['upper','Corte (upper)',br,m&&m.up?m.up+'.':none],
-    ['midsole','Mediasuela (espuma)',softBadge(s).replace('Tacto: ',''),`${s.foam}${m&&m.fam?`, de la familia ${m.fam.join(' + ')}`:''}.${m&&m.note?` ${m.note}.`:''}${foamLinks?' '+foamLinks:''}`],
+    ['upper','Corte (upper)',br,m&&m.up?m.up+'.':s.parts?.upper||none],
+    ['midsole','Mediasuela (espuma)',softBadge(s).replace('Tacto: ',''),`${s.foam}${m&&m.fam?`, de la familia ${m.fam.join(' + ')}`:s.avance&&foamsIn(s.foam)[0]?`, de la familia ${foamGroup(foamsIn(s.foam)[0])}`:''}.${m&&m.note?` ${m.note}.`:''}${foamLinks?' '+foamLinks:''}`],
     ['plate','Placa o varillas',s.plate?(noPlate?'Sin placa':'Con placa o varillas'):'',s.plate?s.plate+'.':none],
-    ['outsole','Suela',wear,m?`${comp?comp+'.':'Las fuentes consultadas no nombran el compuesto de goma.'}${m.cov?' '+m.cov+'.':''}`:none],
+    ['outsole','Suela',wear,m?`${comp?comp+'.':'Las fuentes consultadas no nombran el compuesto de goma.'}${m.cov?' '+m.cov+'.':''}`:s.parts?.outsole||none],
     ...(m&&m.lab?[['insole','Plantilla',m.lab.removable?'Extraíble':'Fija',`${L.insole?`${fmt(L.insole[0],'mm')} de grosor. `:''}${m.lab.removable?'Se puede sacar.':'No se puede sacar.'}${m.tech?' '+m.tech+'.':''}`]]:[])
   ];
   return `<section class="panel" id="partes"><h2 class="panel-title">Descripción por partes</h2>
@@ -299,15 +310,15 @@ function fichaParts(s){
   </section>`;
 }
 function fichaTimeline(s){
-  const family=shoes.find(x=>x.family===s.family)||s;
+  const family=currentOf(s.family)||s;
   const vs=familyVersions(family), i=vs.indexOf(s), before=i>0?vs[i-1]:null, next=vs[i+1];
   const o=typeof origins!=='undefined'&&origins[s.family];
-  const meta=x=>[x.lab&&x.lab[0]!=null?number.format(x.lab[0])+' g':null,brandDrop(x)!=null?'Drop '+mmText(brandDrop(x)):null,x.foam].filter(Boolean);
+  const meta=x=>[x.lab&&x.lab[0]!=null?number.format(x.lab[0])+' g':x.avance&&x.spec?number.format(x.spec.w)+' g (marca)':null,brandDrop(x)!=null?'Drop '+mmText(brandDrop(x)):null,x.foam].filter(Boolean);
   const steps=[];
   if(o&&o.name&&vs[0]&&(o.year==null||o.year<vs[0].year)) steps.push({year:`${o.year?o.year+' · ':''}La original: ${o.name}`,meta:[o.specs,o.foam].filter(Boolean),desc:o.goal||o.note||''});
   if(before) steps.push({year:`${before.year} · ${before.name}`,meta:meta(before),desc:i>1?versionChange(vs[i-2],before):'La versión más antigua de la biblioteca.',href:detailLink(before)});
-  steps.push({year:`${s.year} · ${s.name}${next?'':' (actual)'}`,meta:meta(s),desc:before?versionChange(before,s):(steps.length?'La versión más antigua medida de la biblioteca.':'Primera versión de esta familia en la biblioteca.'),current:true});
-  if(next) steps.push({year:`${next.year} · ${next.name}`,meta:meta(next),desc:versionChange(s,next),href:detailLink(next)});
+  steps.push({year:`${s.year} · ${s.name}${s.avance?' (avance)':next&&!next.avance?'':' (actual)'}`,meta:meta(s),desc:before?versionChange(before,s):(steps.length?'La versión más antigua medida de la biblioteca.':'Primera versión de esta familia en la biblioteca.'),current:true});
+  if(next) steps.push({year:`${next.year} · ${next.name}${next.avance?' (avance)':''}`,meta:meta(next),desc:versionChange(s,next),href:detailLink(next)});
   const shown=steps.slice(-3);
   return `<section class="panel timeline-panel" id="version"><h2 class="panel-title">Evolución por hitos</h2>
     <div class="timeline-row">${shown.map((st,k)=>`${k?'<div class="t-arrow" aria-hidden="true">→</div>':''}<article class="t-card${st.current?' current':''}"><h3 class="t-year">${st.href?`<a href="${st.href}">${st.year}</a>`:st.year}</h3>${st.meta.length?`<div class="t-meta">${st.meta.map(x=>`<span>${x}</span>`).join('')}</div>`:''}${st.desc?`<p class="t-desc">${st.desc}</p>`:''}</article>`).join('')}</div>
@@ -315,10 +326,10 @@ function fichaTimeline(s){
   </section>`;
 }
 function detail(s){
-  const previous=older.find(x=>x.id===s.prev);
+  const previous=previousOf(s);
   const isCurrent=shoes.includes(s);
   if(!isCurrent){
-    const family=shoes.find(x=>x.family===s.family);
+    const family=currentOf(s.family);
     return `<article class="wrap shoe-page ficha-v2">
       ${shoeHeading(s)}
       ${fichaGeometry(s,null)}${fichaParts(s)}
@@ -344,16 +355,16 @@ function detail(s){
     </nav>
     <div class="shoe-analysis">
       <div class="shoe-pair">
-        <section class="panel criterion" id="criterio"><p class="kicker">${s.auto?'Criterio automático · sin revisar por el kinesiólogo':'Criterio del kinesiólogo'}</p><h2>Lo que conviene probar</h2><p>${s.criterion}</p></section>
+        <section class="panel criterion" id="criterio"><p class="kicker">${s.avance?'Ficha de avance · sin revisar por el kinesiólogo':s.auto?'Criterio automático · sin revisar por el kinesiólogo':'Criterio del kinesiólogo'}</p><h2>Lo que conviene probar</h2><p>${s.criterion}</p></section>
         <section class="panel" id="duracion"><h2>Vida útil orientativa</h2>${s.km?km(s.km):'<p>Sin estimación: las fuentes consultadas no identifican la espuma.</p>'}</section>
       </div>
       ${victoriesSection(s)}
       <section class="panel" id="sensaciones"><h2>Ajuste, a favor y a tener en cuenta</h2><h3>Ajuste y empeine</h3><p>${s.fit}</p><div class="pros"><div><h3>A favor</h3><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>A tener en cuenta</h3><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
       ${materialDetails}
-      <section class="panel" id="laboratorio"><h2>Datos de laboratorio</h2><p>Mediciones de laboratorio sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
+      <section class="panel" id="laboratorio"><h2>Datos de laboratorio</h2>${!lab?'<p>Todavía no hay mediciones de laboratorio de esta zapatilla. Las añadiremos cuando se publiquen.</p>':`<p>Mediciones de laboratorio sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
       <div class="table-scroll"><table><caption class="sr-only">Mediciones de laboratorio</caption><thead><tr><th scope="col">Medición</th><th scope="col">Resultado</th></tr></thead><tbody>
       ${[['Absorción de impacto · talón',fmt(lab[5],'SA')],['Retorno de energía · antepié',fmt(lab[6],'%')],['Drop anunciado por la marca',fmt(brandDrop(s),'mm')],...(measuredDiffers(s)?[['Drop medido en la muestra',fmt(lab[1],'mm')]]:[]),['Peso medido',fmt(lab[0],'g')],['Altura medida · talón / antepié',mmText(lab[3])+' / '+mmText(lab[4])],...(s.extra?[['Blandura de la mediasuela (más bajo = más blanda)',fmt(s.extra[0],'AC')],['Ancho de la puntera',fmt(s.extra[1],'mm')],['Rigidez al doblarla',fmt(s.extra[2],'N')],['Rigidez a la torsión',fmt(s.extra[3],'Nm')],['Grosor de la suela',fmt(s.extra[4],'mm')]]:[])].map(([label,value])=>`<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}
-      </tbody></table></div></section>
+      </tbody></table></div>`}</section>
       <div class="shoe-pair">
         <section class="panel"><h2>Alternativas</h2><ul class="refs">${alternatives.map(x=>`<li><a href="${detailLink(x)}">${x.brand} ${x.name}</a> · ${segmentNames[x.segment]}</li>`).join('')}</ul></section>
         <section class="panel"><h2>¿Dudas con esta zapatilla?</h2><p>Pregunta en la Comunidad: Nico responde en público.</p><a class="text-link" href="#comunidad">Ir a la Comunidad</a></section>
@@ -370,13 +381,13 @@ function brandNav(selected){
   </nav>`;
 }
 function brandCollection(brand, selectedBrand){
-  const families=shoes.filter(s=>s.brand===brand);
+  const families=shoes.filter(s=>s.brand===brand&&s===currentOf(s.family));
   return `<section class="news-group">
     ${selectedBrand?`<h2 class="sr-only">Modelos de ${brand}</h2>`:`<h2><a href="${brandLink(brand)}">${brand}</a></h2>`}
     <div class="news-list">${families.map(s=>{
       const vs=familyVersions(s);
       return `<article><a class="news-row text-only" href="${modelLink(s)}">
-        <div><p class="news-row-meta">${styleLabel(s)}</p><h3>${s.family}</h3><p class="news-row-desc">${vs.length>1?`${vs[0].year}–${s.year} · ${vs.length} versiones`:`${s.year} · 1 versión`}</p></div>
+        <div><p class="news-row-meta">${styleLabel(s)}</p><h3>${s.family}</h3><p class="news-row-desc">${vs.length>1?`${vs[0].year}–${vs.at(-1).year} · ${vs.length} versiones`:`${s.year} · 1 versión`}</p></div>
         <span class="news-row-action" aria-hidden="true">Ver versiones</span>
       </a></article>`;
     }).join('')}</div>
@@ -402,7 +413,7 @@ function models(param){
       ${brandNav(brand)}${visibleBrands.map(value=>brandCollection(value,brand)).join('')}
     </div>`;
   }
-  const previous=older.find(x=>x.id===current.prev);
+  const previous=previousOf(current);
   return `<div class="wrap compact-page">
     <div class="breadcrumbs"><a href="#modelos">Modelos</a> / <a href="${brandLink(current.brand)}">${current.brand}</a></div>
     ${compactHeading(styleLabel(current),current.family,current.desc)}
@@ -414,7 +425,7 @@ function models(param){
       </section>
       ${originSection(current)}
       <section class="flat-section"><h2>Línea de tiempo</h2>
-        <p class="small">Cambios calculados con las mediciones de RunRepeat de cada versión (una muestra por modelo). Solo se muestran las versiones que RunRepeat ha medido en laboratorio.</p>
+        <p class="small">Cambios calculados con las mediciones de RunRepeat de cada versión (una muestra por modelo). Solo se muestran las versiones que RunRepeat ha medido en laboratorio${familyVersions(current).some(s=>s.avance)?' y la versión anunciada, con datos de la marca':''}.</p>
         <ol class="timeline family-versions">${familyVersions(current).map((s,i,all)=>`<li><time datetime="${s.year}">${s.year}</time><h3>${s.name}</h3><p>${s.desc}</p>${i?`<p class="small">${versionChange(all[i-1],s)}</p>`:''}<a class="text-link small" href="${detailLink(s)}">Ver ${s.name}</a></li>`).join('')}</ol>
       </section>
     </div>
@@ -450,7 +461,7 @@ const materialSheets = {
       ['Otras propiedades','Mantiene mejor su comportamiento a lo largo de un maratón y resiste mejor la luz ultravioleta','RunRepeat (sobre la Nitro Elite)'],
       ['Vida útil de la familia','500–800 km','Biblioteca de espumas de Sueleando · se ajusta con la suela de cada modelo']
     ],
-    contexto:'Según RunRepeat, desde 2023 varias marcas han pasado de PEBA a A-TPU en sus espumas de gama alta: PUMA (Nitro Elite), ASICS (FF Turbo² y FF Leap), Saucony (incrediLUX), adidas (Dreamstrike Pro y parte de Lightstrike Pro) y New Balance (Infinion A-TPU).',
+    contexto:'Según RunRepeat, desde 2023 varias marcas han pasado de PEBA a A-TPU en sus espumas de gama alta: PUMA (Nitro Elite), ASICS (FF Turbo² y FF Leap), Saucony (incrediLUX), adidas (Dreamstrike Pro y parte de Lightstrike Pro) y New Balance (Infinion A-TPU). Skechers también la usa en la Hyper Burst Pro.',
     fuentes:[['https://runrepeat.com/guides/running-shoe-foams-guide','RunRepeat · Guía de espumas de running']]
   },
   tpee:{
@@ -547,7 +558,7 @@ function foamDetail(f){
   const k=foamFacts(f), first=k.all[0];
   const feel=foams.find(x=>x.name===f.name);
   const usesText=s=>soloFoam(s,f)?'Sola':'Combinada: '+s.foam;
-  const lead=`${f.name} es una espuma de ${f.brand}. ${k.all.length?`En la biblioteca de Sueleando aparece en ${k.all.length===1?'1 zapatilla':k.all.length+' zapatillas'}${first?`, desde la ${first.name} (${first.year})`:''}.`:'Todavía no hay ninguna zapatilla con esta espuma en la biblioteca.'}${k.famValues.length?` ${famSources[f.id]&&famSources[f.id].fam&&!foamFamilies(f).some(x=>x.shoe)?` Según RunRepeat, es de la familia ${k.famValues.join(' o ')}.`:` Según la sección «Materiales» de las fichas, es de la familia ${k.famValues.join(' o ')}.`}`:' Las fichas todavía no indican su familia de material.'}`;
+  const lead=`${f.name} es una espuma de ${f.brand}. ${k.all.length?`En la biblioteca de Sueleando aparece en ${k.all.length===1?'1 zapatilla':k.all.length+' zapatillas'}${first?`, desde la ${first.name} (${first.year})`:''}.`:'Todavía no hay ninguna zapatilla con esta espuma en la biblioteca.'}${k.famValues.length?` ${famSources[f.id]&&famSources[f.id].fam&&!foamFamilies(f).some(x=>x.shoe)?` Según ${famSources[f.id].by||'RunRepeat'}, es de la familia ${k.famValues.join(' o ')}.`:` Según la sección «Materiales» de las fichas, es de la familia ${k.famValues.join(' o ')}.`}`:' Las fichas todavía no indican su familia de material.'}`;
   const facts=[
     ['Marca',f.brand],
     ['Familia de material',k.famText||'Sin dato en las fichas'],

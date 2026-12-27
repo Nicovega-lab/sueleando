@@ -11,7 +11,7 @@ import vm from 'node:vm';
 const BASE = 'https://nicovega-lab.github.io/sueleando/';
 const root = new URL('../', import.meta.url);
 const ctx = vm.createContext({console, Intl, Date});
-for (const f of ['data.js', 'fichas-auto.js', 'carreras.js', 'comunidad.js', 'novedades-secciones.js', 'newsletter.js'])
+for (const f of ['data.js', 'fichas-auto.js', 'fichas-avance.js', 'carreras.js', 'comunidad.js', 'novedades-secciones.js', 'newsletter.js'])
   vm.runInContext(readFileSync(new URL(f, root), 'utf8'), ctx, {filename: f});
 const lunes = process.argv[2] || vm.runInContext('proximoLunesNewsletter()', ctx);
 if (!/^\d{4}-\d{2}-\d{2}$/.test(lunes) || new Date(lunes + 'T00:00:00Z').getUTCDay() !== 1) {

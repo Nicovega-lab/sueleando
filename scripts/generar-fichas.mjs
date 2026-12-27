@@ -147,7 +147,7 @@ const lib = JSON.parse(readFileSync(path.join(root,'scripts/espumas-km.json'),'u
 const FOAM_PATTERNS = {
   'nike-zoomx':/\bZoomX\b/i,'nike-reactx':/\bReactX\b/i,'nike-cushlon':/\bCushlon\b/i,
   'adidas-lightstrike-pro':/Lightstrike Pro/i,'adidas-lightstrike-2':/Lightstrike 2/i,'adidas-boost':/\bBoost\b/,'adidas-dreamstrike-plus':/Dreamstrike\+/i,
-  'asics-ff-turbo-plus':/FF ?Turbo ?(\+|Plus)/i,'asics-ff-turbo2':/FF ?Turbo ?(²|2|Squared)/i,'asics-ff-leap':/FF ?Leap/i,'asics-ff-blast-max':/FF ?Blast ?Max/i,'asics-ff-blast-plus':/FF ?Blast ?(\+|Plus)/i,
+  'asics-ff-luxe-plus':/FF ?Luxe ?(\+|Plus)/i,'asics-ff-turbo-plus':/FF ?Turbo ?(\+|Plus)/i,'asics-ff-turbo2':/FF ?Turbo ?(²|2|Squared)/i,'asics-ff-leap':/FF ?Leap/i,'asics-ff-blast-max':/FF ?Blast ?Max/i,'asics-ff-blast-plus':/FF ?Blast ?(\+|Plus)/i,
   'nb-infinion':/Infinion/i,'nb-fuelcell-peba':/FuelCell/i,'nb-fresh-foam-x':/Fresh ?Foam ?X/i,
   'brooks-dna-gold':/DNA Gold/i,'brooks-dna-hype':/DNA Hype/i,'brooks-dna-tuned':/DNA Tuned/i,'brooks-dna-flash':/DNA Flash/i,'brooks-dna-loft-v3':/DNA Loft/i,
   'saucony-pwrrun-pb':/PWRRUN ?PBX?\b/i,'saucony-pwrrun-hg':/PWRRUN ?HG/i,'saucony-incredilux':/incrediLUX/i,'saucony-incredirun':/incrediRUN/i,'saucony-pwrrun-plus':/PWRRUN ?\+/i,'saucony-pwrrun':/PWRRUN\b/i,
@@ -155,6 +155,7 @@ const FOAM_PATTERNS = {
   'mizuno-enerzy-xp':/Enerzy XP/i,'mizuno-enerzy-lite-plus':/Enerzy Lite ?\+/i,'mizuno-enerzy-nxt':/Enerzy NXT/i,'mizuno-enerzy-core':/Enerzy Core/i,
   'puma-nitro-elite':/Nitro Elite/i,'puma-nitro':/\bNitro(Foam)?\b/i,
   'on-helion-hf':/Helion HF|Helion hyperfoam/i,'on-helion':/Helion/i,
+  'skechers-hyperburst-pro':/Hyper ?Burst ?Pro/i,'skechers-hyperburst':/Hyper ?Burst(?! ?Pro)/i,
   'salomon-optifoam2':/optiFOAM/i,'salomon-energy-foam':/Energy ?Foam|EnergyCell/i
 };
 function foamOf(brand, rr){
@@ -212,6 +213,8 @@ function write(rr, rn, styles, foams, km, prevShoe){
   if(w==='más ligera') pros.push(`Más ligera que la media de su categoría (${es(lab.w)} g)`); else if(w==='más pesada') cons.push(`Más pesada que la media de su categoría (${es(lab.w)} g)`);
   if(toe==='amplia') pros.push('Puntera amplia'); else if(toe==='estrecha') cons.push('Puntera estrecha');
   if(sole==='gruesa') pros.push('Suela gruesa'); else if(sole==='fina') cons.push('Suela fina');
+  const [wear,wearAvg] = L['Outsole durability']||[];
+  if(wear!=null && wearAvg && wear>=wearAvg*1.3) cons.push(`La suela se desgastó más que la media en el ensayo de abrasión (${es(wear)} mm; media ${es(wearAvg)} mm)`);
   if(tors==='alta') pros.push('Base rígida a la torsión'); else if(tors==='baja') cons.push('Poca rigidez a la torsión');
   if(lab.drop!=null && brandDrop!=null && Math.abs(lab.drop-brandDrop)>2) cons.push(`Drop medido (${es(lab.drop)} mm) distinto del anunciado (${es(brandDrop)} mm)`);
   if(sp.widths.some(x=>/wide/i.test(x))) pros.push('Existe versión ancha');
@@ -247,6 +250,7 @@ function write(rr, rn, styles, foams, km, prevShoe){
 function plateOf(text){
   const n = re => (text.match(re)||[]).length;
   const carbon = n(/carbon(-fiber| fiber)? plate|carbon-plated/gi), plate = n(/\bplate\b/gi);
+  if(/carbon[- ]fiber[- ]reinforced nylon/i.test(text)) return 'Placa de nailon reforzado con fibra de carbono (según RunRepeat)';
   if(carbon>=2) return 'Placa de carbono (según RunRepeat)';
   if(plate>=3) return 'Placa (RunRepeat la menciona; tipo por confirmar)';
   return 'Sin placa mencionada';
@@ -254,6 +258,7 @@ function plateOf(text){
 
 // ---------- Programa ----------
 function loadData(){
+  // fichas-avance.js no se lee a propósito: al generar la ficha con mediciones, la de avance se borra a mano.
   const ctx = {}; vm.createContext(ctx);
   vm.runInContext(readFileSync(path.join(root,'data.js'),'utf8')+';this.shoes=shoes;this.older=older;',ctx);
   const autoFile = path.join(root,'fichas-auto.js');
@@ -264,12 +269,13 @@ function familyOf(name, collection, brand){
   const base = name.replace(new RegExp('^'+brand+'\\s+','i'),'').replace(/\s+v?\d+(\s|$).*/i,'').trim();
   return base || (collection||'').replace(new RegExp('^'+brand+'\\s+','i'),'');
 }
-const BRAND_NAMES = {nike:'Nike',asics:'ASICS',hoka:'HOKA',brooks:'Brooks',saucony:'Saucony',adidas:'adidas','new-balance':'New Balance',puma:'PUMA',mizuno:'Mizuno',on:'On',salomon:'Salomon'};
+const BRAND_NAMES = {nike:'Nike',asics:'ASICS',hoka:'HOKA',brooks:'Brooks',saucony:'Saucony',adidas:'adidas','new-balance':'New Balance',puma:'PUMA',mizuno:'Mizuno',on:'On',salomon:'Salomon',skechers:'Skechers'};
 function brandOf(slug){ const k=Object.keys(BRAND_NAMES).sort((a,b)=>b.length-a.length).find(k=>slug.startsWith(k+'-')); return k?BRAND_NAMES[k]:null; }
 
 const args = process.argv.slice(2);
 const {shoes, older, auto} = loadData();
-const today = new Date().toISOString().slice(0,10);
+// FECHA=AAAA-MM-DD agrupa las fichas nuevas en la actualización de ese día (por defecto, hoy).
+const today = process.env.FECHA || new Date().toISOString().slice(0,10);
 
 if(args[0]==='--clasificar'){
   // Para las fichas escritas a mano: propone estilos y busca la ficha de Runnea. No toca los textos.
