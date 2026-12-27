@@ -120,7 +120,7 @@
 .piece-health .piece-type{color:var(--teal)}
 .piece-action{margin-top:auto;padding-top:.3rem;font-size:.8125rem;font-weight:700;color:var(--warm);text-decoration:underline;text-underline-offset:.2em}
 .rotation{margin-top:1.1rem;padding:.8rem 1rem;border:1px dashed var(--line);border-radius:12px;background:var(--panel)}
-.rotation summary{cursor:pointer;font-weight:750;color:var(--ink);min-height:28px}
+.rotation summary{cursor:pointer;font-weight:750;color:var(--ink);min-height:28px;padding-block:.6rem;margin-block:-.6rem}
 .rotation p{margin:.6rem 0}
 .rotation-list{list-style:none;padding:0;margin:0;display:grid;gap:.5rem}
 .rotation-list li{margin:0;padding:.55rem .7rem;border-radius:8px;background:var(--alt);display:grid;gap:.1rem;font-size:.875rem}

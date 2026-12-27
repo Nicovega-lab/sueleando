@@ -372,7 +372,7 @@ function brandNav(selected){
 function brandCollection(brand, selectedBrand){
   const families=shoes.filter(s=>s.brand===brand);
   return `<section class="news-group">
-    ${selectedBrand?'':`<h2><a href="${brandLink(brand)}">${brand}</a></h2>`}
+    ${selectedBrand?`<h2 class="sr-only">Modelos de ${brand}</h2>`:`<h2><a href="${brandLink(brand)}">${brand}</a></h2>`}
     <div class="news-list">${families.map(s=>{
       const vs=familyVersions(s);
       return `<article><a class="news-row text-only" href="${modelLink(s)}">
@@ -538,6 +538,7 @@ function foamFamilyPage(g){
     ${compactHeading('Clasificación de espumas',g.label,g.desc)}
     ${materialSheet(g.id)}
     <p class="catalog-meta">${g.items.length===1?'1 espuma':g.items.length+' espumas'}, por orden alfabético. Los resúmenes salen de las fichas de zapatillas.</p>
+    <h2 class="sr-only">Espumas de la clasificación ${g.label}</h2>
     <div class="news-list">${g.items.map(f=>`<article><a class="news-row text-only" href="${foamLink(f)}"><div><p class="news-row-meta">${f.brand}</p><h3>${f.name}</h3><p class="news-row-desc">${foamSummary(f)}</p></div><span class="news-row-action" aria-hidden="true">Ver ficha</span></a></article>`).join('')}</div>
     <nav class="shoe-jump foam-groups-nav" aria-label="Otras clasificaciones">${foamsByGroup().filter(x=>x.id!==g.id).map(x=>`<a href="${groupLink(x.id)}">${x.label}</a>`).join('')}<a href="#espumas">Todas las espumas</a></nav>
   </div>`;
