@@ -6,7 +6,7 @@
 .me-btn-txt{max-width:9rem;overflow:hidden;text-overflow:ellipsis}
 .top-inner .menu{order:6;margin-left:.5rem}
 @media (max-width:899px){.me-btn{margin-left:auto}}
-.me{padding-bottom:2rem}
+.me{padding-top:1.3rem;padding-bottom:2rem}
 .me-note{margin:0 0 1.2rem;padding:.75rem 1rem;border-left:4px solid var(--teal,#1f6f6a);background:var(--panel);border-radius:0 10px 10px 0;font-size:.9375rem;max-width:70ch}
 .me-layout{display:grid;gap:1.2rem;align-items:start}
 .me-profile h2,.me-tools h2,.me-calc h2{font-size:clamp(1.35rem,2.4vw,1.8rem);margin:0 0 .8rem}
@@ -43,6 +43,10 @@
 .me-keys .k-atl::before{background:#d8577e!important}
 .me-keys .k-tsb::before{background:#d6a200!important}
 @media (min-width:900px){.me-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.me-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* Tableta: el botón se queda en el icono para que la cabecera quepa sin desplazar la página */
+@media (min-width:800px) and (max-width:999px){.top-inner{gap:.75rem}.top nav>a,.nav-drop-btn{padding-inline:.45rem}.me-btn{margin-left:auto;min-width:44px;padding:.35rem .6rem;justify-content:center}.me-btn-txt{display:none}}
+/* Móvil: las cuatro columnas de la semana tipo caben sin desplazar la tabla */
+@media (max-width:480px){.me-week td,.me-week th{padding-inline:.2rem}.me-week .input{min-width:0;width:3.9rem;padding-inline:.3rem}.me-week .input::placeholder{font-size:.66rem}.me-week select{min-width:0;width:100%;padding-left:.35rem;padding-right:1.6rem;background-position:right .45rem center}}
 @media (max-width:480px){.me-btn-txt{display:none}.me-btn{padding:.35rem .6rem;min-width:44px;justify-content:center}}
 
 .me-help{font-size:.8125rem;color:var(--muted);line-height:1.4}

@@ -57,7 +57,7 @@ function formPerfil(p){
   return `<section class="panel me-profile" aria-labelledby="me-prof-t"><h2 id="me-prof-t">${p?'Tu perfil':'Crea tu perfil'}</h2>
   <form id="me-form" novalidate>
     <fieldset class="me-roles"><legend class="input-label">Soy</legend>
-      <div class="chips"><button type="button" class="chip-button" data-rol="corredor" aria-pressed="${c}">Corredor</button><button type="button" class="chip-button" data-rol="entrenador" aria-pressed="${!c}">Entrenador</button></div>
+      <div class="chips"><button type="button" class="chip" data-rol="corredor" aria-pressed="${c}">Corredor</button><button type="button" class="chip" data-rol="entrenador" aria-pressed="${!c}">Entrenador</button></div>
     </fieldset>
     <div class="me-fields">
       ${campo('nombre','Nombre o apodo (opcional)',v.nombre,'autocomplete="nickname" maxlength="40"')}
@@ -111,7 +111,7 @@ function carga(){
     <li><b>Interpreta la frescura.</b> Si se queda mucho tiempo muy por debajo de cero, estás acumulando más carga de la que asimilas: prueba una subida menor o una descarga más frecuente.</li></ol>
     <p><b>Ejemplo:</b> la semana que aparece al abrir (rodajes en zona 2, unas series en zona 4 y un largo el domingo) suma unos 200 puntos de carga. Con un 5 % de subida y una descarga cada 4 semanas, la forma física sube de forma suave y la frescura se recupera en cada semana de descarga.</p>
   </details>
-  <div class="chips me-modes" role="tablist"><button type="button" class="chip-button" data-modo="plan" aria-pressed="true">Planificar semanas</button><button type="button" class="chip-button" data-modo="csv" aria-pressed="false">Importar de TrainingPeaks</button></div>
+  <div class="chips me-modes" role="group" aria-label="Modo de la calculadora"><button type="button" class="chip" data-modo="plan" aria-pressed="true">Planificar semanas</button><button type="button" class="chip" data-modo="csv" aria-pressed="false">Importar de TrainingPeaks</button></div>
   <section class="panel me-calc" id="me-plan">
     <h2>Tu semana tipo</h2>
     <div class="table-scroll"><table class="me-week"><thead><tr><th>Día</th><th>Minutos</th><th>Zona principal</th><th>Carga</th></tr></thead><tbody>
@@ -150,7 +150,8 @@ function serie(tssDia,ctl0){
   return out;
 }
 function dibujar(svg,datos,etiquetas){
-  const W=720,H=300,L=44,R=10,T=14,B=40,n=datos.length;if(!n){svg.innerHTML='';return}
+  const movil=svg.getBoundingClientRect().width<500,W=movil?360:720,H=movil?240:300,L=movil?32:44,R=16,T=14,B=40,n=datos.length;if(!n){svg.innerHTML='';return}
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);   /* en móvil, lienzo más pequeño para que los números se lean */
   const vals=datos.flatMap(d=>[d.ctl,d.atl,d.tsb]);let mx=Math.max(10,...vals),mn=Math.min(0,...vals);
   mx=Math.ceil(mx/10)*10;mn=Math.floor(mn/10)*10;
   const x=i=>L+(W-L-R)*i/Math.max(1,n-1),y=v=>T+(H-T-B)*(mx-v)/(mx-mn||1);
