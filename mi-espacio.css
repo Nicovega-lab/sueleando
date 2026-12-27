@@ -70,3 +70,13 @@
 .me-empty{margin:.3rem 0 0}
 .me-fav{margin:.2rem 0 .9rem}
 .me-fav[aria-pressed=true]{background:#ffe5d9;color:#752713;border-color:#e89880}
+
+/* Bloque «De tus marcas» en Novedades */
+.me-news{margin:0 0 1.6rem}
+.me-news h2{font-size:clamp(1.35rem,2.4vw,1.8rem);margin:.1rem 0 .8rem}
+.me-news .kicker{margin:0}
+.me-news-versions{margin:0 0 1rem;padding-left:1.2rem}
+.me-news-versions li{margin:.25rem 0}
+.me-news-edit{margin:.8rem 0 0}
+.me-news-empty{margin:0 0 1.4rem;padding:.75rem 1rem;border:1px dashed var(--line);border-radius:10px;font-size:.9375rem}
+.me-news-empty p{margin:0}

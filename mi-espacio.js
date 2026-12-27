@@ -113,7 +113,7 @@ function favoritas(orden){
   lista.sort(orden==='marca'?(a,b)=>a.z.brand.localeCompare(b.z.brand,'es')||a.z.name.localeCompare(b.z.name,'es'):(a,b)=>b.fecha.localeCompare(a.fecha));
   const fechaTxt=d=>d.split('-').reverse().join('-');
   return `<section class="panel me-favs" aria-labelledby="me-favs-t" data-orden="${orden}"><h2 id="me-favs-t">Tus marcas y zapatillas favoritas</h2>${AVISO_NEUTRAL}
-  <fieldset class="me-marcas"><legend class="input-label">Tus marcas</legend><p class="me-help">Pulsa las marcas que te interesan. Más adelante, Novedades podrá mostrarte aparte lo nuevo de estas marcas.</p>
+  <fieldset class="me-marcas"><legend class="input-label">Tus marcas</legend><p class="me-help">Pulsa las marcas que te interesan. Novedades te mostrará aparte lo nuevo de estas marcas.</p>
   <div class="chips">${marcas.map(m=>`<button type="button" class="chip" data-marca="${esc(m)}" aria-pressed="${f.marcas.includes(m)}">${esc(m)}</button>`).join('')}</div></fieldset>
   <h3 class="me-favs-sub">Zapatillas guardadas <span class="me-count">(${lista.length})</span></h3>
   ${lista.length?`<div class="chips me-orden" role="group" aria-label="Ordenar"><button type="button" class="chip" data-orden="fecha" aria-pressed="${orden==='fecha'}">Por fecha</button><button type="button" class="chip" data-orden="marca" aria-pressed="${orden==='marca'}">Por marca</button></div>
@@ -134,6 +134,24 @@ function montarFavoritas(root){
     const s2=nuevo.firstElementChild;sec.replaceWith(s2);montarFavoritas(root);
     if(foco){let t=s2.querySelector('.me-fav-del');if(!t){t=s2.querySelector('#me-favs-t');t.tabIndex=-1}t.focus()}
   }
+}
+/* Bloque «De tus marcas» en Novedades: solo filtra la semana por las marcas elegidas.
+   No reordena ni quita nada del informe, que sigue igual para todos. */
+function bloqueNovedades(semana,fila){
+  const f=Favoritos.leer(),cat=catalogo(),porId=new Map(cat.map(z=>[z.id,z]));
+  const guardadas=new Set(f.zapatillas.map(z=>z.id));
+  if(!f.marcas.length&&!guardadas.size)return `<aside class="me-news me-news-empty" aria-label="De tus marcas"><p><b>¿Te interesan unas marcas concretas?</b> Elígelas en <a href="#mi-espacio">Mi espacio</a> y aquí verás aparte lo nuevo de esas marcas. El informe completo seguirá igual debajo.</p></aside>`;
+  const neutra=(a,b)=>a.brand.localeCompare(b.brand,'es')||a.name.localeCompare(b.name,'es');
+  const deMarcas=semana.filter(z=>f.marcas.includes(z.brand)).sort(neutra);
+  const nuevas=cat.filter(z=>z.prev&&guardadas.has(z.prev)&&!guardadas.has(z.id)&&shoes.includes(z)).sort(neutra);
+  const marcasTxt=f.marcas.slice().sort((a,b)=>a.localeCompare(b,'es')).map(esc).join(', ');
+  return `<section class="me-news panel" aria-labelledby="me-news-t">
+  <p class="kicker">Mi espacio</p><h2 id="me-news-t">De tus marcas</h2>
+  <p class="me-note me-neutral"><b>Sueleando no recomienda zapatillas.</b> Este bloque solo filtra las novedades de la semana por las marcas que elegiste${marcasTxt?` (${marcasTxt})`:''}. El informe completo, igual para todos, sigue debajo.</p>
+  ${nuevas.length?`<ul class="me-news-versions">${nuevas.map(z=>{const a=porId.get(z.prev);return `<li>Guardaste la <b>${esc(a?a.brand+' '+a.name:z.prev)}</b> y ya hay ficha de la <a href="#ficha/${esc(z.id)}"><b>${esc(z.name)}</b></a>.</li>`}).join('')}</ul>`:''}
+  ${f.marcas.length?(deMarcas.length?`<div class="news-list">${deMarcas.map(fila).join('')}</div>`:`<p class="me-empty">Esta semana no hay novedades de tus marcas.</p>`):`<p class="me-empty">Todavía no has elegido marcas. Puedes hacerlo en <a href="#mi-espacio">Mi espacio</a>.</p>`}
+  <p class="me-news-edit"><a class="text-link" href="#mi-espacio">Cambiar mis marcas</a></p>
+  </section>`;
 }
 /* Botón «Guardar» en la cabecera de cada ficha. */
 function montarFicha(root,id){
@@ -302,6 +320,6 @@ function actualizarBoton(){
 }
 function html(param){return param==='carga'?carga():resumen()}
 function montar(root,param){if(param==='carga')montarCarga(root);else{montarResumen(root);montarFavoritas(root)}}
-window.MiEspacio={html,montar,montarFicha,actualizarBoton,Almacen,Favoritos};
+window.MiEspacio={html,montar,montarFicha,bloqueNovedades,actualizarBoton,Almacen,Favoritos};
 document.addEventListener('DOMContentLoaded',actualizarBoton);
 })();

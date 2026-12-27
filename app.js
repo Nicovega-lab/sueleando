@@ -92,6 +92,7 @@ function sectionHero(key,label,title,desc){
 function news(){
   return `<div class="wrap compact-page">
     ${sectionHero('novedades','Informe semanal','Novedades',lastUpdate?`<b>${issue.name}</b> · Las zapatillas anteriores están en <a href="#modelos">Modelos</a>`:`<b>${issue.name}</b> · Lunes ${madridMonday()} · Modelos de archivo`)}
+    ${window.MiEspacio&&MiEspacio.bloqueNovedades?MiEspacio.bloqueNovedades(shoes.filter(s=>issue.ids.includes(s.id)),newsRow):''}
     ${weeklySections()}
     <section aria-labelledby="fichas-semana-title">
       <h2 class="weekly-title" id="fichas-semana-title">Fichas de la semana</h2>
