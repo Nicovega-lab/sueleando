@@ -163,6 +163,7 @@ function shoeSources(s,previous){
     s.official&&`${outbound(s.official,s.brand+' España · ficha oficial')} · construcción y drop anunciado.`,
     s.lab&&`${outbound(labBase+s.id,'RunRepeat · '+s.name)} · ${[['mediciones de laboratorio'],typeof materials!=='undefined'&&materials[s.id]?['descripción de materiales']:[],s.spec?['datos anunciados por la marca']:[]].flat().join(', ').replace(/, ([^,]*)$/,' y $1')}.`,
     s.src&&`${outbound(s.src.url,s.src.label)} · datos de esta versión.`,
+    ...(s.more||[]).map(([u,l,use])=>`${outbound(u,l)} · ${use}.`),
     s.runnea&&`${outbound(s.runnea,'Runnea · '+s.brand+' '+s.name)} · peso y drop que indica, y su clasificación por uso, superficie, ritmo y distancia (ayuda a asignar los estilos).`,
     s.sr&&`${outbound(solereviewList,'Solereview · lista de análisis')} · peso y drop de su análisis.`,
     previous&&previous.lab&&`${outbound(labBase+previous.id,'RunRepeat · '+previous.name)} · datos de la edición anterior.`,
@@ -284,9 +285,11 @@ function fichaGeometry(s,previous){
     ['Altura talón',heel,P?P[3]:null,'mm'],['Altura antepié',fore,P?P[4]:null,'mm'],
     ['Drop anunciado',drop,pd,'mm'],[s.lab?'Peso medido':'Peso anunciado',weight,P?P[0]:null,'g']
   ].filter(([,v])=>v!=null);
+  // Las fuentes no coinciden en el peso anunciado: se muestra el rango, sin compararlo con la versión anterior.
+  if(s.spec?.wRange) boxes.push(['Peso anunciado',s.spec.wRange,null,'g']);
   if(!boxes.length) return '';
   return `<section class="panel" id="geometria"><h2 class="panel-title">Medidas y geometría</h2>
-    <div class="metrics-grid">${boxes.map(([l,v,p,u])=>`<div class="metric-box"><p class="metric-label">${l}</p><p class="metric-value">${number.format(v)} ${u}</p>${p!=null?`<p class="metric-diff">${signedText(v-p,u)} frente a la ${previous.name} (${number.format(p)} ${u})</p>`:''}</div>`).join('')}</div>
+    <div class="metrics-grid">${boxes.map(([l,v,p,u])=>`<div class="metric-box"><p class="metric-label">${l}</p><p class="metric-value">${Array.isArray(v)?v.join('–'):number.format(v)} ${u}</p>${p!=null?`<p class="metric-diff">${signedText(v-p,u)} frente a la ${previous.name} (${number.format(p)} ${u})</p>`:''}</div>`).join('')}</div>
     <p class="small geo-note">${s.lab?'Alturas y peso medidos en una muestra; drop anunciado por la marca.':'Datos anunciados: esta versión no tiene mediciones de laboratorio.'}</p>
   </section>`;
 }
@@ -313,7 +316,7 @@ function fichaTimeline(s){
   const family=currentOf(s.family)||s;
   const vs=familyVersions(family), i=vs.indexOf(s), before=i>0?vs[i-1]:null, next=vs[i+1];
   const o=typeof origins!=='undefined'&&origins[s.family];
-  const meta=x=>[x.lab&&x.lab[0]!=null?number.format(x.lab[0])+' g':x.avance&&x.spec?number.format(x.spec.w)+' g (marca)':null,brandDrop(x)!=null?'Drop '+mmText(brandDrop(x)):null,x.foam].filter(Boolean);
+  const meta=x=>[x.lab&&x.lab[0]!=null?number.format(x.lab[0])+' g':x.avance&&x.spec?(x.spec.wRange?x.spec.wRange.join('–'):number.format(x.spec.w))+' g (marca)':null,brandDrop(x)!=null?'Drop '+mmText(brandDrop(x)):null,x.foam].filter(Boolean);
   const steps=[];
   if(o&&o.name&&vs[0]&&(o.year==null||o.year<vs[0].year)) steps.push({year:`${o.year?o.year+' · ':''}La original: ${o.name}`,meta:[o.specs,o.foam].filter(Boolean),desc:o.goal||o.note||''});
   if(before) steps.push({year:`${before.year} · ${before.name}`,meta:meta(before),desc:i>1?versionChange(vs[i-2],before):'La versión más antigua de la biblioteca.',href:detailLink(before)});

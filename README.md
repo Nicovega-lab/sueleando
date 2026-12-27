@@ -127,4 +127,4 @@ Además de las fichas nuevas, Novedades tiene piezas cortas que se turnan por se
 
 Las clasificaciones de espumas «TPU alifático (A-TPU)» y «TPEE» tienen ficha de material propia (`materialSheets` en `app.js`): qué es, retorno, durabilidad, coste y vida útil de la familia, con su fuente. Existen antes de clasificar ninguna zapatilla en ellas. eTPU y PEBA van ahora en grupos separados.
 
-Infinion tiene dos fichas: **Infinion TPEE** (1080 v15) e **Infinion A-TPU** (SuperComp Elite v6 y Rebel Run v6, todavía sin zapatillas en la biblioteca). Para que una zapatilla vaya a la segunda, su campo `foam` debe decir «Infinion A-TPU».
+Infinion tiene dos fichas: **Infinion TPEE** (1080 v15) e **Infinion A-TPU** (Rebel Run v6, en ficha de avance; la SuperComp Elite v6 no está en la biblioteca). Para que una zapatilla vaya a la segunda, su campo `foam` debe decir «Infinion A-TPU».
