@@ -36,19 +36,20 @@ const novedadesSecciones = {
         ['Familia de material','TPU alifático (A-TPU)','GearJunkie la llama ATPU; RoadTrailRun, «probablemente ATPU»'],
         ['Primera zapatilla','New Balance Rebel Run v6','GearJunkie · RoadTrailRun'],
         ['Llegada','4 de febrero de 2027','GearJunkie (RoadTrailRun: febrero de 2027)'],
-        ['Peso anunciado','185 g (talla US 9)','RoadTrailRun'],
+        ['Peso anunciado','185–225 g: las fuentes no coinciden','RoadTrailRun: 185 g (US 9) · Runnea: 225 g (US 9,5)'],
         ['Altura talón / antepié','35 / 29 mm · drop 6 mm, como la v5','RoadTrailRun'],
         ['Vida útil orientativa','500–800 km','Rango de la familia A-TPU en la biblioteca, todavía sin factor de suela']
       ],
       cuerpo:[
-        ['El mismo nombre, otra química','En la biblioteca, Infinion figura como TPEE porque así la clasifica RunRepeat en la 1080 v15. Para la Rebel Run v6, en cambio, las dos fuentes que la describen hablan de TPU alifático. RunRepeat ya la había visto en la SuperComp Elite v6. No es un caso aislado: adidas hizo lo mismo con Lightstrike Pro. Por eso en la biblioteca hay dos fichas, Infinion TPEE e Infinion A-TPU, y la Rebel Run v6 irá en la segunda, dentro del TPU alifático.'],
+        ['El mismo nombre, otra química','En la biblioteca, Infinion figura como TPEE porque así la clasifica RunRepeat en la 1080 v15. Para la Rebel Run v6, en cambio, las dos fuentes que la describen hablan de TPU alifático. RunRepeat ya la había visto en la SuperComp Elite v6. No es un caso aislado: adidas hizo lo mismo con Lightstrike Pro. Por eso en la biblioteca hay dos fichas, Infinion TPEE e Infinion A-TPU, y la Rebel Run v6 está en la segunda, dentro del TPU alifático.'],
         ['Qué cambia frente a la Rebel v5','La v5 usaba FuelCell, una mezcla de PEBA y EVA. RoadTrailRun pesó la v6 en 180 g en la talla US 8,5, frente a los 212 g que le había dado a la v5 en esa misma talla. Las alturas se mantienen, y el mediopié se estrecha de 90 a 75 mm según sus mediciones de la plataforma.'],
-        ['Qué falta por saber','No hay mediciones de laboratorio de dureza ni de retorno de energía. Tampoco sabemos el grosor de la goma, así que los kilómetros solo muestran el rango de la familia. Cuando RunRepeat publique la ficha, el generador la añadirá a Modelos y la estimación tendrá en cuenta la suela.']
+        ['Qué falta por saber','No hay mediciones de laboratorio de dureza ni de retorno de energía. Tampoco sabemos el grosor de la goma, así que los kilómetros solo muestran el rango de la familia. De momento tiene una ficha de avance con los datos anunciados. Cuando RunRepeat la mida, la estimación tendrá en cuenta la suela.']
       ],
-      enlaces:[['Ficha del material: TPU alifático','#espumas/familia-tpu-alifatico'],['Ficha de la espuma Infinion A-TPU','#espumas/infinion-atpu'],['Ficha de la Rebel v5','#ficha/new-balance-fuel-cell-rebel-v-5'],['Cómo estimamos los km','#espumas/metodo']],
+      enlaces:[['Ficha del material: TPU alifático','#espumas/familia-tpu-alifatico'],['Ficha de la espuma Infinion A-TPU','#espumas/infinion-atpu'],['Ficha de avance de la Rebel Run v6','#ficha/new-balance-rebel-run-v6'],['Ficha de la Rebel v5','#ficha/new-balance-fuel-cell-rebel-v-5'],['Cómo estimamos los km','#espumas/metodo']],
       fuentes:[
         ['https://gearjunkie.com/footwear/running-footwear/15-most-exciting-2027-shoes-the-running-event','GearJunkie · 15 zapatillas de 2027 (15-12-2026)'],
-        ['https://www.roadtrailrun.com/2026/12/new-balance-rebel-run-v6-multi-tester.html','RoadTrailRun · Rebel Run v6 (diciembre de 2026)']
+        ['https://www.roadtrailrun.com/2026/12/new-balance-rebel-run-v6-multi-tester.html','RoadTrailRun · Rebel Run v6 (diciembre de 2026)'],
+        ['https://www.runnea.com/zapatillas-running/new-balance/rebel-run-v6/1078335/','Runnea · Rebel Run v6']
       ],
       pregunta:'¿Te fías más de una espuma por su nombre o por su material? ¿Has notado cambios entre versiones con el mismo nombre?'
     },
