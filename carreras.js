@@ -6,7 +6,7 @@
 const calendario = {
  "version": "0.1",
  "actualizado": "2026-12-09",
- "alcance": "Carreras de ruta top de España (maratones, medias y 10K grandes).",
+ "alcance": "Carreras de ruta top de España (maratones, medias y 10K grandes) y San Silvestres populares.",
  "metodo": "Fecha y web comprobadas una a una el día indicado; el enlace siempre apunta al organizador. Las fechas sin confirmar se marcan.",
  "carreras": [
   {
@@ -48,6 +48,147 @@ const calendario = {
    "afiliado": null,
    "nota": null,
    "verificado_el": "2026-12-09"
+  },
+  {
+   "id": "san-silvestre-getafe-2026",
+   "nombre": "San Silvestre de Getafe",
+   "ciudad": "Getafe",
+   "provincia": "Madrid",
+   "comunidad": "Comunidad de Madrid",
+   "fecha": "2026-12-31",
+   "mes_aprox": null,
+   "hora": "11:00",
+   "fecha_confirmada": true,
+   "distancias_km": [
+    10
+   ],
+   "web_oficial": "https://www.sansilvestregetafe.com/",
+   "inscripcion_url": "https://www.deporticket.com/web-evento/12770-xliv-san-silvestre-de-getafe",
+   "cierre_inscripcion": "2026-12-30",
+   "afiliado": null,
+   "nota": "Cierra antes si se agotan los dorsales. El día de la carrera no se entregan dorsales.",
+   "verificado_el": "2026-12-27"
+  },
+  {
+   "id": "san-silvestre-vigo-2026",
+   "nombre": "San Silvestre de Vigo",
+   "ciudad": "Vigo",
+   "provincia": "Pontevedra",
+   "comunidad": "Galicia",
+   "fecha": "2026-12-31",
+   "mes_aprox": null,
+   "hora": "12:00",
+   "fecha_confirmada": true,
+   "distancias_km": [
+    4.5
+   ],
+   "web_oficial": "https://www.carreirasgalegas.com/events/san-silvestre-vigo-2026/AmkK7Em4",
+   "inscripcion_url": "https://www.carreirasgalegas.com/events/san-silvestre-vigo-2026/AmkK7Em4",
+   "cierre_inscripcion": "2026-12-28",
+   "afiliado": null,
+   "nota": "Gratuita y no competitiva. No hay inscripción el día de la carrera.",
+   "verificado_el": "2026-12-27"
+  },
+  {
+   "id": "san-silvestre-pamplona-2026",
+   "nombre": "San Silvestre de Pamplona",
+   "ciudad": "Pamplona",
+   "provincia": "Navarra",
+   "comunidad": "Comunidad Foral de Navarra",
+   "fecha": "2026-12-31",
+   "mes_aprox": null,
+   "hora": "16:45",
+   "fecha_confirmada": true,
+   "distancias_km": [
+    5
+   ],
+   "web_oficial": "https://web.rockthesport.com/es/event/-san-silvestre-pamplona-iruna-2026",
+   "inscripcion_url": "https://web.rockthesport.com/es/event/-san-silvestre-pamplona-iruna-2026",
+   "cierre_inscripcion": "2026-12-30",
+   "afiliado": null,
+   "nota": "La inscripción cierra a las 14:00 del día 30.",
+   "verificado_el": "2026-12-27"
+  },
+  {
+   "id": "san-silvestre-logrono-2026",
+   "nombre": "San Silvestre de Logroño",
+   "ciudad": "Logroño",
+   "provincia": "La Rioja",
+   "comunidad": "La Rioja",
+   "fecha": "2026-12-31",
+   "mes_aprox": null,
+   "hora": "17:00",
+   "fecha_confirmada": true,
+   "distancias_km": [
+    9,
+    4.5
+   ],
+   "web_oficial": "https://www.logronodeporte.es/actividades/fechas-de-inscripciones/15-actividades/210-san-silvestre-2026",
+   "inscripcion_url": "https://www.logronodeporte.es/actividades/fechas-de-inscripciones/15-actividades/210-san-silvestre-2026",
+   "cierre_inscripcion": "2026-12-31",
+   "afiliado": null,
+   "nota": "Los 9 km salen a las 17:00 y los 4,5 km a las 18:30. El plazo online ya cerró: queda la inscripción presencial en el C.D.M. Lobete, del 28 al 31 (el 31, de 10:00 a 14:00).",
+   "verificado_el": "2026-12-27"
+  },
+  {
+   "id": "san-silvestre-crevillent-2026",
+   "nombre": "San Silvestre Internacional Crevillentina",
+   "ciudad": "Crevillent",
+   "provincia": "Alicante",
+   "comunidad": "Comunitat Valenciana",
+   "fecha": "2026-12-31",
+   "mes_aprox": null,
+   "hora": "17:30",
+   "fecha_confirmada": true,
+   "distancias_km": [
+    10
+   ],
+   "web_oficial": "https://www.chiplevante.com/es/prueba/san-silvestre-internacional-crevillentina-1004-2026",
+   "inscripcion_url": "https://inscripciones.chiplevante.com/es/evento/san-silvestre-internacional-crevillentina-2026",
+   "cierre_inscripcion": "2026-12-30",
+   "afiliado": null,
+   "nota": null,
+   "verificado_el": "2026-12-27"
+  },
+  {
+   "id": "san-silvestre-palencia-2026",
+   "nombre": "San Silvestre Palentina",
+   "ciudad": "Palencia",
+   "provincia": "Palencia",
+   "comunidad": "Castilla y León",
+   "fecha": "2026-12-31",
+   "mes_aprox": null,
+   "hora": "18:00",
+   "fecha_confirmada": true,
+   "distancias_km": [
+    5
+   ],
+   "web_oficial": "https://sansilvestrepalentina.com/inicio/",
+   "inscripcion_url": "https://sansilvestrepalentina.com/inicio/inscripciones/",
+   "cierre_inscripcion": "2026-12-31",
+   "afiliado": null,
+   "nota": "Gratuita, distancia aproximada. El plazo online ya cerró: queda la inscripción presencial, los días 28 y 29 con chip, y el 30 por la tarde y el 31 por la mañana sin chip ni clasificación.",
+   "verificado_el": "2026-12-27"
+  },
+  {
+   "id": "san-silvestre-santander-2026",
+   "nombre": "San Silvestre de Santander",
+   "ciudad": "Santander",
+   "provincia": "Cantabria",
+   "comunidad": "Cantabria",
+   "fecha": "2026-12-31",
+   "mes_aprox": null,
+   "hora": null,
+   "fecha_confirmada": true,
+   "distancias_km": [
+    5
+   ],
+   "web_oficial": "https://www.gedsports.com/race/san-silvestre-santander-2026",
+   "inscripcion_url": "https://www.gedsports.com/race/san-silvestre-santander-2026",
+   "cierre_inscripcion": null,
+   "afiliado": null,
+   "nota": "Hora por confirmar: la página de inscripción indica las 17:00 y la prensa local, las 18:00 para la carrera popular.",
+   "verificado_el": "2026-12-27"
   },
   {
    "id": "10k-valencia-2027",

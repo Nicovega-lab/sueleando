@@ -644,7 +644,7 @@ function calendar(){
   if(state.month!=='all'&&!months.includes(state.month)) state.month='all';
   const n = next.length, nRegions = new Set(next.map(r=>r.comunidad)).size;
   return `<section class="wrap cal-hero" aria-labelledby="cal-title"><p class="cal-eyebrow">Calendario de carreras · España</p><h1 id="cal-title">Carreras de la semana</h1>
-    <p>Las grandes carreras de ruta de España, semana a semana, con el enlace directo a la inscripción del organizador.</p>
+    <p>Las grandes carreras de ruta de España y una selección de San Silvestres, semana a semana, con el enlace directo a la inscripción del organizador.</p>
     <ul class="cal-stats"><li>${n===1?'1 carrera próxima':n+' carreras próximas'}</li><li>${nRegions===1?'1 comunidad':nRegions+' comunidades'}</li>${calendario?.actualizado?`<li>Fechas comprobadas el ${shortDate.format(raceDate(calendario.actualizado)).replace('.','')}</li>`:''}</ul></section>`
     + `<section class="wrap cal-tools" aria-label="Filtros del calendario"><div class="cal-filters">
     <fieldset><legend>Distancia</legend><div class="chips">${distGroups.map(([value,label])=>`<button type="button" class="chip" data-dist="${value}" aria-pressed="${value===state.dist}">${label}</button>`).join('')}</div></fieldset>
@@ -738,7 +738,7 @@ function monthGrid(active,today){
   const raceDays=new Map(races.filter(r=>r.fecha&&raceDate(r.fecha).getUTCFullYear()===y&&raceDate(r.fecha).getUTCMonth()===m).map(r=>[raceDate(r.fecha).getUTCDate(),r]));
   const cells=Array.from({length:offset},()=>'<span></span>');
   for(let n=1;n<=days;n++){
-    const r=raceDays.get(n), cls=[r?'has-race':'', r===active?'is-active':'', (today.getUTCFullYear()===y&&today.getUTCMonth()===m&&today.getUTCDate()===n)?'is-today':''].filter(Boolean).join(' ');
+    const r=raceDays.get(n), cls=[r?'has-race':'', r&&r.fecha===active.fecha?'is-active':'', (today.getUTCFullYear()===y&&today.getUTCMonth()===m&&today.getUTCDate()===n)?'is-today':''].filter(Boolean).join(' ');
     cells.push(`<span${cls?` class="${cls}"`:''}${r?` title="${escapeHtml(r.nombre)}"`:''}>${n}</span>`);
   }
   return `<div class="race-cal-month" aria-hidden="true"><p class="race-cal-month-name">${(t=>t[0].toUpperCase()+t.slice(1))(monthTitle.format(first))}</p><div class="race-cal-grid">${weekdays.map(w=>`<b>${w}</b>`).join('')}${cells.join('')}</div></div>`;
