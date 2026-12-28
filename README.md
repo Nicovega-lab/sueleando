@@ -8,6 +8,7 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | --- | --- |
 | `index.html` | Página de inicio y estructura de navegación. |
 | `app.js` | Pantallas de Inicio, Novedades, Modelos, Espumas y Aprende de Running. |
+| `inicio-meta.js`, `inicio-meta.css` | Portada «Meta en el horizonte» (28-12-2026): cabecera de Inicio, próximas carreras, selector «¿Qué te mueve hoy?» y buscador. Usa los datos de `data.js` y `carreras.js`. Sus imágenes están en `media/inicio-meta/`. Si se quita, `app.js` vuelve a mostrar el Inicio anterior. |
 | `data.js` | Fichas de zapatillas, versiones, espumas y enlaces a fuentes. |
 | `espumas.js` | Catálogo de espumas: nombre, marca y cómo se reconoce cada una en las fichas. Cada espuma tiene su ficha (`#espumas/<id>`), calculada con los datos de las zapatillas que la llevan. |
 | `fotos.js` | Vacío desde el 13-12-2026: las fotos de producto se retiraron por no tener permiso escrito. Las fichas enseñan la ilustración de su segmento. |
@@ -48,9 +49,9 @@ Hasta tener la afiliación, las fichas se publican sin fotos de producto y sin e
 
 ## Inicio y buscador
 
-La portada (`#inicio`) muestra un carrusel con hasta tres carreras, seguido de las novedades de la semana y de los accesos a Aprende de Running. El botón **Buscar zapatilla** abre un buscador: busca por modelo o marca entre las zapatillas analizadas de `data.js` y enseña los resultados en la misma página. Debajo están los enlaces por marca.
+La portada (`#inicio`) muestra las tres próximas fechas con carrera (una por día), el selector «¿Qué te mueve hoy?», las novedades de la semana, la Comunidad, Aprende de Running, las espumas y la newsletter. La lupa de la cabecera y el botón **Buscar zapatilla** abren un buscador por modelo, marca, espuma o estilo, y cada resultado lleva a su ficha.
 
-El menú **Modelos** es desplegable: reúne la biblioteca, las marcas y las espumas agrupadas por familia de material. Las tarjetas de «Explora Sueleando» se deslizan con flechas laterales.
+El menú **Modelos** es desplegable: reúne la biblioteca, las marcas y las espumas agrupadas por familia de material.
 
 ## Calendario de carreras
 
