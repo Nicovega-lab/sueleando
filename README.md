@@ -111,14 +111,16 @@ Los vídeos de YouTube solo se cargan cuando el lector pulsa, desde `youtube-noc
 
 ## Noticias (desde el 28-12-2026)
 
-«Noticias» es todo lo nuevo que no es una ficha de zapatilla: espuma nueva, cambio de versión, récord, normativa, historia y estudio. Antes se llamaban «secciones rotativas de Novedades» y siguen en `novedades-secciones.js`.
+«Noticias» es todo lo nuevo que no es una ficha de zapatilla: carreras, pistas, corredores, marcas, modelos, entrenamiento, espuma nueva, cambio de versión, récord, normativa, historia y estudio. Antes se llamaban «secciones rotativas de Novedades» y siguen en `novedades-secciones.js`.
 
 - Las de la semana salen en **Inicio** y también en Novedades, junto a las fichas.
 - Cuando se publican las de otra semana, las anteriores dejan Inicio y quedan en **Comunidad → Archivo de Noticias** (`#comunidad/archivo`), sin tocar nada, con su hilo de comentarios (se conectará cuando la Comunidad tenga plataforma).
 - Si una semana no hay noticias nuevas, Inicio mantiene las últimas con el título «Últimas noticias».
 - Una noticia con fecha futura no sale en Inicio hasta su día.
 
-Las secciones se turnan por semanas:
+- Cada semana tiene que haber noticias nuevas. Las de carreras (`tipo:'carrera'`) van siempre primero.
+
+Carreras, pistas, corredores, marcas, modelos y entrenamiento pueden salir cualquier semana. El resto se turna:
 
 | Día | Semana A | Semana B |
 | --- | --- | --- |

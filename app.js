@@ -1052,15 +1052,16 @@ function rotationPlan(){
     const thursday=names(tanda,'jueves')[0];
     return `<li${i===0?' class="current"':''}><b>${i===0?'Esta semana':'Semana del '+shortDate.format(d)}</b><span>Lunes: fichas nuevas, ${names(tanda,'lunes').map(t=>t.nombre.toLowerCase()).join(' y ')}</span>${thursday?`<span>Jueves: ${thursday.nombre.toLowerCase()}${thursday.salud?' (en Salud)':''}</span>`:''}</li>`;
   }).join('');
-  return `<details class="rotation"><summary>Cómo se organiza Novedades</summary><p class="small">Cada lunes salen las fichas nuevas y dos noticias, de secciones que se turnan por semanas. Cada jueves se alternan Historia y Estudio científico. Las noticias de la semana también salen en Inicio y, cuando llegan las siguientes, quedan en el <a href="#comunidad/archivo">archivo de la Comunidad</a>.</p><ol class="rotation-list">${rows}</ol></details>`;
+  return `<details class="rotation"><summary>Cómo se organiza Novedades</summary><p class="small">Cada semana hay fichas y noticias nuevas. Primero van las carreras más importantes; después, pistas, corredores, marcas, modelos, entrenamiento y ciencia. Además, hay secciones que se turnan, como ves abajo. Las noticias de la semana también salen en Inicio y, cuando llegan las siguientes, quedan en el <a href="#comunidad/archivo">archivo de la Comunidad</a>.</p><ol class="rotation-list">${rows}</ol></details>`;
 }
 const oldestFirst = (a,b) => a.fecha.localeCompare(b.fecha)||typeOrder.indexOf(a.tipo)-typeOrder.indexOf(b.tipo);
-// Noticias en curso: las ya publicadas de la última semana que tuvo alguna. Si esta semana aún no hay,
+const newsOrder = (a,b) => (NS.tipos[b.tipo].prioridad?1:0)-(NS.tipos[a.tipo].prioridad?1:0)||oldestFirst(a,b);
+// Noticias en curso, con las de carreras primero (Nico, 28-12-2026): las ya publicadas de la última semana que tuvo alguna. Si esta semana aún no hay,
 // siguen las anteriores para que Inicio no quede vacío. Las de fecha futura nunca salen aquí.
 function currentNews(){
   const past=visiblePieces().filter(p=>p.fecha<=isoDay(madridToday()));
   const week=past.length?mondayOf(past[0].fecha):'';
-  return {items:past.filter(p=>mondayOf(p.fecha)===week).sort(oldestFirst), title:week===thisMonday()?'Noticias de la semana':'Últimas noticias'};
+  return {items:past.filter(p=>mondayOf(p.fecha)===week).sort(newsOrder), title:week===thisMonday()?'Noticias de la semana':'Últimas noticias'};
 }
 function homeNews(){
   const {items,title}=currentNews();
