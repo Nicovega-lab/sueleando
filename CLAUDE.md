@@ -67,7 +67,7 @@ Sueleando separa tres capas: el análisis técnico (fichas, espumas, historial),
 - Si un texto no cabe, se recoloca (otra fila, menos columnas); no se encoge.
 - Se aplica también a los diseños que entregue Nico: si un paquete trae letra más pequeña, se adapta a esta escala al integrarlo y se le avisa.
 - Los programas de Aprende (`biomecanica.html`, `pronacion.html`...) no cargan `style.css`: ahí se escriben los mismos tamaños en px.
-- Pendiente: los rótulos dibujados dentro de los esquemas de esos programas se encogen con el dibujo y en el móvil aún quedan por debajo de 13 px.
+- Los rótulos dibujados dentro de los esquemas (SVG) se encogen con el dibujo: su tamaño se calcula según el ancho real en pantalla para que tampoco bajen de 13 px. Si no caben, se parten en líneas, salen fuera con una línea guía o se numeran con la lista debajo.
 
 ## Referencia: Runnea
 

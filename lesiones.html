@@ -33,8 +33,17 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 30px}
 #leg2{margin-top:10px}
 #leg .zone{transition:opacity .25s}
 #leg text.lb,#leg2 text.lb{font:700 30px system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:9px;stroke-linejoin:round}
-#leg text.lb.sub,#leg2 text.lb.sub{font-weight:500;font-size:24px;fill:var(--muted)}
-#leg text.cap,#leg2 text.cap{font:500 24px system-ui,sans-serif;fill:var(--muted)}
+#leg text.lb.sub,#leg2 text.lb.sub{font-weight:500;font-size:26px;fill:var(--muted)}
+#leg text.cap,#leg2 text.cap{font:500 26px system-ui,sans-serif;fill:var(--muted)}
+/* en pantallas estrechas el dibujo lleva números y los nombres van debajo, a tamaño de lectura */
+#leg text.num,#leg2 text.num{font-family:system-ui,sans-serif;font-weight:700;fill:#fff;text-anchor:middle}
+.lbk{list-style:none;margin:8px 0 0;padding:0;font-size:14px;line-height:1.35}
+.lbk:empty{display:none}
+.lbk li{display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start;padding:5px 0;cursor:pointer}
+.lbk li.dim{opacity:.35}
+.lbk i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font:700 13px system-ui,sans-serif}
+.lbk b{display:block}.lbk span{color:var(--muted)}
+.lbk .vw{display:block;cursor:default;color:var(--muted);padding:0 0 4px}
 #leg text.ins{font:500 19px system-ui,sans-serif;fill:var(--muted)}#leg text.ins.b{font-weight:700;fill:var(--ink)}
 #leg text.sub{font-weight:400;font-size:12px;fill:var(--muted)}
 .sig{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
@@ -100,7 +109,9 @@ td .dot{width:13px;height:13px}
     <p class="cap">Mapa de carga</p>
     <h2 id="mapT">Dónde suele doler</h2>
     <svg id="leg" viewBox="0 0 1122 1402" role="img" aria-label="Corredor con las zonas de dolor del perfil elegido"></svg>
+    <ul class="lbk" id="legK"></ul>
     <svg id="leg2" class="leg2" role="img" aria-label="Tobillo en vista posterior con las zonas de dolor" style="display:none"></svg>
+    <ul class="lbk" id="leg2K"></ul>
     <p class="cap" style="margin-top:10px">Firma mecánica</p>
     <ul class="sig" id="sig"></ul>
   </section>
@@ -239,13 +250,13 @@ const FIGS={
   tp:{cx:404,cy:1205,rx:19,ry:34,rot:-10,n:"Tibial posterior",s:"detrás del maléolo interno",lx:476,ly:1220,a:"start"}}},
  cav:{post:{img:"media/lesiones-posterior-cavo.jpg",w:1402,h:1122,vb:[200,560,1000,562],cap:"Vista posterior · tobillo derecho",zones:{
   ach:{cx:660,cy:770,rx:30,ry:100,rot:0,n:"Tendón de Aquiles",s:"",lx:520,ly:700,a:"end"},
-  perp:{cx:766,cy:792,rx:18,ry:50,rot:-8,n:"Peroneos",s:"detrás del maléolo externo",lx:880,ly:780,a:"start"},
-  latp:{cx:792,cy:852,rx:22,ry:24,rot:0,n:"Ligamento lateral",s:"peroneocalcáneo",lx:880,ly:890,a:"start"},
+  perp:{cx:766,cy:792,rx:18,ry:50,rot:-8,n:"Peroneos",s:"detrás del maléolo externo",ny:-6,lx:880,ly:780,a:"start"},
+  latp:{cx:792,cy:852,rx:22,ry:24,rot:0,n:"Ligamento lateral",s:"peroneocalcáneo",ny:18,lx:880,ly:890,a:"start"},
   pfh:{cx:600,cy:1032,rx:46,ry:16,rot:0,n:"Fascia plantar",s:"origen en el talón",lx:500,ly:1062,a:"end"}}},pad:150,img:"media/lesiones-frontal.jpg",cap:"Vista frontal · apoyo medio",zones:{
-  per:{cx:292,cy:1150,rx:13,ry:46,rot:4,n:"Peroneos",s:"detrás del maléolo externo",lx:226,ly:1060,a:"end"},
+  per:{cx:292,cy:1150,rx:13,ry:46,rot:4,n:"Peroneos",s:"detrás del maléolo externo",ny:-13,lx:226,ly:1060,a:"end"},
   lat:{cx:300,cy:1218,rx:22,ry:22,rot:0,n:"Ligamento lateral",s:"tobillo externo",lx:226,ly:1190,a:"end"},
-  mt5:{cx:254,cy:1282,rx:22,ry:16,rot:0,n:"5.º metatarsiano",s:"borde externo",lx:226,ly:1300,a:"end"},
-  metp:{cx:300,cy:1302,rx:72,ry:18,rot:0,n:"Antepié",s:"metatarsalgia",lx:476,ly:1330,a:"start"}}}
+  mt5:{cx:254,cy:1282,rx:22,ry:16,rot:0,n:"5.º metatarsiano",s:"borde externo",ny:13,lx:226,ly:1300,a:"end"},
+  metp:{cx:300,cy:1302,rx:72,ry:18,rot:0,n:"Antepié",s:"metatarsalgia",lx:476,ly:1292,a:"start"}}}
 };
 const P={
  rfs:{cap:"Perfil 1 · contacto de retropié",t:"El que entra de talón",
@@ -319,32 +330,42 @@ const KEYS=["rfs","ffs","pro","cav"],NAMES=["Retropié","Antepié","Hiperpronado
 
 const S={p:"rfs",hl:null};
 const svg=document.getElementById("leg");
+let nZ=0;   /* numeración seguida entre las dos vistas del perfil */
 function figSVG(el,F,p,act,o){
  const col=l=>["#9b958a","var(--e1)","var(--e2)","var(--e3)"][l];
  const W=F.w||1122,H=F.h||1402,vb=F.vb||[-(F.pad||0),0,W+(F.pad||0),H];
  el.setAttribute("viewBox",vb.join(" "));
+ /* unidades del dibujo por píxel de pantalla: con ellas ningún rótulo baja de 13 px; si no caben, se numeran */
+ const u=vb[2]/(el.clientWidth||vb[2]),nar=1122/(svg.clientWidth||1122)>2.4,fb=Math.max(30,13.2*u),fs=Math.max(26,13.1*u);
  let g=`<defs><filter id="glow${o}" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter></defs>
  <rect x="${vb[0]}" y="${vb[1]}" width="${vb[2]}" height="${vb[3]}" fill="#f4f2ee"/><image href="${F.img}" x="0" y="0" width="${W}" height="${H}"/>
- <text x="${vb[0]+vb[2]-22}" y="${vb[1]+vb[3]-18}" class="cap" text-anchor="end">${F.cap}</text>`;
- let zs="",ls="";
- for(const id in act){const z=F.zones[id];if(!z)continue;const a=act[id],c=col(a.l);
+ ${nar?"":`<text x="${vb[0]+vb[2]-22}" y="${vb[1]+vb[3]-18}" class="cap" style="font-size:${fs}px" text-anchor="end">${F.cap}</text>`}`;
+ let zs="",ls="",ks=nar?`<li class="vw">${F.cap}</li>`:"";
+ for(const id of Object.keys(act).filter(k=>F.zones[k]).sort((a,b)=>F.zones[a].cy-F.zones[b].cy)){const z=F.zones[id];const a=act[id],c=col(a.l);
   const hl=S.hl!==null&&p.inj[S.hl].z.includes(id),dim=S.hl!==null&&!hl,k=hl?1.25:1;
   const tr=`rotate(${z.rot} ${z.cx} ${z.cy})`;
   zs+=`<g class="zone" data-i="${a.i}" style="opacity:${dim?.22:1};cursor:pointer">
    ${a.l?`<ellipse cx="${z.cx}" cy="${z.cy}" rx="${z.rx*k*1.15}" ry="${z.ry*k*1.15}" transform="${tr}" fill="${c}" fill-opacity=".75" filter="url(#glow${o})"/>`:""}
    <ellipse cx="${z.cx}" cy="${z.cy}" rx="${z.rx*k}" ry="${z.ry*k}" transform="${tr}" fill="${a.l?c:"#fff"}" fill-opacity="${a.l?.35:.25}" stroke="${c}" stroke-width="3" ${a.l?"":'stroke-dasharray="9 6"'}/></g>`;
+  if(nar){const n=++nZ,R=12.5*u,sd=z.nx??(z.a==="end"?-1:1),bx=z.cx+sd*(z.rx+R+7*u),by=z.cy+(z.ny||0)*u;
+   ls+=`<g class="zone" data-i="${a.i}" style="opacity:${dim?.22:1};cursor:pointer"><line x1="${z.cx}" y1="${z.cy}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${2*u}"/><circle cx="${bx}" cy="${by}" r="${R}" fill="#1f2a30" stroke="#fff" stroke-width="${1.5*u}"/><text x="${bx}" y="${by+4.7*u}" class="num" style="font-size:${13.5*u}px">${n}</text></g>`;
+   ks+=`<li data-i="${a.i}" class="${dim?"dim":""}"><i>${n}</i><div><b>${z.n}</b>${z.s?`<span>${z.s}</span>`:""}</div></li>`;continue}
   const ex=z.a==="end"?z.lx+8:z.lx-8;
-  ls+=`<g style="opacity:${dim?.22:1}"><line x1="${z.cx}" y1="${z.cy}" x2="${ex}" y2="${z.ly-9}" stroke="${c}" stroke-width="2.5"/>
-   <text x="${z.lx}" y="${z.ly}" class="lb" text-anchor="${z.a}">${z.n}</text>${z.s?`<text x="${z.lx}" y="${z.ly+30}" class="lb sub" text-anchor="${z.a}">${z.s}</text>`:""}</g>`;}
+  ls+=`<g class="lab" style="opacity:${dim?.22:1}"><line x1="${z.cx}" y1="${z.cy}" x2="${ex}" y2="${z.ly-9}" stroke="${c}" stroke-width="2.5"/>
+   <text x="${z.lx}" y="${z.ly}" class="lb" style="font-size:${fb}px" text-anchor="${z.a}">${z.n}</text>${z.s?`<text x="${z.lx}" y="${z.ly+fs+4}" class="lb sub" style="font-size:${fs}px" text-anchor="${z.a}">${z.s}</text>`:""}</g>`;}
  el.innerHTML=g+zs+ls;
- el.querySelectorAll(".zone").forEach(z=>z.addEventListener("click",()=>{const i=+z.dataset.i;S.hl=S.hl===i?null:i;render()}));
+ /* si un rótulo se sale por un lado, se mete hacia dentro */
+ el.querySelectorAll("g.lab").forEach(q=>{const b=q.lastElementChild.getBBox(),c=q.querySelector("text").getBBox(),x0=vb[0]+14,x1=vb[0]+vb[2]-14,i=Math.min(b.x,c.x),f=Math.max(b.x+b.width,c.x+c.width),d=i<x0?x0-i:f>x1?x1-f:0;
+  if(d)q.querySelectorAll("text").forEach(t=>t.setAttribute("x",+t.getAttribute("x")+d))});
+ const kl=document.getElementById(el.id+"K");kl.innerHTML=ks;
+ [...el.querySelectorAll(".zone"),...kl.querySelectorAll("[data-i]")].forEach(z=>z.addEventListener("click",()=>{const i=+z.dataset.i;S.hl=S.hl===i?null:i;render()}));
 }
 function draw(){
  const p=P[S.p],F=FIGS[S.p];
  const act={};p.inj.forEach((it,i)=>it.z.forEach(z=>{if(!(z in act)||it.l>act[z].l)act[z]={l:it.l,i}}));
- figSVG(svg,F,p,act,"a");
+ nZ=0;figSVG(svg,F,p,act,"a");
  const s2=document.getElementById("leg2");
- if(F.post){s2.style.display="block";figSVG(s2,F.post,p,act,"b")}else{s2.style.display="none";s2.innerHTML=""}
+ if(F.post){s2.style.display="block";figSVG(s2,F.post,p,act,"b")}else{s2.style.display="none";s2.innerHTML="";document.getElementById("leg2K").innerHTML=""}
 }
 function render(){
  const p=P[S.p];
@@ -364,6 +385,7 @@ document.querySelectorAll("#seg button").forEach(b=>b.addEventListener("click",(
 document.querySelectorAll("[data-c]").forEach(e=>e.innerHTML=cites(e.dataset.c.split(",")));
 document.getElementById("refs").innerHTML=Object.values(R).sort((a,b)=>a[0].localeCompare(b[0])).map(r=>`<li><a class="c" href="${r[1]}" target="_blank" rel="noopener">${r[0]}</a>. ${r[3]}${r[2]?"":' <span class="nr">(solo resumen)</span>'}</li>`).join("");
 render();
+{let w=innerWidth;addEventListener("resize",()=>{if(innerWidth!==w){w=innerWidth;draw()}})}
 </script>
 </body>
 </html>

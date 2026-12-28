@@ -11,7 +11,7 @@
    PICTURE: corredor sagital grande sobre la cinta con vectores de fuerza, brazos de momento y músculos activos
    COLOUR and TYPE: papel blanco, tinta azul noche; azul = fuerzas externas, rojo = fuerzas internas (músculo); Archivo Narrow + Source Sans 3
    LAYOUT: figura y controles a la izquierda, ficha de la fase a la derecha; gráficas sincronizadas debajo; se apila bajo 900px */
-:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#0f141a);--card:light-dark(#ffffff,#161d25);--ink:light-dark(#15202b,#e6ebf0);--mut:light-dark(#5b6773,#9aa6b2);--line:light-dark(#dfe3e7,#2a333d);--ext:light-dark(#1c5bd0,#6ea2ff);--ext2:light-dark(#7ea4e6,#3f6fc4);--int:light-dark(#cc2e28,#ff6f62);--flesh:light-dark(#d5dbe2,#2b3540);--flesh2:light-dark(#e8ecf0,#1f2831);--bone:light-dark(#f4efe4,#c9c2b2);--boneE:light-dark(#8d8577,#6f6a60);--belt:light-dark(#2c3540,#0a0e12);--sw:light-dark(#eef2f6,#1b232c);--st:light-dark(#dfe8f5,#1d2b40)}
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf9,#0f141a);--card:light-dark(#ffffff,#161d25);--ink:light-dark(#15202b,#e6ebf0);--mut:light-dark(#5b6773,#9aa6b2);--line:light-dark(#dfe3e7,#2a333d);--ext:light-dark(#1c5bd0,#6ea2ff);--ext2:light-dark(#7ea4e6,#3f6fc4);--ext2t:light-dark(#3f6fc4,#8fb0ee);--int:light-dark(#cc2e28,#ff6f62);--flesh:light-dark(#d5dbe2,#2b3540);--flesh2:light-dark(#e8ecf0,#1f2831);--bone:light-dark(#f4efe4,#c9c2b2);--boneE:light-dark(#8d8577,#6f6a60);--belt:light-dark(#2c3540,#0a0e12);--sw:light-dark(#eef2f6,#1b232c);--st:light-dark(#dfe8f5,#1d2b40)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
@@ -77,7 +77,7 @@ body:not(.guided) .go,body:not(.guided) .steps{display:none}
 .stage{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .fig{position:relative;aspect-ratio:660/590;max-height:78vh;margin:0 auto}.fig svg{position:absolute;inset:0;width:100%;height:100%}
 .hud{position:absolute;left:14px;top:12px;font-size:14px;line-height:1.3;pointer-events:none}.hud b{font:700 22px/1.1 "Archivo Narrow",sans-serif;display:block}
-.hud span{color:var(--mut)}
+.hud span{color:var(--mut)}@media(min-width:701px){.hud{max-width:35%}}
 .strip{display:flex;height:34px;margin:0 14px;border-radius:8px;overflow:hidden;position:relative;cursor:pointer;border:1px solid var(--line)}
 .strip div{display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mut);border-right:1px solid var(--line);white-space:nowrap;overflow:hidden;padding:0 3px}
 .strip .st{background:var(--st)}.strip .sw{background:var(--sw)}.strip .on{color:var(--ink);font-weight:700;box-shadow:inset 0 -3px 0 var(--ext)}
@@ -530,14 +530,31 @@ let key='rfs',t=0,playing=true,speed=0.25,hold=0,belt=0,lastPh=-1,last=performan
 const o={F:true,C:true,M:true,U:true,L:false,H:false,A:true};
 const W=(p,h)=>[HX+p[0]*S,GY-(p[1]+h)*S],f1=v=>v.toLocaleString('es-ES',{minimumFractionDigits:1,maximumFractionDigits:1}),f2=v=>v.toLocaleString('es-ES',{minimumFractionDigits:2,maximumFractionDigits:2});
 const phOf=x=>{const y=((x%100)+100)%100+1e-6,i=PH.findIndex(p=>y>=p.a&&y<p.b);return i<0?PH.length-1:i};
+const ORD={'Glúteo mayor':1,'Psoas-ilíaco':3,'Isquiotibiales':5,'Cuádriceps':6,'Tríceps sural':7,'Tibial anterior':8};
 const halo='stroke="var(--card)" stroke-width="4" paint-order="stroke"';
 function arrow(a,b,col,w,dash){const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy);if(L<4)return'';const ux=dx/L,uy=dy/L,hl=Math.min(14,L*.45),hw=hl*.5,bx=b[0]-ux*hl,by=b[1]-uy*hl;
   return`<line x1="${a[0]}" y1="${a[1]}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${w}" ${dash?'stroke-dasharray="6 5"':''} stroke-linecap="round"/><path d="M${b[0]},${b[1]}L${bx-uy*hw},${by+ux*hw}L${bx+uy*hw},${by-ux*hw}Z" fill="${col}"/>`}
-function arc(J,mint,col,lbl,side,dy){const r=26,sgn=Math.sign(mint),span=Math.min(2.6,0.9+Math.abs(mint)*0.55),a0=side>0?-0.6:Math.PI+0.6,pts=[];
+function arc(J,mint,col,side){const r=26,sgn=Math.sign(mint),span=Math.min(2.6,0.9+Math.abs(mint)*0.55),a0=side>0?-0.6:Math.PI+0.6,pts=[];
   for(let i=0;i<=16;i++){const a=a0+sgn*span*i/16;pts.push([J[0]+r*Math.cos(a),J[1]-r*Math.sin(a)])}
   const e=pts[16],p=pts[14],dx=e[0]-p[0],dy2=e[1]-p[1],L=Math.hypot(dx,dy2)||1,ux=dx/L,uy=dy2/L;
-  return`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/><path d="M${e[0]+ux*7},${e[1]+uy*7}L${e[0]-uy*6},${e[1]+ux*6}L${e[0]+uy*6},${e[1]-ux*6}Z" fill="${col}"/>`+
-  `<text x="${J[0]+side*38}" y="${J[1]+4+dy}" text-anchor="${side>0?'start':'end'}" font-size="13" font-weight="700" fill="${col}" ${halo}>${lbl}</text>`}
+  return`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="3.5" stroke-linecap="round"/><path d="M${e[0]+ux*7},${e[1]+uy*7}L${e[0]-uy*6},${e[1]+ux*6}L${e[0]+uy*6},${e[1]-ux*6}Z" fill="${col}"/>`}
+/* Rótulos del corredor. K = unidades del dibujo por píxel de pantalla: con ella ningún rótulo baja de 13 px.
+   Van en dos columnas (ángulos y músculos a la izquierda, fuerzas y momentos a la derecha), cada uno unido
+   a su sitio con una línea fina y siempre en el mismo orden, para que no se pisen ni salten al moverse. */
+let K=1,VT=30;
+function fitFig(){const sv=$('svg'),w=sv.clientWidth;if(!w)return;const nar=w<430;
+  VT=nar?Math.round(48-78*660/w):30;const H=620-VT;      /* en el móvil, el texto de arriba no tapa la cabeza */
+  sv.setAttribute('viewBox',`20 ${VT} 660 ${H}`);$('fig').style.aspectRatio=`660/${H}`;
+  K=Math.max(660/sv.clientWidth,H/sv.clientHeight)}
+function column(items,side){if(!items.length)return'';
+  const fs=Math.max(13,13.1*K),lh=fs*1.14,gap=fs*.3,top=side<0?VT+84*K:VT+30*K,bot=GY-6,x=side<0?28:672-Math.min(244,Math.max(190,118*K));
+  items.sort((a,b)=>a.o-b.o);let y=top;
+  for(const q of items){q.h=q.rows.length*lh;q.y=Math.max(y,q.p[1]-q.h/2);y=q.y+q.h+gap}
+  y=bot;for(let i=items.length-1;i>=0;i--){const q=items[i];q.y=Math.min(q.y,y-q.h);y=q.y-gap}
+  let l='',tt='';for(const q of items){const w=side<0?q.rows[0][0].length*fs*.56+6:-6,ly=q.y+lh*.5,ax=q.p[0];
+    if(side<0?ax>x+w+6:ax<x+w-6)l+=`<line x1="${(x+w).toFixed(1)}" y1="${ly.toFixed(1)}" x2="${ax.toFixed(1)}" y2="${q.p[1].toFixed(1)}" stroke="${q.c}" stroke-width="1.3" stroke-opacity=".6"/>`;
+    q.rows.forEach(([s,c,w],i)=>{tt+=`<text x="${x}" y="${(q.y+lh*(i+.8)).toFixed(1)}" font-size="${fs.toFixed(1)}" font-weight="${w||700}" fill="${c||q.c}" ${halo}>${s}</text>`})}
+  return l+tt}
 const DEG=r=>r*180/Math.PI,use=(id,p,r)=>`<use href="#${id}" transform="translate(${p[0].toFixed(1)},${p[1].toFixed(1)}) rotate(${r.toFixed(2)}) scale(${S/100})"/>`;
 function limb(l,h,ghost){const s=ghost?'lejos':'cerca',p=k=>W(l[k],h),H=p('H'),K=p('K'),A=p('A');
   return use('muslo_'+s,H,-DEG(l.th))+use('pierna_'+s,K,-DEG(l.sh))+use('dedos_'+s,p('mtpJ'),-DEG(l.ta))+use('pie_'+s,A,-DEG(l.ft))+
@@ -555,31 +572,35 @@ function draw(){
   const pr=M.P[key],h=M.hipH(t,key),R=M.leg(t,pr),Lg=M.leg(t+50,pr),f=M.forces(t,key),mus=M.muscles(t,key),c=f.contact;
   const real={hip:pr.mHip(t),knee:pr.mKnee(t),ankle:pr.mAnkle(t)},rightStance=c&&c.side==='R';
   const sh=[M.pu[0]*M.L.trunk,M.pu[1]*M.L.trunk],hd=[sh[0]+M.pu[0]*(M.L.neck+M.L.head),sh[1]+M.pu[1]*(M.L.neck+M.L.head)];
-  let g='';const off=((belt*S)%40+40)%40;
+  let g='';const izq=[],der=[];const off=((belt*S)%40+40)%40;
   g+=`<rect x="20" y="${GY}" width="660" height="22" fill="var(--belt)"/>`;for(let x=0;x<720;x+=40)g+=`<line x1="${x-off}" y1="${GY+4}" x2="${x-off+18}" y2="${GY+4}" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>`;
-  g+=`<text x="34" y="${GY+38}" font-size="13" fill="var(--mut)">Cinta a 3,5 m/s · sentido de la marcha →</text>`;
+  g+=`<text x="34" y="${(GY+25+Math.max(13,13.1*K)).toFixed(1)}" font-size="${Math.max(13,13.1*K).toFixed(1)}" fill="var(--mut)">Cinta a 3,5 m/s · sentido de la marcha →</text>`;
   g+=armG(sh,R.th,h,true)+limb(Lg,h,true);
   const T0=W([0,0],h),T1=W(sh,h);g+=use('tronco',T0,M.LEAN)+use('cabeza',T1,M.LEAN);
   g+=limb(R,h,false);
   if(o.U)for(const m of mus){const pts=m.world.map(q=>W(q,h));const a=m.a,col=a<0.15?'var(--boneE)':'var(--int)';
     g+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-opacity="${a<0.15?.25:.3+.6*a}" stroke-width="${a<0.15?1.5:2.5+5*a}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    if(o.L&&a>=0.15){const q=pts[Math.floor(pts.length/2)];g+=`<text x="${q[0]-12}" y="${q[1]}" text-anchor="end" font-size="12" font-weight="700" fill="var(--int)" ${halo}>${m.name}</text>`}}
+    if(o.L&&a>=0.15)izq.push({o:ORD[m.name]||9,p:pts[Math.floor(pts.length/2)],rows:[[m.name]],c:'var(--int)'})}
   g+=armG(sh,Lg.th,h,false);
   const CM=W([0.02,0.1],h);g+=`<circle cx="${CM[0]}" cy="${CM[1]}" r="7" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/><path d="M${CM[0]},${CM[1]}m-7,0a7,7 0 0,1 7,-7v14a7,7 0 0,1 -7,-7z" fill="var(--ink)"/>`;
-  if(o.F){g+=arrow([CM[0],CM[1]+10],[CM[0],CM[1]+10+BW],'var(--ext)',3.5);g+=`<text x="${CM[0]-10}" y="${CM[1]+10+BW}" text-anchor="end" font-size="13" font-weight="700" fill="var(--ext)" ${halo}>Peso 1 PC</text>`}
-  if(o.M){const J={hip:W(R.H,h),knee:W(R.K,h),ankle:W(R.A,h)},cfg={hip:[1,-14],knee:[1,4],ankle:[-1,4]};
+  if(o.F){g+=arrow([CM[0],CM[1]+10],[CM[0],CM[1]+10+BW],'var(--ext)',3.5);izq.push({o:4,p:[CM[0]-5,CM[1]+BW*.8],rows:[['Peso 1 PC']],c:'var(--ext)'})}
+  if(o.M){const J={hip:W(R.H,h),knee:W(R.K,h),ankle:W(R.A,h)},cfg={hip:[1,1],knee:[1,2],ankle:[-1,4]};   /* lado del arco y orden en la columna */
     if(rightStance&&f.V>0.15)for(const k of['knee','ankle']){const Q=W(f[k].Q,h),Jp=J[k];
       g+=`<line x1="${Jp[0]}" y1="${Jp[1]}" x2="${Q[0]}" y2="${Q[1]}" stroke="var(--mut)" stroke-width="2" stroke-dasharray="3 4"/>`;
-      if(f[k].d>0.015)g+=`<text x="${(Jp[0]+Q[0])/2}" y="${(Jp[1]+Q[1])/2-6}" text-anchor="middle" font-size="12" fill="var(--mut)" stroke="var(--card)" stroke-width="3" paint-order="stroke">d ${Math.round(f[k].d*100)} cm</text>`}
-    for(const k of['hip','knee','ankle']){const w=real[k];if(Math.abs(w)>0.15)g+=arc(J[k],toInt[k](w),'var(--int)',`${f1(Math.abs(w))} N·m/kg ${NM[k](w)}${rightStance?'':' (inercia)'}`,cfg[k][0],cfg[k][1])}}
+    }
+    for(const k of['hip','knee','ankle']){const w=real[k];if(Math.abs(w)>0.15){g+=arc(J[k],toInt[k](w),'var(--int)',cfg[k][0]);
+        const rows=[[`${f1(Math.abs(w))} N·m/kg`],[NM[k](w)]];if(!rightStance)rows.push(['(inercia)','',500]);else if(k!=='hip'&&f.V>0.15&&f[k].d>0.015)rows.push([`d ${Math.round(f[k].d*100)} cm`,'var(--mut)',500]);
+        der.push({o:cfg[k][1],p:[J[k][0]+26,J[k][1]],rows,c:'var(--int)'})}}}
   if(c){const P=W(f.P,h),tip=[P[0]+f.H*BW,P[1]-f.V*BW];
     if(o.M&&f.V>0.15){const ext=[P[0]+(tip[0]-P[0])*1.6,P[1]+(tip[1]-P[1])*1.6];g+=`<line x1="${P[0]}" y1="${P[1]}" x2="${ext[0]}" y2="${ext[1]}" stroke="var(--ext)" stroke-width="1.2" stroke-opacity=".5" stroke-dasharray="2 4"/>`}
     if(o.F&&f.V>0.03){if(o.C&&f.V>0.5){g+=arrow(P,[P[0],tip[1]],'var(--ext2)',3,true)+arrow([P[0],tip[1]],tip,'var(--ext2)',3,true);
-        g+=`<text x="${P[0]-8}" y="${(P[1]+tip[1])/2}" text-anchor="end" font-size="12" fill="var(--ext2)" stroke="var(--card)" stroke-width="3" paint-order="stroke">Fv ${f1(f.V)}</text>`;
-        if(Math.abs(f.H)>0.05)g+=`<text x="${(P[0]+tip[0])/2}" y="${tip[1]-8}" text-anchor="middle" font-size="12" fill="var(--ext2)" stroke="var(--card)" stroke-width="3" paint-order="stroke">Fh ${f1(Math.abs(f.H))} ${f.H<0?'frenado':'propulsión'}</text>`}
-      g+=arrow(P,tip,'var(--ext)',5);g+=`<circle cx="${P[0]}" cy="${P[1]}" r="4" fill="var(--ext)"/><text x="${tip[0]+10}" y="${tip[1]+4}" font-size="14" font-weight="700" fill="var(--ext)" ${halo}>Reacción ${f1(Math.hypot(f.V,f.H))} PC</text>`}}
-  if(o.A){const J={hip:W(R.H,h),knee:W(R.K,h),ankle:W(R.A,h)},an=ANG(pr,t),pos={hip:[-14,-12,'end'],knee:[-16,22,'end'],ankle:[14,26,'start']};
-    for(const k of['hip','knee','ankle']){const[dx,dy,ta]=pos[k];g+=`<text x="${J[k][0]+dx}" y="${J[k][1]+dy}" text-anchor="${ta}" font-size="13" font-weight="700" fill="var(--ink)" ${halo}>${an[k]}</text>`}}
+        }
+      g+=arrow(P,tip,'var(--ext)',5);g+=`<circle cx="${P[0]}" cy="${P[1]}" r="4" fill="var(--ext)"/>`;
+      const rows=[[`Reacción ${f1(Math.hypot(f.V,f.H))} PC`]];if(o.C&&f.V>0.5){rows.push([`Fv ${f1(f.V)}`,'var(--ext2t)',600]);if(Math.abs(f.H)>0.05)rows.push([`Fh ${f1(Math.abs(f.H))} ${f.H<0?'frenado':'propulsión'}`,'var(--ext2t)',600])}
+      der.push({o:3,p:[tip[0]+4,tip[1]+6],rows,c:'var(--ext)'})}}
+  if(o.A){const J={hip:W(R.H,h),knee:W(R.K,h),ankle:W(R.A,h)},an=ANG(pr,t),ord={hip:2,knee:6.5,ankle:9};
+    for(const k of['hip','knee','ankle'])izq.push({o:ord[k],p:J[k],rows:[[an[k]]],c:'var(--ink)'})}
+  g+=column(izq,-1)+column(der,1);
   $('scene').innerHTML=g;
   const pi=phOf(t);$('hPct').textContent=`${Math.floor(t)} % del ciclo`;$('bPct').textContent=`${Math.floor(t)} %`;{const p=PH[pi],stc=p.a<M.P[key].TO,bp=$('bPh');bp.textContent=(stc?'Apoyo · ':'Oscilación · ')+p.n;bp.title=bp.textContent;bp.className='bph '+(stc?'st':'sw')}
   $('hCon').textContent=c?(c.side==='R'?'Apoyo pie derecho':'Apoyo pie izquierdo (al fondo)'):'Vuelo: ningún pie en el suelo';
@@ -598,14 +619,14 @@ function draw(){
   charts();
 }
 const KEYS=['rfs','mfs','ffs'];
-function plot(svg,lo,hi,yl,xmax,layers){const Wd=svg.clientWidth,Hd=svg.clientHeight;if(!Wd)return;const l=36,r=10,tp=8,b=26,X=s=>l+s*(Wd-l-r),Y=v=>tp+(hi-v)/(hi-lo)*(Hd-tp-b);
-  let g=layers.pre?layers.pre(X,Y,tp,Hd-b):'';for(let v=Math.ceil(lo/yl-1e-9)*yl;v<=hi+1e-9;v+=yl){g+=`<line x1="${l}" x2="${Wd-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${String(Math.round(v*10)/10).replace('.',',')}</text>`}
+function plot(svg,lo,hi,yl,xmax,layers){const Wd=svg.clientWidth,Hd=svg.clientHeight;if(!Wd)return;const l=42,r=12,tp=layers.tp||10,b=28,X=s=>l+s*(Wd-l-r),Y=v=>tp+(hi-v)/(hi-lo)*(Hd-tp-b);
+  let g=layers.pre?layers.pre(X,Y,tp,Hd-b):'';for(let v=Math.ceil(lo/yl-1e-9)*yl;v<=hi+1e-9;v+=yl){g+=`<line x1="${l}" x2="${Wd-r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${l-6}" y="${Y(v)+4}" text-anchor="end" font-size="13" fill="var(--mut)">${String(Math.round(v*10)/10).replace('.',',')}</text>`}
   g+=`<line x1="${l}" x2="${Wd-r}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)" stroke-opacity=".5"/>`;
-  for(const s of[0,.25,.5,.75,1])g+=`<text x="${X(s)}" y="${Hd-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${Math.round(s*xmax)}%</text>`;
+  for(const s of[0,.25,.5,.75,1])g+= `<text x="${s===1?Wd-1:X(s)}" y="${Hd-8}" text-anchor="${s===1?'end':'middle'}" font-size="13" fill="var(--mut)">${Math.round(s*xmax)}%</text>`;
   for(const[arr,col,op,w]of layers.lines){let runs=[[]];arr.forEach((v,i)=>{if(Number.isFinite(v))runs[runs.length-1].push(`${X(i/100).toFixed(1)},${Y(Math.max(lo,Math.min(hi,v))).toFixed(1)}`);else if(runs[runs.length-1].length)runs.push([])});
     for(const r of runs)if(r.length>1)g+=`<polyline fill="none" stroke="${col}" stroke-opacity="${op}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round" points="${r.join(' ')}"/>`}
   if(layers.cur!=null)g+=`<line x1="${X(layers.cur)}" x2="${X(layers.cur)}" y1="${tp}" y2="${Hd-b}" stroke="var(--ink)" stroke-width="1.5"/>`;
-  else if(layers.msg)g+=`<text x="${Wd-r}" y="${tp+12}" text-anchor="end" font-size="12" fill="var(--mut)">${layers.msg}</text>`;
+  else if(layers.msg)g+=`<text x="${Wd-r}" y="${tp+12}" text-anchor="end" font-size="13" fill="var(--mut)">${layers.msg}</text>`;
   svg.innerHTML=g}
 const toCycle=(k,arr)=>{const T=M.P[k].TO;return Array.from({length:101},(_,i)=>i<=T?(()=>{const x=i/T*100,a=Math.floor(x),f=x-a;return arr[a]*(1-f)+arr[Math.min(100,a+1)]*f})():NaN)};
 const MUSC={hip:[ 'glúteo mayor e isquiotibiales','psoas-ilíaco'],knee:['cuádriceps','isquiotibiales y gemelos'],ankle:['tríceps sural','tibial anterior']};
@@ -613,7 +634,7 @@ const JN={hip:'cadera',knee:'rodilla',ankle:'tobillo'};
 function bands(d){const p=PH[phOf(t)];return(X,Y,a,b)=>`<rect x="${X(0)}" y="${a}" width="${X(d.TO/100)-X(0)}" height="${b-a}" fill="var(--st)" fill-opacity=".5"/><rect x="${X(p.a/100)}" y="${a}" width="${X(p.b/100)-X(p.a/100)}" height="${b-a}" fill="var(--ext)" fill-opacity=".1"/>`}
 function charts(){const d=M.P[key].raw,pr=M.P[key],c=M.contact(t,key),rs=c&&c.side==='R',p=PH[phOf(t)];
   const tbI=(()=>{for(let i=20;i<95;i++)if(d.H[i-1]<0&&d.H[i]>=0)return i;return 50})(),tbC=tbI/100*d.TO;
-  plot($('c1'),-0.6,3,1,100,{pre:(X,Y,a,b)=>bands(d)(X,Y,a,b)+`<line x1="${X(tbC/100)}" x2="${X(tbC/100)}" y1="${a}" y2="${b}" stroke="var(--int)" stroke-dasharray="3 3"/><text x="${X(tbC/200)}" y="${a+11}" text-anchor="middle" font-size="10" fill="var(--int)">frenado</text><text x="${X((tbC+d.TO)/200)}" y="${a+11}" text-anchor="middle" font-size="10" fill="var(--int)">propulsión</text>`,lines:[...KEYS.filter(k=>k!==key).map(k=>[toCycle(k,M.P[k].raw.V),'var(--ext)',.3,1.5]),[toCycle(key,d.V),'var(--ext)',1,3],[toCycle(key,d.H),'var(--int)',1,2.5]],cur:t/100});
+  plot($('c1'),-0.6,3,1,100,{tp:26,pre:(X,Y,a,b)=>bands(d)(X,Y,a,b)+`<line x1="${X(tbC/100)}" x2="${X(tbC/100)}" y1="${a}" y2="${b}" stroke="var(--int)" stroke-dasharray="3 3"/><text x="${X(tbC/100)-3}" y="${a-8}" text-anchor="end" font-size="13" fill="var(--int)">frenado</text><text x="${X(tbC/100)+5}" y="${a-8}" font-size="13" fill="var(--int)">propulsión</text>`,lines:[...KEYS.filter(k=>k!==key).map(k=>[toCycle(k,M.P[k].raw.V),'var(--ext)',.3,1.5]),[toCycle(key,d.V),'var(--ext)',1,3],[toCycle(key,d.H),'var(--int)',1,2.5]],cur:t/100});
   plot($('c2'),-1.5,3.5,1,100,{pre:bands(d),lines:[[d.mHip,'var(--jh)',1,2.5],[d.mKnee,'var(--jk)',1,3],[d.mAnkle,'var(--ja)',1,3]],cur:t/100});
   const seg=(arr,pw)=>arr.map((v,i)=>pw[i]<-0.3&&v>=0.3?v:NaN);
   plot($('c4'),0,8,2,100,{pre:bands(d),lines:[[d.tAch,'var(--ja)',.8,2],[d.tPat,'var(--jk)',.8,2],[d.tHam,'var(--jh)',.8,2],[seg(d.tAch,d.pAnkle),'var(--ja)',1,6],[seg(d.tPat,d.pKnee),'var(--jk)',1,6],[seg(d.tHam,d.pKnee),'var(--jh)',1,6]],cur:t/100});
@@ -672,13 +693,13 @@ function loop(now){const dt=Math.min(0.05,(now-last)/1000);last=now;
 function tpk(){const d=M.P[key].raw,row=(nm,arr,pw)=>{const a=arr.slice(0,100),i=a.indexOf(Math.max(...a));return`<tr><td>${nm}</td><td class="n">${f1(a[i])} PC</td><td class="n">${i} %</td><td>${pw[i]<-0.3?'excéntrico':pw[i]>0.3?'concéntrico':'transición'}</td></tr>`};
   $('tpk').innerHTML=`<thead><tr><th>Tendón</th><th>Pico</th><th>Momento</th><th>Trabajo en el pico</th></tr></thead><tbody>${row('Aquiles',d.tAch,d.pAnkle)}${row('Rotuliano',d.tPat,d.pKnee)}${row('Isquiotibiales',d.tHam,d.pKnee)}</tbody>`}
 function styleTab(){const W=$('dax').clientWidth,H=$('dax').clientHeight;if(!W)return;const P=STY.pts,xs=P.map(p=>p[1]),ys=P.map(p=>p[2]);
-  const mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length,x0=Math.min(...xs)-0.03,x1=Math.max(...xs)+0.03,y0=Math.min(...ys)-0.02,y1=Math.max(...ys)+0.02,l=46,r=10,t=24,b=44;
+  const mx=xs.reduce((a,b)=>a+b)/xs.length,my=ys.reduce((a,b)=>a+b)/ys.length,x0=Math.min(...xs)-0.03,x1=Math.max(...xs)+0.03,y0=Math.min(...ys)-0.02,y1=Math.max(...ys)+0.02,l=50,r=10,t=26,fila=W<440?18:0,b=60+fila;   /* fila: en el móvil, Hop y Push van en líneas distintas */
   const X=v=>l+(x1-v)/(x1-x0)*(W-l-r),Y=v=>t+(v-y0)/(y1-y0)*(H-t-b),col={rfs:'var(--g1)',mfs:'var(--g2)',ffs:'var(--g3)'};
   let g=`<rect x="${l}" y="${t}" width="${W-l-r}" height="${H-t-b}" fill="var(--sw)"/><line x1="${X(mx)}" x2="${X(mx)}" y1="${t}" y2="${H-b}" stroke="var(--mut)" stroke-dasharray="4 4"/><line x1="${l}" x2="${W-r}" y1="${Y(my)}" y2="${Y(my)}" stroke="var(--mut)" stroke-dasharray="4 4"/>`;
-  g+=`<text x="${(l+W-r)/2}" y="${t-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mut)">Bounce · apoyo corto, vuelo largo</text><text x="${(l+W-r)/2}" y="${H-b+40}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--mut)">Stick · apoyo largo, poco vuelo</text>`;
-  g+=`<text x="${l}" y="${H-b+28}" font-size="12" font-weight="700" fill="var(--mut)">← Hop · pasos cortos</text><text x="${W-r}" y="${H-b+28}" text-anchor="end" font-size="12" font-weight="700" fill="var(--mut)">Push · pasos largos →</text><text x="${X(mx)+5}" y="${Y(my)+14}" font-size="11" font-weight="700" fill="var(--mut)">Sit</text>`;
-  g+=`<text x="${l-6}" y="${t+10}" text-anchor="end" font-size="10.5" fill="var(--mut)">${String(y0.toFixed(2)).replace('.',',')}</text><text x="${l-6}" y="${H-b}" text-anchor="end" font-size="10.5" fill="var(--mut)">${String(y1.toFixed(2)).replace('.',',')}</text><text x="${l}" y="${H-b+14}" font-size="10.5" fill="var(--mut)">cadencia normalizada ${String(x1.toFixed(2)).replace('.',',')}</text><text x="${W-r}" y="${H-b+14}" text-anchor="end" font-size="10.5" fill="var(--mut)">${String(x0.toFixed(2)).replace('.',',')}</text>`;
-  g+=`<text transform="translate(14,${(t+H-b)/2}) rotate(-90)" text-anchor="middle" font-size="11" fill="var(--mut)">factor de carga (↓)</text>`;
+  g+=`<text x="${(l+W-r)/2}" y="${t-8}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--mut)">Bounce · apoyo corto, vuelo largo</text><text x="${(l+W-r)/2}" y="${H-b+52+fila}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--mut)">Stick · apoyo largo, poco vuelo</text>`;
+  g+=`<text x="${l}" y="${H-b+34}" font-size="13" font-weight="700" fill="var(--mut)">← Hop · pasos cortos</text><text x="${W-r}" y="${H-b+34+fila}" text-anchor="end" font-size="13" font-weight="700" fill="var(--mut)">Push · pasos largos →</text><text x="${X(mx)+5}" y="${Y(my)+14}" font-size="13" font-weight="700" fill="var(--mut)">Sit</text>`;
+  g+=`<text x="${l-6}" y="${t+10}" text-anchor="end" font-size="13" fill="var(--mut)">${String(y0.toFixed(2)).replace('.',',')}</text><text x="${l-6}" y="${H-b}" text-anchor="end" font-size="13" fill="var(--mut)">${String(y1.toFixed(2)).replace('.',',')}</text><text x="${l}" y="${H-b+16}" font-size="13" fill="var(--mut)">cadencia normalizada ${String(x1.toFixed(2)).replace('.',',')}</text><text x="${W-r}" y="${H-b+16}" text-anchor="end" font-size="13" fill="var(--mut)">${String(x0.toFixed(2)).replace('.',',')}</text>`;
+  g+=`<text transform="translate(14,${(t+H-b)/2}) rotate(-90)" text-anchor="middle" font-size="13" fill="var(--mut)">factor de carga (↓)</text>`;
   for(const[k,x,y]of P)g+=`<circle cx="${X(x)}" cy="${Y(y)}" r="${k===key?6:4.5}" fill="${col[k]}" fill-opacity="${k===key?0.95:0.45}" stroke="var(--card)" stroke-width="1"/>`;
   $('dax').innerHTML=g}
 function styTable(){const G=STY.g,K=['rfs','mfs','ffs'],F=(a,k,u='')=>`${a[0].toLocaleString('es-ES',{minimumFractionDigits:k,maximumFractionDigits:k})} ± ${a[1].toLocaleString('es-ES',{minimumFractionDigits:k,maximumFractionDigits:k})}${u}`;
@@ -687,6 +708,7 @@ function styTable(){const G=STY.g,K=['rfs','mfs','ffs'],F=(a,k,u='')=>`${a[0].to
    ['Descenso del centro de masas en el apoyo',k=>F(G[k].vds,1,' cm'),'≈ 2/3 de la oscilación total'],['Ascenso en el vuelo',k=>F(G[k].vdf,1,' cm'),'≈ 1/3 de la oscilación total'],['Rigidez vertical',k=>F(G[k].kv,0,' PC/m'),'mayor en corredores más rápidos']];
   $('sty').innerHTML=`<thead><tr><th>Parámetro</th><th>Retropié</th><th>Mediopié</th><th>Antepié</th><th>Referencia del artículo</th></tr></thead><tbody>${rows.map(([n,fn,ref])=>`<tr><td>${n}</td>${K.map(k=>`<td class="n">${fn(k)}</td>`).join('')}<td>${ref}</td></tr>`).join('')}</tbody>`}
 new ResizeObserver(()=>styleTab()).observe($('dax'));
+fitFig();new ResizeObserver(()=>{fitFig();draw()}).observe($('fig'));
 buildStrip();table();tpk();styTable();draw();requestAnimationFrame(loop);
 
 /* ===== Modo guiado ===== */
