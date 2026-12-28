@@ -33,8 +33,9 @@ button:focus-visible{outline:3px solid var(--warm);outline-offset:2px}
 .stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
 .scene{padding:10px 10px 0}
 svg{display:block;width:100%;height:auto}
-.lbl{font:700 13px system-ui,sans-serif}
-.lbs{font:500 12px system-ui,sans-serif;fill:var(--muted)}
+/* --k = unidades del dibujo por píxel de pantalla (la calcula fitK): ningún rótulo baja de 13 px reales */
+.lbl{font:700 13px system-ui,sans-serif;font-size:max(13px,calc(13px*var(--k,1)))}
+.lbs{font:500 13px system-ui,sans-serif;font-size:max(13px,calc(13px*var(--k,1)));fill:var(--muted)}
 #sv text{paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
 .cap{margin:4px 6px 0;min-height:4.9em;padding:10px 12px;border-radius:12px;background:var(--soft)}
 .cap b{display:block;font-size:17px;color:var(--teal);line-height:1.25}
@@ -93,7 +94,7 @@ details.more p,details.more li{font-size:16px}
   .chips{order:0}.scene{order:1}.ctrl{order:2}.side{order:3;border-left:0;border-top:1px solid var(--line)}
   .c3,.c2{grid-template-columns:1fr}
 }
-@media (max-width:520px){.lbl{font-size:17px}.lbs{font-size:15px}.tl{display:grid;grid-template-columns:repeat(3,1fr);height:auto}.tl button{min-height:40px;border-bottom:1px solid #fff}.cap b{font-size:16px}}
+@media (max-width:520px){.tl{display:grid;grid-template-columns:repeat(3,1fr);height:auto}.tl button{min-height:40px;border-bottom:1px solid #fff}.cap b{font-size:16px}}
 </style>
 </head>
 <body>
@@ -128,7 +129,7 @@ details.more p,details.more li{font-size:16px}
       <p class="k">Energía guardada en el muelle</p>
       <div class="meter" aria-hidden="true"><i id="meter"></i></div>
       <p class="k">Fuerza contra el suelo</p>
-      <svg id="chart" viewBox="0 0 320 96" role="img" aria-label="Gráfico de la fuerza contra el suelo durante dos pasos: sube y baja en cada apoyo y es cero en el aire"></svg>
+      <svg id="chart" viewBox="0 -12 320 112" role="img" aria-label="Gráfico de la fuerza contra el suelo durante dos pasos: sube y baja en cada apoyo y es cero en el aire"></svg>
     </div>
   </div>
   <div class="ctrl">
@@ -517,9 +518,19 @@ sv.innerHTML=`<defs><filter id="tono-lejos" color-interpolation-filters="sRGB"><
 </g>
 </defs>`;
 const S=250, GX=250, GY=318;
+/* rótulos: fitK mide cuánto encoge el dibujo en pantalla; say escribe un texto en una o varias líneas */
+function fitK(svg,w){const k=w/(svg.clientWidth||w);svg.style.setProperty("--k",k.toFixed(3));return k}
+const fsz=k=>Math.max(13,13*k), lhz=k=>fsz(k)*1.16;
+function say(t,rows,x,y,lh){
+ const key=rows.join("|");
+ if(t._k!==key){t._k=key;t.textContent="";rows.forEach(r=>{mk("tspan",{},t).textContent=r})}
+ t.setAttribute("x",x.toFixed(1));t.setAttribute("y",y.toFixed(1));
+ [...t.children].forEach((e,i)=>{e.setAttribute("x",x.toFixed(1));e.setAttribute("y",(y+i*lh).toFixed(1))});
+}
+let svK=1;
 const NS="http://www.w3.org/2000/svg";
 function mk(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);(parent||sv).appendChild(e);return e}
-mk("rect",{x:0,y:GY,width:560,height:40,fill:"#efe9de"});
+mk("rect",{x:0,y:GY,width:560,height:70,fill:"#efe9de"});
 const ticks=mk("g",{});
 for(let i=-1;i<16;i++)mk("line",{x1:i*40,y1:GY+14,x2:i*40+14,y2:GY+14,stroke:"#d2c8b6","stroke-width":3,"stroke-linecap":"round"},ticks);
 mk("line",{x1:0,y1:GY,x2:560,y2:GY,stroke:"var(--ground)","stroke-width":2});
@@ -654,7 +665,7 @@ function frame(u){
   sA=[lerp(toFoot.ank[0],b[0],e),lerp(toFoot.ank[1],b[1],e)];sPhi=lerp(toFoot.phi*DEG,-55,e)/DEG;
   oA=[lerp(m[0],tdFoot.ank[0],e),lerp(m[1],tdFoot.ank[1],e)-10*Math.sin(Math.PI*e)];oPhi=lerp(-12,footPhi(0)*DEG,e)/DEG;
  }
- const hx=GX,hy=GY-hipY*S;
+ const hx=GX,hy=GY-hipY*S,nar=svK>1.12,lh=lhz(svK);
  const nearIsStance=stepN%2===0;
  const A=nearIsStance?near:far,B=nearIsStance?far:near;
  const hjx=hx+HIPOFF[0],hjy=hy+HIPOFF[1];
@@ -670,11 +681,10 @@ function frame(u){
  const show=stance, cx=copX??sA[0];
  spring.setAttribute("d",show?springPath(hx,hy,cx,GY,9):"");
  cop.setAttribute("opacity",show?1:0);cop.setAttribute("cx",cx.toFixed(1));cop.setAttribute("cy",GY);
- springLbl.setAttribute("opacity",show?1:0);springLbl.setAttribute("x",(Math.min(hx,cx)-30).toFixed(1));springLbl.setAttribute("y",((hy+GY)/2+10).toFixed(1));
+ springLbl.setAttribute("opacity",show?1:0);springLbl.setAttribute("y",((hy+GY)/2+10).toFixed(1));
  const len=Math.hypot(cx-hx,GY-hy),k=L0*S/len;
  restLine.setAttribute("opacity",show&&comp>.05?.9:0);setL(restLine,cx,GY,cx-(cx-hx)*k,GY-(GY-hy)*k);
  com.setAttribute("transform",`translate(${hx},${hy.toFixed(1)})`);
- comTxt.setAttribute("x",hx-18);comTxt.setAttribute("y",(hy-14).toFixed(1));
  /* modelo masa-muelle puro */
  const fig=VIEW!=="model", mod=VIEW!=="fig", pure=VIEW==="model";
  figG.style.display=fig?"":"none";figG.style.opacity=VIEW==="both"?.35:1;
@@ -683,16 +693,18 @@ function frame(u){
  else{mx=hx+L0*Math.sin(C.th)*S;my=hy+L0*Math.cos(C.th)*S}
  mSpring.setAttribute("d",mod?springPath(hx,hy,mx,my,10):"");mSpring.setAttribute("opacity",stance?1:.35);
  mFoot.setAttribute("opacity",mod?(stance?1:.35):0);mFoot.setAttribute("cx",mx.toFixed(1));mFoot.setAttribute("cy",my.toFixed(1));
- mMass.setAttribute("opacity",mod?1:0);mMass.setAttribute("r",19);mTxt.style.fontSize="15px";sv.setAttribute("viewBox",pure?"40 0 430 356":"40 -60 430 416");mMass.setAttribute("cx",hx);mMass.setAttribute("cy",hy.toFixed(1));
+ mMass.setAttribute("opacity",mod?1:0);mMass.setAttribute("r",19);mTxt.style.fontSize=Math.max(15,13*svK).toFixed(1)+"px";sv.setAttribute("viewBox",pure?`40 ${nar?-40:-10} 430 ${GY+38+(nar?40:10)}`:`40 -60 430 ${GY+98+(nar?22:0)}`);mMass.setAttribute("cx",hx);mMass.setAttribute("cy",hy.toFixed(1));
  mTxt.setAttribute("opacity",mod?1:0);mTxt.setAttribute("x",hx);mTxt.setAttribute("y",(hy+5).toFixed(1));
  com.setAttribute("opacity",mod?0:1);
  if(mod){spring.setAttribute("d","");cop.setAttribute("opacity",0);ankTxt.setAttribute("opacity",0)}
  const sx2=mod?mx:cx;
- springLbl.setAttribute("x",(Math.min(hx,sx2)-(mod?40:30)).toFixed(1));springLbl.textContent=pure?"muelle (pierna)":"muelle = pierna";
- comTxt.textContent=mod?"masa (centro de masas)":"centro de masas";comTxt.setAttribute("x",hx-(mod?36:18));
+ /* el rótulo del muelle va detrás de la pierna al aterrizar y delante al despegar, donde hay sitio */
+ const back=sx2>=hx-12,lx=(back?Math.min(hx,sx2)-(mod?40:30):Math.max(hx,sx2)+(mod?34:44)).toFixed(1);
+ [springLbl,dLTxt].forEach(e=>{e.setAttribute("text-anchor",back?"end":"start");e.setAttribute("x",lx)});springLbl.textContent=pure?"muelle (pierna)":"muelle = pierna";
+ const comR=mod?(nar?["masa (centro","de masas)"]:["masa (centro de masas)"]):["centro de masas"],comY=hy-14-(comR.length-1)*lh*.5;say(comTxt,comR,hx-(mod?30:18),comY,lh);
  const onP=pure&&stance&&comp>.05;
  if(mod){const len2=Math.hypot(mx-hx,my-hy),k2=L0*S/len2,gx=mx-(mx-hx)*k2,gy=my-(my-hy)*k2;setL(restLine,mx,my,gx,gy);
-  setL(dLseg,hx,hy,gx,gy);L0Txt.setAttribute("x",(gx-14).toFixed(1));L0Txt.setAttribute("y",(gy-4).toFixed(1));L0Txt.setAttribute("text-anchor","end");L0Txt.textContent="L₀ = "+Math.round(L0*100)+" cm (sin encoger)";
+  setL(dLseg,hx,hy,gx,gy);const L0r=`L₀ = ${Math.round(L0*100)} cm`;say(L0Txt,nar?[L0r,"(sin encoger)"]:[L0r+" (sin encoger)"],gx-14,Math.min(gy-4,comY-lh)-(nar?lh:0),lh);L0Txt.setAttribute("text-anchor","end");
   /* ángulo θ en el pie */
   const a=Math.atan2(hx-mx,my-hy),r=46;thVert.setAttribute("x1",mx);thVert.setAttribute("y1",my);thVert.setAttribute("x2",mx);thVert.setAttribute("y2",(my-r-14).toFixed(1));
   const ex=mx+r*Math.sin(a),ey=my-r*Math.cos(a);thArc.setAttribute("d",`M${mx},${(my-r).toFixed(1)} A${r},${r} 0 0 ${a<0?0:1} ${ex.toFixed(1)},${ey.toFixed(1)}`);
@@ -703,12 +715,11 @@ function frame(u){
  [tdLine,tdTxt,dyArrow,dyTxt].forEach(e=>e.setAttribute("opacity",on?1:0));
  setL(tdLine,hx+12,yTDpx,hx+205,yTDpx);tdTxt.setAttribute("x",hx+205);tdTxt.setAttribute("y",yTDpx-8);tdTxt.setAttribute("text-anchor","end");
  setL(dyArrow,hx+170,yTDpx,hx+170,hy);
- dyTxt.setAttribute("x",hx+205);dyTxt.setAttribute("y",(Math.max(hy,yTDpx+14)+18).toFixed(1));dyTxt.textContent=pure?`Δy = ${Math.round(real.dy*100)} cm (baja la masa)`:`el cuerpo baja ${Math.round(real.dy*100)} cm`;
- dLTxt.setAttribute("opacity",on?1:0);dLTxt.setAttribute("x",(Math.min(hx,sx2)-(mod?40:30)).toFixed(1));dLTxt.setAttribute("y",((hy+GY)/2+28).toFixed(1));
+ const dyN=Math.round(real.dy*100);say(dyTxt,pure?(nar?[`Δy = ${dyN} cm`,"(baja la masa)"]:[`Δy = ${dyN} cm (baja la masa)`]):nar&&mod?["el cuerpo",`baja ${dyN} cm`]:[`el cuerpo baja ${dyN} cm`],hx+205,Math.max(hy,yTDpx+14)+6+lh*.8,lh);
+ dLTxt.setAttribute("opacity",on?1:0);dLTxt.setAttribute("y",((hy+GY)/2+10+lh*1.05).toFixed(1));
  dLTxt.textContent=pure?`ΔL = ${Math.round(real.dL*100)} cm`:`se acorta ${Math.round(real.dL*100)} cm`;
  /* tobillo */
- ankTxt.setAttribute("opacity",show&&VIEW!=="model"?1:0);ankTxt.setAttribute("x",Math.max(185,Math.min(325,sA[0])).toFixed(1));ankTxt.setAttribute("y",(GY+30).toFixed(1));
- ankTxt.textContent=show?ankleText(s):"";
+ ankTxt.setAttribute("opacity",show&&VIEW!=="model"?1:0);{const a=show?ankleText(s):"",i=a.indexOf(" (");say(ankTxt,nar&&i>0?[a.slice(0,i),a.slice(i+1)]:[a],nar?255:Math.max(205,Math.min(305,sA[0])),GY+(nar?24:30),lh)}
  airTxt.setAttribute("opacity",stance?0:1);
  ticks.setAttribute("transform",`translate(${(-(travel%40)).toFixed(1)},0)`);
  $("meter").style.width=(comp*comp*100).toFixed(1)+"%";
@@ -732,15 +743,15 @@ function goPhase(i){playing=false;updPlay();t=phaseMid(i);frame(t)}
 /* gráfico de fuerza */
 const ch=$("chart"),CW=320,CH=70;let chartCur=null;
 function drawChart(){
- const T=P.ct+P.ft,yMax=2.8;let d="";const N=160;
+ fitK(ch,CW);const T=P.ct+P.ft,yMax=2.8;let d="";const N=160;
  for(let i=0;i<=N;i++){const tt=i/N*2*T,ph=tt%T,f=ph<P.ct?C.bw*Math.sin(Math.PI*ph/P.ct):0;d+=(i?"L":"M")+(i/N*CW).toFixed(1)+","+(CH-f/yMax*CH+4).toFixed(1)}
  const bwY=CH-1/yMax*CH+4,pkY=CH-C.bw/yMax*CH+4;
  ch.innerHTML=`<rect x="0" y="4" width="${CW}" height="${CH}" fill="#f7f6f2" rx="6"/>
  <line x1="0" x2="${CW}" y1="${bwY}" y2="${bwY}" stroke="#b9c3c8" stroke-dasharray="4 4"/>
  <text x="${(P.ct/T)*CW/2+4}" y="${bwY-4}" class="lbs">tu peso</text>
  <path d="${d}" fill="none" stroke="var(--warm)" stroke-width="2.5"/>
- <text x="${CW-4}" y="${pkY+12}" class="lbs" text-anchor="end">pico ${C.bw.toFixed(1).replace(".",",")} × peso</text>
- <text x="0" y="${CH+20}" class="lbs">apoyo ${Math.round(P.ct*1000)} ms · vuelo ${Math.round(P.ft*1000)} ms</text>
+ <text x="${CW-4}" y="${pkY-5}" class="lbs" text-anchor="end">pico ${C.bw.toFixed(1).replace(".",",")} × peso</text>
+ <text x="0" y="${CH+22}" class="lbs">apoyo ${Math.round(P.ct*1000)} ms · vuelo ${Math.round(P.ft*1000)} ms</text>
  <g id="cc"><line x1="0" x2="0" y1="4" y2="${CH+4}" stroke="var(--ink)" stroke-width="2"/></g>`;
  chartCur=$("cc");
 }
@@ -784,11 +795,11 @@ const PANELS=[
  {x:420,name:"Trail / suelo blando",gK:.45,leg:.55,ground:"#8b6a43",legTxt:"más firme",kTxt:"stiffness de pierna 10,7 kN/m",gTxt:"el suelo se hunde (≈ 6 cm)"}
 ];
 const SG=232, HIP0=70, LEG=150, DROP=46;
-mk2("line",{x1:280,y1:20,x2:280,y2:300,stroke:"var(--line)","stroke-width":2});
+const div=mk2("line",{x1:280,x2:280,y2:300,stroke:"var(--line)","stroke-width":2});
 const ref=mk2("line",{x1:20,x2:540,stroke:"var(--warm)","stroke-width":1.5,"stroke-dasharray":"5 5"});
-const refT=mk2("text",{x:24,y:HIP0-6,class:"lbs"});refT.textContent="altura antes de apoyar";
+const refT=mk2("text",{class:"lbs"});
 PANELS.forEach(p=>{
- const t1=mk2("text",{x:p.x,y:22,class:"lbl","text-anchor":"middle",fill:"var(--ink)"});t1.textContent=p.name;
+ p.t1=mk2("text",{class:"lbl","text-anchor":"middle",fill:"var(--ink)"});
  p.base=mk2("rect",{x:p.x-110,y:SG,width:220,height:58,fill:p.gK?"#e7dcc8":"#d9d9d6"});
  if(!p.gK){for(let i=0;i<11;i++)mk2("line",{x1:p.x-110+i*20,y1:SG+58,x2:p.x-90+i*20,y2:SG+38,stroke:"#bdbdb8","stroke-width":2})}
  p.gs=[];if(p.gK){for(const o of [-60,-20,20,60])p.gs.push(mk2("path",{fill:"none",stroke:"#8b6a43","stroke-width":3}))}
@@ -797,11 +808,27 @@ PANELS.forEach(p=>{
  p.spr=mk2("path",{fill:"none",stroke:"var(--spring)","stroke-width":4.5,"stroke-linejoin":"round"});
  p.foot=mk2("rect",{width:44,height:9,rx:4,fill:"var(--ink)"});
  p.mass=mk2("circle",{r:20,fill:"var(--warm)"});
- p.lt=mk2("text",{class:"lbs","text-anchor":"start"});p.lt.textContent=p.legTxt;
- p.kt=mk2("text",{class:"lbl","text-anchor":"middle",fill:"var(--spring)",x:p.x,y:44});p.kt.textContent=p.kTxt;
- p.gt=mk2("text",{class:"lbl","text-anchor":"middle",x:p.x,y:SG+78,fill:p.gK?"#5e4325":"#3d4043"});p.gt.textContent=p.gTxt;
+ p.lt=mk2("text",{class:"lbs","text-anchor":"start"});
+ p.kt=mk2("text",{class:"lbl","text-anchor":"middle",fill:"var(--spring)"});
+ p.gt=mk2("text",{class:"lbl","text-anchor":"middle",fill:p.gK?"#5e4325":"#3d4043"});
 });
-const bothT=mk2("text",{x:280,y:338,class:"lbl","text-anchor":"middle",fill:"var(--warm)"});bothT.textContent="";
+const bothT=mk2("text",{class:"lbl","text-anchor":"middle",fill:"var(--warm)"});
+let sfN=false,sfL=15;
+/* coloca los rótulos fijos; en pantallas estrechas se parten en dos líneas y el dibujo gana altura */
+function surfLabels(){
+ const k=fitK(sf,560);sfN=k>1.12;sfL=lhz(k);
+ const split=(t,i)=>sfN?[t.slice(0,i).trim(),t.slice(i).trim()]:[t];
+ const refY=HIP0-8, kY=sfN?refY-sfL*2.35:44, nY=sfN?kY-sfL*1.15:22;
+ say(refT,["altura antes de apoyar"],24,refY,sfL);
+ PANELS.forEach(p=>{
+  say(p.t1,[p.name],p.x,nY,sfL);
+  say(p.kt,split(p.kTxt,p.kTxt.indexOf(" pierna")+7),p.x,kY,sfL);
+  say(p.gt,split(p.gTxt,p.gTxt.indexOf("(")),p.x,SG+62+sfL,sfL);
+ });
+ const bY=SG+62+sfL*(sfN?3.5:2.9), top=Math.min(0,nY-sfL);
+ bothT.setAttribute("x",280);bothT.setAttribute("y",bY.toFixed(1));div.setAttribute("y1",sfN?HIP0+8:8);
+ sf.setAttribute("viewBox",`0 ${top.toFixed(1)} 560 ${(bY+sfL*.5-top).toFixed(1)}`);
+}
 function surfFrame(ts){
  const ph=((ts||0)/1000/2.6)%1;            /* un bote cada 2,6 s */
  const c=ph<.55?Math.sin(Math.PI*ph/.55):0; /* apoyo y vuelo */
@@ -818,40 +845,46 @@ function surfFrame(ts){
   p.foot.setAttribute("x",p.x-14);p.foot.setAttribute("y",(footY).toFixed(1));
   p.mass.setAttribute("cx",p.x);p.mass.setAttribute("cy",hipY.toFixed(1));
   p.spr.setAttribute("d",springPath(p.x,hipY+18,p.x,footY,9));
-  p.lt.setAttribute("x",p.x+22);p.lt.setAttribute("y",((hipY+footY)/2+4).toFixed(1));
+  const lr=sfN?p.legTxt.split(" "):[p.legTxt];say(p.lt,lr,p.x+22,(hipY+footY)/2+8-(lr.length-1)*sfL/2+(sfN?4:0),sfL);
   p.lt.setAttribute("opacity",c>.2?1:0);
  });
  bothT.textContent=c>.2?"el cuerpo baja lo mismo en los dos":"";
 }
 
 /* ---------- por qué 16 cm y 6 cm ---------- */
-(function(){
- const ex=$("expl"),SS=260,G=305,tilt=L0*(1-Math.cos(BASE.th)),dl=BASE.dL,dyv=dl-tilt;
+function drawExpl(){
+ const ex=$("expl"),nar=fitK(ex,615)>1.12,VW=nar?596:615,k=fitK(ex,VW),lh=lhz(k);ex.innerHTML="";
+ const SS=260,G=305,tilt=L0*(1-Math.cos(BASE.th)),dl=BASE.dL,dyv=dl-tilt;
  const cm=v=>Math.round(v*100);
  $("ex-tilt").textContent=cm(tilt)+" cm";$("ex-dl").textContent=cm(dl)+" cm";$("ex-dy").textContent=cm(dyv)+" cm";
  $("ex-eq").textContent=`${cm(dl)} cm ≈ ${cm(dyv)} cm + ${cm(tilt)} cm`;
- const m=(t,a,p)=>mk(t,a,p||ex);
- m("rect",{x:0,y:G,width:600,height:40,fill:"#efe9de"});m("line",{x1:0,y1:G,x2:600,y2:G,stroke:"var(--ground)","stroke-width":2});
+ const m=(t,a,p)=>mk(t,a,p||ex), txt=(a,rows)=>say(m("text",a),rows,a.x,a.y,lh);
  const yA=G-L0*SS,yB=G-L0*Math.cos(BASE.th)*SS,yC=G-(L0-dl)*SS;
- [[yA,"#9aa5aa","longitud de la pierna (L₀)"],[yB,"var(--warm)","altura al aterrizar"],[yC,"var(--spring)","punto más bajo"]].forEach(([y,c,t])=>{m("line",{x1:20,x2:420,y1:y,y2:y,stroke:c,"stroke-width":1.5,"stroke-dasharray":"5 5"})});
- const panel=(x,ang,L,title,col)=>{
+ const X=nar?{a:80,b:152,c:378,l:408,t:418,s:434}:{a:75,b:150,c:365,l:420,t:425,s:445};
+ const H=(nar?2.35:1)*lh+18, top=Math.min(0,yA-12-lh*1.6);
+ ex.setAttribute("viewBox",`0 ${top.toFixed(1)} ${VW} ${(G+H-top).toFixed(1)}`);
+ m("rect",{x:0,y:G,width:VW,height:H,fill:"#efe9de"});m("line",{x1:0,y1:G,x2:VW,y2:G,stroke:"var(--ground)","stroke-width":2});
+ [[yA,"#9aa5aa"],[yB,"var(--warm)"],[yC,"var(--spring)"]].forEach(([y,c])=>{m("line",{x1:20,x2:X.l,y1:y,y2:y,stroke:c,"stroke-width":1.5,"stroke-dasharray":"5 5"})});
+ const panel=(x,ang,L,rows,col,tx=0)=>{
   const fx=x+L*Math.sin(ang)*SS,hx=x,hy=G-L*Math.cos(ang)*SS;
   m("path",{d:springPath(hx,hy,fx,G,9),fill:"none",stroke:col,"stroke-width":4.5,"stroke-linejoin":"round"});
   m("circle",{cx:fx,cy:G,r:6,fill:"var(--ink)"});m("circle",{cx:hx,cy:hy,r:12,fill:"var(--warm)",stroke:"#fff","stroke-width":2.5});
-  const t=m("text",{x:(hx+fx)/2,y:G+24,class:"lbl","text-anchor":"middle",fill:"var(--ink)",style:"font-size:12px"});t.textContent=title;
+  txt({x:(hx+fx)/2+tx,y:G+8+lh,class:"lbl","text-anchor":"middle",fill:"var(--ink)"},nar?rows:[rows.join(" ")]);
  };
- panel(75,0,L0,"vertical, sin encoger","#9aa5aa");
- panel(140,BASE.th,L0,"al aterrizar (inclinada)","var(--spring)");
- panel(355,0,L0-dl,"lo más bajo (encogida)","var(--spring)");
- const br=(x,y1,y2,c,txt)=>{m("line",{x1:x,x2:x,y1,y2,stroke:c,"stroke-width":3});m("line",{x1:x-5,x2:x+5,y1,y2:y1,stroke:c,"stroke-width":3});m("line",{x1:x-5,x2:x+5,y1:y2,y2,stroke:c,"stroke-width":3});
-  const t=m("text",{x:x+10,y:(y1+y2)/2+4,class:"lbl",fill:c});t.textContent=txt};
- br(445,yA,yB,"var(--warm)",`−${cm(tilt)} cm: inclinarse`);
- br(445,yB,yC,"var(--spring)",`−${cm(dyv)} cm = Δy`);
- br(425,yA,yC,"#56626a","");
- const t2=m("text",{x:420,y:yC+26,class:"lbl",fill:"#56626a"});t2.textContent=`ΔL = ${cm(dl)} cm en total`;
- const cap=m("text",{x:20,y:yA-22,class:"lbs"});cap.textContent="Esquema a escala real";
-})();
-setPreset("base");updPlay();surfFrame(715);
+ panel(X.a,0,L0,["vertical,","sin encoger"],"#9aa5aa");
+ panel(X.b,BASE.th,L0,["al aterrizar","(inclinada)"],"var(--spring)",nar?20:28);
+ panel(X.c,0,L0-dl,["lo más bajo","(encogida)"],"var(--spring)",nar?16:35);
+ const br=(x,y1,y2,c)=>{m("line",{x1:x,x2:x,y1,y2,stroke:c,"stroke-width":3});m("line",{x1:x-5,x2:x+5,y1,y2:y1,stroke:c,"stroke-width":3});m("line",{x1:x-5,x2:x+5,y1:y2,y2,stroke:c,"stroke-width":3})};
+ br(X.s,yA,yB,"var(--warm)");br(X.s,yB,yC,"var(--spring)");br(X.t,yA,yC,"#56626a");
+ txt({x:X.s+10,y:(yA+yB)/2+4-(nar?lh*.75:0),class:"lbl",fill:"var(--warm)"},nar?[`−${cm(tilt)} cm:`,"inclinarse"]:[`−${cm(tilt)} cm: inclinarse`]);
+ txt({x:X.s+10,y:nar?(yA+yB)/2+4+lh*1.35:(yB+yC)/2+5,class:"lbl",fill:"var(--spring)"},[`−${cm(dyv)} cm = Δy`]);
+ txt({x:nar?X.s+10:X.l,y:nar?(yA+yB)/2+4+lh*2.7:yC+12+lh,class:"lbl",fill:"#56626a"},nar?[`ΔL = ${cm(dl)} cm`,"en total"]:[`ΔL = ${cm(dl)} cm en total`]);
+ txt({x:20,y:yA-22,class:"lbs"},["Esquema a escala real"]);
+}
+/* los rótulos se recalculan al cambiar el ancho de la pantalla */
+function fitAll(){svK=fitK(sv,430);surfLabels();drawExpl();if(P)drawChart()}
+fitAll();setPreset("base");updPlay();surfFrame(715);
+{let w=innerWidth;addEventListener("resize",()=>{if(innerWidth===w)return;w=innerWidth;fitAll();frame(t);surfFrame(715)})}
 if(!matchMedia("(prefers-reduced-motion: reduce)").matches){const sl=ts=>{surfFrame(ts);requestAnimationFrame(sl)};requestAnimationFrame(sl)}
 if(playing)requestAnimationFrame(loop);
 </script>
