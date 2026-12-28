@@ -198,22 +198,29 @@ function montarCopia(root){
   });
   try{if(sessionStorage.getItem('sueleando:copia-cargada')){sessionStorage.removeItem('sueleando:copia-cargada');estado.textContent='Copia cargada. Tus datos ya están en este navegador.'}}catch(err){}
 }
-/* Bloque «De tus marcas» en Novedades: solo filtra la semana por las marcas elegidas.
+/* Bloque «Mi espacio» en Novedades: filtra la semana por las marcas elegidas y añade la versión
+   nueva de las zapatillas guardadas. Cada grupo dice por qué sale («Porque elegiste…»).
    No reordena ni quita nada del informe, que sigue igual para todos. */
 function bloqueNovedades(semana,fila){
   const f=Favoritos.leer(),cat=catalogo(),porId=new Map(cat.map(z=>[z.id,z]));
   const guardadas=new Set(f.zapatillas.map(z=>z.id));
-  if(!f.marcas.length&&!guardadas.size)return `<aside class="me-news me-news-empty" aria-label="De tus marcas"><p><b>¿Te interesan unas marcas concretas?</b> Elígelas en <a href="#mi-espacio">Mi espacio</a> y aquí verás aparte lo nuevo de esas marcas. El informe completo seguirá igual debajo.</p></aside>`;
+  if(!f.marcas.length&&!guardadas.size)return `<aside class="me-news me-news-empty" aria-label="Mi espacio"><p><b>¿Te interesan unas marcas concretas?</b> Elígelas en <a href="#mi-espacio">Mi espacio</a> y aquí verás aparte lo nuevo de esas marcas. El informe completo seguirá igual debajo.</p></aside>`;
   const neutra=(a,b)=>a.brand.localeCompare(b.brand,'es')||a.name.localeCompare(b.name,'es');
   const deMarcas=semana.filter(z=>f.marcas.includes(z.brand)).sort(neutra);
   const nuevas=cat.filter(z=>z.prev&&guardadas.has(z.prev)&&!guardadas.has(z.id)&&shoes.includes(z)).sort(neutra);
-  const marcasTxt=f.marcas.slice().sort((a,b)=>a.localeCompare(b,'es')).map(esc).join(', ');
+  // Si sale por una zapatilla guardada, el motivo es ese modelo; si no, la marca.
+  const grupos=new Map();
+  [...new Set([...nuevas,...deMarcas])].sort(neutra).forEach(z=>{
+    const a=nuevas.includes(z)&&porId.get(z.prev),motivo=a?a.brand+' '+a.name:z.brand;
+    if(!grupos.has(motivo))grupos.set(motivo,[]);
+    grupos.get(motivo).push(z);
+  });
+  const vacio=f.marcas.length?'Esta semana no hay novedades de tus marcas.':'Todavía no has elegido marcas. Puedes hacerlo en <a href="#mi-espacio">Mi espacio</a>.';
   return `<section class="me-news panel" aria-labelledby="me-news-t">
-  <p class="kicker">Mi espacio</p><h2 id="me-news-t">De tus marcas</h2>
-  <p class="me-note me-neutral"><b>Sueleando no recomienda zapatillas.</b> Este bloque solo filtra las novedades de la semana por las marcas que elegiste${marcasTxt?` (${marcasTxt})`:''}. El informe completo, igual para todos, sigue debajo.</p>
-  ${nuevas.length?`<ul class="me-news-versions">${nuevas.map(z=>{const a=porId.get(z.prev);return `<li>Guardaste la <b>${esc(a?a.brand+' '+a.name:z.prev)}</b> y ya hay ficha de la <a href="#ficha/${esc(z.id)}"><b>${esc(z.name)}</b></a>.</li>`}).join('')}</ul>`:''}
-  ${f.marcas.length?(deMarcas.length?`<div class="news-list">${deMarcas.map(fila).join('')}</div>`:`<p class="me-empty">Esta semana no hay novedades de tus marcas.</p>`):`<p class="me-empty">Todavía no has elegido marcas. Puedes hacerlo en <a href="#mi-espacio">Mi espacio</a>.</p>`}
+  <h2 id="me-news-t">Mi espacio</h2>
+  ${grupos.size?[...grupos].map(([motivo,lista])=>`<h3 class="me-news-why">Porque elegiste <b>${esc(motivo)}</b></h3><div class="news-list">${lista.map(z=>fila(z)).join('')}</div>`).join(''):`<p class="me-empty">${vacio}</p>`}
   <p class="me-news-edit"><a class="text-link" href="#mi-espacio">Cambiar mis marcas</a></p>
+  <p class="me-news-note"><b>Sueleando no recomienda zapatillas:</b> aquí solo ves lo nuevo de lo que elegiste. El informe completo sigue debajo.</p>
   </section>`;
 }
 /* Botón «Guardar» en la cabecera de cada ficha. */

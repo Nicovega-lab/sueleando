@@ -21,7 +21,6 @@
 .sm2-personal .me-news-empty{background:#fbfcf7;border-color:#d6dcd0;border-radius:6px;font-size:.78rem;margin-bottom:0}
 .sm2-personal .me-news{background:#fbfcf7;border:1px solid #d6dcd0;border-radius:6px;padding:12px;margin:0}
 .sm2-personal .news-list{display:grid;grid-template-columns:minmax(0,1fr);gap:7px}
-.sm2-personal .me-news h2{font-size:1.35rem}
 .sm2-editorial:not(:empty){margin-top:24px}
 .sm2-editorial .wrap{width:100%}
 .sm2-editorial h2{font-size:clamp(1.32rem,2.1vw,1.9rem)}
