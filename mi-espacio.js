@@ -265,12 +265,18 @@ function carga(){
   </section>
   <section class="panel me-calc" aria-labelledby="me-res-t"><h2 id="me-res-t">Cómo evoluciona</h2>
     <div class="stats me-stats" id="me-stats"></div>
-    <figure class="me-chart"><svg id="me-svg" viewBox="0 0 720 300" role="img" aria-label="Gráfico de forma física, fatiga y frescura día a día"></svg>
-    <figcaption class="range-keys me-keys"><span class="k-ctl">Forma física (CTL)</span><span class="k-atl">Fatiga (ATL)</span><span class="k-tsb">Frescura (TSB)</span></figcaption></figure>
+    <figure class="me-chart"><figcaption class="me-chart-t"><b>Forma y cansancio</b> <span>en puntos de carga: cuanto más alto, más entrenamiento acumulado</span></figcaption>
+    <svg id="me-svg" viewBox="0 0 720 260" role="img" aria-label="Forma y cansancio día a día"></svg></figure>
+    <figure class="me-chart"><figcaption class="me-chart-t"><b>Frescura</b> <span>en % de tu forma: por debajo de 0 llegas cargado; por encima, descansado</span></figcaption>
+    <svg id="me-svg2" viewBox="0 0 720 200" role="img" aria-label="Frescura en porcentaje de la forma, día a día"></svg></figure>
+    <label class="me-dia-sel"><span class="input-label">Elige un día para ver sus datos</span><input type="range" id="me-dia-sel" min="0" max="0" value="0"></label>
+    <p class="me-dia" id="me-dia" aria-live="polite"></p>
+    <p class="me-help">Las franjas de frescura son orientativas, una referencia práctica y no un estándar. Describen la carga; no dicen nada sobre lesiones ni sobre tu salud. Entre paréntesis van las siglas que usa TrainingPeaks: forma (CTL), cansancio (ATL) y frescura (TSB).</p>
     <details class="accordion"><summary>Cómo se calcula</summary>
       <p>La carga de una sesión es horas × intensidad² × 100. La intensidad sale de la zona: va de 0,55 en zona 1 a 1,05 en zona 5, así que una hora en zona 2 suma unos ${tssHora(2)} puntos y una hora en zona 4, unos ${tssHora(4)}.</p>
       <p>La forma física es una media de la carga diaria que pesa más lo reciente, con una constante de 42 días; la fatiga, la misma media con 7 días. La frescura de hoy es la forma física de ayer menos la fatiga de ayer. Es el mismo modelo que usa TrainingPeaks, pero nuestras cargas por zona son aproximadas: los valores no coincidirán exactamente con los suyos.</p>
       <p>Frescura negativa significa que estás cargando más de lo que tu cuerpo tiene asimilado; positiva, que llegas descansado. Para competir se suele buscar una frescura ligeramente positiva.</p>
+      <p>El gráfico de frescura la muestra en porcentaje de tu forma (frescura ÷ forma). Así, «−20 %» quiere decir que tu cansancio supera a tu forma en una quinta parte, tengas mucha o poca forma. Si la forma es casi 0, el porcentaje no se calcula.</p>
     </details>
   </section></div>`;
 }
@@ -279,23 +285,60 @@ function carga(){
 function serie(tssDia,ctl0){
   let ctl=ctl0||0,atl=ctl0||0;const out=[];
   tssDia.forEach((t,i)=>{const tsb=ctl-atl;ctl+=(t-ctl)/42;atl+=(t-atl)/7;out.push({d:i,tss:t,ctl,atl,tsb})});
-  return out;
+  out.ctl0=ctl0||0;return out;
 }
-function dibujar(svg,datos,etiquetas){
-  const movil=svg.getBoundingClientRect().width<500,W=movil?360:720,H=movil?240:300,L=movil?32:44,R=16,T=14,B=40,n=datos.length;if(!n){svg.innerHTML='';return}
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);   /* en móvil, lienzo más pequeño para que los números se lean */
-  const vals=datos.flatMap(d=>[d.ctl,d.atl,d.tsb]);let mx=Math.max(10,...vals),mn=Math.min(0,...vals);
-  mx=Math.ceil(mx/10)*10;mn=Math.floor(mn/10)*10;
-  const x=i=>L+(W-L-R)*i/Math.max(1,n-1),y=v=>T+(H-T-B)*(mx-v)/(mx-mn||1);
-  const path=k=>datos.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(d[k]).toFixed(1)).join('');
-  let g='';for(let v=mn;v<=mx;v+=10*Math.ceil((mx-mn)/60)){g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${v===0?'#8a959b':'#e3ded6'}"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5b6870">${v}</text>`}
-  const ticks=etiquetas.map(([i,t])=>`<text x="${x(i)}" y="${H-B+18}" text-anchor="middle" font-size="11" fill="#5b6870">${t}</text>`).join('');
-  svg.innerHTML=`${g}${ticks}<path d="${path('tsb')}" fill="none" stroke="#d6a200" stroke-width="2"/><path d="${path('atl')}" fill="none" stroke="#d8577e" stroke-width="2"/><path d="${path('ctl')}" fill="none" stroke="#2f6fd6" stroke-width="3"/>`;
+/* Frescura relativa: TSB ÷ CTL. Si la forma es casi 0, el % no tiene sentido. */
+const pctFresc=d=>d.ctl>=5?d.tsb/d.ctl*100:null;
+const FRANJAS=[{a:-999,b:-30,t:'Muy cargado',c2:'Muy carg.',c:'#f3dfe5'},{a:-30,b:-10,t:'Cargado',c2:'Cargado',c:'#f8ecef'},{a:-10,b:5,t:'Equilibrio',c2:'Equilibrio',c:'#eef3ea'},{a:5,b:25,t:'Fresco',c2:'Fresco',c:'#e7f0fa'},{a:25,b:999,t:'Muy descansado',c2:'Muy desc.',c:'#f1f1ee'}];
+const franja=v=>v==null?null:FRANJAS.find(f=>v>=f.a&&v<f.b);
+const signo=v=>(v>0?'+':v<0?'−':'')+fmt(Math.abs(v));
+const pts=v=>`${fmt(v)} ${Math.round(Math.abs(v))===1?'punto':'puntos'}`;
+let ultimoGrafico=null;
+function dibujar(svg,datos,etiquetas,nombreDia){
+  const svg2=document.querySelector('#me-svg2'),n=datos.length;
+  if(!n){svg.innerHTML='';if(svg2)svg2.innerHTML='';ultimoGrafico=null;return}
+  const movil=svg.getBoundingClientRect().width<500,W=movil?360:720,L=movil?38:44,R=movil?92:110,T=12,B=30;
+  const x=i=>L+(W-L-R)*i/Math.max(1,n-1);
+  const et2=movil?etiquetas.filter((_,k)=>k%2===0):etiquetas;
+  const ticks=(H)=>et2.map(([i,t])=>`<text x="${x(i)}" y="${H-B+18}" text-anchor="middle" font-size="11" fill="#5b6870">${t}</text>`).join('');
+  const H=movil?220:260;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  let mx=Math.max(10,...datos.flatMap(d=>[d.ctl,d.atl]));mx=Math.ceil(mx/10)*10;
+  const y=v=>T+(H-T-B)*(mx-v)/mx,paso=10*Math.ceil(mx/50);
+  let g='';for(let v=0;v<=mx;v+=paso)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3ded6"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5b6870">${v}</text>`;
+  const path=(k,yy)=>datos.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+','+yy(d[k]).toFixed(1)).join('');
+  const u=datos[n-1];let yc=y(u.ctl),ya=y(u.atl);if(Math.abs(yc-ya)<15){const m=(yc+ya)/2,s2=yc<=ya?-1:1;yc=m+s2*7.5;ya=m-s2*7.5}
+  svg.innerHTML=`${g}${ticks(H)}<path d="${path('atl',y)}" fill="none" stroke="#d8577e" stroke-width="2"/><path d="${path('ctl',y)}" fill="none" stroke="#2f6fd6" stroke-width="3"/>
+  <text x="${W-R+6}" y="${yc+4}" font-size="12" font-weight="700" fill="#2f6fd6">Forma ${fmt(u.ctl)}</text><text x="${W-R+6}" y="${ya+4}" font-size="12" font-weight="700" fill="#b23c63">Cansancio ${fmt(u.atl)}</text>
+  <line class="me-cursor" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#1d2a30" stroke-dasharray="3 3" visibility="hidden"/>`;
+  if(svg2){
+    const H2=movil?180:200;svg2.setAttribute('viewBox',`0 0 ${W} ${H2}`);
+    const ps=datos.map(pctFresc),val=ps.filter(v=>v!=null);
+    const top=Math.max(30,Math.ceil(Math.max(0,...val)/10)*10),bot=Math.min(-40,Math.floor(Math.min(0,...val)/10)*10);
+    const y2=v=>T+(H2-T-B)*(top-Math.max(bot,Math.min(top,v)))/(top-bot);
+    let f='';FRANJAS.forEach(b=>{const y0=y2(Math.min(top,b.b)),y1=y2(Math.max(bot,b.a));if(y1-y0>1)f+=`<rect x="${L}" y="${y0}" width="${W-L-R}" height="${y1-y0}" fill="${b.c}"/>${y1-y0>11?`<text x="${W-R+6}" y="${(y0+y1)/2+4}" font-size="11" fill="#5b6870">${movil?b.c2:b.t}</text>`:''}`});
+    let gy='';for(let v=bot;v<=top;v+=10*Math.ceil((top-bot)/60))gy+=`<text x="${L-6}" y="${y2(v)+4}" text-anchor="end" font-size="11" fill="#5b6870">${v>0?'+':''}${v}%</text>`;
+    let d2='',ab=false;ps.forEach((v,i)=>{if(v==null){ab=false;return}d2+=(ab?'L':'M')+x(i).toFixed(1)+','+y2(v).toFixed(1);ab=true});
+    svg2.innerHTML=`${f}<line x1="${L}" x2="${W-R}" y1="${y2(0)}" y2="${y2(0)}" stroke="#8a959b"/>${gy}${ticks(H2)}<path d="${d2}" fill="none" stroke="#a87e00" stroke-width="2.5"/>
+    <line class="me-cursor" x1="0" x2="0" y1="${T}" y2="${H2-B}" stroke="#1d2a30" stroke-dasharray="3 3" visibility="hidden"/>`;
+  }
+  ultimoGrafico={datos,nombreDia,x,W,L,R};
+  const sel=document.querySelector('#me-dia-sel');if(sel){sel.max=n-1;if(+sel.value>n-1||sel.dataset.auto!=='no')sel.value=n-1;mostrarDia(+sel.value)}
+}
+function mostrarDia(i){
+  const g=ultimoGrafico,out=document.querySelector('#me-dia');if(!g||!out)return;
+  i=Math.max(0,Math.min(g.datos.length-1,i));const d=g.datos[i],base=g.datos.ctl0??g.datos[0].ctl,p=pctFresc(d),fr=franja(p);
+  document.querySelectorAll('.me-cursor').forEach(l=>{l.setAttribute('x1',g.x(i));l.setAttribute('x2',g.x(i));l.setAttribute('visibility','visible')});
+  const sube=base>=5?` (${signo((d.ctl/base-1)*100)} % desde el inicio)`:'';
+  out.innerHTML=`<b>${g.nombreDia(i)}:</b> forma ${fmt(d.ctl)}${sube}, cansancio ${fmt(d.atl)}, frescura ${p==null?'sin calcular (tu forma aún es casi 0)':`${signo(p)} % de tu forma → <b>${fr.t.toLowerCase()}</b>`}.`;
 }
 function resumenStats(el,datos){
-  const last=datos[datos.length-1],maxA=Math.max(...datos.map(d=>d.atl)),minT=Math.min(...datos.map(d=>d.tsb));
+  const n=datos.length,base=datos.ctl0??datos[0].ctl,u=datos[n-1],sem=Math.max(1,n/7);
+  const iMax=datos.reduce((m,d,i)=>d.atl>datos[m].atl?i:m,0),p=pctFresc(u),fr=franja(p);
   const m=(t,v,s)=>`<div class="metric"><small>${t}</small><strong>${v}</strong><span>${s}</span></div>`;
-  el.innerHTML=m('Forma física al final',fmt(last.ctl),'CTL')+m('Fatiga más alta',fmt(maxA),'ATL')+m('Frescura más baja',fmt(minT),'TSB')+m('Frescura el último día',fmt(last.tsb),last.tsb>=0?'llegas descansado':'llegas cargado');
+  const forma=base>=5?m('Tu forma (CTL)',`${signo((u.ctl/base-1)*100)} %`,`pasa de ${fmt(base)} a ${pts(u.ctl)}`):m('Tu forma (CTL)',pts(u.ctl),'empezabas casi de 0');
+  const ritmo=base>=5?m('Cada semana',`${signo((Math.pow(u.ctl/base,1/sem)-1)*100)} %`,'de forma, de media'):m('Cada semana',`${signo((u.ctl-base)/sem)} ${Math.round(Math.abs((u.ctl-base)/sem))===1?'punto':'puntos'}`,'de forma, de media');
+  el.innerHTML=forma+ritmo+m('Cansancio más alto (ATL)',pts(datos[iMax].atl),ultimoGrafico?ultimoGrafico.nombreDia(iMax):'')+
+    m('Frescura el último día (TSB)',p==null?'—':`${signo(p)} %`,p==null?'tu forma aún es casi 0':`de tu forma → ${fr.t.toLowerCase()}`);
 }
 function montarCarga(root){
   const $=s=>root.querySelector(s),$$=s=>[...root.querySelectorAll(s)];
@@ -306,15 +349,18 @@ function montarCarga(root){
     const dias=[];let f=1;
     for(let w=0;w<sem;w++){const des=desc&&(w+1)%desc===0;const k=f*(des?.7:1);base.forEach(t=>dias.push(t*k));if(!des)f*=1+sub}
     const s=serie(dias,ctl0);const et=[];for(let w=0;w<=sem;w+=Math.max(1,Math.ceil(sem/12)))et.push([Math.min(w*7,s.length-1),'S'+w]);
-    dibujar($('#me-svg'),s,et);resumenStats($('#me-stats'),s);
+    dibujar($('#me-svg'),s,et,i=>`Semana ${Math.floor(i/7)+1}, ${DIAS[i%7].toLowerCase()}`);resumenStats($('#me-stats'),s);
   }
   function calcCsv(){
-    if(!csvDatos){$('#me-svg').innerHTML='';$('#me-stats').innerHTML='';return}
+    if(!csvDatos){dibujar($('#me-svg'),[],[]);$('#me-stats').innerHTML='';const o=$('#me-dia');if(o)o.textContent='';return}
     const s=serie(csvDatos.tss,num($('#me-ctl0').value)||0);
-    const et=[];const step=Math.max(1,Math.ceil(s.length/8));for(let i=0;i<s.length;i+=step)et.push([i,csvDatos.fechas[i].slice(5)]);
-    dibujar($('#me-svg'),s,et);resumenStats($('#me-stats'),s);
+    const et=[];const step=Math.max(1,Math.ceil(s.length/8));for(let i=0;i<s.length;i+=step)et.push([i,csvDatos.fechas[i].slice(8)+'-'+csvDatos.fechas[i].slice(5,7)]);
+    dibujar($('#me-svg'),s,et,i=>csvDatos.fechas[i].split('-').reverse().join('-'));resumenStats($('#me-stats'),s);
   }
   const calc=()=>modo==='plan'?calcPlan():calcCsv();
+  const sel=$('#me-dia-sel');
+  if(sel)sel.addEventListener('input',()=>{sel.dataset.auto='no';mostrarDia(+sel.value)});
+  ['#me-svg','#me-svg2'].forEach(q=>{const sv=$(q);if(!sv||!sel)return;const mover=e=>{const g=ultimoGrafico;if(!g)return;const r=sv.getBoundingClientRect(),px=(e.clientX-r.left)/r.width*g.W;const i=Math.round((px-g.L)/(g.W-g.L-g.R)*(g.datos.length-1));if(i<0||i>g.datos.length-1)return;sel.value=i;sel.dataset.auto='no';mostrarDia(i)};sv.addEventListener('pointermove',mover);sv.addEventListener('pointerdown',mover)});
   root.addEventListener('input',e=>{if(e.target.closest('#me-plan'))calc()});
   root.addEventListener('change',e=>{if(e.target.closest('#me-plan'))calc()});
   $$('[data-modo]').forEach(b=>b.addEventListener('click',()=>{modo=b.dataset.modo;$$('[data-modo]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#me-plan').hidden=modo!=='plan';$('#me-csv').hidden=modo!=='csv';calc()}));

@@ -88,3 +88,12 @@
 .me-copia-cargar{cursor:pointer;position:relative}
 .me-copia-cargar:focus-within{outline:3px solid var(--focus,#2f6fd6);outline-offset:2px}
 #me-copia-previa{margin-top:.6rem}
+
+/* Gráficos de «Cómo evoluciona» */
+.me-chart+.me-chart{margin-top:1rem}
+.me-chart-t{font-size:.9375rem;margin:0 0 .35rem;line-height:1.35}
+.me-chart-t span{color:var(--muted)}
+.me-chart svg{touch-action:pan-y}
+.me-dia-sel{display:grid;gap:.3rem;margin:1rem 0 .4rem}
+.me-dia-sel input{width:100%;accent-color:#2f6fd6}
+.me-dia{min-height:2.8em;margin:0 0 .6rem;padding:.6rem .8rem;border-radius:10px;background:var(--alt);font-size:.9375rem}
