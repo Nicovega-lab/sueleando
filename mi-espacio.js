@@ -10,6 +10,17 @@ const Almacen={
   guardar(d){try{localStorage.setItem(CLAVE,JSON.stringify(d));return true}catch(e){return false}},
   borrar(){try{localStorage.removeItem(CLAVE)}catch(e){}}
 };
+/* Favoritos: clave aparte para que guardar el perfil no los pise. */
+const CLAVE_FAV='sueleando:favoritos:v1';
+const Favoritos={
+  leer(){try{const d=JSON.parse(localStorage.getItem(CLAVE_FAV));return d&&Array.isArray(d.zapatillas)?{zapatillas:d.zapatillas,marcas:Array.isArray(d.marcas)?d.marcas:[]}:{zapatillas:[],marcas:[]}}catch(e){return{zapatillas:[],marcas:[]}}},
+  guardar(d){try{localStorage.setItem(CLAVE_FAV,JSON.stringify(d));return true}catch(e){return false}},
+  borrar(){try{localStorage.removeItem(CLAVE_FAV)}catch(e){}},
+  tiene(id){return this.leer().zapatillas.some(z=>z.id===id)},
+  alternar(id){const d=this.leer(),i=d.zapatillas.findIndex(z=>z.id===id);if(i>=0)d.zapatillas.splice(i,1);else d.zapatillas.push({id,fecha:new Date().toISOString().slice(0,10)});this.guardar(d);return i<0}
+};
+/* Catálogo de la web (data.js y fichas-auto.js). */
+const catalogo=()=>{try{return[...shoes,...older]}catch(e){return[]}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:null};
 const fmt=(n,d=0)=>n==null?'—':n.toFixed(d).replace('.',',');
@@ -90,7 +101,128 @@ function comoFunciona(p){
 }
 function resumen(){
   const p=Almacen.leer();
-  return `<div class="wrap me">${cabecera()}${aviso()}${comoFunciona(p)}<div class="me-layout">${formPerfil(p)}${tarjetas(p)}</div></div>`;
+  return `<div class="wrap me">${cabecera()}${aviso()}${comoFunciona(p)}<div class="me-layout">${formPerfil(p)}${tarjetas(p)}</div>${favoritas()}${copia()}</div>`;
+}
+/* ---------- favoritas ---------- */
+const AVISO_NEUTRAL='<p class="me-note me-neutral"><b>Sueleando no recomienda zapatillas.</b> Esta lista es solo tuya: la haces tú y la ordenas tú, por fecha o por marca. Sueleando no destaca ni ordena modelos por ningún otro criterio, tampoco por ventas ni comisiones.</p>';
+function favoritas(orden){
+  const f=Favoritos.leer(),cat=catalogo(),porId=new Map(cat.map(z=>[z.id,z]));
+  const marcas=[...new Set(cat.map(z=>z.brand))].sort((a,b)=>a.localeCompare(b,'es'));
+  const lista=f.zapatillas.map(x=>({...x,z:porId.get(x.id)})).filter(x=>x.z);
+  orden=orden||'fecha';
+  lista.sort(orden==='marca'?(a,b)=>a.z.brand.localeCompare(b.z.brand,'es')||a.z.name.localeCompare(b.z.name,'es'):(a,b)=>b.fecha.localeCompare(a.fecha));
+  const fechaTxt=d=>d.split('-').reverse().join('-');
+  return `<section class="panel me-favs" aria-labelledby="me-favs-t" data-orden="${orden}"><h2 id="me-favs-t">Tus marcas y zapatillas favoritas</h2>${AVISO_NEUTRAL}
+  <fieldset class="me-marcas"><legend class="input-label">Tus marcas</legend><p class="me-help">Pulsa las marcas que te interesan. Novedades te mostrará aparte lo nuevo de estas marcas.</p>
+  <div class="chips">${marcas.map(m=>`<button type="button" class="chip" data-marca="${esc(m)}" aria-pressed="${f.marcas.includes(m)}">${esc(m)}</button>`).join('')}</div></fieldset>
+  <h3 class="me-favs-sub">Zapatillas guardadas <span class="me-count">(${lista.length})</span></h3>
+  ${lista.length?`<div class="chips me-orden" role="group" aria-label="Ordenar"><button type="button" class="chip" data-orden="fecha" aria-pressed="${orden==='fecha'}">Por fecha</button><button type="button" class="chip" data-orden="marca" aria-pressed="${orden==='marca'}">Por marca</button></div>
+  <ul class="me-favlist">${lista.map(x=>`<li><a href="#ficha/${esc(x.z.id)}"><span class="me-fav-brand">${esc(x.z.brand)}</span> ${esc(x.z.name)}</a><span class="me-fav-date">Guardada el ${fechaTxt(x.fecha)}</span><button type="button" class="button me-fav-del" data-quitar="${esc(x.z.id)}" aria-label="Quitar ${esc(x.z.brand+' '+x.z.name)} de tus favoritas">Quitar</button></li>`).join('')}</ul>`
+  :`<p class="me-empty">Todavía no has guardado ninguna. Abre cualquier ficha de la <a href="#modelos">biblioteca de modelos</a> y pulsa <b>☆ Guardar</b>.</p>`}
+  </section>`;
+}
+function montarFavoritas(root){
+  const sec=root.querySelector('.me-favs');if(!sec)return;
+  sec.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.marca){const f=Favoritos.leer(),m=b.dataset.marca,i=f.marcas.indexOf(m);if(i>=0)f.marcas.splice(i,1);else f.marcas.push(m);Favoritos.guardar(f);b.setAttribute('aria-pressed',i<0);return}
+    if(b.dataset.orden){redibujar(b.dataset.orden);return}
+    if(b.dataset.quitar){Favoritos.alternar(b.dataset.quitar);redibujar(sec.dataset.orden,true)}
+  });
+  function redibujar(orden,foco){
+    const nuevo=document.createElement('div');nuevo.innerHTML=favoritas(orden);
+    const s2=nuevo.firstElementChild;sec.replaceWith(s2);montarFavoritas(root);
+    if(foco){let t=s2.querySelector('.me-fav-del');if(!t){t=s2.querySelector('#me-favs-t');t.tabIndex=-1}t.focus()}
+  }
+}
+/* ---------- copia de seguridad ----------
+   Un archivo .json con el perfil, las favoritas y «Mi plan» del Calendario.
+   Al cargarlo se valida campo a campo: solo entra lo que Mi espacio sabe leer. */
+const CLAVE_PLAN='sueleando-plan';
+const CAMPOS_PERFIL=['rol','nombre','fcMax','fcUmbral','ritmoUmbral','peso','altura','ctl','club','creado'];
+function leerPlan(){try{const d=JSON.parse(localStorage.getItem(CLAVE_PLAN));return Array.isArray(d)?d:[]}catch(e){return[]}}
+function crearCopia(){return{app:'sueleando',tipo:'mi-espacio',version:1,fecha:new Date().toISOString().slice(0,10),datos:{perfil:Almacen.leer(),favoritos:Favoritos.leer(),plan:leerPlan()}}}
+function validarCopia(o){
+  if(!o||o.app!=='sueleando'||o.tipo!=='mi-espacio'||o.version!==1||!o.datos||typeof o.datos!=='object')return null;
+  const txt=(v,n=80)=>typeof v==='string'||typeof v==='number'?String(v).slice(0,n):'';
+  const fechaOk=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v);
+  const idOk=v=>typeof v==='string'&&/^[a-z0-9-]{1,80}$/.test(v);
+  const d=o.datos;let perfil=null;
+  if(d.perfil&&typeof d.perfil==='object'){perfil=perfilVacio();CAMPOS_PERFIL.forEach(k=>{if(k in d.perfil)perfil[k]=txt(d.perfil[k])});perfil.rol=perfil.rol==='entrenador'?'entrenador':'corredor';perfil.usaTP=d.perfil.usaTP===true;if(!fechaOk(perfil.creado))perfil.creado=new Date().toISOString().slice(0,10)}
+  const fz=d.favoritos&&Array.isArray(d.favoritos.zapatillas)?d.favoritos.zapatillas:[];
+  const favoritos={zapatillas:fz.filter(z=>z&&idOk(z.id)).map(z=>({id:z.id,fecha:fechaOk(z.fecha)?z.fecha:o.fecha||''})).slice(0,200),
+    marcas:(d.favoritos&&Array.isArray(d.favoritos.marcas)?d.favoritos.marcas:[]).filter(m=>typeof m==='string'&&m.length<=40).slice(0,60)};
+  const plan=(Array.isArray(d.plan)?d.plan:[]).filter(idOk).slice(0,200);
+  return{fecha:fechaOk(o.fecha)?o.fecha:'',perfil,favoritos,plan};
+}
+function resumenCopia(c){
+  const p=c.perfil,n=x=>x===1?'':'s';
+  return `${p?`Perfil de <b>${esc(p.nombre||'sin nombre')}</b> (${p.rol==='entrenador'?'perfil de entrenador':'perfil de corredor'})`:'Sin perfil'} · ${c.favoritos.zapatillas.length} zapatilla${n(c.favoritos.zapatillas.length)} guardada${n(c.favoritos.zapatillas.length)} · ${c.favoritos.marcas.length} marca${n(c.favoritos.marcas.length)} · ${c.plan.length} carrera${n(c.plan.length)} en «Mi plan»${c.fecha?` · copia del ${c.fecha.split('-').reverse().join('-')}`:''}`;
+}
+function copia(){
+  return `<section class="panel me-copia" aria-labelledby="me-copia-t"><h2 id="me-copia-t">Copia de seguridad</h2>
+  <p>Tus datos solo están en este navegador. Si borras el historial o cambias de móvil, se pierden. Descarga una copia y guárdala; después puedes cargarla aquí o en otro dispositivo.</p>
+  <p class="me-help">La copia incluye tu perfil, tus marcas y zapatillas favoritas y las carreras de «Mi plan» del Calendario. Es un archivo de texto (.json) que no se envía a ningún sitio.</p>
+  <div class="me-copia-acciones"><button type="button" class="button primary" id="me-copia-bajar">Descargar copia</button>
+  <label class="button me-copia-cargar">Cargar una copia<input type="file" id="me-copia-archivo" accept=".json,application/json" class="sr-only"></label></div>
+  <div id="me-copia-previa" hidden></div>
+  <p id="me-copia-estado" class="me-status" role="status" aria-live="polite"></p></section>`;
+}
+function montarCopia(root){
+  const sec=root.querySelector('.me-copia');if(!sec)return;
+  const estado=sec.querySelector('#me-copia-estado'),previa=sec.querySelector('#me-copia-previa');
+  sec.querySelector('#me-copia-bajar').addEventListener('click',()=>{
+    const c=crearCopia(),nombre=(c.datos.perfil&&c.datos.perfil.nombre||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    const url=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download=`sueleando-mi-espacio${nombre?'-'+nombre:''}-${c.fecha}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    estado.textContent='Copia descargada. Guárdala en un sitio seguro.';
+  });
+  sec.querySelector('#me-copia-archivo').addEventListener('change',e=>{
+    const f=e.target.files&&e.target.files[0];e.target.value='';previa.hidden=true;if(!f)return;
+    if(f.size>200000){estado.textContent='Ese archivo es demasiado grande para ser una copia de Mi espacio.';return}
+    const r=new FileReader();
+    r.onload=()=>{let c=null;try{c=validarCopia(JSON.parse(r.result))}catch(err){}
+      if(!c){estado.textContent='Ese archivo no es una copia de Mi espacio de Sueleando.';return}
+      estado.textContent='';previa.hidden=false;
+      previa.innerHTML=`<p class="me-note"><b>Esta copia contiene:</b> ${resumenCopia(c)}.</p><p>Si la cargas, <b>reemplazará</b> lo que tienes ahora en este navegador.</p><div class="me-copia-acciones"><button type="button" class="button primary" id="me-copia-ok">Reemplazar mis datos por esta copia</button><button type="button" class="button" id="me-copia-no">Cancelar</button></div>`;
+      previa.querySelector('#me-copia-no').addEventListener('click',()=>{previa.hidden=true;previa.innerHTML='';estado.textContent='No se ha cambiado nada.'});
+      previa.querySelector('#me-copia-ok').addEventListener('click',()=>{
+        try{if(c.perfil)Almacen.guardar(c.perfil);else Almacen.borrar();Favoritos.guardar(c.favoritos);localStorage.setItem(CLAVE_PLAN,JSON.stringify(c.plan))}catch(err){estado.textContent='Este navegador no deja guardar datos (quizá estás en modo privado).';return}
+        try{sessionStorage.setItem('sueleando:copia-cargada','1')}catch(err){}
+        location.reload();
+      });
+      previa.querySelector('#me-copia-ok').focus();
+    };
+    r.onerror=()=>{estado.textContent='No se ha podido leer el archivo.'};
+    r.readAsText(f);
+  });
+  try{if(sessionStorage.getItem('sueleando:copia-cargada')){sessionStorage.removeItem('sueleando:copia-cargada');estado.textContent='Copia cargada. Tus datos ya están en este navegador.'}}catch(err){}
+}
+/* Bloque «De tus marcas» en Novedades: solo filtra la semana por las marcas elegidas.
+   No reordena ni quita nada del informe, que sigue igual para todos. */
+function bloqueNovedades(semana,fila){
+  const f=Favoritos.leer(),cat=catalogo(),porId=new Map(cat.map(z=>[z.id,z]));
+  const guardadas=new Set(f.zapatillas.map(z=>z.id));
+  if(!f.marcas.length&&!guardadas.size)return `<aside class="me-news me-news-empty" aria-label="De tus marcas"><p><b>¿Te interesan unas marcas concretas?</b> Elígelas en <a href="#mi-espacio">Mi espacio</a> y aquí verás aparte lo nuevo de esas marcas. El informe completo seguirá igual debajo.</p></aside>`;
+  const neutra=(a,b)=>a.brand.localeCompare(b.brand,'es')||a.name.localeCompare(b.name,'es');
+  const deMarcas=semana.filter(z=>f.marcas.includes(z.brand)).sort(neutra);
+  const nuevas=cat.filter(z=>z.prev&&guardadas.has(z.prev)&&!guardadas.has(z.id)&&shoes.includes(z)).sort(neutra);
+  const marcasTxt=f.marcas.slice().sort((a,b)=>a.localeCompare(b,'es')).map(esc).join(', ');
+  return `<section class="me-news panel" aria-labelledby="me-news-t">
+  <p class="kicker">Mi espacio</p><h2 id="me-news-t">De tus marcas</h2>
+  <p class="me-note me-neutral"><b>Sueleando no recomienda zapatillas.</b> Este bloque solo filtra las novedades de la semana por las marcas que elegiste${marcasTxt?` (${marcasTxt})`:''}. El informe completo, igual para todos, sigue debajo.</p>
+  ${nuevas.length?`<ul class="me-news-versions">${nuevas.map(z=>{const a=porId.get(z.prev);return `<li>Guardaste la <b>${esc(a?a.brand+' '+a.name:z.prev)}</b> y ya hay ficha de la <a href="#ficha/${esc(z.id)}"><b>${esc(z.name)}</b></a>.</li>`}).join('')}</ul>`:''}
+  ${f.marcas.length?(deMarcas.length?`<div class="news-list">${deMarcas.map(fila).join('')}</div>`:`<p class="me-empty">Esta semana no hay novedades de tus marcas.</p>`):`<p class="me-empty">Todavía no has elegido marcas. Puedes hacerlo en <a href="#mi-espacio">Mi espacio</a>.</p>`}
+  <p class="me-news-edit"><a class="text-link" href="#mi-espacio">Cambiar mis marcas</a></p>
+  </section>`;
+}
+/* Botón «Guardar» en la cabecera de cada ficha. */
+function montarFicha(root,id){
+  const cab=root.querySelector('.shoe-heading > div');if(!cab||!id||cab.querySelector('.me-fav'))return;
+  const b=document.createElement('button');b.type='button';b.className='button me-fav';
+  const pintar=()=>{const on=Favoritos.tiene(id);b.setAttribute('aria-pressed',on);b.innerHTML=on?'<span aria-hidden="true">★</span> Guardada en Mi espacio':'<span aria-hidden="true">☆</span> Guardar en Mi espacio'};
+  pintar();b.addEventListener('click',()=>{Favoritos.alternar(id);pintar()});
+  const h1=cab.querySelector('h1');(h1&&h1.nextSibling?cab.insertBefore(b,h1.nextSibling):cab.appendChild(b));
 }
 
 /* ---------- calculadora de carga ---------- */
@@ -239,7 +371,7 @@ function montarResumen(root){
   });
   const del=root.querySelector('#me-del');
   if(del)del.addEventListener('click',()=>{
-    if(del.dataset.ok){Almacen.borrar();actualizarBoton();render();return}
+    if(del.dataset.ok){Almacen.borrar();Favoritos.borrar();actualizarBoton();render();return}
     del.dataset.ok='1';del.textContent='Pulsa otra vez para borrar';del.classList.add('me-danger');
   });
 }
@@ -250,7 +382,7 @@ function actualizarBoton(){
   b.classList.toggle('me-on',!!p);
 }
 function html(param){return param==='carga'?carga():resumen()}
-function montar(root,param){if(param==='carga')montarCarga(root);else montarResumen(root)}
-window.MiEspacio={html,montar,actualizarBoton,Almacen};
+function montar(root,param){if(param==='carga')montarCarga(root);else{montarResumen(root);montarFavoritas(root);montarCopia(root)}}
+window.MiEspacio={html,montar,montarFicha,bloqueNovedades,actualizarBoton,Almacen,Favoritos};
 document.addEventListener('DOMContentLoaded',actualizarBoton);
 })();
