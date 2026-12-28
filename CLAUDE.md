@@ -26,7 +26,7 @@ Hasta que Nico tenga la afiliación, las fichas, las novedades, la biblioteca y 
 
 - Lo que se presenta como verificado son datos medidos por terceros, con su fuente enlazada, y kilómetros de vida útil estimados con el método de la biblioteca de espumas (rango de la familia de espuma × factor de suela, para un corredor de 60 a 80 kg). Nunca se presentan pruebas propias que no existen.
 - Si dos fuentes no coinciden, se muestra el rango y quién da cada dato, en la sección «Fuentes» del final.
-- En todas las fichas (zapatillas, espumas, materiales, piezas de Novedades), las fuentes van todas juntas al final. Nada de columna «Fuente» ni origen escrito junto a cada dato (decisión de Nico, 16-12-2026).
+- En todas las fichas (zapatillas, espumas, materiales) y en las Noticias, las fuentes van todas juntas al final. Nada de columna «Fuente» ni origen escrito junto a cada dato (decisión de Nico, 16-12-2026).
 
 ## Afiliados
 

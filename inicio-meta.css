@@ -227,3 +227,9 @@ body:has(#contenido .sm-home,#contenido .sm2-page) .top nav>a[aria-current]{colo
   #sm-find-results a .sm-arrow{grid-column:2;grid-row:1/3}
 }
 @media(max-width:350px){.sm-goal-controls button{padding:4px}}
+
+/* Noticias en Inicio (28-12-2026): mismas tarjetas que en Novedades. */
+.sm-more .home-news .piece-card a{border-radius:6px}
+.sm-more .home-news .piece-card a:hover{border-color:#577b44}
+.sm-more .home-news .piece-card.piece-health a{background:var(--panel)}
+@media(min-width:700px){.sm-more .home-news .piece-grid{grid-template-columns:repeat(auto-fit,minmax(290px,1fr))}}

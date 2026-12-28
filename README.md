@@ -17,7 +17,7 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | `comunidad.css` | Diseño de la Comunidad, la newsletter, los avisos y el perfil. |
 | `mi-espacio.js` | Mi espacio (`#mi-espacio`): perfil de corredor o entrenador, menú de herramientas y tutoriales. Sin servidor, el perfil se guarda solo en el navegador (objeto `Almacen`, que se cambiará por la API cuando haya cuentas). Incluye la calculadora de carga (`#mi-espacio/carga`), que también lee el CSV «Workout Summary» de TrainingPeaks, y las marcas y zapatillas favoritas (objeto `Favoritos`, con el botón «Guardar» de cada ficha). La lista solo se ordena por fecha o por marca. También genera el bloque «Mi espacio» de Novedades (`bloqueNovedades`), que solo filtra la semana por las marcas elegidas y avisa cuando hay ficha de la versión nueva de una zapatilla guardada. Incluye la copia de seguridad: descarga y carga un archivo .json con el perfil, las favoritas y «Mi plan» del Calendario, validado campo a campo. |
 | `mi-espacio.css` | Diseño de Mi espacio, del botón de la cabecera y del botón «Guardar» de las fichas. |
-| `novedades-secciones.js` | Secciones rotativas de Novedades (espuma nueva, cambio de versión, récord, normativa, historia y estudio): calendario de semanas A y B y las piezas, cada una con sus datos y fuentes. |
+| `novedades-secciones.js` | Noticias (espuma nueva, cambio de versión, récord, normativa, historia y estudio): calendario de semanas A y B y las noticias, cada una con sus datos y fuentes. |
 | `newsletter.js` | Arma cada edición de la newsletter con los datos de la web, por «dorsales»: 01 fichas de la semana, 02 sección rotativa (A o B), 03 próximas carreras, 04 Historia o Estudio (el estudio aislado y enlazado a Salud) y 05 pregunta de la Comunidad. Lo usan la página `#newsletter` y el script del correo. |
 | `scripts/newsletter-email.mjs` | Genera el correo de la semana en `newsletter/plantilla-email.html` (`node scripts/newsletter-email.mjs`, o con la fecha de un lunes). Lo que va entre «INICIO GHOST» y «FIN GHOST» se pega en una tarjeta HTML de Ghost. |
 | `podios.js` | Podios (1.º a 3.º) de las World Marathon Majors de 2024 a 2026, con la zapatilla de cada atleta y su fuente. Alimenta la página `#podios` y el apartado «Victorias en las World Marathon Majors» de las fichas. Solo suman victorias los modelos a la venta que tienen ficha; los prototipos no. |
@@ -50,7 +50,7 @@ Hasta tener la afiliación, las fichas se publican sin fotos de producto y sin e
 
 ## Inicio y buscador
 
-La portada (`#inicio`) muestra las tres próximas fechas con carrera (una por día, con un «+N más ese día» que lleva al Calendario si hay más), el selector «¿Qué te mueve hoy?», las novedades de la semana, la Comunidad, Aprende de Running, las espumas y la newsletter. La lupa de la cabecera y el botón **Buscar zapatilla** abren un buscador por modelo, marca, espuma o estilo, y cada resultado lleva a su ficha.
+La portada (`#inicio`) muestra las tres próximas fechas con carrera (una por día, con un «+N más ese día» que lleva al Calendario si hay más), el selector «¿Qué te mueve hoy?», las noticias de la semana, las fichas nuevas, la Comunidad, Aprende de Running, las espumas y la newsletter. La lupa de la cabecera y el botón **Buscar zapatilla** abren un buscador por modelo, marca, espuma o estilo, y cada resultado lleva a su ficha.
 
 El menú **Modelos** es desplegable: reúne la biblioteca, las marcas y las espumas agrupadas por familia de material.
 
@@ -109,9 +109,18 @@ Pantallas de diseño para preparar el paso a la plataforma de newsletter y comun
 
 Los vídeos de YouTube solo se cargan cuando el lector pulsa, desde `youtube-nocookie.com`.
 
-## Secciones rotativas de Novedades (desde el 16-12-2026)
+## Noticias (desde el 28-12-2026)
 
-Además de las fichas nuevas, Novedades tiene piezas cortas que se turnan por semanas. Están en `novedades-secciones.js`.
+«Noticias» es todo lo nuevo que no es una ficha de zapatilla: carreras, pistas, corredores, marcas, modelos, entrenamiento, espuma nueva, cambio de versión, récord, normativa, historia y estudio. Antes se llamaban «secciones rotativas de Novedades» y siguen en `novedades-secciones.js`.
+
+- Las de la semana salen en **Inicio** y también en Novedades, junto a las fichas.
+- Cuando se publican las de otra semana, las anteriores dejan Inicio y quedan en **Comunidad → Archivo de Noticias** (`#comunidad/archivo`), sin tocar nada, con su hilo de comentarios (se conectará cuando la Comunidad tenga plataforma).
+- Si una semana no hay noticias nuevas, Inicio mantiene las últimas con el título «Últimas noticias».
+- Una noticia con fecha futura no sale en Inicio hasta su día.
+
+- Cada semana tiene que haber noticias nuevas. Las de carreras (`tipo:'carrera'`) van siempre primero.
+
+Carreras, pistas, corredores, marcas, modelos y entrenamiento pueden salir cualquier semana. El resto se turna:
 
 | Día | Semana A | Semana B |
 | --- | --- | --- |
@@ -119,10 +128,9 @@ Además de las fichas nuevas, Novedades tiene piezas cortas que se turnan por se
 | Jueves | Historia | Estudio científico (en una página de Salud) |
 
 - La semana A de referencia es la del lunes indicado en `semanaA`; desde ahí se alternan A, B, A, B...
-- Cada pieza tiene una dirección propia: `#pieza/<id>`, o `#salud/<id>` si es un estudio. Las páginas de Salud no enlazan a fichas ni a tiendas y llevan el aviso de salud.
-- En Novedades, el estudio solo enseña su título: sus resultados se cuentan en la página de Salud.
-- Cuando una pieza deja de ser de la semana, se queda en **Comunidad → Archivo de Novedades** (`#comunidad/archivo`), con su hilo de comentarios (se conectará cuando la Comunidad tenga plataforma).
-- Las piezas con `borrador: true` salen con la etiqueta «Borrador». Para que no se vea ninguna, cambia `mostrarBorradores` a `false`.
+- Cada noticia tiene una dirección propia: `#pieza/<id>`, o `#salud/<id>` si es un estudio. Las páginas de Salud no enlazan a fichas ni a tiendas y llevan el aviso de salud.
+- En Inicio y en Novedades, el estudio solo enseña su título: sus resultados se cuentan en la página de Salud.
+- Las noticias con `borrador: true` salen con la etiqueta «Borrador». Para que no se vea ninguna, cambia `mostrarBorradores` a `false`.
 - Textos propios y datos sueltos con su fuente. No se ponen precios, fotos de terceros ni enlaces de compra.
 
 ## Fichas de material (desde el 16-12-2026)

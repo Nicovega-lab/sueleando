@@ -9,7 +9,7 @@ const comunidad = {
     // Orden de cada edición (lo arma newsletter.js con los datos de la web; aquí solo se describe).
     bloques: [
       ['01 · Fichas de la semana', 'Las zapatillas de la última actualización, con su espuma y su vida útil orientativa. Sin ranking.'],
-      ['02 · Esta semana en Novedades', 'Semana A: espuma nueva y cambio de versión. Semana B: récord con zapatilla y normativa.'],
+      ['02 · Noticias de la semana', 'Semana A: espuma nueva y cambio de versión. Semana B: récord con zapatilla y normativa.'],
       ['03 · Próximas carreras', 'Tres carreras de España con su enlace oficial de inscripción.'],
       ['04 · Historia o Estudio científico', 'Cada dos semanas. El estudio va aislado y se lee en Salud, sin zapatillas ni tiendas.'],
       ['05 · Pregunta de la Comunidad', 'El tema que abrimos para comentar.']

@@ -3,7 +3,7 @@ const main = document.querySelector('main');
 const nav = document.querySelector('#nav');
 const menu = document.querySelector('.menu');
 const learnTitle = 'Aprende de Running';
-const routes = {'mi-espacio':'Mi espacio',inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',espumas:'Biblioteca de espumas',aprende:learnTitle,calendario:'Calendario de carreras',podios:'Podios de maratón',comunidad:'Comunidad',post:'Vídeo',pieza:'Novedades',salud:'Salud',newsletter:'Newsletter','legal':'Avisos y normas','quien-soy':'Quién soy',diseno:'Sistema de diseño'};
+const routes = {'mi-espacio':'Mi espacio',inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',espumas:'Biblioteca de espumas',aprende:learnTitle,calendario:'Calendario de carreras',podios:'Podios de maratón',comunidad:'Comunidad',post:'Vídeo',pieza:'Noticias',salud:'Salud',newsletter:'Newsletter','legal':'Avisos y normas','quien-soy':'Quién soy',diseno:'Sistema de diseño'};
 const views = [['Inicio','inicio'],['Novedades','novedades'],['Ficha','ficha/nike-pegasus-42'],['Modelos','modelos'],['Espumas','espumas'],[learnTitle,'aprende'],['Calendario','calendario'],['Comunidad','comunidad'],['Vídeo','post/espumas-eva-tpu-peba'],['Newsletter','newsletter']];
 // Bloques «Dónde comprar» apagados (Nico, 13-12-2026): no hay afiliación ni respuesta del colegio.
 // Las fichas son solo informativas. Para volver a enseñarlos, cambia false por true.
@@ -800,6 +800,7 @@ function homeFeed(){
     <div id="front-race-highlight">${raceHighlight()}</div>
     <section class="front-shelf"><div class="front-section-head"><h2>Novedades de la semana</h2><a class="text-link" href="#novedades">Ver informe</a></div>
     <p class="small">${lastUpdate?issue.name:'Edición de muestra · modelos de archivo'}</p><div class="front-shelf-tiles">${shoes.filter(s=>issue.ids.includes(s.id)).slice(0,6).map(shoe=>frontTile(shoe)).join('')}</div></section>
+    ${homeNews()}
     ${frontCommunity()}
     ${frontEducation()}`;
 }
@@ -838,7 +839,7 @@ function home(){
       races, today:madridToday(), models:allShoes(),
       weekly:shoes.filter(s=>issue.ids.includes(s.id)).slice(0,6),
       edition:lastUpdate?issue.name:'Edición de muestra · modelos de archivo',
-      community:frontCommunity(), education:frontEducation(), newsletter:frontNewsletter()
+      news:homeNews(), community:frontCommunity(), education:frontEducation(), newsletter:frontNewsletter()
     });
   }
   return `<div class="wrap front2"><aside class="front2-side" aria-label="Buscador y newsletter">${finderPanel()}${frontNewsletter()}</aside><div class="front2-main home-main" id="home-main" tabindex="-1">${homeFeed()}</div></div>`;
@@ -958,8 +959,8 @@ function newsletterIssue(ed){
         ${ed.fichas.length?`<p class="nl-note">${ed.fichas.length===1?'Una ficha nueva':ed.fichas.length+' fichas nuevas'} en la biblioteca${updated?' (actualización del '+updated+')':''}. Por marca, sin ranking.</p><div class="nl-cards">${ed.fichas.map(nlCard).join('')}</div>`:'<p class="nl-note">Esta semana no hay fichas nuevas.</p>'}
       </section>
       ${nlSeparator('huella')}
-      <section class="nl-block" aria-labelledby="nl-d2">${nlHead('02','Esta semana en Novedades','nl-d2',`<small class="nl-sub">Semana ${ed.tanda} · ${ed.tandaNombre}</small>`)}
-        ${ed.rotativo.length?ed.rotativo.map(p=>`<article class="nl-piece"><p class="nl-kicker">${p.tipo}${nlDraft(p)}</p><h4><a href="${p.enlace}">${p.titulo}</a></h4><p>${p.entradilla}</p><a class="nl-link" href="${p.enlace}">Leer en Novedades</a></article>`).join(''):'<p class="nl-note">Las piezas de esta semana todavía no están preparadas.</p>'}
+      <section class="nl-block" aria-labelledby="nl-d2">${nlHead('02','Noticias de la semana','nl-d2',`<small class="nl-sub">Semana ${ed.tanda} · ${ed.tandaNombre}</small>`)}
+        ${ed.rotativo.length?ed.rotativo.map(p=>`<article class="nl-piece"><p class="nl-kicker">${p.tipo}${nlDraft(p)}</p><h4><a href="${p.enlace}">${p.titulo}</a></h4><p>${p.entradilla}</p><a class="nl-link" href="${p.enlace}">Leer la noticia</a></article>`).join(''):'<p class="nl-note">Las noticias de esta semana todavía no están preparadas.</p>'}
       </section>
       ${nlSeparator('perfil')}
       <section class="nl-block" aria-labelledby="nl-d3">${nlHead('03','Próximas carreras (España)','nl-d3')}
@@ -1020,7 +1021,9 @@ function frontCommunity(){
       <div class="cw-card cw-question"><small>Pregunta de la semana ${sample}</small><strong>«${question.texto||''}»</strong><a class="text-link" href="${postLink(C.posts.find(p=>p.slug===question.post)||video)}/comentarios">Responder en la Comunidad</a></div>
     </div></section>`;
 }
-// ——— Secciones rotativas de Novedades (Nico, 16-12-2026) ———
+// ——— Noticias (Nico, 28-12-2026; antes, «secciones rotativas de Novedades») ———
+// Todo lo nuevo que no es una ficha de zapatilla. Las de la semana salen en Inicio y en Novedades;
+// al publicarse las siguientes, quedan en Comunidad → Archivo de Noticias.
 // Datos en novedades-secciones.js. Lunes: fichas + tanda A (espuma, versión) o B (récord, normativa).
 // Jueves: Historia (semanas A) o Estudio científico (semanas B, en página de Salud).
 const NS = typeof novedadesSecciones!=='undefined'?novedadesSecciones:{piezas:[],tipos:{}};
@@ -1036,7 +1039,7 @@ const longDay = new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',mo
 const pieceTags = p => (p.borrador?'<span class="tag sample-tag">Borrador</span>':'')+(p.fecha>isoDay(madridToday())?`<span class="tag sample-tag">Sale el ${longDay.format(raceDate(p.fecha))}</span>`:'');
 function pieceCard(p){
   const t=NS.tipos[p.tipo];
-  // El estudio no se resume en Novedades: sus resultados solo se cuentan en la página de Salud.
+  // El estudio no se resume en Inicio ni en Novedades: sus resultados solo se cuentan en la página de Salud.
   const desc=isHealth(p)?'Divulgación de salud. Se abre en una página aparte, sin fichas de zapatillas ni enlaces de compra.':p.entradilla;
   return `<article class="piece-card${isHealth(p)?' piece-health':''}"><a href="${pieceLink(p)}"><p class="piece-meta"><span class="piece-type">${t.nombre}</span>${pieceTags(p)}</p><h3>${p.titulo}</h3><p>${desc}</p><span class="piece-action" aria-hidden="true">${isHealth(p)?'Leer en Salud':'Leer'}</span></a></article>`;
 }
@@ -1049,21 +1052,32 @@ function rotationPlan(){
     const thursday=names(tanda,'jueves')[0];
     return `<li${i===0?' class="current"':''}><b>${i===0?'Esta semana':'Semana del '+shortDate.format(d)}</b><span>Lunes: fichas nuevas, ${names(tanda,'lunes').map(t=>t.nombre.toLowerCase()).join(' y ')}</span>${thursday?`<span>Jueves: ${thursday.nombre.toLowerCase()}${thursday.salud?' (en Salud)':''}</span>`:''}</li>`;
   }).join('');
-  return `<details class="rotation"><summary>Cómo se organiza Novedades</summary><p class="small">Cada lunes salen las fichas nuevas y dos secciones que se turnan por semanas. Cada jueves se alternan Historia y Estudio científico. Lo que sale de Novedades se queda guardado en el <a href="#comunidad/archivo">archivo de la Comunidad</a>.</p><ol class="rotation-list">${rows}</ol></details>`;
+  return `<details class="rotation"><summary>Cómo se organiza Novedades</summary><p class="small">Cada semana hay fichas y noticias nuevas. Primero van las carreras más importantes; después, pistas, corredores, marcas, modelos, entrenamiento y ciencia. Además, hay secciones que se turnan, como ves abajo. Las noticias de la semana también salen en Inicio y, cuando llegan las siguientes, quedan en el <a href="#comunidad/archivo">archivo de la Comunidad</a>.</p><ol class="rotation-list">${rows}</ol></details>`;
+}
+const oldestFirst = (a,b) => a.fecha.localeCompare(b.fecha)||typeOrder.indexOf(a.tipo)-typeOrder.indexOf(b.tipo);
+const newsOrder = (a,b) => (NS.tipos[b.tipo].prioridad?1:0)-(NS.tipos[a.tipo].prioridad?1:0)||oldestFirst(a,b);
+// Noticias en curso, con las de carreras primero (Nico, 28-12-2026): las ya publicadas de la última semana que tuvo alguna. Si esta semana aún no hay,
+// siguen las anteriores para que Inicio no quede vacío. Las de fecha futura nunca salen aquí.
+function currentNews(){
+  const past=visiblePieces().filter(p=>p.fecha<=isoDay(madridToday()));
+  const week=past.length?mondayOf(past[0].fecha):'';
+  return {items:past.filter(p=>mondayOf(p.fecha)===week).sort(newsOrder), title:week===thisMonday()?'Noticias de la semana':'Últimas noticias'};
+}
+function homeNews(){
+  const {items,title}=currentNews();
+  if(!items.length) return '';
+  return `<section class="front-shelf home-news" aria-labelledby="home-news-title">
+    <div class="front-section-head"><h2 id="home-news-title">${title}</h2><a class="text-link" href="#comunidad/archivo">Noticias anteriores</a></div>
+    <div class="piece-grid">${items.map(pieceCard).join('')}</div></section>`;
 }
 function weeklySections(){
-  const pieces=visiblePieces(), monday=thisMonday(), today=isoDay(madridToday());
+  const pieces=visiblePieces(), today=isoDay(madridToday());
   if(!pieces.length) return '';
-  let current=pieces.filter(p=>mondayOf(p.fecha)===monday), title='Esta semana';
-  if(!current.length){
-    const past=pieces.filter(p=>p.fecha<=today);
-    if(past.length){const last=mondayOf(past[0].fecha);current=past.filter(p=>mondayOf(p.fecha)===last);title='Última edición';}
-  }
-  current=[...current].sort((a,b)=>a.fecha.localeCompare(b.fecha)||typeOrder.indexOf(a.tipo)-typeOrder.indexOf(b.tipo));
-  const upcoming=NS.mostrarBorradores?pieces.filter(p=>mondayOf(p.fecha)>monday).sort((a,b)=>a.fecha.localeCompare(b.fecha)||typeOrder.indexOf(a.tipo)-typeOrder.indexOf(b.tipo)):[];
+  const {items:current,title}=currentNews();
+  const upcoming=NS.mostrarBorradores?pieces.filter(p=>p.fecha>today).sort(oldestFirst):[];
   return `<section class="weekly-sections" aria-labelledby="ws-title">
-    <div class="front-section-head"><h2 id="ws-title">${title}</h2><a class="text-link" href="#comunidad/archivo">Archivo en la Comunidad</a></div>
-    ${current.length?`<div class="piece-grid">${current.map(pieceCard).join('')}</div>`:'<p class="empty">Esta semana todavía no hay piezas publicadas.</p>'}
+    <div class="front-section-head"><h2 id="ws-title">${title}</h2><a class="text-link" href="#comunidad/archivo">Noticias anteriores</a></div>
+    ${current.length?`<div class="piece-grid">${current.map(pieceCard).join('')}</div>`:'<p class="empty">Todavía no hay noticias publicadas.</p>'}
     ${upcoming.length?`<h3 class="weekly-sub">En preparación <span class="tag sample-tag">Solo borradores</span></h3><div class="piece-grid">${upcoming.map(pieceCard).join('')}</div>`:''}
     ${rotationPlan()}
   </section>`;
@@ -1071,19 +1085,19 @@ function weeklySections(){
 function pieceComments(p){
   return `<section class="comments" id="comentarios" aria-labelledby="comentarios-title"><h2 id="comentarios-title">Conversación</h2>
   ${p.pregunta?`<p class="piece-question"><b>Para abrir el hilo:</b> ${p.pregunta}</p>`:''}
-  <div class="comment-gate"><p><b>Los comentarios se abrirán con la Comunidad.</b> Cada pieza tendrá su propio hilo, que sigue abierto aunque la pieza salga de Novedades.</p><p class="small">Antes de preguntar, lee las <a href="#legal/normas">normas de la Comunidad</a>. No respondemos consultas clínicas personales.</p></div></section>`;
+  <div class="comment-gate"><p><b>Los comentarios se abrirán con la Comunidad.</b> Cada noticia tendrá su propio hilo, que seguirá abierto cuando pase al archivo.</p><p class="small">Antes de preguntar, lee las <a href="#legal/normas">normas de la Comunidad</a>. No respondemos consultas clínicas personales.</p></div></section>`;
 }
 function piecePage(id,health){
   const p=visiblePieces().find(x=>x.id===id&&isHealth(x)===health);
-  if(!p) return pageHeading(health?'Salud':'Novedades','Pieza no encontrada','Puede que todavía sea un borrador o que haya cambiado de dirección.')+'<div class="wrap"><a class="button primary" href="#comunidad/archivo">Ver el archivo</a></div>';
+  if(!p) return pageHeading(health?'Salud':'Noticias','Noticia no encontrada','Puede que todavía sea un borrador o que haya cambiado de dirección.')+'<div class="wrap"><a class="button primary" href="#comunidad/archivo">Ver el archivo</a></div>';
   const t=NS.tipos[p.tipo];
   const pair=p.comparar&&p.comparar.map(x=>allShoes().find(s=>s.id===x));
   const versions=pair&&pair.every(Boolean)?`<h2>Las dos versiones, cara a cara</h2><p>${versionChange(pair[0],pair[1])}</p>${compare(pair[0],pair[1],{highlightLatest:true})}<p class="small">Mediciones de laboratorio de RunRepeat, las mismas que usan las fichas.</p>`:'';
-  const data=p.datos?`<div class="table-scroll"><table class="piece-data"><caption class="sr-only">Datos de la pieza</caption><thead><tr><th scope="col">Dato</th><th scope="col">Valor</th></tr></thead><tbody>${p.datos.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div>`:'';
+  const data=p.datos?`<div class="table-scroll"><table class="piece-data"><caption class="sr-only">Datos de la noticia</caption><thead><tr><th scope="col">Dato</th><th scope="col">Valor</th></tr></thead><tbody>${p.datos.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div>`:'';
   // Páginas de salud: sin fichas ni tiendas, y ningún modelo presentado como solución (CLAUDE.md).
   const links=health?[]:(p.enlaces||[]);
   return `<article class="wrap compact-page post-page piece-page">
-    <p class="breadcrumbs"><a href="${health?'#aprende':'#novedades'}">${health?'Salud':'Novedades'}</a> / ${t.nombre}</p>
+    <p class="breadcrumbs"><a href="${health?'#aprende':'#comunidad/archivo'}">${health?'Salud':'Noticias'}</a> / ${t.nombre}</p>
     <header class="compact-heading"><p class="kicker">${health?'Salud · ':''}${t.nombre}</p><h1>${p.titulo}</h1><p class="post-byline">${longDay.format(raceDate(p.fecha))} · Sueleando ${pieceTags(p)}</p></header>
     ${health?healthNotice():''}
     <div class="post-layout"><div class="post-body prose">
@@ -1099,18 +1113,18 @@ function piecePage(id,health){
     <aside class="post-aside" aria-label="Relacionado">
       ${links.length?`<section class="panel"><h2>En la biblioteca</h2><ul class="refs">${links.map(([l,h])=>`<li><a href="${h}">${l}</a></li>`).join('')}</ul></section>`:''}
       ${health?'<section class="panel"><h2>Sobre esta página</h2><p>Es divulgación general sobre un estudio. No enlaza a fichas ni a tiendas, y no presenta ninguna zapatilla como solución.</p></section>':''}
-      <section class="panel"><h2>Se queda en la Comunidad</h2><p>Cuando Novedades cambia, esta pieza pasa al archivo con su conversación.</p><a class="text-link" href="#comunidad/archivo">Ver el archivo</a></section>
+      <section class="panel"><h2>Se queda en la Comunidad</h2><p>Cuando salgan las siguientes noticias, esta quedará en el archivo con su conversación.</p><a class="text-link" href="#comunidad/archivo">Ver el archivo</a></section>
     </aside></div>
   </article>`;
 }
 const piece = id => piecePage(id,false);
 const healthPiece = id => piecePage(id,true);
 function newsArchive(){
-  const today=isoDay(madridToday()), monday=thisMonday();
+  const today=isoDay(madridToday()), current=currentNews().items;
   const items=visiblePieces().filter(p=>p.fecha<=today);
   const months=[...new Set(items.map(p=>p.fecha.slice(0,7)))];
-  const body=items.length?months.map(m=>`<section class="archive-month"><h3>${monthName.format(raceDate(m+'-01'))}</h3><ul class="archive-list">${items.filter(p=>p.fecha.startsWith(m)).map(p=>`<li><a href="${pieceLink(p)}"><span class="piece-meta"><span class="piece-type">${NS.tipos[p.tipo].nombre}</span> · ${shortDate.format(raceDate(p.fecha))}${mondayOf(p.fecha)===monday?' · <span class="archive-now">En Novedades esta semana</span>':''}</span><strong>${p.titulo}</strong></a>${p.borrador?'<span class="tag sample-tag">Borrador</span>':''}</li>`).join('')}</ul></section>`).join(''):'<p class="empty">Aquí se guardarán las piezas de Novedades cuando salgan.</p>';
-  return `<section class="flat-section news-archive" id="archivo" aria-labelledby="archivo-title"><div class="front-section-head"><h2 id="archivo-title">Archivo de Novedades</h2><a class="text-link" href="#novedades">Ir a Novedades</a></div><p class="small">Todo lo que pasa por Novedades se guarda aquí, con su hilo de comentarios abierto.</p>${body}</section>`;
+  const body=items.length?months.map(m=>`<section class="archive-month"><h3>${monthName.format(raceDate(m+'-01'))}</h3><ul class="archive-list">${items.filter(p=>p.fecha.startsWith(m)).map(p=>`<li><a href="${pieceLink(p)}"><span class="piece-meta"><span class="piece-type">${NS.tipos[p.tipo].nombre}</span> · ${shortDate.format(raceDate(p.fecha))}${current.includes(p)?' · <span class="archive-now">Ahora en Inicio</span>':''}</span><strong>${p.titulo}</strong></a>${p.borrador?'<span class="tag sample-tag">Borrador</span>':''}</li>`).join('')}</ul></section>`).join(''):'<p class="empty">Aquí se guardarán las noticias cuando salgan.</p>';
+  return `<section class="flat-section news-archive" id="archivo" aria-labelledby="archivo-title"><div class="front-section-head"><h2 id="archivo-title">Archivo de Noticias</h2><a class="text-link" href="#novedades">Ir a Novedades</a></div><p class="small">Todas las noticias se guardan aquí, con su propio hilo de comentarios.</p>${body}</section>`;
 }
 // ——— Podios de las World Marathon Majors (Nico, 16-12-2026) ———
 // Datos en podios.js. Solo informativo: no ordena ni destaca zapatillas por victorias.
@@ -1199,7 +1213,7 @@ function render(focus=false){
   if(page==='modelos'||page==='espumas'||page==='ficha') dropBtn.setAttribute('aria-current','page');
   else dropBtn.removeAttribute('aria-current');
   nav.querySelectorAll(':scope > a').forEach(a=>{
-    const active=a.hash==='#'+(page==='post'?'comunidad':page==='pieza'?'novedades':page);
+    const active=a.hash==='#'+(['post','pieza'].includes(page)?'comunidad':page);
     if(active) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   });

@@ -1,4 +1,5 @@
-// Secciones rotativas de Novedades (Nico, 16-12-2026).
+// Noticias (Nico, 28-12-2026): todo lo nuevo que no es una ficha de zapatilla.
+// Hasta el 28-12-2026 se llamaban «secciones rotativas de Novedades».
 //
 // Cada lunes: las fichas nuevas del generador (eso sigue en data.js y fichas-auto.js).
 // Además, cada semana toca una de las dos tandas:
@@ -7,10 +8,10 @@
 // Cada jueves, alternando: «Historia» (semanas A) y «Estudio científico» (semanas B).
 // El estudio va en una página de salud (#salud/...), sin modelos presentados como solución y sin tiendas.
 //
-// Cuando una pieza deja de ser de la semana, se queda guardada en Comunidad → Archivo de Novedades,
-// con su hilo de comentarios (se conectará cuando exista la Comunidad).
+// Las de la semana salen en Inicio y en Novedades. Cuando se publican las de otra semana, las
+// anteriores quedan solas en Comunidad → Archivo de Noticias, sin tocar nada, con su hilo de comentarios (se conectará cuando exista la Comunidad).
 //
-// Cómo añadir una pieza: copia una de la lista, cambia el id (sin espacios ni tildes), la fecha
+// Cómo añadir una noticia: copia una de la lista, cambia el id (sin espacios ni tildes), la fecha
 // (día en que sale, AAAA-MM-DD) y los textos. Mientras «borrador» sea true, sale con la etiqueta
 // «Borrador». Para que no se vea ningún borrador en la web, cambia mostrarBorradores a false.
 // Textos propios: de cada fuente solo se toman datos sueltos, y cada dato lleva su fuente.
@@ -18,13 +19,20 @@ const novedadesSecciones = {
   mostrarBorradores: true,
   // Lunes de una semana A. Las semanas se alternan desde aquí: A, B, A, B...
   semanaA: '2026-12-14',
+  // Los tipos sin tanda ni día pueden salir cualquier semana. «prioridad» los pone los primeros.
   tipos: {
+    carrera:   {nombre:'Carreras', prioridad:true},
     espuma:    {nombre:'Espuma nueva',         tanda:'A', dia:'lunes'},
     version:   {nombre:'Cambio de versión',    tanda:'A', dia:'lunes'},
     record:    {nombre:'Récord con zapatilla', tanda:'B', dia:'lunes'},
     normativa: {nombre:'Normativa',            tanda:'B', dia:'lunes'},
     historia:  {nombre:'Historia',             tanda:'A', dia:'jueves'},
-    estudio:   {nombre:'Estudio científico',   tanda:'B', dia:'jueves', salud:true}
+    estudio:   {nombre:'Estudio científico',   tanda:'B', dia:'jueves', salud:true},
+    pista:     {nombre:'Pistas'},
+    corredor:  {nombre:'Corredores'},
+    marca:     {nombre:'Marcas'},
+    modelo:    {nombre:'Modelos'},
+    entreno:   {nombre:'Entrenamiento'}
   },
   piezas: [
     {

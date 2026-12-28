@@ -115,8 +115,8 @@ const body = `
       </td></tr>
 ${sep('&middot; &middot; huella &middot; &middot;')}
       <!-- DORSAL 02 · Sección rotativa (semana A o B) -->
-      <tr><td class="pad" style="padding:22px 32px 4px 32px;">${dorsal('02', 'Esta semana en Novedades', INK, `Semana ${ed.tanda} &bull; ${esc(ed.tandaNombre)}`)}
-          ${ed.rotativo.length ? ed.rotativo.map(p => pieza(p, p.entradilla, 'Leer en Novedades')).join('') : `<p style="margin:0 0 20px 0; font-family:${FONT}; font-size:14px; color:${MUTED};">Las piezas de esta semana todavía no están preparadas.</p>`}
+      <tr><td class="pad" style="padding:22px 32px 4px 32px;">${dorsal('02', 'Noticias de la semana', INK, `Semana ${ed.tanda} &bull; ${esc(ed.tandaNombre)}`)}
+          ${ed.rotativo.length ? ed.rotativo.map(p => pieza(p, p.entradilla, 'Leer la noticia')).join('') : `<p style="margin:0 0 20px 0; font-family:${FONT}; font-size:14px; color:${MUTED};">Las noticias de esta semana todavía no están preparadas.</p>`}
       </td></tr>
 ${sep('perfil técnico')}
       <!-- DORSAL 03 · Próximas carreras -->

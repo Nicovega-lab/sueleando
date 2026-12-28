@@ -22,8 +22,8 @@ function edicionNewsletter(lunes){
   const last = shoes.reduce((d,s)=>s.auto&&s.auto>d?s.auto:d,'');
   const fichas = shoes.filter(s=>last&&s.auto===last).sort((a,b)=>a.brand.localeCompare(b.brand,'es')||a.name.localeCompare(b.name,'es'))
     .map(s=>({id:s.id, marca:s.brand, nombre:s.name, estilo:segmentNames[s.segment], espuma:s.foam, km:s.km||null, enlace:'#ficha/'+s.id}));
-  // 02 · Las piezas de lunes de esa semana (tanda A: espuma nueva y cambio de versión; tanda B: récord y normativa).
-  const rotativo = visible.filter(p=>NS.tipos[p.tipo].dia==='lunes'&&mondayOf(p.fecha)===lunes).sort((a,b)=>order.indexOf(a.tipo)-order.indexOf(b.tipo)).map(piece);
+  // 02 · Las noticias de esa semana, salvo las de jueves; primero las de carreras (tanda A: espuma nueva y cambio de versión; tanda B: récord y normativa).
+  const rotativo = visible.filter(p=>NS.tipos[p.tipo].dia!=='jueves'&&mondayOf(p.fecha)===lunes).sort((a,b)=>(NS.tipos[b.tipo].prioridad?1:0)-(NS.tipos[a.tipo].prioridad?1:0)||order.indexOf(a.tipo)-order.indexOf(b.tipo)).map(piece);
   // 03 · Las tres próximas carreras con fecha confirmada desde el lunes del envío.
   const carreras = cal.filter(r=>r.fecha&&r.fecha>=lunes).sort((a,b)=>a.fecha.localeCompare(b.fecha)).slice(0,3)
     .map(r=>({nombre:r.nombre, ciudad:r.ciudad, comunidad:r.comunidad, fecha:r.fecha, distancias:r.distancias_km, inscripcion:r.inscripcion_url||r.web_oficial||null, afiliado:!!r.afiliado}));
