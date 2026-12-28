@@ -94,8 +94,8 @@
 .sm2-news-main,.sm2-calendar-body{min-width:0}
 .sm2-row-kicker{font-size:.69rem;color:#386146;font-weight:700;line-height:1.4}
 .sm2-row-kicker span{color:#77887a;padding:0 2px}
-.sm2-news-main h3,.sm2-calendar-body h3{font-size:clamp(1.15rem,1.85vw,1.64rem);margin:4px 0;letter-spacing:-.033em;line-height:1.08}
-.sm2-news-main h3 a:hover{text-decoration:underline;text-underline-offset:3px}
+.sm2-news-main h4,.sm2-calendar-body h3{font-size:clamp(1.15rem,1.85vw,1.64rem);margin:4px 0;letter-spacing:-.033em;line-height:1.08}
+.sm2-news-main h4 a:hover{text-decoration:underline;text-underline-offset:3px}
 .sm2-row-description{font-size:.79rem;line-height:1.44;color:#4b5c53;max-width:64ch}
 .sm2-news-data{display:grid;grid-template-columns:.73fr .88fr 1.4fr;align-items:start;gap:8px;margin:0}
 .sm2-news-data>div{border-left:1px solid #d6dcd0;padding-left:9px;min-width:0}
@@ -115,7 +115,9 @@
 .sm2-calendar-filters .sm2-chip-group{flex:1}
 .sm2-calendar-filters .sm2-select-wrap{width:clamp(145px,17vw,205px)}
 .sm2-calendar-note{font-size:.68rem;line-height:1.5;color:#58695c;margin:0 0 9px;max-width:110ch}
-.sm2-race-month-group{margin-bottom:14px}
+.sm2-race-month-group,.sm2-style-group{margin-bottom:14px}
+.sm2-style-group .sm2-month-heading{margin:0;text-transform:uppercase}
+.sm2-news-main h4{font-family:var(--display);font-weight:800}
 .sm2-month-heading{font-size:.79rem;letter-spacing:.045em;font-weight:800;color:#386146;padding:4px 0 8px}
 .sm2-calendar-row{grid-template-columns:64px minmax(0,1fr) auto;gap:14px;padding-block:12px}
 .sm2-calendar-date{display:flex;flex-direction:column;gap:3px;align-items:center;justify-content:center;align-self:stretch;border-right:1px solid #d6dcd0;padding-right:12px;color:#25553c}
@@ -127,6 +129,7 @@
 .sm2-distance-tag{background:#e8eee1;color:#25553c}
 .sm2-pending-tag{background:#f7e5cd;color:#794915}
 .sm2-closing-tag{color:#4b5c53;background:#f2f3e8;border:1px solid #e0e5d7}
+.sm2-closing-soon{color:#8f2f16;background:#fde3d8;border-color:#f3b8a2}
 .sm2-race-note{color:#596a5c;font-size:.72rem;line-height:1.4;margin-top:5px}
 .sm2-calendar-actions{display:flex;align-items:center;gap:7px}
 .sm2-save-race{min-height:38px;font-size:.72rem;background:transparent}
@@ -194,7 +197,7 @@
   .sm2-result-meta p{font-size:.69rem}
   .sm2-news-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 5px;padding:11px 9px}
   .sm2-news-main{grid-column:1/-1}
-  .sm2-news-main h3{font-size:1.33rem}
+  .sm2-news-main h4{font-size:1.33rem}
   .sm2-row-kicker{font-size:.64rem}
   .sm2-row-description{font-size:.75rem;line-height:1.4}
   .sm2-news-data{grid-column:1/-1;grid-row:auto;padding:7px 0 0;border-top:1px solid #e0e5d7;grid-template-columns:.75fr .85fr 1.4fr;gap:5px}

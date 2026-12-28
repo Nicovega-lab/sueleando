@@ -21,7 +21,7 @@
    const weightText=range?range.map(v=>number.format(v)).join('–')+' g':fmt(weightValue,'g');
    const drop=newsCtx.brandDrop(s), href=esc(newsCtx.detailLink(s));
    return `<article class="sm2-news-row">
-     <div class="sm2-news-main"><p class="sm2-row-kicker">${esc(s.brand)} <span>·</span> ${esc(s.year)} <span>·</span> ${esc(newsCtx.styleLabel(s))}</p><h3><a href="${href}">${esc(s.name)}</a></h3><p class="sm2-row-description">${esc(s.desc)}</p></div>
+     <div class="sm2-news-main"><p class="sm2-row-kicker">${esc(s.brand)} <span>·</span> ${esc(s.year)} <span>·</span> ${esc(newsCtx.styleLabel(s))}</p><h4><a href="${href}">${esc(s.name)}</a></h4><p class="sm2-row-description">${esc(s.desc)}</p></div>
      <dl class="sm2-news-data"><div><dt>${weightLabel}</dt><dd>${esc(weightText)}</dd></div><div><dt>Drop anunciado</dt><dd>${fmt(drop,'mm')}</dd></div><div class="sm2-foam-data"><dt>Espuma</dt><dd>${esc(s.foam||'—')}</dd></div></dl>
      <a class="sm2-row-action" href="${href}" aria-label="Ver ficha de ${esc(s.brand+' '+s.name)}">Ver ficha ${arrow}</a>
    </article>`;
@@ -43,7 +43,7 @@
          <label class="sm2-select-wrap"><span class="sr-only">Marca</span><select id="brand-filter"><option value="all">Todas las marcas</option>${issueBrands.map(b=>`<option value="${esc(b)}" ${state.brand===b?'selected':''}>${esc(b)}</option>`).join('')}</select></label>
        </div>
        <div class="sm2-result-meta"><p id="result-count" aria-live="polite"></p><button class="sm2-text-link" id="reset-filter" type="button" hidden>Restablecer filtros</button></div>
-       <div id="results" class="sm2-rows"></div>
+       <div id="results"></div>
      </section>
      <div class="sm2-editorial">${data.editorial||''}</div>
      <section class="sm2-list-section sm2-explore-more" aria-labelledby="sm2-more-heading"><div class="sm2-list-heading"><h2 id="sm2-more-heading">MÁS ALLÁ DE LA NOVEDAD</h2></div>
@@ -60,7 +60,12 @@
    if(reset.contains(document.activeElement)&&state.segment==='all'&&state.brand==='all')el('[data-segment="all"]').focus();
    reset.hidden=state.segment==='all'&&state.brand==='all';
    el('#result-count').textContent=selected.length===1?'1 zapatilla':selected.length+' zapatillas';
-   el('#results').innerHTML=selected.length?selected.map(newsRow).join(''):'<p class="sm2-empty-state">No hay zapatillas con esa combinación. Prueba otro estilo o marca.</p>';
+   // Agrupadas por estilo (Nico, 28-12-2026). Sin filtro, cada zapatilla sale una vez, en su estilo principal.
+   const groups=newsCtx.segmentGroups.map((label,i)=>{
+     const rows=state.segment==='all'?selected.filter(s=>s.segment===i):String(i)===state.segment?selected:[];
+     return rows.length?`<section class="sm2-style-group"><h3 class="sm2-month-heading">${esc(label)}</h3><div class="sm2-rows">${rows.map(newsRow).join('')}</div></section>`:'';
+   }).join('');
+   el('#results').innerHTML=selected.length?groups:'<p class="sm2-empty-state">No hay zapatillas con esa combinación. Prueba otro estilo o marca.</p>';
  }
  function changeMonth(ym,delta){
    const [y,m]=ym.split('-').map(Number);return new Date(Date.UTC(y,m-1+delta,1)).toISOString().slice(0,7);
@@ -125,11 +130,13 @@
    const saved=plan.has(r.id),official=safeUrl(r.inscripcion_url)||safeUrl(r.web_oficial);
    const closed=r.cierre_inscripcion&&raceDate(r.cierre_inscripcion)<madridToday();
    const registration=r.cierre_inscripcion?(closed?'Plazo de inscripción cerrado':'Inscripción hasta '+shortDate.format(raceDate(r.cierre_inscripcion))):'';
+   // Aviso de color cuando quedan 14 días o menos para que cierre la inscripción.
+   const closingSoon=r.cierre_inscripcion&&!closed&&Math.round((raceDate(r.cierre_inscripcion)-madridToday())/864e5)<=14;
    const lbl=r.inscripcion_url&&safeUrl(r.inscripcion_url)?'Inscripción oficial':'Web oficial';
    return `<article class="sm2-calendar-row">
       <div class="sm2-calendar-date" aria-hidden="true"><b>${day}</b><span>${esc(month)}</span></div>
       <div class="sm2-calendar-body"><div class="sm2-row-kicker">${d?`<span class="sr-only">${esc(dateFormatter.format(d))} · </span>`:''}${esc(r.ciudad)} <span>·</span> ${esc(r.comunidad)}${r.hora?' · '+esc(r.hora)+' h':''}</div>
-      <h3>${esc(r.nombre)}</h3><div class="sm2-race-tags">${(r.distancias_km||[]).map(k=>`<span class="sm2-distance-tag">${esc(distLabel(k))}</span>`).join('')}${!r.fecha_confirmada?'<span class="sm2-pending-tag">Fecha por confirmar</span>':''}${registration?`<span class="sm2-closing-tag">${esc(registration)}</span>`:''}</div>${r.nota?`<p class="sm2-race-note">${esc(r.nota)}</p>`:''}</div>
+      <h3>${esc(r.nombre)}</h3><div class="sm2-race-tags">${(r.distancias_km||[]).map(k=>`<span class="sm2-distance-tag">${esc(distLabel(k))}</span>`).join('')}${!r.fecha_confirmada?'<span class="sm2-pending-tag">Fecha por confirmar</span>':''}${registration?`<span class="sm2-closing-tag${closingSoon?' sm2-closing-soon':''}">${esc(registration)}</span>`:''}</div>${r.nota?`<p class="sm2-race-note">${esc(r.nota)}</p>`:''}</div>
       <div class="sm2-calendar-actions">${official?`<a class="sm2-row-action" href="${esc(official)}" target="_blank" rel="noopener noreferrer${r.afiliado?' sponsored':''}" aria-label="${esc(lbl+' de '+r.nombre)}">${lbl} ${arrow}${r.afiliado?' · Afiliado':''}</a>`:'<span class="sm2-closing-tag">Enlace pronto</span>'}<button type="button" data-plan-race="${esc(r.id)}" aria-pressed="${saved}" class="sm2-save-race" aria-label="${saved?'Quitar de mi plan':'Añadir a mi plan'}: ${esc(r.nombre)}">${saved?'✓ En mi plan':'+ Mi plan'}</button></div>
    </article>`;
  }

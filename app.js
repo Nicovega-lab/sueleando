@@ -93,7 +93,7 @@ function news(){
   // Novedades · presentación nueva, con los datos y filtros originales.
   if(window.SueleandoSecciones){
     return window.SueleandoSecciones.news({
-      state, segmentNames, issueBrands, brandDrop, styleLabel, detailLink,
+      state, segmentNames, segmentGroups, issueBrands, brandDrop, styleLabel, detailLink,
       edition: lastUpdate ? issue.name : 'Edición de muestra · modelos de archivo',
       personalized: row => window.MiEspacio&&MiEspacio.bloqueNovedades ? MiEspacio.bloqueNovedades(shoes.filter(s=>issue.ids.includes(s.id)),row) : '',
       editorial:weeklySections(), finder:window.SueleandoInicio?.finder(allShoes())||''
