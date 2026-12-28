@@ -101,7 +101,7 @@ function comoFunciona(p){
 }
 function resumen(){
   const p=Almacen.leer();
-  return `<div class="wrap me">${cabecera()}${aviso()}${comoFunciona(p)}<div class="me-layout">${formPerfil(p)}${tarjetas(p)}</div>${favoritas()}</div>`;
+  return `<div class="wrap me">${cabecera()}${aviso()}${comoFunciona(p)}<div class="me-layout">${formPerfil(p)}${tarjetas(p)}</div>${favoritas()}${copia()}</div>`;
 }
 /* ---------- favoritas ---------- */
 const AVISO_NEUTRAL='<p class="me-note me-neutral"><b>Sueleando no recomienda zapatillas.</b> Esta lista es solo tuya: la haces tú y la ordenas tú, por fecha o por marca. Sueleando no destaca ni ordena modelos por ningún otro criterio, tampoco por ventas ni comisiones.</p>';
@@ -134,6 +134,69 @@ function montarFavoritas(root){
     const s2=nuevo.firstElementChild;sec.replaceWith(s2);montarFavoritas(root);
     if(foco){let t=s2.querySelector('.me-fav-del');if(!t){t=s2.querySelector('#me-favs-t');t.tabIndex=-1}t.focus()}
   }
+}
+/* ---------- copia de seguridad ----------
+   Un archivo .json con el perfil, las favoritas y «Mi plan» del Calendario.
+   Al cargarlo se valida campo a campo: solo entra lo que Mi espacio sabe leer. */
+const CLAVE_PLAN='sueleando-plan';
+const CAMPOS_PERFIL=['rol','nombre','fcMax','fcUmbral','ritmoUmbral','peso','altura','ctl','club','creado'];
+function leerPlan(){try{const d=JSON.parse(localStorage.getItem(CLAVE_PLAN));return Array.isArray(d)?d:[]}catch(e){return[]}}
+function crearCopia(){return{app:'sueleando',tipo:'mi-espacio',version:1,fecha:new Date().toISOString().slice(0,10),datos:{perfil:Almacen.leer(),favoritos:Favoritos.leer(),plan:leerPlan()}}}
+function validarCopia(o){
+  if(!o||o.app!=='sueleando'||o.tipo!=='mi-espacio'||o.version!==1||!o.datos||typeof o.datos!=='object')return null;
+  const txt=(v,n=80)=>typeof v==='string'||typeof v==='number'?String(v).slice(0,n):'';
+  const fechaOk=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v);
+  const idOk=v=>typeof v==='string'&&/^[a-z0-9-]{1,80}$/.test(v);
+  const d=o.datos;let perfil=null;
+  if(d.perfil&&typeof d.perfil==='object'){perfil=perfilVacio();CAMPOS_PERFIL.forEach(k=>{if(k in d.perfil)perfil[k]=txt(d.perfil[k])});perfil.rol=perfil.rol==='entrenador'?'entrenador':'corredor';perfil.usaTP=d.perfil.usaTP===true;if(!fechaOk(perfil.creado))perfil.creado=new Date().toISOString().slice(0,10)}
+  const fz=d.favoritos&&Array.isArray(d.favoritos.zapatillas)?d.favoritos.zapatillas:[];
+  const favoritos={zapatillas:fz.filter(z=>z&&idOk(z.id)).map(z=>({id:z.id,fecha:fechaOk(z.fecha)?z.fecha:o.fecha||''})).slice(0,200),
+    marcas:(d.favoritos&&Array.isArray(d.favoritos.marcas)?d.favoritos.marcas:[]).filter(m=>typeof m==='string'&&m.length<=40).slice(0,60)};
+  const plan=(Array.isArray(d.plan)?d.plan:[]).filter(idOk).slice(0,200);
+  return{fecha:fechaOk(o.fecha)?o.fecha:'',perfil,favoritos,plan};
+}
+function resumenCopia(c){
+  const p=c.perfil,n=x=>x===1?'':'s';
+  return `${p?`Perfil de <b>${esc(p.nombre||'sin nombre')}</b> (${p.rol==='entrenador'?'perfil de entrenador':'perfil de corredor'})`:'Sin perfil'} · ${c.favoritos.zapatillas.length} zapatilla${n(c.favoritos.zapatillas.length)} guardada${n(c.favoritos.zapatillas.length)} · ${c.favoritos.marcas.length} marca${n(c.favoritos.marcas.length)} · ${c.plan.length} carrera${n(c.plan.length)} en «Mi plan»${c.fecha?` · copia del ${c.fecha.split('-').reverse().join('-')}`:''}`;
+}
+function copia(){
+  return `<section class="panel me-copia" aria-labelledby="me-copia-t"><h2 id="me-copia-t">Copia de seguridad</h2>
+  <p>Tus datos solo están en este navegador. Si borras el historial o cambias de móvil, se pierden. Descarga una copia y guárdala; después puedes cargarla aquí o en otro dispositivo.</p>
+  <p class="me-help">La copia incluye tu perfil, tus marcas y zapatillas favoritas y las carreras de «Mi plan» del Calendario. Es un archivo de texto (.json) que no se envía a ningún sitio.</p>
+  <div class="me-copia-acciones"><button type="button" class="button primary" id="me-copia-bajar">Descargar copia</button>
+  <label class="button me-copia-cargar">Cargar una copia<input type="file" id="me-copia-archivo" accept=".json,application/json" class="sr-only"></label></div>
+  <div id="me-copia-previa" hidden></div>
+  <p id="me-copia-estado" class="me-status" role="status" aria-live="polite"></p></section>`;
+}
+function montarCopia(root){
+  const sec=root.querySelector('.me-copia');if(!sec)return;
+  const estado=sec.querySelector('#me-copia-estado'),previa=sec.querySelector('#me-copia-previa');
+  sec.querySelector('#me-copia-bajar').addEventListener('click',()=>{
+    const c=crearCopia(),nombre=(c.datos.perfil&&c.datos.perfil.nombre||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+    const url=URL.createObjectURL(new Blob([JSON.stringify(c,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download=`sueleando-mi-espacio${nombre?'-'+nombre:''}-${c.fecha}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    estado.textContent='Copia descargada. Guárdala en un sitio seguro.';
+  });
+  sec.querySelector('#me-copia-archivo').addEventListener('change',e=>{
+    const f=e.target.files&&e.target.files[0];e.target.value='';previa.hidden=true;if(!f)return;
+    if(f.size>200000){estado.textContent='Ese archivo es demasiado grande para ser una copia de Mi espacio.';return}
+    const r=new FileReader();
+    r.onload=()=>{let c=null;try{c=validarCopia(JSON.parse(r.result))}catch(err){}
+      if(!c){estado.textContent='Ese archivo no es una copia de Mi espacio de Sueleando.';return}
+      estado.textContent='';previa.hidden=false;
+      previa.innerHTML=`<p class="me-note"><b>Esta copia contiene:</b> ${resumenCopia(c)}.</p><p>Si la cargas, <b>reemplazará</b> lo que tienes ahora en este navegador.</p><div class="me-copia-acciones"><button type="button" class="button primary" id="me-copia-ok">Reemplazar mis datos por esta copia</button><button type="button" class="button" id="me-copia-no">Cancelar</button></div>`;
+      previa.querySelector('#me-copia-no').addEventListener('click',()=>{previa.hidden=true;previa.innerHTML='';estado.textContent='No se ha cambiado nada.'});
+      previa.querySelector('#me-copia-ok').addEventListener('click',()=>{
+        try{if(c.perfil)Almacen.guardar(c.perfil);else Almacen.borrar();Favoritos.guardar(c.favoritos);localStorage.setItem(CLAVE_PLAN,JSON.stringify(c.plan))}catch(err){estado.textContent='Este navegador no deja guardar datos (quizá estás en modo privado).';return}
+        try{sessionStorage.setItem('sueleando:copia-cargada','1')}catch(err){}
+        location.reload();
+      });
+      previa.querySelector('#me-copia-ok').focus();
+    };
+    r.onerror=()=>{estado.textContent='No se ha podido leer el archivo.'};
+    r.readAsText(f);
+  });
+  try{if(sessionStorage.getItem('sueleando:copia-cargada')){sessionStorage.removeItem('sueleando:copia-cargada');estado.textContent='Copia cargada. Tus datos ya están en este navegador.'}}catch(err){}
 }
 /* Bloque «De tus marcas» en Novedades: solo filtra la semana por las marcas elegidas.
    No reordena ni quita nada del informe, que sigue igual para todos. */
@@ -319,7 +382,7 @@ function actualizarBoton(){
   b.classList.toggle('me-on',!!p);
 }
 function html(param){return param==='carga'?carga():resumen()}
-function montar(root,param){if(param==='carga')montarCarga(root);else{montarResumen(root);montarFavoritas(root)}}
+function montar(root,param){if(param==='carga')montarCarga(root);else{montarResumen(root);montarFavoritas(root);montarCopia(root)}}
 window.MiEspacio={html,montar,montarFicha,bloqueNovedades,actualizarBoton,Almacen,Favoritos};
 document.addEventListener('DOMContentLoaded',actualizarBoton);
 })();
