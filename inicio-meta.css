@@ -91,7 +91,9 @@ body:has(#contenido[data-page="inicio"] .sm-home) .top nav>a[aria-current]{color
 .sm-race-copy{min-width:0}
 .sm-race-copy h3{font-size:clamp(1.2rem,2.18vw,1.85rem);line-height:1.03;letter-spacing:-.042em;overflow-wrap:anywhere}
 .sm-hero .sm-race-copy p{font-size:.75rem;color:#4f6255;margin:6px 0 3px;line-height:1.4}
-.sm-official{font-size:.72rem;font-weight:700;color:#386146;display:inline-flex;gap:4px}
+.sm-official{font-size:.72rem;font-weight:700;color:#386146;display:inline-flex;gap:4px;margin-right:12px}
+.sm-same-day{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:99px;background:#e5edb9;color:#25553c;font-size:.72rem;font-weight:700;white-space:nowrap}
+.sm-same-day:hover{color:#25553c;text-decoration:underline}
 .sm-race-options{display:grid;gap:5px}
 .sm-race-options button{display:grid;grid-template-columns:64px minmax(0,1fr) 14px;align-items:center;text-align:left;gap:5px;min-height:44px;background:transparent;color:inherit;border:1px solid #dce1d4;border-radius:4px;padding:7px 10px;font-size:.76rem;line-height:1.25;cursor:pointer}
 .sm-race-options button time{color:#4f6255}
