@@ -25,23 +25,27 @@
   let context=null, goal=0, selectedRace=null;
   let previousFocus=null;
 
+  function confirmedRaces() {
+    const today=context.today instanceof Date?context.today.toISOString().slice(0,10):new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    return (context.races||[]).filter(r=>r.fecha && /^\d{4}-\d{2}-\d{2}$/.test(r.fecha) && r.fecha>=today && r.fecha_confirmada!==false)
+      .sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  }
   function upcoming() {
     // Muestra un máximo de tres fechas diferentes, sin repetir una fecha en la portada.
-    const today=context.today instanceof Date?context.today.toISOString().slice(0,10):new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-    const list=(context.races||[]).filter(r=>r.fecha && /^\d{4}-\d{2}-\d{2}$/.test(r.fecha) && r.fecha>=today && r.fecha_confirmada!==false)
-      .sort((a,b)=>a.fecha.localeCompare(b.fecha));
+    const list=confirmedRaces();
     const distinct=[...new Map([...list].reverse().map(r=>[r.fecha,r])).values()].sort((a,b)=>a.fecha.localeCompare(b.fecha));
     return distinct.slice(0,3);
   }
   function racePanel(){
     const races=upcoming(), current=races.find(r=>r.id===selectedRace)||races[0];
     if(current)selectedRace=current.id;
+    const sameDay=current?confirmedRaces().filter(r=>r.fecha===current.fecha).length-1:0;
     const official=current&&allowedURL(current.web_oficial||current.inscripcion_url);
     return `<section class="sm-race-card" aria-labelledby="sm-races-title">
       <div class="sm-race-head"><h2 id="sm-races-title">PRÓXIMAS CARRERAS</h2>${link('Calendario','calendario')}</div>
       ${current?`<div class="sm-race-info" aria-live="polite">
         <time class="sm-race-date" datetime="${esc(current.fecha)}"><b>${date(current.fecha).getUTCDate()}</b><span>${monthFormat.format(date(current.fecha))}<small>${date(current.fecha).getUTCFullYear()}</small></span></time>
-        <div class="sm-race-copy"><h3>${esc(current.nombre)}</h3><p>${esc(current.ciudad)} · ${esc(distance(current))}</p>${official?`<a class="sm-official" href="${esc(official)}" target="_blank" rel="noopener noreferrer">Web oficial ${arrow}</a>`:''}</div>
+        <div class="sm-race-copy"><h3>${esc(current.nombre)}</h3><p>${esc(current.ciudad)} · ${esc(distance(current))}</p>${official?`<a class="sm-official" href="${esc(official)}" target="_blank" rel="noopener noreferrer">Web oficial ${arrow}</a>`:''}${sameDay>0?`<a class="sm-same-day" href="#calendario">+${sameDay} más ese día<span class="sr-only">, ver en el Calendario</span></a>`:''}</div>
       </div>
       <div class="sm-race-options" role="group" aria-label="Selecciona una carrera">
         ${races.map(r=>`<button type="button" data-sm-race="${esc(r.id)}" aria-pressed="${r.id===selectedRace}" aria-label="${esc(shortFormat.format(date(r.fecha))+' · '+r.nombre)}"><time datetime="${esc(r.fecha)}">${esc(shortFormat.format(date(r.fecha)).replace('.',''))}</time><span>${esc(r.ciudad)}</span><span aria-hidden="true">→</span></button>`).join('')}
