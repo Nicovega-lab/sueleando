@@ -110,7 +110,7 @@
   }
   document.addEventListener('click',event=>{
     const button=event.target.closest('button');
-    if(!button||!document.querySelector('.sm-home'))return;
+    if(!button||!document.querySelector('#sm-finder'))return;
     if(button.hasAttribute('data-sm-find')){
       const modal=document.querySelector('#sm-finder');if(!modal||modal.open)return;
       previousFocus=button;document.querySelector('#sm-search').value='';finderResults();modal.showModal();document.querySelector('#sm-search').focus();
@@ -130,5 +130,5 @@
   document.addEventListener('close',event=>{if(event.target.id==='sm-finder'&&previousFocus?.isConnected){previousFocus.focus({preventScroll:true});previousFocus=null;}},true);
   // Al elegir una ficha se navega con el enrutador existente.
   document.addEventListener('click',event=>{if(event.target.closest('#sm-finder a'))document.querySelector('#sm-finder')?.close();});
-  window.SueleandoInicio=Object.freeze({render});
+  window.SueleandoInicio=Object.freeze({render,finder(models){context={models};return dialog();}});
 })();
