@@ -135,7 +135,7 @@
    const lbl=r.inscripcion_url&&safeUrl(r.inscripcion_url)?'Inscripción oficial':'Web oficial';
    return `<article class="sm2-calendar-row">
       <div class="sm2-calendar-date" aria-hidden="true"><b>${day}</b><span>${esc(month)}</span></div>
-      <div class="sm2-calendar-body"><div class="sm2-row-kicker">${d?`<span class="sr-only">${esc(dateFormatter.format(d))} · </span>`:''}${esc(r.ciudad)} <span>·</span> ${esc(r.comunidad)}${r.hora?' · '+esc(r.hora)+' h':''}</div>
+      <div class="sm2-calendar-body"><div class="sm2-row-kicker">${d?`<span class="sr-only">${esc(dateFormatter.format(d))} · </span>`:''}${esc(r.ciudad)} <span>·</span> ${esc(r.comunidad)}${r.hora?' · '+esc(r.hora)+'\u00a0h':''}</div>
       <h3>${esc(r.nombre)}</h3><div class="sm2-race-tags">${(r.distancias_km||[]).map(k=>`<span class="sm2-distance-tag">${esc(distLabel(k))}</span>`).join('')}${!r.fecha_confirmada?'<span class="sm2-pending-tag">Fecha por confirmar</span>':''}${registration?`<span class="sm2-closing-tag${closingSoon?' sm2-closing-soon':''}">${esc(registration)}</span>`:''}</div>${r.nota?`<p class="sm2-race-note">${esc(r.nota)}</p>`:''}</div>
       <div class="sm2-calendar-actions">${official?`<a class="sm2-row-action" href="${esc(official)}" target="_blank" rel="noopener noreferrer${r.afiliado?' sponsored':''}" aria-label="${esc(lbl+' de '+r.nombre)}">${lbl} ${arrow}${r.afiliado?' · Afiliado':''}</a>`:'<span class="sm2-closing-tag">Enlace pronto</span>'}<button type="button" data-plan-race="${esc(r.id)}" aria-pressed="${saved}" class="sm2-save-race" aria-label="${saved?'Quitar de mi plan':'Añadir a mi plan'}: ${esc(r.nombre)}">${saved?'✓ En mi plan':'+ Mi plan'}</button></div>
    </article>`;

@@ -7,7 +7,7 @@
 .top-inner .menu{order:6;margin-left:.5rem}
 @media (max-width:899px){.me-btn{margin-left:auto}}
 .me{padding-top:1.3rem;padding-bottom:2rem}
-.me-note{margin:0 0 1.2rem;padding:.75rem 1rem;border-left:4px solid var(--teal,#1f6f6a);background:var(--panel);border-radius:0 10px 10px 0;font-size:.9375rem;max-width:70ch}
+.me-note{margin:0 0 1.2rem;padding:.75rem 1rem;border-left:4px solid var(--teal,#1f6f6a);background:var(--panel);border-radius:0 10px 10px 0;font-size:var(--t-text);max-width:70ch}
 .me-layout{display:grid;gap:1.2rem;align-items:start}
 .me-profile h2,.me-tools h2,.me-calc h2{font-size:clamp(1.35rem,2.4vw,1.8rem);margin:0 0 .8rem}
 .me-roles{border:0;padding:0;margin:0 0 1rem}
@@ -24,7 +24,7 @@
 .me-grid{display:grid;gap:1rem}
 .me-tool{display:flex;flex-direction:column;align-items:start;gap:.45rem}
 .me-tool h3{margin:.2rem 0 0}
-.me-tool p{margin:0;font-size:.9375rem}
+.me-tool p{margin:0;font-size:var(--t-text)}
 .me-tool .button{margin-top:.4rem}
 .me-tags{display:flex;flex-wrap:wrap;gap:.35rem}
 .me-free{background:#e2f3ec;border-color:#9fd1bb;color:#165a42}
@@ -45,11 +45,21 @@
 @media (min-width:900px){.me-layout{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.me-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
 /* Tableta: el botón se queda en el icono para que la cabecera quepa sin desplazar la página */
 @media (min-width:800px) and (max-width:999px){.top-inner{gap:.75rem}.top nav>a,.nav-drop-btn{padding-inline:.45rem}.me-btn{margin-left:auto;min-width:44px;padding:.35rem .6rem;justify-content:center}.me-btn-txt{display:none}}
-/* Móvil: las cuatro columnas de la semana tipo caben sin desplazar la tabla */
-@media (max-width:480px){.me-week td,.me-week th{padding-inline:.2rem}.me-week .input{min-width:0;width:3.9rem;padding-inline:.3rem}.me-week .input::placeholder{font-size:.66rem}.me-week select{min-width:0;width:100%;padding-left:.35rem;padding-right:1.6rem;background-position:right .45rem center}}
+/* Móvil: cada día en dos líneas (día y carga arriba; minutos y zona debajo) para que la letra no encoja */
+@media (max-width:480px){
+  .me-week thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .me-week,.me-week tbody{display:block}
+  .me-week tbody tr{display:grid;grid-template-columns:8.6rem minmax(0,1fr);gap:.35rem .6rem;padding:.6rem 0;border-bottom:1px solid var(--line)}
+  .me-week tbody tr>*{border:0;padding:0}
+  .me-week .me-tss{grid-column:2;grid-row:1;text-align:right}
+  .me-week .me-tss::before{content:"Carga ";font-weight:400;color:var(--muted)}
+  .me-week td:has(.me-min){display:flex;align-items:center;gap:.4rem}
+  .me-week td:has(.me-min)::after{content:"min"}
+  .me-week .input{min-width:0;max-width:none;flex:1}.me-week select{min-width:0}
+}
 @media (max-width:480px){.me-btn-txt{display:none}.me-btn{padding:.35rem .6rem;min-width:44px;justify-content:center}}
 
-.me-help{font-size:.8125rem;color:var(--muted);line-height:1.4}
+.me-help{font-size:var(--t-ui);color:var(--muted);line-height:1.4}
 .me-how{margin:0 0 1.2rem;max-width:70ch}
 .me-how ol,.me-steps{margin:.5rem 0;padding-left:1.3rem}
 .me-how li,.me-steps li{margin:.35rem 0}
@@ -65,7 +75,7 @@
 .me-favlist li{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1rem;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;background:var(--alt)}
 .me-favlist a{font-weight:750;flex:1 1 14rem;min-width:0}
 .me-fav-brand{color:var(--muted);font-weight:650}
-.me-fav-date{font-size:.8125rem;color:var(--muted)}
+.me-fav-date{font-size:var(--t-ui);color:var(--muted)}
 .me-fav-del{min-height:40px}
 .me-empty{margin:.3rem 0 0}
 .me-fav{margin:.2rem 0 .9rem}
@@ -74,10 +84,10 @@
 /* Bloque «Mi espacio» en Novedades */
 .me-news{margin:0 0 1.6rem}
 .me-news h2{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.1;margin:0 0 .6rem}
-.me-news .me-news-why{font:400 .95rem/1.4 var(--body);letter-spacing:0;margin:.9rem 0 .5rem}
-.me-news-note{margin:.6rem 0 0;font-size:.8125rem;line-height:1.45;color:var(--muted)}
+.me-news .me-news-why{font:400 var(--t-text)/1.4 var(--body);letter-spacing:0;margin:.9rem 0 .5rem}
+.me-news-note{margin:.6rem 0 0;font-size:var(--t-ui);line-height:1.45;color:var(--muted)}
 .me-news-edit{margin:.8rem 0 0}
-.me-news-empty{margin:0 0 1.4rem;padding:.75rem 1rem;border:1px dashed var(--line);border-radius:10px;font-size:.9375rem}
+.me-news-empty{margin:0 0 1.4rem;padding:.75rem 1rem;border:1px dashed var(--line);border-radius:10px;font-size:var(--t-text)}
 .me-news-empty p{margin:0}
 
 /* Copia de seguridad */
@@ -95,4 +105,4 @@
 .me-chart svg{touch-action:pan-y}
 .me-dia-sel{display:grid;gap:.3rem;margin:1rem 0 .4rem}
 .me-dia-sel input{width:100%;accent-color:#2f6fd6}
-.me-dia{min-height:2.8em;margin:0 0 .6rem;padding:.6rem .8rem;border-radius:10px;background:var(--alt);font-size:.9375rem}
+.me-dia{min-height:2.8em;margin:0 0 .6rem;padding:.6rem .8rem;border-radius:10px;background:var(--alt);font-size:var(--t-text)}

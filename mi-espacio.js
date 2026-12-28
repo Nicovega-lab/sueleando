@@ -304,26 +304,27 @@ let ultimoGrafico=null;
 function dibujar(svg,datos,etiquetas,nombreDia){
   const svg2=document.querySelector('#me-svg2'),n=datos.length;
   if(!n){svg.innerHTML='';if(svg2)svg2.innerHTML='';ultimoGrafico=null;return}
-  const movil=svg.getBoundingClientRect().width<500,W=movil?360:720,L=movil?38:44,R=movil?92:110,T=12,B=30;
+  // El dibujo mide lo mismo que su hueco: así la letra de 13 px se ve a 13 px en cualquier pantalla.
+  const ancho=Math.round(svg.clientWidth)||720,movil=ancho<500,W=ancho,L=52,R=movil?100:120,T=12,B=30;
   const x=i=>L+(W-L-R)*i/Math.max(1,n-1);
-  const et2=movil?etiquetas.filter((_,k)=>k%2===0):etiquetas;
-  const ticks=(H)=>et2.map(([i,t])=>`<text x="${x(i)}" y="${H-B+18}" text-anchor="middle" font-size="11" fill="#5b6870">${t}</text>`).join('');
+  const et2=movil?etiquetas.filter((_,k)=>k%3===0):etiquetas;
+  const ticks=(H)=>et2.map(([i,t])=>`<text x="${x(i)}" y="${H-B+18}" text-anchor="middle" font-size="13" fill="#5b6870">${t}</text>`).join('');
   const H=movil?220:260;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
   let mx=Math.max(10,...datos.flatMap(d=>[d.ctl,d.atl]));mx=Math.ceil(mx/10)*10;
   const y=v=>T+(H-T-B)*(mx-v)/mx,paso=10*Math.ceil(mx/50);
-  let g='';for(let v=0;v<=mx;v+=paso)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3ded6"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#5b6870">${v}</text>`;
+  let g='';for(let v=0;v<=mx;v+=paso)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e3ded6"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="13" fill="#5b6870">${v}</text>`;
   const path=(k,yy)=>datos.map((d,i)=>(i?'L':'M')+x(i).toFixed(1)+','+yy(d[k]).toFixed(1)).join('');
-  const u=datos[n-1];let yc=y(u.ctl),ya=y(u.atl);if(Math.abs(yc-ya)<15){const m=(yc+ya)/2,s2=yc<=ya?-1:1;yc=m+s2*7.5;ya=m-s2*7.5}
+  const u=datos[n-1];let yc=y(u.ctl),ya=y(u.atl);if(Math.abs(yc-ya)<17){const m=(yc+ya)/2,s2=yc<=ya?-1:1;yc=m+s2*8.5;ya=m-s2*8.5}
   svg.innerHTML=`${g}${ticks(H)}<path d="${path('atl',y)}" fill="none" stroke="#d8577e" stroke-width="2"/><path d="${path('ctl',y)}" fill="none" stroke="#2f6fd6" stroke-width="3"/>
-  <text x="${W-R+6}" y="${yc+4}" font-size="12" font-weight="700" fill="#2f6fd6">Forma ${fmt(u.ctl)}</text><text x="${W-R+6}" y="${ya+4}" font-size="12" font-weight="700" fill="#b23c63">Cansancio ${fmt(u.atl)}</text>
+  <text x="${W-R+6}" y="${yc+4}" font-size="13" font-weight="700" fill="#2f6fd6">Forma ${fmt(u.ctl)}</text><text x="${W-R+6}" y="${ya+4}" font-size="13" font-weight="700" fill="#b23c63">Cansancio ${fmt(u.atl)}</text>
   <line class="me-cursor" x1="0" x2="0" y1="${T}" y2="${H-B}" stroke="#1d2a30" stroke-dasharray="3 3" visibility="hidden"/>`;
   if(svg2){
     const H2=movil?180:200;svg2.setAttribute('viewBox',`0 0 ${W} ${H2}`);
     const ps=datos.map(pctFresc),val=ps.filter(v=>v!=null);
     const top=Math.max(30,Math.ceil(Math.max(0,...val)/10)*10),bot=Math.min(-40,Math.floor(Math.min(0,...val)/10)*10);
     const y2=v=>T+(H2-T-B)*(top-Math.max(bot,Math.min(top,v)))/(top-bot);
-    let f='';FRANJAS.forEach(b=>{const y0=y2(Math.min(top,b.b)),y1=y2(Math.max(bot,b.a));if(y1-y0>1)f+=`<rect x="${L}" y="${y0}" width="${W-L-R}" height="${y1-y0}" fill="${b.c}"/>${y1-y0>11?`<text x="${W-R+6}" y="${(y0+y1)/2+4}" font-size="11" fill="#5b6870">${movil?b.c2:b.t}</text>`:''}`});
-    let gy='';for(let v=bot;v<=top;v+=10*Math.ceil((top-bot)/60))gy+=`<text x="${L-6}" y="${y2(v)+4}" text-anchor="end" font-size="11" fill="#5b6870">${v>0?'+':''}${v}%</text>`;
+    let f='';FRANJAS.forEach(b=>{const y0=y2(Math.min(top,b.b)),y1=y2(Math.max(bot,b.a));if(y1-y0>1)f+=`<rect x="${L}" y="${y0}" width="${W-L-R}" height="${y1-y0}" fill="${b.c}"/>${y1-y0>13?`<text x="${W-R+6}" y="${(y0+y1)/2+4}" font-size="13" fill="#5b6870">${movil?b.c2:b.t}</text>`:''}`});
+    let gy='';for(let v=bot;v<=top;v+=10*Math.ceil((top-bot)/60))gy+=`<text x="${L-6}" y="${y2(v)+4}" text-anchor="end" font-size="13" fill="#5b6870">${v>0?'+':''}${v}%</text>`;
     let d2='',ab=false;ps.forEach((v,i)=>{if(v==null){ab=false;return}d2+=(ab?'L':'M')+x(i).toFixed(1)+','+y2(v).toFixed(1);ab=true});
     svg2.innerHTML=`${f}<line x1="${L}" x2="${W-R}" y1="${y2(0)}" y2="${y2(0)}" stroke="#8a959b"/>${gy}${ticks(H2)}<path d="${d2}" fill="none" stroke="#a87e00" stroke-width="2.5"/>
     <line class="me-cursor" x1="0" x2="0" y1="${T}" y2="${H2-B}" stroke="#1d2a30" stroke-dasharray="3 3" visibility="hidden"/>`;

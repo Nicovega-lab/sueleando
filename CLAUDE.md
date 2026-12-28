@@ -55,6 +55,20 @@ Sueleando separa tres capas: el análisis técnico (fichas, espumas, historial),
 - Las licencias de cada recurso se guardan en `media/`.
 - No se debe etiquetar como EVA una espuma que parezca esponjosa: la EVA real es de célula cerrada y su corte es liso.
 
+## Tamaño de letra (Nico, 28-12-2026)
+
+| Texto | Tamaño | Variable en `style.css` |
+| --- | --- | --- |
+| Etiquetas cortas (una o dos palabras) | 13 px | `--t-label` |
+| Botones, filtros, fechas, notas y tablas | 14 px | `--t-ui` |
+| Descripciones, buscador y desplegables | 16 px | `--t-text` |
+
+- Nada por debajo de 13 px. En el móvil, estos textos nunca son más pequeños que en escritorio: no se reducen en las `@media`.
+- Si un texto no cabe, se recoloca (otra fila, menos columnas); no se encoge.
+- Se aplica también a los diseños que entregue Nico: si un paquete trae letra más pequeña, se adapta a esta escala al integrarlo y se le avisa.
+- Los programas de Aprende (`biomecanica.html`, `pronacion.html`...) no cargan `style.css`: ahí se escriben los mismos tamaños en px.
+- Pendiente: los rótulos dibujados dentro de los esquemas de esos programas se encogen con el dibujo y en el móvil aún quedan por debajo de 13 px.
+
 ## Referencia: Runnea
 
 - runnea.com es la referencia de Sueleando en diseño y comercialización (decisión de Nico, 13-12-2026). Los agentes analizan su estrategia y la adaptan con una identidad propia.
