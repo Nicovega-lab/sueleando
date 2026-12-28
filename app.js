@@ -90,6 +90,15 @@ function sectionHero(key,label,title,desc){
   return `<div class="section-hero section-hero-${key}"><div class="section-hero-media"><img class="section-hero-bg" ${src('fondo')} alt="${alt}" width="1280" height="720"><img class="section-hero-fg" ${src('primer-plano')} alt="" width="1280" height="720"></div>${compactHeading(label,title,desc)}</div>`;
 }
 function news(){
+  // Novedades · presentación nueva, con los datos y filtros originales.
+  if(window.SueleandoSecciones){
+    return window.SueleandoSecciones.news({
+      state, segmentNames, segmentGroups, issueBrands, brandDrop, styleLabel, detailLink,
+      edition: lastUpdate ? issue.name : 'Edición de muestra · modelos de archivo',
+      personalized: row => window.MiEspacio&&MiEspacio.bloqueNovedades ? MiEspacio.bloqueNovedades(shoes.filter(s=>issue.ids.includes(s.id)),row) : '',
+      editorial:weeklySections(), finder:window.SueleandoInicio?.finder(allShoes())||''
+    });
+  }
   return `<div class="wrap compact-page">
     ${sectionHero('novedades','Informe semanal','Novedades',lastUpdate?`<b>${issue.name}</b> · Las zapatillas anteriores están en <a href="#modelos">Modelos</a>`:`<b>${issue.name}</b> · Lunes ${madridMonday()} · Modelos de archivo`)}
     ${window.MiEspacio&&MiEspacio.bloqueNovedades?MiEspacio.bloqueNovedades(shoes.filter(s=>issue.ids.includes(s.id)),newsRow):''}
@@ -111,6 +120,7 @@ function news(){
 }
 function showResults(){
   const selected=shoes.filter(s=>issue.ids.includes(s.id)&&(state.segment==='all'||stylesOf(s).includes(Number(state.segment)))&&(state.brand==='all'||s.brand===state.brand));
+  if(window.SueleandoSecciones&&main.querySelector('.sm2-news')) return window.SueleandoSecciones.updateNews(selected);
   document.querySelector('#result-count').textContent=selected.length===1?'1 zapatilla':selected.length+' zapatillas';
   const reset=document.querySelector('#reset-filter');
   if(reset.contains(document.activeElement)&&state.segment==='all'&&state.brand==='all') document.querySelector('[data-segment="all"]').focus();
@@ -653,6 +663,14 @@ function raceMatches(r){
   return r.distancias_km.some(k=>state.dist==='10'?k<=10:state.dist==='21'?k>=21&&k<42:k>=42);
 }
 function calendar(){
+  // Calendario · la agenda mensual reutiliza Mi plan y los filtros del sitio.
+  if(window.SueleandoSecciones){
+    return window.SueleandoSecciones.calendar({
+      state,plan,upcomingRaces,regions,distGroups,raceMonth,madridToday,raceDate,distLabel,shortDate,dateFormatter,
+      updated:calendario?.actualizado||'', refresh:showRaces,
+      finder:window.SueleandoInicio?.finder(allShoes())||''
+    });
+  }
   const updated = calendario?.actualizado ? dateFormatter.format(raceDate(calendario.actualizado)) : '';
   const next = upcomingRaces();
   const months = [...new Set(next.map(raceMonth).filter(Boolean))].sort();
@@ -687,6 +705,7 @@ function showRaces(){
   const today = madridToday(), thisWeek = weekStart(today).getTime();
   const upcoming = upcomingRaces().filter(raceMatches)
     .sort((a,b)=>(a.fecha||a.mes_aprox+'-99').localeCompare(b.fecha||b.mes_aprox+'-99'));
+  if(window.SueleandoSecciones&&main.querySelector('.sm2-calendar')) return window.SueleandoSecciones.updateRaces(upcoming);
   const groups = new Map();
   upcoming.forEach(r=>{const key=r.fecha?'s'+weekStart(raceDate(r.fecha)).getTime():'m'+r.mes_aprox;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);});
   document.querySelector('#race-count').textContent = upcoming.length===1?'1 carrera':upcoming.length+' carreras';
