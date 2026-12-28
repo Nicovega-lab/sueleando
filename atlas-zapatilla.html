@@ -19,9 +19,9 @@ h1{font-size:clamp(26px,4vw,36px);line-height:1.12;margin:0 0 8px;letter-spacing
 /* selector de partes */
 .groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
 .grp{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:9px 10px;border-top:4px solid var(--gc)}
-.grp h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.grp h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
 .grp .chips{display:flex;flex-wrap:wrap;gap:5px}
-.chip{font:inherit;font-size:13.5px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 10px;cursor:pointer;color:var(--ink);min-height:34px}
+.chip{font:inherit;font-size:14px;border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 10px;cursor:pointer;color:var(--ink);min-height:34px}
 .chip:hover{border-color:var(--gc)}
 .chip[aria-pressed=true]{background:var(--gc);border-color:var(--gc);color:#fff}
 /* layout */
@@ -32,54 +32,54 @@ h1{font-size:clamp(26px,4vw,36px);line-height:1.12;margin:0 0 8px;letter-spacing
 .sheet svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .pin{cursor:pointer}
 .pin ellipse{fill:#fff;stroke:var(--ink);stroke-width:2}
-.pin text{font:800 12px/1 system-ui;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pin text{font:800 13px/1 system-ui;fill:var(--ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
 .pin.on ellipse{fill:var(--gc);stroke:#fff;stroke-width:2.5}
 .pin.on text{fill:#fff}
 .pin:hover ellipse{stroke:var(--gc)}
 .ov{fill:none;stroke:var(--orange);stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .ov.d{stroke-dasharray:7 6}
 .ovf{fill:rgba(255,106,61,.22);stroke:var(--orange);stroke-width:2;vector-effect:non-scaling-stroke}
-.ovl{font:800 13px/1 system-ui;fill:#a93e25;paint-order:stroke;stroke:#fff;stroke-width:4px}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 14px 12px;font-size:13px;color:var(--muted);border-top:1px solid var(--line)}
-.legend button{font:inherit;font-size:13px;background:none;border:0;padding:3px 0;color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
-.legend b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink);font-size:11px}
+.ovl{font:800 14px/1 system-ui;fill:#a93e25;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;padding:8px 14px 12px;font-size:14px;color:var(--muted);border-top:1px solid var(--line)}
+.legend button{font:inherit;font-size:14px;background:none;border:0;padding:3px 0;color:var(--ink);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.legend b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--ink);font-size:13px}
 .legend button[aria-pressed=true] b{background:var(--ink);color:#fff}
 .vtabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);background:#faf9f5}
-.vtabs button{font:inherit;font-size:13.5px;font-weight:650;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;min-height:34px;color:var(--ink)}
+.vtabs button{font:inherit;font-size:14px;font-weight:650;border:1px solid var(--line);background:#fff;border-radius:99px;padding:6px 12px;cursor:pointer;min-height:34px;color:var(--ink)}
 .vtabs button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
-.hidden-note{font-size:12.5px;color:var(--muted);padding:0 14px 8px}
+.hidden-note{font-size:14px;color:var(--muted);padding:0 14px 8px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:#fff}
-.seg button{font:inherit;font-size:13px;border:0;background:transparent;padding:6px 10px;cursor:pointer;color:var(--ink);min-height:34px}
+.seg button{font:inherit;font-size:14px;border:0;background:transparent;padding:6px 10px;cursor:pointer;color:var(--ink);min-height:34px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button[aria-pressed=true]{background:var(--ink);color:#fff}
 /* panel */
 .panel{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 18px 18px;border-top:6px solid var(--gc)}
-.panel .grpname{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--gc)}
+.panel .grpname{font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;color:var(--gc)}
 .panel h2{font-size:24px;line-height:1.15;margin:2px 0 6px}
-.panel .goal{font-size:15.5px;margin:0 0 12px}
+.panel .goal{font-size:16px;margin:0 0 12px}
 .vars{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px}
 .vars button{font:inherit;font-size:14px;font-weight:650;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;color:var(--ink);min-height:38px}
 .vars button[aria-pressed=true]{border-color:var(--gc);background:color-mix(in srgb,var(--gc) 12%,#fff);color:var(--ink)}
-.k{font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 3px}
-.panel p{margin:4px 0;font-size:15px}
-.ev{display:inline-block;font-size:12px;font-weight:750;padding:3px 9px;border-radius:99px;margin-left:6px;vertical-align:1px;color:#fff}
+.k{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 3px}
+.panel p{margin:4px 0;font-size:16px}
+.ev{display:inline-block;font-size:13px;font-weight:750;padding:3px 9px;border-radius:99px;margin-left:6px;vertical-align:1px;color:#fff}
 .ev.alta{background:#2f8f86}.ev.media{background:#c47a12}.ev.baja{background:#8a6a5a}.ev.desc{background:#7a8890}
 details.st{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
 details.st summary{cursor:pointer;font-weight:750;color:var(--teal)}
-details.st ul{margin:8px 0 0;padding-left:18px;font-size:14px}
+details.st ul{margin:8px 0 0;padding-left:18px;font-size:16px}
 details.st li{margin:5px 0}
 details.st a{color:var(--teal)}
-.mark{font-size:12px;color:var(--muted)}
+.mark{font-size:14px;color:var(--muted)}
 /* secciones */
 h2.sec{font-size:clamp(20px,2.6vw,24px);margin:34px 0 10px}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:5px solid var(--ink)}
 .card h3{margin:0 0 6px;font-size:17px}
-.card p{margin:4px 0;font-size:14.5px}
-.chk{margin:6px 0 0;padding-left:18px;font-size:14.5px}.chk li{margin:6px 0}.sec .ev{vertical-align:middle}
-.refs{font-size:13.5px;color:var(--muted);padding-left:18px}
+.card p{margin:4px 0;font-size:16px}
+.chk{margin:6px 0 0;padding-left:18px;font-size:16px}.chk li{margin:6px 0}.sec .ev{vertical-align:middle}
+.refs{font-size:14px;color:var(--muted);padding-left:18px}
 .refs li{margin:4px 0}.refs a{color:var(--teal)}
-.note{font-size:13.5px;color:var(--muted);margin-top:10px}
+.note{font-size:14px;color:var(--muted);margin-top:10px}
 @media (max-width:900px){
   .layout{grid-template-columns:1fr}
   .stage{position:relative;top:0}
@@ -90,17 +90,17 @@ h2.sec{font-size:clamp(20px,2.6vw,24px);margin:34px 0 10px}
 /* tema laboratorio */
 body{background-color:#eef2f1;background-image:linear-gradient(rgba(14,94,91,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(14,94,91,.07) 1px,transparent 1px),linear-gradient(rgba(14,94,91,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(14,94,91,.035) 1px,transparent 1px);background-size:100px 100px,100px 100px,20px 20px,20px 20px}
 .mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
-.labbar{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;padding:8px 12px;border:1px dashed rgba(14,94,91,.45);border-radius:10px;background:rgba(255,255,255,.7);font-size:12.5px;color:#28474a}
+.labbar{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 12px;padding:8px 12px;border:1px dashed rgba(14,94,91,.45);border-radius:10px;background:rgba(255,255,255,.7);font-size:14px;color:#28474a}
 .labbar b{color:#0e5e5b;font-weight:800;letter-spacing:.04em}
 .stage{box-shadow:0 1px 0 rgba(0,0,0,.03),0 10px 30px -18px rgba(14,60,70,.35)}
 .sheet::before,.sheet::after{content:"";position:absolute;width:22px;height:22px;border:2px solid #0e5e5b;opacity:.55;pointer-events:none}
 .sheet::before{left:-8px;top:-8px;border-right:0;border-bottom:0}
 .sheet::after{right:-8px;bottom:-8px;border-left:0;border-top:0}
 .ruler{height:14px;margin:0 14px 6px;background:repeating-linear-gradient(90deg,rgba(14,94,91,.55) 0 1px,transparent 1px 10px) bottom/100% 6px no-repeat,repeating-linear-gradient(90deg,rgba(14,94,91,.75) 0 1px,transparent 1px 50px) bottom/100% 12px no-repeat;border-bottom:1px solid rgba(14,94,91,.6)}
-.specimen{display:flex;justify-content:space-between;gap:10px;padding:2px 14px 8px;font-size:11.5px;color:#4e6169}
+.specimen{display:flex;justify-content:space-between;gap:10px;padding:2px 14px 8px;font-size:13px;color:#4e6169}
 .panel .grpname{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
 .panel{position:relative}
-.panel::after{content:"INFORME";position:absolute;right:14px;top:12px;font:800 10.5px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:#0e5e5b;border:1.5px solid #0e5e5b;border-radius:4px;padding:3px 6px;opacity:.7;transform:rotate(3deg)}
+.panel::after{content:"INFORME";position:absolute;right:14px;top:12px;font:800 13px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;color:#0e5e5b;border:1.5px solid #0e5e5b;border-radius:4px;padding:3px 6px;opacity:.7;transform:rotate(3deg)}
 .vtabs{background:#f3f7f6}
 </style>
 </head>
@@ -163,7 +163,7 @@ body{background-color:#eef2f1;background-image:linear-gradient(rgba(14,94,91,.07
 <p class="note">Fuente: apuntes del simposio de running, diapositiva «Consejos para elegir calzado de running» (sin referencias propias). Si te duele algo al correr, quien puede valorarlo es un profesional sanitario.</p>
 
 <h2 class="sec">Cómo leer los niveles de evidencia</h2>
-<p class="note" style="max-width:900px;font-size:14.5px;color:var(--ink)">
+<p class="note" style="max-width:900px;font-size:16px;color:var(--ink)">
 <span class="ev alta" style="margin:0">Ensayos</span> hay ensayos con corredores que miden lesiones o rendimiento. &nbsp;
 <span class="ev media" style="margin:0">Laboratorio</span> estudios que miden cambios en la forma de correr, pero no lesiones. &nbsp;
 <span class="ev baja" style="margin:0">Escasa</span> pocos estudios o resultados contradictorios. &nbsp;

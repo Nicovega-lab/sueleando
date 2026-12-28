@@ -8,19 +8,19 @@
 <style>
 :root{--bg:#f5f3ee;--paper:#fff;--ink:#1d2330;--muted:#5d6577;--line:#dcd8ce;--ext:#1c5bd0;--e3:#b5361f;--e2:#e08a2e;--e1:#8fb0e8;--e0:#b9b4a8;--bone:#efe9dc;--soft:#f6e3d6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
 header{max-width:1180px;margin:0 auto;padding:22px 16px 6px}
 .back{display:inline-block;margin-bottom:8px;font-size:14px;color:var(--ext);text-decoration:none;font-weight:600}
 h1{font-size:clamp(24px,3.6vw,34px);line-height:1.12;margin:0 0 6px;letter-spacing:-.02em}
 .lead{color:var(--muted);max-width:780px;margin:0}
-.warn{max-width:780px;margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--ink);background:#fff;border-radius:0 10px 10px 0;font-size:14.5px}
+.warn{max-width:780px;margin:12px 0 0;padding:10px 14px;border-left:4px solid var(--ink);background:#fff;border-radius:0 10px 10px 0;font-size:16px}
 .bar{position:sticky;top:0;z-index:5;background:rgba(245,243,238,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:8px 0;margin-top:14px}
 .bar .in{max-width:1180px;margin:0 auto;padding:0 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
 .seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
 .seg button{font:inherit;font-size:14px;border:0;background:transparent;padding:8px 13px;cursor:pointer;color:var(--ink)}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--ink);color:#fff}
-.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--muted);margin-left:auto}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--muted);margin-left:auto}
 .legend span{display:inline-flex;align-items:center;gap:6px}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;flex:0 0 11px}
 .dn{width:12px;height:2px;border-radius:1px;background:#cfc9bc}.d3{background:var(--e3)}.d2{background:var(--e2)}.d1{background:var(--e1)}.d0{background:transparent;border:2px dashed var(--e0)}
@@ -28,7 +28,7 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 30px}
 .layout{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:16px;align-items:start}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
 .card h2{font-size:17px;margin:0 0 8px}
-.cap{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}
+.cap{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 4px}
 #leg,#leg2{width:100%;height:auto;display:block;border-radius:10px;background:#f3f1ec}
 #leg2{margin-top:10px}
 #leg .zone{transition:opacity .25s}
@@ -38,42 +38,42 @@ main{max-width:1180px;margin:0 auto;padding:16px 16px 30px}
 #leg text.ins{font:500 19px system-ui,sans-serif;fill:var(--muted)}#leg text.ins.b{font-weight:700;fill:var(--ink)}
 #leg text.sub{font-weight:400;font-size:12px;fill:var(--muted)}
 .sig{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}
-.sig li{padding:8px 10px;background:#f7f5f0;border-radius:9px;font-size:14px}
+.sig li{padding:8px 10px;background:#f7f5f0;border-radius:9px;font-size:16px}
 .sig b{color:var(--ink)}
 .inj{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .inj li{border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
 .inj li:hover,.inj li.hl{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
 .inj .t{display:flex;align-items:center;gap:8px;font-weight:700}
-.inj .lv{margin-left:auto;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}
-.inj p{margin:5px 0 0;font-size:14px;color:var(--muted)}
-.inj .src{font-size:12.5px;margin-top:5px;color:var(--muted)}
+.inj .lv{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted);text-align:right}
+.inj p{margin:5px 0 0;font-size:16px;color:var(--muted)}
+.inj .src{font-size:14px;margin-top:5px;color:var(--muted)}
 a.c{color:var(--ext);text-decoration:none}
 a.c:hover{text-decoration:underline}
-.nr{font-size:11.5px;color:var(--muted);font-style:italic}
-.take{margin-top:12px;padding:10px 12px;background:#fbf4e6;border-radius:10px;font-size:14px}
+.nr{font-size:14px;color:var(--muted);font-style:italic}
+.take{margin-top:12px;padding:10px 12px;background:#fbf4e6;border-radius:10px;font-size:16px}
 details.more{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}
 details.more summary{cursor:pointer;font-weight:700;font-size:14.5px}
-details.more p,details.more li{font-size:14px;color:var(--muted)}
+details.more p,details.more li{font-size:16px;color:var(--muted)}
 .tblw{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}
 th:first-child,td:first-child{text-align:left}
-thead th{font-size:12.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+thead th{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 thead th.on{color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
 td.on{background:#faf7f1}
 td .dot{width:13px;height:13px}
-.refs{font-size:13.5px;color:var(--muted);padding-left:18px}
+.refs{font-size:14px;color:var(--muted);padding-left:18px}
 .refs li{margin:4px 0}
 .carga td,.carga th{text-align:left;vertical-align:top}
 .carga thead th:nth-child(2){color:#9a4a12}.carga thead th:nth-child(3){color:#1c5bd0}
-.carga tr.grp td{background:#f7f5f0;font-size:12px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 8px}
-.carga td:last-child{font-size:12.5px;color:var(--muted);min-width:120px}
+.carga tr.grp td{background:#f7f5f0;font-size:13px;font-weight:750;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 8px}
+.carga td:last-child{font-size:14px;color:var(--muted);min-width:120px}
 .carga-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .carga-sum>div{background:#f7f5f0;border-radius:10px;padding:10px 12px}
-.carga-sum p{margin:0;font-size:14px}
+.carga-sum p{margin:0;font-size:16px}
 @media (max-width:620px){.carga-sum{grid-template-columns:1fr}.carga{min-width:560px}}
 @media (max-width:880px){.layout{grid-template-columns:1fr}.legend{margin-left:0}}
-@media (max-width:520px){table{font-size:12.5px}th,td{padding:6px 4px}thead th{font-size:10.5px;letter-spacing:0}.seg button{padding:7px 10px;font-size:13.5px}}
+@media (max-width:520px){th,td{padding:6px 4px}thead th{letter-spacing:0}.seg button{padding:7px 10px;}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -117,7 +117,7 @@ td .dot{width:13px;height:13px}
 <section class="card" aria-labelledby="cargaT">
   <p class="cap">Talón frente a antepié</p>
   <h2 id="cargaT">Dónde va la carga</h2>
-  <p style="margin:0 0 8px;color:var(--muted);font-size:14px">Entrar de talón o de antepié no reduce la carga: la cambia de sitio. Esta tabla resume qué cambia en cada caso y qué estructuras trabajan más.</p>
+  <p style="margin:0 0 8px;color:var(--muted);font-size:16px">Entrar de talón o de antepié no reduce la carga: la cambia de sitio. Esta tabla resume qué cambia en cada caso y qué estructuras trabajan más.</p>
   <div class="tblw"><table class="carga">
     <thead><tr><th>Qué cambia</th><th>Talón (retropié)</th><th>Antepié</th><th>Fuente</th></tr></thead>
     <tbody>
@@ -144,8 +144,8 @@ td .dot{width:13px;height:13px}
     <div><p class="cap">Antepié: trabajan más</p><p>El tendón de Aquiles, el gemelo y el sóleo, y la fascia plantar, en la planta del pie.</p></div>
   </div>
   <p class="take"><b>La zancada larga lo agrava.</b> Si el pie aterriza muy por delante del cuerpo (y suele ser de talón, con la rodilla estirada y pocos pasos por minuto), el cuerpo sube y baja más y la fuerza sube más deprisa al apoyar. <span class="nr">Curso.</span></p>
-  <p style="margin:10px 0 0;color:var(--muted);font-size:14px">Ninguna de las dos columnas es mejor. En un corredor sano no se recomienda cambiar de pisada: no mejora la economía y desplaza la carga al tobillo y al Aquiles (<span data-c="anderson"></span>).</p>
-  <p style="margin:6px 0 0;color:var(--muted);font-size:12.5px">«Curso»: diapositivas del curso «Biomecánica de la carrera», sin estudio concreto citado en la diapositiva.</p>
+  <p style="margin:10px 0 0;color:var(--muted);font-size:16px">Ninguna de las dos columnas es mejor. En un corredor sano no se recomienda cambiar de pisada: no mejora la economía y desplaza la carga al tobillo y al Aquiles (<span data-c="anderson"></span>).</p>
+  <p style="margin:6px 0 0;color:var(--muted);font-size:14px">«Curso»: diapositivas del curso «Biomecánica de la carrera», sin estudio concreto citado en la diapositiva.</p>
 </section>
 
 <section class="card" aria-labelledby="itbT">
@@ -166,7 +166,7 @@ td .dot{width:13px;height:13px}
 <section class="card" aria-labelledby="cmpT">
   <p class="cap">Vista de conjunto</p>
   <h2 id="cmpT">Las cuatro pisadas frente a frente</h2>
-  <p style="margin:0 0 8px;color:var(--muted);font-size:14px">El punto indica con cuánta seguridad se asocia cada lesión al perfil, no cuánto riesgo tiene un corredor concreto. Una raya significa que no hay asociación descrita en las fuentes revisadas.</p>
+  <p style="margin:0 0 8px;color:var(--muted);font-size:16px">El punto indica con cuánta seguridad se asocia cada lesión al perfil, no cuánto riesgo tiene un corredor concreto. Una raya significa que no hay asociación descrita en las fuentes revisadas.</p>
   <div class="tblw"><table id="cmp"></table></div>
   <details class="more">
     <summary>¿Cuáles son las lesiones más frecuentes en cualquier corredor?</summary>

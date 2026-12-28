@@ -22,19 +22,20 @@ h2{font-size:clamp(20px,2.6vw,24px);line-height:1.2;margin:38px 0 12px;letter-sp
 /* barra */
 .map{margin-top:46px}
 .bar{display:grid;grid-template-columns:repeat(10,1fr);position:relative}
-.ph{grid-row:1;color:#fff;font-weight:800;font-size:12.5px;letter-spacing:.06em;padding:9px 12px;border-radius:7px;margin:0 3px 10px;white-space:nowrap;overflow:hidden}
+.ph{grid-row:1;color:#fff;font-weight:800;font-size:13px;letter-spacing:.06em;padding:9px 12px;border-radius:7px;margin:0 3px 10px;white-space:nowrap;overflow:hidden}
 .ph:first-child{margin-left:0}.ph:nth-child(3){margin-right:0}
 .zn{grid-row:2;grid-column:span 2;color:#fff;font-weight:800;font-size:19px;text-align:center;padding:16px 2px;line-height:1.15}
 .zn:nth-of-type(4){border-radius:8px 0 0 8px}.zn:last-of-type{border-radius:0 8px 8px 0}
-.zn small{display:block;font-weight:600;font-size:12.5px;margin-top:4px}
+.zn small{display:block;font-weight:600;font-size:14px;margin-top:4px}
 .th{position:absolute;top:-28px;height:calc(28px + 44px);border-left:2.5px dashed var(--ink);pointer-events:none}
-.th span{position:absolute;top:0;left:6px;font-size:12.5px;font-weight:750;white-space:nowrap}
+.th span{position:absolute;top:0;left:6px;font-size:13px;font-weight:750;white-space:nowrap}
 .th.t2 span{left:auto;right:6px}
+.th sup{font-size:1em;line-height:0}
 .tick{position:absolute;bottom:-12px;width:0;height:12px;border-left:2.5px dashed var(--ink)}
 .fuel{margin-top:22px}
 .fuel .k{margin-top:0}
 .grad{height:14px;border-radius:7px;background:linear-gradient(90deg,#f2d27a,#e9b75a 45%,#d9603b)}
-.ends{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;font-weight:650;margin-top:6px}
+.ends{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:650;margin-top:6px}
 .ends span:last-child{text-align:right}
 .s{display:none}
 
@@ -44,14 +45,14 @@ h2{font-size:clamp(20px,2.6vw,24px);line-height:1.2;margin:38px 0 12px;letter-sp
 .c2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .card{background:var(--paper);border-radius:14px;padding:16px 18px 18px;border:1px solid var(--line);border-top:6px solid var(--c)}
 .card h3{margin:0 0 6px;font-size:18px;line-height:1.25}
-.card p{margin:4px 0;font-size:14.5px}
-.pill{display:inline-block;font-weight:750;font-size:13px;padding:5px 11px;border-radius:99px;color:#fff;background:var(--c)}
+.card p{margin:4px 0;font-size:16px}
+.pill{display:inline-block;font-weight:750;font-size:14px;padding:5px 11px;border-radius:99px;color:#fff;background:var(--c)}
 .intro{font-size:15px!important;margin:12px 0 4px!important}
-.k,.card .k{font-weight:800;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 3px}
+.k,.card .k{font-weight:800;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:14px 0 3px}
 .k + p b{display:block;font-size:15px}
 .zones{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
-.zones i{font-style:normal;font-weight:750;font-size:12.5px;color:#fff;padding:3px 8px;border-radius:6px;background:var(--zc)}
-.week{display:flex;height:40px;border-radius:9px;overflow:hidden;font-weight:800;font-size:13.5px;line-height:40px;color:#fff;text-align:center}
+.zones i{font-style:normal;font-weight:750;font-size:13px;color:#fff;padding:3px 8px;border-radius:6px;background:var(--zc)}
+.week{display:flex;height:40px;border-radius:9px;overflow:hidden;font-weight:800;font-size:14px;line-height:40px;color:#fff;text-align:center}
 .week div{white-space:nowrap;overflow:hidden}
 .note{margin-top:22px;padding:12px 16px;border-left:4px solid var(--ink);background:#fff;border-radius:0 12px 12px 0;font-size:14.5px}
 .note p{margin:4px 0}
@@ -61,13 +62,13 @@ h2{font-size:clamp(20px,2.6vw,24px);line-height:1.2;margin:38px 0 12px;letter-sp
 
 @media (max-width:760px){
   .c3,.c2{grid-template-columns:1fr}
-  .zn{font-size:16px;padding:13px 1px}.zn small{font-size:10.5px}
-  .ph{font-size:11px;padding:8px 7px;letter-spacing:.03em}
+  .zn{font-size:16px;padding:13px 1px}
+  .ph{padding:8px 5px;letter-spacing:0}
   .l{display:none}.s{display:inline}
-  .th span{font-size:11px;left:auto;right:5px}
-  .th.t2 span{right:auto;left:5px}
+  .th span{left:auto;right:5px}
+  .th.t2 span{right:auto;left:3px}
 }
-@media (max-width:420px){.zn small{display:none}.zn{font-size:15px}}
+@media (max-width:420px){.ph{font-size:13px;padding-inline:3px;text-align:center;margin-inline:1px}.zn small{display:none}}
 </style>
 </head>
 <body>
