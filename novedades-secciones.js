@@ -172,6 +172,102 @@ const novedadesSecciones = {
         ['https://pubmed.ncbi.nlm.nih.gov/24286345/','PubMed · resumen del estudio']
       ],
       pregunta:'¿Usas más de un par a la vez? ¿Por qué empezaste a hacerlo?'
+    },
+    {
+      id:'san-silvestre-vallecana-2026', tipo:'carrera', fecha:'2026-12-28', borrador:true,
+      titulo:'San Silvestre Vallecana 2026: las mujeres de élite tendrán su propia salida',
+      entradilla:'El 31 de diciembre, las atletas de élite saldrán a las 19:55, un minuto antes que el resto de la carrera Internacional. Marta García busca su tercera victoria seguida y Klara Lukan llega con el récord de Europa de 10 km.',
+      datos:[
+        ['Fecha','Jueves, 31 de diciembre de 2026','El Debate'],
+        ['Distancia','10 km, de Concha Espina a Vallecas','El Debate'],
+        ['Salida de la élite femenina','19:55','EFE · Corricolari'],
+        ['Salida de los hombres y del resto de mujeres','19:56','Corricolari · El Debate'],
+        ['Salidas de la Popular','Por oleadas, de 16:50 a 18:20','El Debate'],
+        ['Ganadores de 2025','Marta García, 31:11 · Geoffrey Kamworor, 27:40–27:41 según la fuente','Wikipedia y Madrid es Noticia dan 27:40 para Kamworor; Planeta Runners, 27:41. García: 31:11 en las tres'],
+        ['Récord femenino de la prueba','29:54 · Brigid Kosgei, 2018','Wikipedia'],
+        ['Récord masculino de la prueba','26:32 · Berihu Aregawi, 2024','Wikipedia · Carreras de Montaña']
+      ],
+      cuerpo:[
+        ['Qué cambia este año','Es la primera vez que la élite femenina sale por separado. La organización quiere dar más visibilidad a las mujeres que luchan por los primeros puestos y que el público pueda seguir su carrera durante los 10 km. La salida separada es solo para la élite: las demás corredoras de la Internacional salen a las 19:56.'],
+        ['Los nombres','Marta García ganó en 2024 y en 2025. Enfrente tendrá a la eslovena Klara Lukan, que en abril corrió en Laredo el primer 10 km de una europea por debajo de 30 minutos (29:50 o 29:51, según la fuente). También está anunciada Laura Luengo, récord de España de medio maratón con 1:08:28. Azucena Díaz se despide de la élite en esta carrera.'],
+        ['Dos carreras en una tarde','La Popular reúne a unas 40.000 personas y termina junto al estadio de Vallecas. La Internacional pide una marca previa (menos de 39 minutos los hombres y menos de 45 las mujeres), tiene unos 2.000 participantes y acaba dentro del campo.'],
+        ['De dónde viene','La primera edición fue el 27 de diciembre de 1964, con 57 atletas y unos 2,7 km. Las mujeres pudieron correrla desde 1981. Esta será la 62.ª Internacional.'],
+        ['Qué falta por saber','No hemos encontrado una lista confirmada de favoritos en la carrera masculina. Los horarios son los anunciados: si corres, compruébalos en la web de la organización.']
+      ],
+      enlaces:[['Calendario de carreras','#calendario'],['La carrera que la inspiró: São Silvestre','#pieza/historia-sao-silvestre']],
+      fuentes:[
+        ['https://www.infobae.com/america/agencias/2026/12/28/la-eslovena-klara-lukan-desafiara-el-reinado-de-marta-garcia-en-la-san-silvestre-vallecana/','EFE en Infobae · Lukan y García en la Vallecana (28-12-2026)'],
+        ['https://corricolari.eu/la-nationale-nederlanden-san-silvestre-vallecana-presenta-las-principales-novedades-de-su-edicion-2026/','Corricolari · Novedades de la edición 2026'],
+        ['https://www.eldebate.com/espana/madrid/20261216/todo-debes-saber-sobre-san-silvestre-vallecana-2026-horario-recorrido-e-inscripciones_491825.html','El Debate · Horarios y recorrido (16-12-2026)'],
+        ['https://www.madridesnoticia.es/2026/12/san-silvestre-vallecana-2026-2/','Madrid es Noticia · Historia y marcas mínimas'],
+        ['https://worldathletics.org/news/report/lukan-european-record-mehary-laredo-10km','World Athletics · Lukan en Laredo: 29:50 (18-4-2026)'],
+        ['https://www.birmingham26.com/news/four-european-records-ratified-in-may-2026','Birmingham 2026 · Récord ratificado: 29:51'],
+        ['https://planetarunners.es/san-silvestre-vallecana/','Planeta Runners · Resultados de 2025'],
+        ['https://en.wikipedia.org/wiki/San_Silvestre_Vallecana','Wikipedia · San Silvestre Vallecana'],
+        ['https://carrerasdemontana.com/2024/12/31/san-silvestre-vallecana-2024-internacional-resultados-mayayo/','Carreras de Montaña · Resultados de 2024']
+      ],
+      pregunta:'¿Corres alguna San Silvestre este año? ¿Vas a por marca o a disfrutar del ambiente?'
+    },
+    {
+      id:'kwizera-2026', tipo:'corredor', fecha:'2026-12-28', borrador:true,
+      titulo:'Rodrigue Kwizera: el año del 26:01 que no es récord y del 58:03 que sí lo es',
+      entradilla:'Nacido en Burundi y español desde mayo, Kwizera corrió en 2026 el 10 km más rápido que se conoce y batió el récord de España de medio maratón. Solo una de las dos marcas cuenta como récord, y la razón está en el recorrido.',
+      datos:[
+        ['10 km','26:01 · Madrid Vintage Run, 31 de mayo de 2026 (sin validez como récord)','World Athletics · Castellón Plaza'],
+        ['Récord del mundo de 10 km','Kwizera corrió 30 segundos más rápido, pero la marca de Yomif Kejelcha sigue vigente','World Athletics'],
+        ['Medio maratón','58:03 · Valencia, 25 de octubre de 2026 (récord de España)','World Athletics · Herqles'],
+        ['Récord de España anterior','59:39 · Carlos Mayo, Valencia, 2023','Herqles · Valencia Noticias'],
+        ['Europeo de cross','Plata, con el mismo tiempo que el ganador: 22:42 en 8 km','LetsRun']
+      ],
+      cuerpo:[
+        ['Quién es','Nació en 1999 y vive en España desde 2019. Entrena en Castellón con Lluís Torlà y corre para el Playas de Castellón. En 2023 dejó de representar a Burundi y en mayo de 2026 recibió la nacionalidad española.'],
+        ['Por qué 26:01 no es récord','Para que una marca en ruta cuente como récord, el recorrido no puede bajar más de un metro por kilómetro de media: 10 metros en un 10 km. El de Madrid, de Tetuán a Usera, bajaba más de 160. Además, la salida y la meta no pueden estar demasiado lejos entre sí. El tiempo es real, pero no se puede comparar con el de un circuito llano.'],
+        ['Por qué 58:03 sí lo es, pero solo en España','En Valencia le quitó 1:36 al récord nacional. También corrió más rápido que el récord de Europa de ese momento, el 58:06 de Andreas Almgren, pero no contó: World Athletics todavía no había autorizado su cambio de país. La autorización se anunció el 30 de noviembre.'],
+        ['El estreno con España','Fue el 13 de diciembre, en el Europeo de cross de Belgrado. Atacó en la última vuelta y el francés Yann Schrub lo alcanzó casi en la línea. Los jueces necesitaron la foto de llegada para decidir el oro. España fue plata por equipos.'],
+        ['Para tu próxima carrera','Si comparas tus tiempos en dos carreras de la misma distancia, mira antes el desnivel. Una mejora en un recorrido que baja mucho no dice lo mismo que en uno llano.']
+      ],
+      enlaces:[['Calendario de carreras','#calendario'],['El récord de Sawe en maratón','#pieza/sawe-sub-2-londres']],
+      fuentes:[
+        ['https://www.worldathletics.org/en/news/series/2026-review-road-running','World Athletics · Resumen de 2026 en ruta (23-12-2026)'],
+        ['https://castellonplaza.com/castellonplaza/deportes4966/el-fondista-del-playas-de-castellon-kwizera-firma-la-mejor-marca-de-la-historia-en-10k-pero-sin-record','Castellón Plaza · El 26:01 de Madrid (31-5-2026)'],
+        ['https://snaprace.app/blog/en/kwizera-2601-madrid-vintage-run-10k-not-world-record/','SnapRace · Por qué no es récord del mundo (2-6-2026)'],
+        ['https://herqles.com/2026/10/25/kwizera-record-espana-medio-maraton-valencia/','Herqles · Récord de España en Valencia (25-10-2026)'],
+        ['https://valencianoticias.com/valencia-hace-historia-en-el-medio-maraton-2026-rodrigue-kwizera-y-laura-luengo-baten-los-dos-records-de-espana/','Valencia Noticias · Medio Maratón de Valencia 2026'],
+        ['https://www.infobae.com/espana/agencias/2026/11/30/kwizera-obtiene-la-autorizacion-de-world-athletics-para-competir-con-espana/','Agencias en Infobae · Autorización para competir con España (30-11-2026)'],
+        ['https://www.letsrun.com/news/2026/12/2026-european-cross-country-championships-results-nadia-battocletti-wins-third-straight-title-yann-schrub-edges-rodrigue-kwizera-in-photo-finish/','LetsRun · Europeo de cross 2026'],
+        ['https://en.wikipedia.org/wiki/Rodrigue_Kwizera','Wikipedia · Rodrigue Kwizera']
+      ],
+      pregunta:'¿Tu mejor marca es en un recorrido llano o en uno que baja? ¿La cuentas igual?'
+    },
+    {
+      id:'historia-sao-silvestre', tipo:'historia', fecha:'2026-12-31', borrador:true,
+      titulo:'São Silvestre: la carrera de 1925 que inspiró la San Silvestre Vallecana',
+      entradilla:'Un periodista brasileño vio en Francia una carrera nocturna con antorchas y quiso algo parecido para São Paulo. La primera edición la terminaron 37 corredores. Hoy se corre la número 101.',
+      datos:[
+        ['Primera edición','31 de diciembre de 1925 · 60 inscritos, 48 en la salida y 37 clasificados','Web oficial · Wikipedia (fecha)'],
+        ['Primer ganador','Alfredo Gomes, 23:10 en 6,2 km','Web oficial'],
+        ['Primera carrera femenina','1975 · Christa Vahlensieck','Web oficial · Wikipedia'],
+        ['Distancia actual','15 km, la oficial desde 1991','Web oficial · Wikipedia'],
+        ['Récord masculino','42:59 · Kibiwott Kandie, 2019','Web oficial · Wikipedia'],
+        ['Récord femenino','48:35 · Jemima Sumgong, 2016','Web oficial · Wikipedia'],
+        ['Edición de 2026','Élite femenina a las 7:40 y masculina a las 8:05, hora de São Paulo (11:40 y 12:05 en la España peninsular)','Trendou · Jornal de Barueri; la hora de España la calculamos nosotros']
+      ],
+      cuerpo:[
+        ['Una idea con antorchas','Cásper Líbero, periodista y dueño de un periódico, se fijó en una carrera francesa de 1924 que se corría de noche con antorchas. Llevó la idea a São Paulo y la puso en el último día del año, el de San Silvestre. De ahí viene el nombre.'],
+        ['De carrera local a cita mundial','Hasta 1945 no se abrió a corredores extranjeros, y al principio solo a invitados de Sudamérica. En 1947 se abrió a todo el mundo. Ese año ganó el uruguayo Oscar Moreira. Emil Zátopek se la llevó en 1953.'],
+        ['Las mujeres, medio siglo después','La carrera femenina llegó en 1975, Año Internacional de la Mujer. Se inscribieron 17 corredoras, salieron 14 y terminaron 12. En los 80, la portuguesa Rosa Mota ganó seis veces seguidas, de 1981 a 1986.'],
+        ['De la noche a la mañana','Hasta 1988 se salía hacia las once de la noche. En 1989 pasó a la tarde y ahora se corre por la mañana. La distancia también cambió mucho: hubo ediciones de 5,5 km y de más de 13, hasta que en 1991 se fijó en 15 km.'],
+        ['El hilo con Vallecas','La San Silvestre Vallecana nació en 1964 inspirada en la de São Paulo. Desde 1925, la brasileña solo ha faltado a su cita en 2020, por la pandemia. Por eso la edición de 2026 es la 101 y no la 102.']
+      ],
+      enlaces:[['San Silvestre Vallecana 2026','#pieza/san-silvestre-vallecana-2026'],['Calendario de carreras','#calendario']],
+      fuentes:[
+        ['https://www.saosilvestre.com.br/historia/','São Silvestre · Historia (web oficial)'],
+        ['https://en.wikipedia.org/wiki/Saint_Silvester_Road_Race','Wikipedia · Saint Silvester Road Race'],
+        ['https://jornaldebarueri.com.br/esportes/sao-silvestre-2026-101-edicao-horarios-largada-percurso-inscricoes','Jornal de Barueri · Edición 101'],
+        ['https://trendou.com.br/esportes/sao-silvestre-2026-horarios-largada-kit-percurso-tempo-limite/','Trendou · Horarios de salida de 2026'],
+        ['https://en.wikipedia.org/wiki/San_Silvestre_Vallecana','Wikipedia · San Silvestre Vallecana']
+      ],
+      pregunta:'¿Cuál es la carrera de fin de año de tu ciudad? ¿Desde cuándo se corre?'
     }
   ]
 };
