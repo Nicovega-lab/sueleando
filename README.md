@@ -101,11 +101,11 @@ node scripts/generar-fichas.mjs hoka-mach-x-3 brooks-ghost-max-4
 
 Pantallas de diseño para preparar el paso a la plataforma de newsletter y comunidad. Todavía no guardan nada: el alta y los comentarios muestran un aviso de que no están conectados.
 
-- `#comunidad`: pregunta de la semana, los 10 primeros vídeos y alta a la newsletter.
+- `#comunidad`: mientras no haya vídeos con `estado: 'publicado'` en `comunidad.js`, solo enseña el archivo de noticias. Al publicar el primero, vuelven solos la pregunta de la semana, los vídeos publicados y el bloque de Inicio.
 - `#post/<vídeo>`: plantilla de post con vídeo, resumen, enlaces a la biblioteca, bloque de afiliados, aviso de salud y comentarios solo para suscriptores. `#post/espumas-eva-tpu-peba` es el ejemplo completo.
 - `#newsletter`: alta y estructura de cada edición de «La Suela del Lunes».
-- `#legal/...`: aviso de salud, cómo nos financiamos (afiliados), normas de la Comunidad, privacidad y cookies. Es un borrador para revisar con un abogado.
-- `#quien-soy`: hueco reservado para el perfil.
+- `#legal/...`: aviso de salud, cómo nos financiamos (afiliados), normas de la Comunidad, privacidad y cookies. Es un borrador para revisar con un abogado. La privacidad describe la web sin alta; al abrir la newsletter, rellena los huecos y cambia `privacidadConAlta` a `true` en `app.js`.
+- `#quien-soy`: oculto hasta tener el texto y la foto de Nico (`perfilActivo` en `app.js`).
 
 Los vídeos de YouTube solo se cargan cuando el lector pulsa, desde `youtube-nocookie.com`.
 

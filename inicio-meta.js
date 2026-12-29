@@ -59,7 +59,7 @@
   function discover(){
     return `<div class="sm-discover-tiles">
       <a class="sm-discover-card" href="#novedades"><span class="sm-tile-visual sm-layered">${image('news-bg')}${image('news-fg')}</span><div><h2>NOVEDADES</h2><p>Fichas y noticias.</p></div>${arrow}</a>
-      <a class="sm-discover-card" href="#comunidad"><span class="sm-tile-visual">${image('coast')}</span><div><h2>COMUNIDAD</h2><p>Comparte tu experiencia.</p></div>${arrow}</a>
+      <a class="sm-discover-card" href="#comunidad"><span class="sm-tile-visual">${image('coast')}</span><div><h2>COMUNIDAD</h2><p>Noticias anteriores.</p></div>${arrow}</a>
     </div>`;
   }
   function weekly(){
