@@ -33,27 +33,6 @@ body.biomechanics-page { font-family: var(--body); }
 .biomechanics-page .lv { font-family: var(--heading); }
 .biomechanics-page button,
 .biomechanics-page select { font-family: var(--body); font-size: .875rem; }
-.course-nav { background: #fffdf9; border-bottom: 1px solid var(--line); }
-.course-nav-inner {
-  min-height: 67px;
-  padding-inline: max(4vw,16px);
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: .55rem;
-}
-.course-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: .55rem;
-  color: var(--ink);
-  text-decoration: none;
-  font: 800 1.65rem/.9 var(--heading);
-  letter-spacing: -.065em;
-}
-.course-dot { color: var(--rust); }
-.course-back,.course-footer a { color: var(--rust); font-size: .9rem; font-weight: 700; text-underline-offset: .2em; }
 .course-skip {
   position: absolute;
   top: .7rem;
@@ -81,7 +60,6 @@ body.biomechanics-page { font-family: var(--body); }
 .biomechanics-page .scroll table { min-width: 430px; }
 .biomechanics-page #sty { min-width: 620px; }
 .biomechanics-page :focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
-.course-footer { background: #eaf1f2; border-top: 1px solid var(--line); padding: 1.2rem max(4vw,16px); }
 @media (max-width: 560px) {
   .biomechanics-page .ctl { gap: .55rem; }
   .biomechanics-page .ctl button,
@@ -100,9 +78,6 @@ body.biomechanics-page { font-family: var(--body); }
   max-width: 34ch;
   font-size: clamp(1.9rem, 3.8vw, 2.75rem);
 }
-.biomechanics-page .course-nav-inner { min-height: 55px; }
-.biomechanics-page .course-brand { font-size: 1.42rem; }
-.biomechanics-page .course-brand img { width: 28px; height: 28px; }
 .biomechanics-page .stage,
 .biomechanics-page .lc,
 .biomechanics-page .panel,

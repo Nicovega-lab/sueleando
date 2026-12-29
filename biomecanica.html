@@ -21,13 +21,11 @@ h1,h2,h3{font-family:"Archivo Narrow",system-ui,sans-serif;line-height:1.08;marg
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <link rel="stylesheet" href="biomecanica.css">
+<link rel="stylesheet" href="aprende-tema.css">
 </head>
 <body class="biomechanics-page guided st1">
 <a class="course-skip" href="#simulador">Saltar al simulador</a>
-<nav class="course-nav" aria-label="Navegación de Sueleando"><div class="wrap course-nav-inner">
-  <a class="course-brand" href="./#inicio" aria-label="Sueleando, inicio"><img src="icon.svg" alt="" width="34" height="34"><span>sueleando<span class="course-dot">.</span></span></a>
-  <a class="course-back" href="./#aprende/programa">Aprende de Running</a>
-</div></nav>
+<script src="cabecera.js"></script>
 <style>
 header.band{padding-bottom:8px}header h1{font-size:clamp(32px,4.6vw,50px);font-weight:700}
 header p{color:var(--mut);max-width:72ch;margin:8px 0 0}
@@ -53,6 +51,7 @@ body:not(.guided) .go,body:not(.guided) .steps{display:none}
 @media(max-width:760px){.steps{grid-template-columns:1fr}.steps .s{display:none}}
 </style>
 <header class="band course-hero"><div class="wrap">
+    <a class="back" href="./#aprende/programa">← Aprende de Running</a>
   <p class="course-kicker">Programa interactivo</p>
     <h1>Biomecánica de la carrera</h1>
   <p>Un ciclo de zancada con datos medidos de 28 corredores, en tres preguntas: qué fuerza hace el suelo, qué momento tiene que responder cada articulación y qué músculos y tendones lo hacen.</p>
@@ -389,7 +388,6 @@ table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;p
 </aside>
   
 </div></section></main>
-<footer class="course-footer"><div class="wrap"><a href="./#aprende/programa">Volver a Aprende de Running</a></div></footer>
 <script>
 const RM=(()=>{
 const D=Math.PI/180,G=9.81,TILT=12,LEAN=6;

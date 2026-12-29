@@ -1,0 +1,13 @@
+/* Colores y letra de «Meta en el horizonte» en los programas de Aprende.
+   Se carga después de los estilos de cada programa. Los colores de los esquemas
+   (fuerzas, músculos, zonas) no se tocan: ahí cada color significa algo. */
+@font-face{font-family:"Bricolage Grotesque";src:url(media/bricolage.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:Inter;src:url(media/inter.woff2) format("woff2");font-weight:400 800;font-display:swap}
+:root:root{--bg:#f4f4eb;--paper:#fff;--ink:#183329;--muted:#4b5c53;--mut:#4b5c53;--line:#d6dcd0;--rust:#386146}
+body{font-family:Inter,system-ui,sans-serif;background-color:#f4f4eb}
+body h1{font-family:"Bricolage Grotesque",Arial,sans-serif;font-weight:800;font-size:clamp(1.75rem,3.6vw,2.6rem);line-height:1.04;letter-spacing:-.043em;text-transform:uppercase}
+body h2,body h3{font-family:"Bricolage Grotesque",Arial,sans-serif;letter-spacing:-.02em}
+body .back{color:#386146}
+body .bar,body .cbar{background:rgba(244,244,235,.96)}
+.biomechanics-page .back{display:inline-block;margin-bottom:8px;font-size:14px;font-weight:600;text-decoration:none}
+body .cbar{padding-inline:max(4vw,16px)}
