@@ -105,7 +105,7 @@
 .sm2-row-action:hover{background:#dff279;border-color:#afc85b}
 .sm2-empty-state{background:#f9faf3;border:1px dashed #cbd7c3;border-radius:6px;padding:22px;color:#4b5c53;font-size:var(--t-text)}
 .sm2-explore-more{margin-top:24px}
-.sm2-more-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.sm2-more-grid{display:grid;grid-template-columns:1fr;gap:9px}
 .sm2-more-grid .sm2-discover-card{grid-template-columns:115px minmax(0,1fr) 12px;min-height:88px}
 .sm2-more-grid .sm2-discover-card h2{font-size:1.13rem}
 .sm2-plan-toggle{display:flex;align-items:center;gap:7px;flex-shrink:0}

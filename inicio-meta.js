@@ -4,11 +4,6 @@
   'use strict';
   const MEDIA = 'media/inicio-meta/';
   const segments = ['Diario','Máxima amortiguación','Estabilidad','Ritmo','Competición','Trail'];
-  const goals = [
-    {tab:'Elegir zapatillas', title:'ENCUENTRA TU CALZADO', desc:'Explora los modelos por marca, uso y sensaciones. Con criterio del kinesiólogo.', image:'closet', alt:'Estantería de zapatillas de running', route:'modelos', action:'Ver modelos'},
-    {tab:'Preparar una carrera', title:'PREPARA TU PRÓXIMA CARRERA', desc:'Encuentra pruebas de ruta en España y descubre las características del calzado para tu distancia.', image:'track', alt:'Corredores populares entrenando en una pista', route:'calendario', action:'Ver calendario'},
-    {tab:'Entender cómo corro', title:'CONOCE TU ZANCADA', desc:'Descubre las fases de la carrera, la pisada y la función de cada parte de una zapatilla.', image:'biomech', alt:'Ilustración de biomecánica de la carrera', route:'aprende', action:'Aprende de Running'}
-  ];
   const esc = value => String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const arrow = '<span class="sm-arrow" aria-hidden="true">↗</span>';
   const searchIcon = '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="5.9"/><path d="m15 15 5 5"/></svg>';
@@ -22,7 +17,7 @@
   const distance = r=>(r.distancias_km||[]).filter(n=>Number.isFinite(n)).map(n=>numberFormat.format(n)).join(' / ')+' km';
   const allowedURL = value => { try { const u=new URL(value);return u.protocol==='https:'||u.protocol==='http:'?u.href:''; } catch(e){return '';} };
   const idLink = id => '#ficha/'+encodeURIComponent(String(id));
-  let context=null, goal=0, selectedRace=null;
+  let context=null, selectedRace=null;
   let previousFocus=null;
 
   function confirmedRaces() {
@@ -52,20 +47,18 @@
       </div>`:`<div class="sm-empty-races"><h3>Tu próxima meta está por llegar.</h3><p>Consulta las pruebas disponibles y las fechas pendientes de confirmar.</p>${link('Ver calendario','calendario','sm-btn')}</div>`}
     </section>`;
   }
-  function feature(){
-    const g=goals[goal];
-    return `<div class="sm-goal-visual">${image(g.image,g.alt)}</div><div class="sm-goal-copy"><h3>${g.title}</h3><p>${g.desc}</p><div class="sm-goal-actions">${link(g.action,g.route)}${goal===0?`<button type="button" class="sm-link" data-sm-find>${searchIcon} Buscar zapatilla</button>`:''}</div></div>`;
-  }
-  function discover(){
-    return `<div class="sm-discover-tiles">
-      <a class="sm-discover-card" href="#novedades"><span class="sm-tile-visual sm-layered">${image('news-bg')}${image('news-fg')}</span><div><h2>NOVEDADES</h2><p>Fichas y noticias.</p></div>${arrow}</a>
-      <a class="sm-discover-card" href="#comunidad"><span class="sm-tile-visual">${image('coast')}</span><div><h2>COMUNIDAD</h2><p>Noticias anteriores.</p></div>${arrow}</a>
+  // Dos entradas a la biblioteca. El resto de secciones ya está en el menú: no se repite aquí.
+  function library(){
+    const card=(route,photo,alt,title,desc)=>`<a class="sm-library-card" href="#${route}"><span class="sm-library-photo">${image(photo,alt)}</span><div><h3>${title}</h3><p>${desc}</p></div>${arrow}</a>`;
+    return `<div class="sm-library-grid">
+      ${card('modelos','closet','Estantería de zapatillas de running','MODELOS','Compara versiones por marca, uso y sensaciones.')}
+      ${card('espumas','foam','','ESPUMAS','Materiales, tacto y vida útil orientativa.')}
     </div>`;
   }
   function weekly(){
     const shoes=context.weekly||[];
     return `<section class="sm-weekly" aria-labelledby="sm-weekly-title">
-      <div class="sm-section-head sm-section-split"><h2 id="sm-weekly-title">NOVEDADES DE LA SEMANA</h2>${link('Ver informe','novedades')}</div>
+      <div class="sm-section-head sm-section-split"><h2 id="sm-weekly-title">NOVEDADES DE LA SEMANA</h2>${link(context.weeklyTotal>shoes.length?`Ver las ${context.weeklyTotal} fichas`:'Ver informe','novedades')}</div>
       <p class="sm-edition">${esc(context.edition||'')}</p>
       ${shoes.length?`<div class="sm-weekly-grid">${shoes.map(s=>`<a class="sm-weekly-card" href="${idLink(s.id)}"><span>${esc(s.brand)} · ${esc(segments[s.segment]||'Running')}</span><h3>${esc(s.name)}</h3><p>${esc(s.desc||'')}</p><b>Ver ficha ${arrow}</b></a>`).join('')}</div>`:'<p>Consulta las fichas disponibles en Novedades.</p>'}
     </section>`;
@@ -78,24 +71,17 @@
     return `<div class="sm-home" id="sm-home">
       <section class="sm-hero">
         <div class="sm-hero-visual">${image('track','Corredores populares entrenando al aire libre',true)}
-          <div class="sm-hero-body"><p class="sm-eyebrow">RUNNING CON CRITERIO</p><h1>TU PRÓXIMO<br><em>RETO.</em></h1>
-            <p class="sm-lead">Cada carrera empieza con una decisión. Encuentra la tuya y descubre cómo prepararla.</p>${link('Explorar carreras','calendario','sm-btn')}
+          <div class="sm-hero-body"><p class="sm-eyebrow">RUNNING CON CRITERIO</p><h1>ENTIENDE<br>TUS <em>ZAPATILLAS.</em></h1>
+            <p class="sm-lead">${(data.models||[]).length} fichas con datos y fuentes, espumas y biomecánica. Sin marketing.</p><button type="button" class="sm-btn" data-sm-find>${searchIcon} Buscar zapatilla</button>
           </div>
         </div><div class="sm-hero-calendar" data-sm-calendar>${racePanel()}</div>
       </section>
-      <div class="sm-lower">
-        <section class="sm-route-area" aria-labelledby="sm-goal-title"><div class="sm-section-head"><h2 id="sm-goal-title">¿QUÉ TE MUEVE HOY?</h2></div>
-          <div class="sm-goal-controls" role="group" aria-label="Elige tu objetivo">${goals.map((g,i)=>`<button type="button" data-sm-goal="${i}" aria-pressed="${goal===i}"><span>${g.tab}</span><span class="sm-choice-arrow" aria-hidden="true">→</span></button>`).join('')}</div>
-          <div class="sm-feature" data-sm-feature aria-live="polite">${feature()}</div>
-        </section>
-        <section class="sm-discover-area" aria-labelledby="sm-discover-title"><div class="sm-section-head"><h2 id="sm-discover-title">EXPLORA SUELEANDO</h2></div>${discover()}</section>
-      </div>
+      <section class="sm-library" aria-labelledby="sm-library-title"><div class="sm-section-head"><h2 id="sm-library-title">ELIGE CON CRITERIO</h2></div>${library()}</section>
       <div class="sm-more">
         ${data.news||''}
         ${weekly()}
-        ${data.community||''}
         ${data.education||''}
-        <div class="sm-bottom-grid"><a class="sm-foam-link" href="#espumas"><div><h2>BIBLIOTECA DE ESPUMAS</h2><p>Materiales, tacto y vida útil orientativa.</p></div>${arrow}</a>${data.newsletter||''}</div>
+        ${data.newsletter||''}
       </div>
       ${dialog()}
     </div>`;
@@ -117,10 +103,6 @@
       previousFocus=button;document.querySelector('#sm-search').value='';finderResults();modal.showModal();document.querySelector('#sm-search').focus();
     }else if(button.hasAttribute('data-sm-close')){
       document.querySelector('#sm-finder')?.close();
-    }else if(button.dataset.smGoal!==undefined){
-      const choice=Number(button.dataset.smGoal);if(!goals[choice])return;goal=choice;
-      document.querySelectorAll('[data-sm-goal]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.smGoal)===goal)));
-      document.querySelector('[data-sm-feature]').innerHTML=feature();
     }else if(button.dataset.smRace!==undefined){
       selectedRace=button.dataset.smRace;const panel=document.querySelector('[data-sm-calendar]');panel.innerHTML=racePanel();
       [...panel.querySelectorAll('[data-sm-race]')].find(b=>b.dataset.smRace===selectedRace)?.focus({preventScroll:true});

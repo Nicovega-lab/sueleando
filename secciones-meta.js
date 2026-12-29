@@ -49,7 +49,6 @@
      <section class="sm2-list-section sm2-explore-more" aria-labelledby="sm2-more-heading"><div class="sm2-list-heading"><h2 id="sm2-more-heading">MÁS ALLÁ DE LA NOVEDAD</h2></div>
        <div class="sm2-more-grid">
          <a class="sm2-discover-card" href="#espumas"><span class="sm2-tile-visual">${photo('foam')}</span><div><h2>ESPUMAS Y MATERIALES</h2><p>Entiende de qué está hecha tu zapatilla.</p></div>${arrow}</a>
-         <a class="sm2-discover-card" href="#comunidad/archivo"><span class="sm2-tile-visual sm2-layered">${photo('news-bg')}${photo('news-fg')}</span><div><h2>ARCHIVO DE NOTICIAS</h2><p>Vuelve a las noticias anteriores.</p></div>${arrow}</a>
        </div>
      </section>${data.finder||''}
    </div>`;

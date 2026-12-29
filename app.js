@@ -860,11 +860,13 @@ function frontNewsletter(){
 function home(){
   // Inicio · Meta en el horizonte. El resto de rutas conserva su código original.
   if(window.SueleandoInicio && typeof window.SueleandoInicio.render==='function'){
+    const weekly=shoes.filter(s=>issue.ids.includes(s.id)).sort((a,b)=>a.brand.localeCompare(b.brand,'es')||a.name.localeCompare(b.name,'es'));
     return window.SueleandoInicio.render({
       races, today:madridToday(), models:allShoes(),
-      weekly:shoes.filter(s=>issue.ids.includes(s.id)).slice(0,6),
+      // Tres fichas por orden alfabético de marca; el resto, en Novedades.
+      weekly:weekly.slice(0,3), weeklyTotal:weekly.length,
       edition:lastUpdate?issue.name:'Edición de muestra · modelos de archivo',
-      news:homeNews(), community:frontCommunity(), education:frontEducation(), newsletter:frontNewsletter()
+      news:homeNews(), education:frontEducation(), newsletter:frontNewsletter()
     });
   }
   return `<div class="wrap front2"><aside class="front2-side" aria-label="Buscador y newsletter">${finderPanel()}${frontNewsletter()}</aside><div class="front2-main home-main" id="home-main" tabindex="-1">${homeFeed()}</div></div>`;
