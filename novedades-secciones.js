@@ -36,7 +36,7 @@ const novedadesSecciones = {
   },
   piezas: [
     {
-      id:'infinion-cambia-de-material', tipo:'espuma', fecha:'2026-12-14', borrador:true,
+      id:'infinion-cambia-de-material', tipo:'espuma', fecha:'2026-12-14', borrador:false,
       titulo:'Infinion cambia de material: la Rebel Run v6 la estrena en TPU alifático',
       entradilla:'New Balance mantiene el nombre Infinion, pero en la Rebel Run v6 las fuentes la describen como TPU alifático (A-TPU), no como el TPEE que lleva la 1080 v15. Llega en febrero de 2027.',
       datos:[
@@ -62,7 +62,7 @@ const novedadesSecciones = {
       pregunta:'¿Te fías más de una espuma por su nombre o por su material? ¿Has notado cambios entre versiones con el mismo nombre?'
     },
     {
-      id:'pegasus-41-a-42', tipo:'version', fecha:'2026-12-14', borrador:true,
+      id:'pegasus-41-a-42', tipo:'version', fecha:'2026-12-14', borrador:false,
       titulo:'Pegasus 41 → 42: la cámara de aire vuelve a ocupar toda la planta',
       entradilla:'Nike mantiene la espuma ReactX y cambia las dos unidades Air Zoom de la 41 por una sola cámara de longitud completa. La tabla sale de las mediciones de la biblioteca.',
       comparar:['nike-pegasus-41','nike-pegasus-42'],
@@ -79,7 +79,7 @@ const novedadesSecciones = {
       pregunta:'Si has corrido con las dos, ¿qué diferencia notaste primero?'
     },
     {
-      id:'historia-pegasus', tipo:'historia', fecha:'2026-12-17', borrador:true,
+      id:'historia-pegasus', tipo:'historia', fecha:'2026-12-17', borrador:false,
       titulo:'Pegasus: de un nombre sacado de un bol en 1982 a la versión 42',
       entradilla:'La zapatilla de diario más popular de Nike, según la propia marca, nació en cuatro meses, con un nombre elegido entre papelitos y un objetivo claro: costar la mitad que su rival.',
       cuerpo:[
@@ -97,7 +97,7 @@ const novedadesSecciones = {
       pregunta:'¿Cuál fue tu primera Pegasus? ¿Qué versión recuerdas mejor?'
     },
     {
-      id:'sawe-sub-2-londres', tipo:'record', fecha:'2026-12-21', borrador:true,
+      id:'sawe-sub-2-londres', tipo:'record', fecha:'2026-12-21', borrador:false,
       titulo:'El récord del año: Sawe baja de dos horas en maratón y qué zapatilla llevaba',
       entradilla:'Sabastian Sawe ganó el maratón de Londres en 1:59:30, el primer maratón por debajo de dos horas reconocido como récord del mundo. Él, Kejelcha y Assefa corrieron con el mismo modelo de adidas.',
       datos:[
@@ -124,7 +124,7 @@ const novedadesSecciones = {
       pregunta:'¿Crees que veremos un récord femenino por debajo de 2:09 en los próximos años?'
     },
     {
-      id:'reglas-calzado-abril-2026', tipo:'normativa', fecha:'2026-12-21', borrador:true,
+      id:'reglas-calzado-abril-2026', tipo:'normativa', fecha:'2026-12-21', borrador:false,
       titulo:'Qué zapatillas se pueden usar en competición desde abril de 2026',
       entradilla:'World Athletics cambió su reglamento de calzado el 20 de abril de 2026: ahora la zapatilla tiene que estar en su lista de modelos aprobados. Los límites de altura no cambian.',
       datos:[
@@ -150,7 +150,7 @@ const novedadesSecciones = {
       pregunta:'¿Tu carrera revisa el calzado? ¿Te han pedido alguna vez ver tus zapatillas?'
     },
     {
-      id:'alternar-zapatillas-estudio', tipo:'estudio', fecha:'2026-12-24', borrador:true,
+      id:'alternar-zapatillas-estudio', tipo:'estudio', fecha:'2026-12-24', borrador:false,
       titulo:'Alternar varias zapatillas y lesiones: lo que encontró un estudio con 264 corredores',
       entradilla:'Un grupo de Luxemburgo siguió durante 22 semanas a corredores populares. Quienes alternaban más de un par tuvieron menos lesiones, pero el estudio no demuestra que alternar sea la causa.',
       datos:[
