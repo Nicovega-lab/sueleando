@@ -138,7 +138,7 @@ function showResults(){
 }
 function km(k,includeMethod=true){
   const [lo,hi,s0,s1]=k;
-  return `<div class="km-top">${estimate}</div><p class="km-value">${lo}–${hi} km</p><div class="km-chart" role="img" aria-label="Vida útil orientativa de ${lo} a ${hi} kilómetros. Ventana ilustrativa de rebote óptimo de ${s0} a ${s1} kilómetros."><div class="track"><span class="life" style="left:0;width:100%"></span><span class="spring" style="left:${s0/hi*100}%;width:${(s1-s0)/hi*100}%"></span></div><div class="range-keys" aria-hidden="true"><span>Intervalo orientativo · ${lo}–${hi} km</span><span>Rebote óptimo · ${s0}–${s1} km</span></div></div><p class="small">Ejemplo visual pendiente de validación en campo.</p>${includeMethod?'<a class="text-link small" href="#espumas/metodo">Cómo estimamos los kilómetros</a>':''}`;
+  return `<div class="km-top">${estimate}</div><p class="km-value">${lo}–${hi} km</p><div class="km-chart" role="img" aria-label="Vida útil orientativa de ${lo} a ${hi} kilómetros. Ventana ilustrativa de rebote óptimo de ${s0} a ${s1} kilómetros."><div class="track"><span class="life" style="left:0;width:100%"></span><span class="spring" style="left:${s0/hi*100}%;width:${(s1-s0)/hi*100}%"></span></div><div class="range-keys" aria-hidden="true"><span>Intervalo orientativo · ${lo}–${hi} km</span><span>Rebote óptimo · ${s0}–${s1} km</span></div></div><p class="small">Es una estimación, no una medición: rango de la familia de espuma ajustado por el grosor de la suela, para un corredor de 60 a 80 kg.</p>${includeMethod?'<a class="text-link small" href="#espumas/metodo">Cómo estimamos los kilómetros</a>':''}`;
 }
 function compare(a,b,{highlightLatest=false}={}){
   const lab=(s,index,unit)=>fmt(s.lab?.[index],unit);
@@ -385,7 +385,7 @@ function detail(s){
       </tbody></table></div>`}</section>
       <div class="shoe-pair">
         <section class="panel"><h2>Alternativas</h2><ul class="refs">${alternatives.map(x=>`<li><a href="${detailLink(x)}">${x.brand} ${x.name}</a> · ${segmentNames[x.segment]}</li>`).join('')}</ul></section>
-        <section class="panel"><h2>¿Dudas con esta zapatilla?</h2><p>Pregunta en la Comunidad: Nico responde en público.</p><a class="text-link" href="#comunidad">Ir a la Comunidad</a></section>
+        ${publishedPosts.length?`<section class="panel"><h2>¿Dudas con esta zapatilla?</h2><p>Pregunta en la Comunidad: Nico responde en público.</p><a class="text-link" href="#comunidad">Ir a la Comunidad</a></section>`:''}
       </div>
       ${shoeSources(s,previous)}
       ${compraActiva?`<section class="panel buy"><span class="tag">Enlaces de afiliado · por activar</span><h2>Dónde comprar</h2><p>Los enlaces afiliados podrán generar una comisión para Sueleando. En esta maqueta, el enlace lleva a la web oficial de la marca y no genera comisión.</p><div class="actions"><a class="button" href="${s.official||s.store}" target="_blank" rel="noopener noreferrer">Ver en ${s.brand}</a></div></section>`:''}
@@ -550,8 +550,10 @@ function foamPage(){
       return `<article><a class="news-row text-only" href="${foamLink(f)}"><div><p class="news-row-meta">${f.brand} · ${k.famValues.join(' / ')||'Familia sin dato en las fichas'}</p><h3>${f.name}</h3><p class="news-row-desc">${k.all.length===1?'1 zapatilla':k.all.length+' zapatillas'} en la biblioteca${k.ret?` · retorno ${k.ret}${k.mixed?' (en mezcla)':''}`:''}</p></div><span class="news-row-action" aria-hidden="true">Ver ficha</span></a></article>`;
     }).join('')}</div></section>`).join('')}
     <section class="flat-section prose" id="metodo-espuma"><h2>Cómo leemos el rebote</h2><p>El laboratorio comprime el conjunto y mide la energía que devuelve. La geometría, los insertos y la suela también intervienen, así que este dato describe el modelo ensayado.</p><a href="#espumas/metodo">Ver el método de vida útil</a></section>
-  <section class="flat-section prose method-section" id="metodo"><p class="kicker">Metodología</p><h2>Cómo estimamos la vida útil</h2><p>Las barras muestran ejemplos de diseño. Un rango editorial validado requiere seguimiento de pares reales y registro de uso.</p>
-  <ol><li><b>Registrar el contexto.</b> Anotar modelo, versión, talla, kilómetros, superficies y rotación de calzado.</li><li><b>Observar la evolución.</b> Repetir un recorrido comparable y registrar tracción, deformación, ajuste y sensación de rebote con el uso. Usar mediciones repetidas si están disponibles.</li><li><b>Publicar un intervalo.</b> La ventana de rebote óptimo resume el periodo con respuesta más consistente según el registro. El rango de vida útil comunica la variabilidad observada entre pares, con muestra y límites de la estimación.</li></ol><p>Si faltan datos de seguimiento, la ficha debe mantener la estimación como pendiente de validación. Cada corredor puede revisar su par cuando note cambios persistentes de tracción, ajuste o confort.</p></section>
+  <section class="flat-section prose method-section" id="metodo"><p class="kicker">Metodología</p><h2>Cómo estimamos la vida útil</h2><p>Ninguna marca publica cuántos kilómetros dura cada espuma. Por eso los kilómetros de las fichas son estimaciones, no mediciones propias.</p>
+  <ol><li><b>Partimos de la espuma.</b> Cada familia de material tiene un rango de partida. Si la zapatilla lleva dos espumas principales, usamos la media de los dos rangos.</li><li><b>Ajustamos por la suela.</b> Con 3 mm de goma o más, el rango sube un 10 %. Con menos de 2,5 mm, baja un 10 %.</li><li><b>Redondeamos a 50 km.</b> El resultado vale como orientación para un corredor de 60 a 80 kg en asfalto. Con más peso o en terreno con piedra, lo normal es que dure menos.</li></ol>
+  <div class="table-scroll"><table><caption class="sr-only">Rango de partida por familia de espuma</caption><thead><tr><th scope="col">Familia de espuma</th><th scope="col">Rango de partida</th></tr></thead><tbody>${[['EVA y EVA modificada','600–900 km'],['EVA supercrítica','500–800 km'],['TPU alifático (A-TPU)','500–800 km'],['TPU en perlas (eTPU)','800–1100 km'],['TPEE','500–800 km'],['PEBA','400–600 km']].map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div>
+  <p>El ajuste por suela y la franja de «rebote óptimo» son una convención de Sueleando para ordenar la estimación. No salen de un ensayo. Revisa tu par cuando notes cambios de tracción, ajuste o confort.</p></section>
   </div>`;
 }
 function foamSummary(f){
@@ -870,8 +872,11 @@ function runFinder(){
 // ——— Comunidad, newsletter y páginas legales (esqueleto de diseño) ———
 const C = typeof comunidad!=='undefined'?comunidad:{posts:[],cuerpo:{},comentarios:[],newsletter:{bloques:[]},pregunta:{}};
 const postLink = p => '#post/'+p.slug;
+// Los vídeos salen solos cuando su «estado» en comunidad.js es «publicado» (Nico, 29-12-2026: sin huecos a medias).
+// Mientras no haya ninguno, la Comunidad enseña solo el archivo de noticias, sin pregunta ni normas de participación.
+const publishedPosts = C.posts.filter(p=>p.estado==='publicado');
 const stateLabel = {guion:'Guion',grabado:'Grabado',publicado:'Publicado'};
-const draftNote = () => `<p class="draft-note"><b>Esqueleto de diseño.</b> ${C.estado||''}</p>`;
+const draftNote = () => `<p class="draft-note"><b>Vista previa.</b> El alta todavía no está abierta.</p>`;
 const healthNotice = (compact=false) => `<aside class="health-note${compact?' compact':''}" aria-label="Aviso de salud"><strong>Aviso de salud</strong><p>El contenido de Sueleando es divulgativo. No sustituye la consulta con un médico ni con otro profesional sanitario, no ofrece protocolos de tratamiento y nada de lo que se informa o conversa aquí debe tomarse como diagnóstico.${compact?'':' Si tienes dolor o una lesión, consulta con un profesional que pueda valorarte en persona.'} <a href="#legal/aviso-salud">Leer el aviso completo</a></p></aside>`;
 function videoThumb(p,small=false){
   return `<div class="video-thumb${small?' small':''}" aria-hidden="${small}"><span class="video-play" aria-hidden="true">▶</span><span class="video-label">Vídeo ${p.n} · ${p.minutos} min</span></div>`;
@@ -899,23 +904,26 @@ function commentsSection(p){
   ${sample.length?`<p class="small sample-label">Comentarios de ejemplo para ver el diseño.</p><ol class="comment-list">${sample.map(c=>`<li class="comment"><p class="comment-head"><b>${escapeHtml(c.autor)}</b> · ${c.hace}</p><p>${escapeHtml(c.texto)}</p>${c.respuesta?`<div class="comment reply"><p class="comment-head"><b>Nico</b> <span class="author-badge">Kinesiólogo · Sueleando</span> · ${c.respuesta.hace}</p><p>${escapeHtml(c.respuesta.texto)}</p></div>`:''}</li>`).join('')}</ol>`:'<p class="small">Todavía no hay comentarios. Se abrirán cuando se publique el vídeo.</p>'}</section>`;
 }
 function community(){
-  const featured=C.posts.find(p=>p.slug===C.pregunta.post)||C.posts[0];
+  if(!publishedPosts.length) return `<div class="wrap compact-page community-page">
+    ${compactHeading('Comunidad','Noticias anteriores','Todas las noticias de Sueleando, ordenadas por fecha.')}
+    ${newsArchive()}
+  </div>`;
+  const featured=publishedPosts.find(p=>p.slug===C.pregunta.post)||publishedPosts[0];
   return `<div class="wrap compact-page community-page">
     ${compactHeading('Comunidad','Vídeos y preguntas','Un vídeo cada semana sobre lo que explica la biblioteca y un espacio para preguntar. Aquí no recomendamos zapatillas: explicamos sus características y con qué necesidades encajan.')}
-    ${draftNote()}
     <section class="week-question" aria-labelledby="pregunta-title"><p class="kicker">Pregunta de la semana</p><h2 id="pregunta-title">${C.pregunta.texto||''}</h2><a class="button primary" href="${featured?postLink(featured)+'/comentarios':'#comunidad'}">Responder en la Comunidad</a></section>
     ${newsArchive()}
-    <section class="flat-section" aria-labelledby="videos-title"><div class="front-section-head"><h2 id="videos-title">Vídeos</h2><p class="small">${C.posts.length} vídeos en preparación · uno nuevo cada lunes</p></div><div class="post-grid">${C.posts.map(postCard).join('')}</div></section>
+    <section class="flat-section" aria-labelledby="videos-title"><div class="front-section-head"><h2 id="videos-title">Vídeos</h2></div><div class="post-grid">${publishedPosts.map(postCard).join('')}</div></section>
     ${newsletterBox('nl-com')}
     <section class="flat-section community-rules"><h2>Cómo funciona</h2><ol>${newsletterActiva?'<li><b>Te apuntas gratis</b> con tu email. No hace falta contraseña.</li>':''}<li><b>Comentas y preguntas</b> en cada vídeo. Nico responde en público tres veces al día.</li><li><b>Las mejores preguntas</b> se contestan en la newsletter del lunes o en un vídeo.</li></ol><p><a href="#legal/normas">Normas de la Comunidad</a> · <a href="#legal/aviso-salud">Aviso de salud</a> · <a href="#legal/afiliados">Cómo nos financiamos</a></p></section>
   </div>`;
 }
 function post(slug){
-  const i=C.posts.findIndex(p=>p.slug===slug);
-  const p=C.posts[i];
-  if(!p) return pageHeading('Comunidad','Vídeo no encontrado','Vuelve a la Comunidad para ver los vídeos disponibles.')+'<div class="wrap"><a class="button primary" href="#comunidad">Ver vídeos</a></div>';
+  const i=publishedPosts.findIndex(p=>p.slug===slug);
+  const p=publishedPosts[i];
+  if(!p) return pageHeading('Comunidad','Vídeo no encontrado','Puede que todavía no esté publicado.')+'<div class="wrap"><a class="button primary" href="#comunidad">Ir a la Comunidad</a></div>';
   const body=C.cuerpo[p.slug];
-  const prev=C.posts[i-1], next=C.posts[i+1];
+  const prev=publishedPosts[i-1], next=publishedPosts[i+1];
   const fichas=p.enlaces.filter(([,h])=>h.startsWith('#ficha/'));
   return `<article class="wrap compact-page post-page">
     <p class="breadcrumbs"><a href="#comunidad">Comunidad</a> / ${p.seccion}</p>
@@ -995,18 +1003,26 @@ function newsletterPage(){
     ${healthNotice(true)}
   </div>`;
 }
+// Texto de privacidad para cuando haya alta por email. Antes de abrirla (Nico, 29-12-2026): rellenar los huecos entre
+// corchetes, revisarlo con un abogado y cambiar false por true a la vez que se activa la newsletter.
+const privacidadConAlta = false;
 function legal(){
+  const espacio='<li><b>Mi espacio:</b> el perfil, tus marcas y zapatillas favoritas y los datos de las calculadoras (por ejemplo, tu frecuencia cardíaca o tu peso) se guardan solo en tu navegador. No llegan a Sueleando ni a nadie, y los borras con el botón «Borrar mis datos de este dispositivo». Los archivos que abres en las calculadoras se leen en tu navegador y no se suben.</li>';
   const owner='<span class="placeholder-text">[nombre y apellidos o razón social] · [email de contacto]</span>';
   return `<div class="wrap compact-page legal-page prose">
-    ${compactHeading('Información legal','Avisos y normas','Borrador para revisar con un abogado antes de abrir la Comunidad.')}
+    ${compactHeading('Información legal','Avisos y normas','Qué es Sueleando, qué datos guarda y cómo se financia.')}
     <nav class="shoe-jump" aria-label="Apartados"><a href="#legal/aviso-salud">Aviso de salud</a><a href="#legal/afiliados">Cómo nos financiamos</a><a href="#legal/normas">Normas de la Comunidad</a><a href="#legal/privacidad">Privacidad</a><a href="#legal/cookies">Cookies</a></nav>
     <section class="flat-section" id="aviso-salud"><h2>Aviso de salud</h2><p>El contenido de Sueleando, incluidos los vídeos, los posts, la newsletter y las respuestas a comentarios, es divulgativo. No sustituye la consulta con un médico ni con otro profesional sanitario. No se ofrecen protocolos de tratamiento, y nada de lo que se informa o conversa aquí debe tomarse como diagnóstico.</p><p>Si tienes dolor o una lesión, consulta con un profesional que pueda valorarte en persona. A las preguntas sobre casos concretos respondemos con información general y te recomendamos acudir a consulta.</p></section>
-    <section class="flat-section" id="afiliados"><h2>Cómo nos financiamos</h2><p>Sueleando no recomienda zapatillas. Describe sus características, con datos de terceros citados y estimaciones con método visible, y explica con qué necesidades encaja cada una.</p><p>Algunos enlaces de la web y de la newsletter son de afiliado: si compras desde ellos, la tienda nos paga una comisión y tú pagas lo mismo. Esos enlaces van siempre en un bloque aparte, marcado como «Enlaces de afiliado». La comisión no cambia el análisis ni el orden en que aparecen las zapatillas.</p><p class="placeholder-text">[Aquí irá el aviso propio de cada programa de afiliados que se use, por ejemplo el de Amazon.]</p></section>
+    <section class="flat-section" id="afiliados"><h2>Cómo nos financiamos</h2><p>Sueleando no recomienda zapatillas. Describe sus características, con datos de terceros citados y estimaciones con método visible, y explica con qué necesidades encaja cada una.</p><p>${compraActiva?'Algunos enlaces de la web y de la newsletter son de afiliado: si':'Ahora mismo la web no tiene enlaces de afiliado ni cobra comisiones. Si los activamos, funcionarán así: si'} compras desde ellos, la tienda nos paga una comisión y tú pagas lo mismo. Esos enlaces van siempre en un bloque aparte, marcado como «Enlaces de afiliado». La comisión no cambia el análisis ni el orden en que aparecen las zapatillas.</p></section>
     <section class="flat-section" id="normas"><h2>Normas de la Comunidad</h2><ol><li>Pregunta y comenta con respeto. Se borran los insultos, el spam y la publicidad.</li><li>No compartas datos de salud que te identifiquen. Si los incluyes, podemos editar o borrar el comentario.</li><li>Las respuestas son información general, no un diagnóstico ni un tratamiento.</li><li>Las respuestas de Nico llevan la etiqueta «Kinesiólogo · Sueleando».</li><li>Moderamos tres veces al día. Un comentario puede tardar unas horas en recibir respuesta.</li></ol></section>
-    <section class="flat-section" id="privacidad"><h2>Privacidad</h2><p>Responsable: ${owner}.</p><ul><li><b>Qué datos:</b> tu email y, si comentas, el nombre que elijas y tus comentarios.</li><li><b>Para qué:</b> enviarte la newsletter, que incluye enlaces de afiliado, y permitirte comentar.</li><li><b>Base legal:</b> tu consentimiento, que puedes retirar en cualquier momento.</li><li><b>Quién los trata:</b> el proveedor de la newsletter y la Comunidad, como encargado del tratamiento. <span class="placeholder-text">[Nombre del proveedor y país donde guarda los datos.]</span></li><li><b>Cuánto tiempo:</b> hasta que te des de baja.</li><li><b>Tus derechos:</b> acceso, rectificación, supresión, oposición, limitación y portabilidad, escribiendo al email de contacto. También puedes reclamar ante la Agencia Española de Protección de Datos.</li><li><b>Mi espacio:</b> el perfil, tus marcas y zapatillas favoritas y los datos de las calculadoras (por ejemplo, tu frecuencia cardíaca o tu peso) se guardan solo en tu navegador. No llegan a Sueleando ni a nadie, y los borras con el botón «Borrar mis datos de este dispositivo». Los archivos que abres en las calculadoras se leen en tu navegador y no se suben.</li><li><b>Edad mínima:</b> 14 años.</li></ul></section>
+    <section class="flat-section" id="privacidad"><h2>Privacidad</h2>${privacidadConAlta?`<p>Responsable: ${owner}.</p><ul><li><b>Qué datos:</b> tu email y, si comentas, el nombre que elijas y tus comentarios.</li><li><b>Para qué:</b> enviarte la newsletter, que incluye enlaces de afiliado, y permitirte comentar.</li><li><b>Base legal:</b> tu consentimiento, que puedes retirar en cualquier momento.</li><li><b>Quién los trata:</b> el proveedor de la newsletter y la Comunidad, como encargado del tratamiento. <span class="placeholder-text">[Nombre del proveedor y país donde guarda los datos.]</span></li><li><b>Cuánto tiempo:</b> hasta que te des de baja.</li><li><b>Tus derechos:</b> acceso, rectificación, supresión, oposición, limitación y portabilidad, escribiendo al email de contacto. También puedes reclamar ante la Agencia Española de Protección de Datos.</li>${espacio}<li><b>Edad mínima:</b> 14 años.</li></ul>`:`<p>Sueleando no te pide datos personales ni los guarda: no hay cuentas, y la newsletter y los comentarios todavía no están abiertos. Cuando se abran, esta página explicará antes qué datos se piden y quién los trata.</p><ul>${espacio}<li><b>Alojamiento:</b> la web está en GitHub Pages. GitHub registra la dirección IP de las visitas por seguridad, según ${outbound('https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages','su documentación')}.</li></ul>`}</section>
     <section class="flat-section" id="cookies"><h2>Cookies</h2><p>La web no usa cookies propias de seguimiento. Los vídeos de YouTube solo se cargan cuando pulsas para verlos, y entonces YouTube puede usar sus propias cookies.</p></section>
   </div>`;
 }
+// «Quién soy» apagado (Nico, 29-12-2026) hasta que Nico pase su texto y su foto. Al completar profile(),
+// cambia false por true y vuelven la página y su enlace del pie.
+const perfilActivo = false;
+if(!perfilActivo){delete routes['quien-soy'];document.querySelector('.footer-links a[href="#quien-soy"]')?.remove();}
 function profile(){
   return `<div class="wrap compact-page profile-page">
     ${compactHeading('Quién soy','Nico · Kinesiólogo','Perfil pendiente. Este hueco está reservado para tu presentación.')}
@@ -1015,8 +1031,8 @@ function profile(){
 }
 function frontCommunity(){
   const week=C.semana||{};
-  const video=C.posts.find(p=>p.slug===week.video)||C.posts.find(p=>p.destacado)||C.posts[0];
-  const article=C.posts.find(p=>p.slug===week.publicacion)||C.posts.find(p=>p!==video);
+  const video=publishedPosts.find(p=>p.slug===week.video)||publishedPosts.find(p=>p.destacado)||publishedPosts[0];
+  const article=publishedPosts.find(p=>p.slug===week.publicacion)||publishedPosts.find(p=>p!==video);
   const question=C.pregunta||{};
   if(!video) return '';
   const sample=week.ejemplo!==false?'<span class="tag sample-tag">Ejemplo</span>':'';
@@ -1024,7 +1040,7 @@ function frontCommunity(){
     <div class="community-week">
       ${article?`<a class="cw-card cw-post" href="${postLink(article)}"><small>Publicación de la semana ${sample}</small><strong>${article.titulo}</strong><span>${article.resumen}</span></a>`:''}
       <a class="cw-card cw-video" href="${postLink(video)}">${videoThumb(video,true)}<small>Vídeo de la semana ${sample}</small><strong>${video.titulo}</strong></a>
-      <div class="cw-card cw-question"><small>Pregunta de la semana ${sample}</small><strong>«${question.texto||''}»</strong><a class="text-link" href="${postLink(C.posts.find(p=>p.slug===question.post)||video)}/comentarios">Responder en la Comunidad</a></div>
+      <div class="cw-card cw-question"><small>Pregunta de la semana ${sample}</small><strong>«${question.texto||''}»</strong><a class="text-link" href="${postLink(publishedPosts.find(p=>p.slug===question.post)||video)}/comentarios">Responder en la Comunidad</a></div>
     </div></section>`;
 }
 // ——— Noticias (Nico, 28-12-2026; antes, «secciones rotativas de Novedades») ———
@@ -1119,7 +1135,7 @@ function piecePage(id,health){
     <aside class="post-aside" aria-label="Relacionado">
       ${links.length?`<section class="panel"><h2>En la biblioteca</h2><ul class="refs">${links.map(([l,h])=>`<li><a href="${h}">${l}</a></li>`).join('')}</ul></section>`:''}
       ${health?'<section class="panel"><h2>Sobre esta página</h2><p>Es divulgación general sobre un estudio. No enlaza a fichas ni a tiendas, y no presenta ninguna zapatilla como solución.</p></section>':''}
-      <section class="panel"><h2>Se queda en la Comunidad</h2><p>Cuando salgan las siguientes noticias, esta quedará en el archivo con su conversación.</p><a class="text-link" href="#comunidad/archivo">Ver el archivo</a></section>
+      <section class="panel"><h2>Se queda en la Comunidad</h2><p>Cuando salgan las siguientes noticias, esta quedará en el archivo.</p><a class="text-link" href="#comunidad/archivo">Ver el archivo</a></section>
     </aside></div>
   </article>`;
 }
@@ -1130,7 +1146,7 @@ function newsArchive(){
   const items=visiblePieces().filter(p=>p.fecha<=today);
   const months=[...new Set(items.map(p=>p.fecha.slice(0,7)))];
   const body=items.length?months.map(m=>`<section class="archive-month"><h3>${monthName.format(raceDate(m+'-01'))}</h3><ul class="archive-list">${items.filter(p=>p.fecha.startsWith(m)).map(p=>`<li><a href="${pieceLink(p)}"><span class="piece-meta"><span class="piece-type">${NS.tipos[p.tipo].nombre}</span> · ${shortDate.format(raceDate(p.fecha))}${current.includes(p)?' · <span class="archive-now">Ahora en Inicio</span>':''}</span><strong>${p.titulo}</strong></a>${p.borrador?'<span class="tag sample-tag">Borrador</span>':''}</li>`).join('')}</ul></section>`).join(''):'<p class="empty">Aquí se guardarán las noticias cuando salgan.</p>';
-  return `<section class="flat-section news-archive" id="archivo" aria-labelledby="archivo-title"><div class="front-section-head"><h2 id="archivo-title">Archivo de Noticias</h2><a class="text-link" href="#novedades">Ir a Novedades</a></div><p class="small">Todas las noticias se guardan aquí, con su propio hilo de comentarios.</p>${body}</section>`;
+  return `<section class="flat-section news-archive" id="archivo" aria-labelledby="archivo-title"><div class="front-section-head"><h2 id="archivo-title">Archivo de Noticias</h2><a class="text-link" href="#novedades">Ir a Novedades</a></div><p class="small">Todas las noticias se guardan aquí.</p>${body}</section>`;
 }
 // ——— Podios de las World Marathon Majors (Nico, 16-12-2026) ———
 // Datos en podios.js. Solo informativo: no ordena ni destaca zapatillas por victorias.
@@ -1209,7 +1225,7 @@ function render(focus=false){
     main.innerHTML=foamParam?foamDetail(foamParam):groupParam?foamFamilyPage(groupParam):page==='ficha'?(shoe?detail(shoe):pageHeading('Biblioteca','Ficha no encontrada','Puedes explorar los modelos disponibles en la biblioteca de Sueleando.')+'<div class="wrap"><a class="button primary" href="#modelos">Ver biblioteca</a></div>'):screens[page](param);
     main.dataset.page=page;
     main.dataset.param=param||'';
-    document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(foamParam?foamParam.name+' · Ficha de espuma':groupParam?'Espumas · '+groupParam.label:page==='ficha'&&shoe?shoe.name:page==='post'&&C.posts.find(p=>p.slug===param)?C.posts.find(p=>p.slug===param).titulo:(page==='pieza'||page==='salud')&&NS.piezas.find(p=>p.id===param)?NS.piezas.find(p=>p.id===param).titulo:routes[page])+' · Sueleando';
+    document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(foamParam?foamParam.name+' · Ficha de espuma':groupParam?'Espumas · '+groupParam.label:page==='ficha'&&shoe?shoe.name:page==='post'&&publishedPosts.find(p=>p.slug===param)?publishedPosts.find(p=>p.slug===param).titulo:(page==='pieza'||page==='salud')&&NS.piezas.find(p=>p.id===param)?NS.piezas.find(p=>p.id===param).titulo:routes[page])+' · Sueleando';
     if(page==='novedades') showResults();
     if(page==='calendario') showRaces();
     if(page==='mi-espacio'&&window.MiEspacio) MiEspacio.montar(main,param||'');
