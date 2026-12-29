@@ -152,6 +152,7 @@ body:has(#contenido .sm-home,#contenido .sm2-page) .top nav>a[aria-current]{colo
 .sm-more .lesson-text strong{font-size:clamp(1.12rem,2.4vw,1.55rem)}
 .sm-more .lesson-text span{font-size:var(--t-text)}
 .sm-bottom-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.sm-bottom-grid>:only-child{grid-column:1/-1}
 .sm-foam-link{background:#fbfcf7;border:1px solid #d6dcd0;border-radius:6px;padding:18px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 .sm-foam-link:hover{border-color:#577b44;color:#183329}
 .sm-foam-link h2{font-size:1.28rem;margin:0 0 6px}

@@ -8,6 +8,10 @@ const views = [['Inicio','inicio'],['Novedades','novedades'],['Ficha','ficha/nik
 // Bloques «Dónde comprar» apagados (Nico, 13-12-2026): no hay afiliación ni respuesta del colegio.
 // Las fichas son solo informativas. Para volver a enseñarlos, cambia false por true.
 const compraActiva = false;
+// Alta en la newsletter apagada (Nico, 29-12-2026): los formularios pedían el email, pero no están
+// conectados a ninguna plataforma. Al conectarlos, cambia false por true y vuelven todos.
+const newsletterActiva = false;
+if(!newsletterActiva) document.querySelector('.footer-links a[href="#newsletter"]')?.remove();
 const number = new Intl.NumberFormat('es-ES');
 const segmentImages = ['diario','amortiguacion','estabilidad','ritmo','competicion','trail'];
 const imageCaption = 'Ilustración de Sueleando · Representa el segmento.';
@@ -821,6 +825,7 @@ function finderPanel(){
   </aside>`;
 }
 function frontNewsletter(){
+  if(!newsletterActiva) return '';
   const n=C.newsletter;
   return `<section class="side-nl" aria-labelledby="side-nl-title">
     <button class="side-toggle nl-toggle" type="button" aria-expanded="false" aria-controls="side-nl-body"><span>Newsletter</span><span aria-hidden="true">✉</span></button>
@@ -879,6 +884,7 @@ function postCard(p){
   return `<article class="post-card"><a href="${postLink(p)}">${videoThumb(p,true)}<div><p class="post-meta">${p.seccion} · <span class="post-state">${stateLabel[p.estado]||p.estado}</span></p><h3>${p.titulo}</h3><p>${p.resumen}</p></div></a></article>`;
 }
 function newsletterBox(id='nl'){
+  if(!newsletterActiva) return '';
   const n=C.newsletter;
   return `<section class="nl-box" aria-labelledby="${id}-title"><div><p class="kicker">Newsletter gratuita</p><h2 id="${id}-title">${n.nombre}</h2><p>Las fichas nuevas, la sección de la semana, las próximas carreras y la pregunta de la Comunidad. ${n.envio}.</p></div>
   <form class="nl-form" novalidate><label for="${id}-email" class="input-label">Tu email</label><div class="nl-row"><input id="${id}-email" class="input" type="email" autocomplete="email" placeholder="nombre@correo.com" required><button class="button primary" type="submit">Apuntarme gratis</button></div>
@@ -889,7 +895,7 @@ function newsletterBox(id='nl'){
 function commentsSection(p){
   const sample=p.destacado?C.comentarios:[];
   return `<section class="comments" id="comentarios" aria-labelledby="comentarios-title"><h2 id="comentarios-title">Preguntas y comentarios <span class="count">${sample.length}</span></h2>
-  <div class="comment-gate"><p><b>Solo para suscriptores.</b> Escribe tu email y te mandamos un enlace para comentar, sin contraseña.</p><form class="nl-form gate-form" novalidate><label for="gate-email" class="sr-only">Tu email</label><div class="nl-row"><input id="gate-email" class="input" type="email" placeholder="nombre@correo.com"><button class="button" type="submit">Entrar para comentar</button></div><p class="nl-status small" role="status"></p></form><p class="small">Antes de preguntar, lee las <a href="#legal/normas">normas de la Comunidad</a>. No respondemos consultas clínicas personales.</p></div>
+  ${newsletterActiva?`<div class="comment-gate"><p><b>Solo para suscriptores.</b> Escribe tu email y te mandamos un enlace para comentar, sin contraseña.</p><form class="nl-form gate-form" novalidate><label for="gate-email" class="sr-only">Tu email</label><div class="nl-row"><input id="gate-email" class="input" type="email" placeholder="nombre@correo.com"><button class="button" type="submit">Entrar para comentar</button></div><p class="nl-status small" role="status"></p></form><p class="small">Antes de preguntar, lee las <a href="#legal/normas">normas de la Comunidad</a>. No respondemos consultas clínicas personales.</p></div>`:'<p class="small">Los comentarios todavía no están abiertos.</p>'}
   ${sample.length?`<p class="small sample-label">Comentarios de ejemplo para ver el diseño.</p><ol class="comment-list">${sample.map(c=>`<li class="comment"><p class="comment-head"><b>${escapeHtml(c.autor)}</b> · ${c.hace}</p><p>${escapeHtml(c.texto)}</p>${c.respuesta?`<div class="comment reply"><p class="comment-head"><b>Nico</b> <span class="author-badge">Kinesiólogo · Sueleando</span> · ${c.respuesta.hace}</p><p>${escapeHtml(c.respuesta.texto)}</p></div>`:''}</li>`).join('')}</ol>`:'<p class="small">Todavía no hay comentarios. Se abrirán cuando se publique el vídeo.</p>'}</section>`;
 }
 function community(){
@@ -901,7 +907,7 @@ function community(){
     ${newsArchive()}
     <section class="flat-section" aria-labelledby="videos-title"><div class="front-section-head"><h2 id="videos-title">Vídeos</h2><p class="small">${C.posts.length} vídeos en preparación · uno nuevo cada lunes</p></div><div class="post-grid">${C.posts.map(postCard).join('')}</div></section>
     ${newsletterBox('nl-com')}
-    <section class="flat-section community-rules"><h2>Cómo funciona</h2><ol><li><b>Te apuntas gratis</b> con tu email. No hace falta contraseña.</li><li><b>Comentas y preguntas</b> en cada vídeo. Nico responde en público tres veces al día.</li><li><b>Las mejores preguntas</b> se contestan en la newsletter del lunes o en un vídeo.</li></ol><p><a href="#legal/normas">Normas de la Comunidad</a> · <a href="#legal/aviso-salud">Aviso de salud</a> · <a href="#legal/afiliados">Cómo nos financiamos</a></p></section>
+    <section class="flat-section community-rules"><h2>Cómo funciona</h2><ol>${newsletterActiva?'<li><b>Te apuntas gratis</b> con tu email. No hace falta contraseña.</li>':''}<li><b>Comentas y preguntas</b> en cada vídeo. Nico responde en público tres veces al día.</li><li><b>Las mejores preguntas</b> se contestan en la newsletter del lunes o en un vídeo.</li></ol><p><a href="#legal/normas">Normas de la Comunidad</a> · <a href="#legal/aviso-salud">Aviso de salud</a> · <a href="#legal/afiliados">Cómo nos financiamos</a></p></section>
   </div>`;
 }
 function post(slug){
@@ -924,7 +930,7 @@ function post(slug){
     <aside class="post-aside" aria-label="Relacionado">
       <section class="panel"><h2>En la biblioteca</h2><ul class="refs">${p.enlaces.map(([l,h])=>`<li><a href="${h}">${l}</a></li>`).join('')}</ul></section>
       ${compraActiva&&fichas.length?`<section class="panel buy"><span class="tag">Enlaces de afiliado · por activar</span><h2>Dónde comprar</h2><p>Si compras desde estos enlaces, Sueleando puede recibir una comisión sin que pagues más. No cambia lo que contamos de la zapatilla.</p><div class="actions">${fichas.map(([l,h])=>`<a class="button" href="${h}">${l.replace('Ficha de la ','')}</a>`).join('')}</div></section>`:''}
-      <section class="panel"><h2>Cada lunes en tu email</h2><p>${C.newsletter.nombre}: novedad, vídeo y tu pregunta respondida.</p><a class="text-link" href="#newsletter">Apuntarme gratis</a></section>
+      ${newsletterActiva?`<section class="panel"><h2>Cada lunes en tu email</h2><p>${C.newsletter.nombre}: novedad, vídeo y tu pregunta respondida.</p><a class="text-link" href="#newsletter">Apuntarme gratis</a></section>`:''}
     </aside></div>
     <nav class="post-nav" aria-label="Más vídeos">${prev?`<a href="${postLink(prev)}"><small>Anterior</small>${prev.titulo}</a>`:'<span></span>'}${next?`<a href="${postLink(next)}"><small>Siguiente</small>${next.titulo}</a>`:''}</nav>
   </article>`;
@@ -982,7 +988,7 @@ function newsletterPage(){
   const n=C.newsletter;
   const ed=typeof edicionNewsletter==='function'?edicionNewsletter(proximoLunesNewsletter()):null;
   return `<div class="wrap compact-page newsletter-page">
-    ${compactHeading('Newsletter',n.nombre,`Gratis. ${n.envio}.`)}
+    ${compactHeading('Newsletter',n.nombre,newsletterActiva?`Gratis. ${n.envio}.`:'Todavía no está abierta. Esta es una vista previa de cómo será cada edición.')}
     ${draftNote()}
     ${newsletterBox('nl-page')}
     ${ed?newsletterIssue(ed):''}
