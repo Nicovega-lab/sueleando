@@ -8,7 +8,7 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | --- | --- |
 | `index.html` | Página de inicio y estructura de navegación. |
 | `app.js` | Pantallas de Inicio, Novedades, Modelos, Espumas y Aprende de Running. |
-| `inicio-meta.js`, `inicio-meta.css` | Portada «Meta en el horizonte» (28-12-2026): cabecera de Inicio, próximas carreras, selector «¿Qué te mueve hoy?» y buscador. Usa los datos de `data.js` y `carreras.js`. Sus imágenes están en `media/inicio-meta/`. Si se quita, `app.js` vuelve a mostrar el Inicio anterior. |
+| `inicio-meta.js`, `inicio-meta.css` | Portada «Meta en el horizonte» (28-12-2026): cabecera de Inicio, próximas carreras, buscador y accesos a Modelos y Espumas (recortada el 30-12-2026, rediseño, paso 3). Usa los datos de `data.js` y `carreras.js`. Sus imágenes están en `media/inicio-meta/`. Si se quita, `app.js` vuelve a mostrar el Inicio anterior. |
 | `secciones-meta.js`, `secciones-meta.css` | Diseño «Meta en el horizonte» de Novedades y Calendario (28-12-2026): portada, filtros, filas de fichas, agenda mensual y lista de carreras. Usa los datos y filtros de `app.js`. Si se quita, `app.js` vuelve a mostrar las pantallas anteriores. |
 | `tema-meta.css` | Lleva los colores y formas de «Meta en el horizonte» al resto de pantallas y da estilo a la biblioteca de Modelos (rediseño, paso 2, 29-12-2026). Se carga la última. |
 | `cabecera.js` | Cabecera y pie comunes de los programas de Aprende (`biomecanica.html`, `pronacion.html`, `lesiones.html`, `zonas-fc.html`, `masa-muelle.html`, `atlas-zapatilla.html`). Si cambia el menú o el pie de `index.html`, se cambia también aquí. |
@@ -104,7 +104,7 @@ node scripts/generar-fichas.mjs hoka-mach-x-3 brooks-ghost-max-4
 
 Pantallas de diseño para preparar el paso a la plataforma de newsletter y comunidad. Todavía no guardan nada. Mientras la newsletter no esté conectada, el alta, su enlace del pie y la entrada para comentar están ocultos: para volver a enseñarlos, cambia `newsletterActiva` a `true` al principio de `app.js`.
 
-- `#comunidad`: mientras no haya vídeos con `estado: 'publicado'` en `comunidad.js`, solo enseña el archivo de noticias. Al publicar el primero, vuelven solos la pregunta de la semana, los vídeos publicados y el bloque de Inicio.
+- `#comunidad`: mientras no haya vídeos con `estado: 'publicado'` en `comunidad.js`, solo enseña el archivo de noticias. Al publicar el primero, vuelven solos la pregunta de la semana y los vídeos publicados. Inicio no repite ese bloque.
 - `#post/<vídeo>`: plantilla de post con vídeo, resumen, enlaces a la biblioteca, bloque de afiliados, aviso de salud y comentarios solo para suscriptores. `#post/espumas-eva-tpu-peba` es el ejemplo completo.
 - `#newsletter`: alta y estructura de cada edición de «La Suela del Lunes».
 - `#legal/...`: aviso de salud, cómo nos financiamos (afiliados), normas de la Comunidad, privacidad y cookies. Es un borrador para revisar con un abogado. La privacidad describe la web sin alta; al abrir la newsletter, rellena los huecos y cambia `privacidadConAlta` a `true` en `app.js`.
