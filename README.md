@@ -130,6 +130,7 @@ Carreras, pistas, corredores, marcas, modelos y entrenamiento pueden salir cualq
 - La semana A de referencia es la del lunes indicado en `semanaA`; desde ahí se alternan A, B, A, B...
 - Cada noticia tiene una dirección propia: `#pieza/<id>`, o `#salud/<id>` si es un estudio. Las páginas de Salud no enlazan a fichas ni a tiendas y llevan el aviso de salud.
 - En Inicio y en Novedades, el estudio solo enseña su título: sus resultados se cuentan en la página de Salud.
+- **Noticias relacionadas** (Nico, 29-12-2026): al escribir una noticia nueva, se repasan las anteriores y se enlazan las que tratan del mismo corredor, carrera, récord, modelo, marca o norma, como mucho tres. Van en `enlaces` con `#pieza/<id>` (o `#salud/<id>` si es un estudio). La web las muestra antes de «Fuentes», con su título y su fecha, y solo si ya están publicadas. Si no hay ninguna relacionada de verdad, no se enlaza nada. Las noticias sobre un modelo, una marca o una espuma no enlazan a estudios de salud, y un estudio solo enlaza a otros estudios.
 - Las noticias con `borrador: true` salen con la etiqueta «Borrador». Para que no se vea ninguna, cambia `mostrarBorradores` a `false`.
 - Textos propios y datos sueltos con su fuente. No se ponen precios, fotos de terceros ni enlaces de compra.
 
