@@ -99,7 +99,7 @@ node scripts/generar-fichas.mjs hoka-mach-x-3 brooks-ghost-max-4
 
 ## Comunidad, newsletter y avisos (esqueleto)
 
-Pantallas de diseño para preparar el paso a la plataforma de newsletter y comunidad. Todavía no guardan nada: el alta y los comentarios muestran un aviso de que no están conectados.
+Pantallas de diseño para preparar el paso a la plataforma de newsletter y comunidad. Todavía no guardan nada. Mientras la newsletter no esté conectada, el alta, su enlace del pie y la entrada para comentar están ocultos: para volver a enseñarlos, cambia `newsletterActiva` a `true` al principio de `app.js`.
 
 - `#comunidad`: pregunta de la semana, los 10 primeros vídeos y alta a la newsletter.
 - `#post/<vídeo>`: plantilla de post con vídeo, resumen, enlaces a la biblioteca, bloque de afiliados, aviso de salud y comentarios solo para suscriptores. `#post/espumas-eva-tpu-peba` es el ejemplo completo.
