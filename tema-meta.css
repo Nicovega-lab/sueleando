@@ -1,0 +1,94 @@
+/* Sueleando · Un solo diseño (rediseño, paso 2 · Nico, 29-12-2026).
+   Lleva los colores y las formas de «Meta en el horizonte» al resto de pantallas: Modelos, fichas,
+   Espumas, Aprende, Comunidad, Mi espacio y avisos. Se carga la última. Si se quita, vuelven los colores anteriores
+   (la cabecera común está en inicio-meta.css). Las tarjetas de color de las fichas (17-12-2026) no cambian. */
+:root{
+  --bg:#f4f4eb;--panel:#fbfcf7;--alt:#e8eee1;--line:#d6dcd0;--ink:#183329;--muted:#4b5c53;
+  --warm:#386146;--teal:#193e2f;--orange:#dff279;--accent:#577b44;--radius:8px
+}
+:focus-visible{outline-color:#138696}
+.top .brand .accent,footer .brand .accent{color:#ff6a3d}
+footer{background:#e8eee1}
+.top nav a[aria-current],.nav-drop-btn[aria-current]{color:#183329}
+
+/* Mismo ancho que Inicio, Novedades y Calendario */
+.compact-page,.shoe-page,.me,.footer-inner,.page-head,.page-head~.wrap{width:min(1360px,100% - 88px)}
+@media(max-width:1120px){.compact-page,.shoe-page,.me,.footer-inner,.page-head,.page-head~.wrap{width:calc(100% - 52px)}}
+@media(max-width:870px){.compact-page,.shoe-page,.me,.footer-inner,.page-head,.page-head~.wrap{width:calc(100% - 34px)}}
+@media(max-width:690px){.compact-page,.shoe-page,.me,.footer-inner,.page-head,.page-head~.wrap{width:calc(100% - 24px)}}
+
+/* Títulos */
+.kicker::before{background:var(--accent)}
+.compact-heading h1,.shoe-heading h1,.ficha-v2 .shoe-heading h1,.page-head h1{font-family:var(--head);letter-spacing:-.045em;line-height:1;text-transform:uppercase}
+.compact-heading h1,.shoe-heading h1,.ficha-v2 .shoe-heading h1{font-size:clamp(2rem,4vw,3.2rem)}
+/* Los nombres de modelo y de noticia se escriben como son */
+.shoe-heading h1,.ficha-v2 .shoe-heading h1,.post-page .compact-heading h1{text-transform:none}
+.page-head{background:var(--alt)}
+.page-head::after{display:none}
+
+/* Botones, filtros y enlaces */
+.button{border-radius:5px;font-size:var(--t-ui)}
+.button:hover{background:#dce5d3;border-color:var(--accent)}
+.button.primary{background:#dff279;border-color:#dff279;color:#183529}
+.button.primary:hover{background:#d2e667;border-color:#d2e667}
+.input,select{background-color:#fff;border-color:#92a496;border-radius:5px}
+.chip[aria-current=true],.sample-selected,.chips [aria-pressed=true],.chip-button[aria-pressed=true],.me-btn.me-on{background:#225138;border-color:#225138;color:#fff}
+.tag.estimate{color:#25553c;border-color:#c5d595;background:#e5edb9}
+.segment-tabs button[aria-pressed=true],.segment-tabs a[aria-current=page]{border-color:var(--accent)}
+.finder-gender input{accent-color:var(--accent)}
+
+/* Barras, líneas y avisos que usaban el naranja */
+.track .life{background:#c3d1b8}.track .spring{background:var(--accent)}
+.range-keys span::before{background:#c3d1b8}.range-keys span+span::before{background:var(--accent)}
+.timeline li::before{background:var(--accent)}
+.foam-note,.edition{border-left-color:var(--accent);background:#eef3e4}
+.version-table th:last-child,.version-table td:last-child{background:#eef3e4}
+.shoe-specs{background:var(--alt)}
+.criterion,.ficha-v2 .panel.criterion{background:#193e2f;border-color:#193e2f}
+.criterion .kicker,.criterion a{color:#dff279}.criterion .kicker::before{background:#dff279}
+.spot{border-color:var(--accent)}.spot[aria-pressed=true]{background:#dff279}
+.lesson-text small,.lesson-tile:hover strong{color:#dff279}
+.learn-tile,.lesson-tile,.shoe-analysis .panel,.shoe-page .shoe-versions{border-radius:7px}
+.ficha-v2{--f-border:#d6dcd0;--f-muted:#4b5c53}
+.ficha-v2 .panel{background:var(--panel);border-radius:8px;box-shadow:none}
+.ficha-v2 .panel.criterion{background:#193e2f}
+.ficha-v2 .eyebrow{color:var(--warm)}.ficha-v2 .eyebrow::before{background:var(--accent)}
+.model-switcher select,.metric-box,.t-card{background-color:#fff}
+.me-chart svg{background:#fff}
+
+/* Biblioteca de modelos */
+.models-page{padding-top:24px}
+.models-hero{background:#193e2f;color:#f8faee;border-radius:9px;padding:clamp(22px,2.9vw,39px)}
+.models-hero .kicker{color:#e1f285;font-size:var(--t-label);margin-bottom:12px}
+.models-hero .kicker::before{display:none}
+.models-hero h1{font-size:clamp(2.6rem,4.7vw,4.65rem);line-height:.91;letter-spacing:-.055em;text-transform:uppercase;margin:0;color:#e1f37b}
+.models-hero p:not(.kicker){color:#f1f5e9;font-size:var(--t-text);margin:13px 0 17px}
+.models-hero .input{max-width:560px;min-height:48px;border-color:#fff}
+.models-hero .input:focus-visible{outline-color:#dff279}
+.model-tools{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px}
+.model-styles{display:flex;flex-wrap:wrap;gap:6px}
+.model-styles button{min-height:44px;padding:8px 13px;border:1px solid var(--line);border-radius:5px;background:var(--panel);color:var(--ink);font-size:var(--t-ui);font-weight:700;cursor:pointer}
+.model-styles button:hover{border-color:#225138}
+.model-styles button[aria-pressed=true]{background:#225138;border-color:#225138;color:#fff}
+.model-tools select{width:auto;flex:none;font-weight:700}
+.model-count{font-size:var(--t-ui);margin:12px 0 0}
+.model-group h2{font-size:clamp(1.17rem,2.1vw,1.6rem);text-transform:uppercase;margin:20px 0 9px}
+.model-grid{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.model-grid li{margin:0}
+.model-card{display:block;height:100%;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.model-card:hover{border-color:var(--accent);color:var(--ink)}
+.model-card-style{font-size:var(--t-label);font-weight:700;color:var(--warm)}
+.model-card h3{font-size:1.35rem;line-height:1.1;margin:5px 0;overflow-wrap:anywhere}
+.model-card p{font-size:var(--t-ui);margin:0}
+@media(max-width:870px){.model-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.model-tools{align-items:stretch;flex-direction:column}.model-tools select{width:100%}}
+@media(max-width:560px){.models-page{padding-top:12px}.model-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* Espumas: las mismas tarjetas que en Modelos */
+.nav-drop-btn[aria-current]{box-shadow:none}
+@media(min-width:800px){.nav-drop-btn[aria-current]{box-shadow:0 2px var(--accent)}}
+.foam-page .news-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.foam-page .news-row.text-only{height:100%;align-items:start;align-content:space-between;grid-template-columns:minmax(0,1fr);margin:0;padding:14px 16px;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.foam-page .news-row.text-only:hover{border-color:var(--accent)}
+.foam-page .news-group h2{font-size:clamp(1.17rem,2.1vw,1.6rem);text-transform:uppercase;margin:20px 0 9px}
+@media(max-width:870px){.foam-page .news-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.foam-page .news-list{grid-template-columns:minmax(0,1fr)}}

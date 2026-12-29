@@ -392,25 +392,46 @@ function detail(s){
     </div>
   </article>`;
 }
-function brandNav(selected){
-  return `<nav class="segment-tabs brand-tabs" aria-label="Marcas de zapatillas">
-    <a ${selected?'':'aria-current="page"'} href="#modelos">Todas las marcas</a>
-    ${brands.map(brand=>`<a ${brand===selected?'aria-current="page"':''} href="${brandLink(brand)}">${brand}</a>`).join('')}
-  </nav>`;
+// Biblioteca de modelos (rediseño, paso 2): buscador, filtro por estilo y por marca. El orden siempre es por marca, sin rankings.
+const modelFilter = {q:'',style:'all'};
+const modelFamilies = brand => shoes.filter(s=>(!brand||s.brand===brand)&&s===currentOf(s.family));
+const familyText = s => plain([s.brand,s.family,...familyVersions(s).flatMap(v=>[v.name,v.foam])].join(' '));
+function modelMatches(brand){
+  const words=plain(modelFilter.q).trim().split(/\s+/).filter(Boolean);
+  return modelFamilies(brand).filter(s=>(modelFilter.style==='all'||stylesOf(s).includes(Number(modelFilter.style)))&&(!words.length||words.every(w=>familyText(s).includes(w))));
 }
-function brandCollection(brand, selectedBrand){
-  const families=shoes.filter(s=>s.brand===brand&&s===currentOf(s.family));
-  return `<section class="news-group">
-    ${selectedBrand?`<h2 class="sr-only">Modelos de ${brand}</h2>`:`<h2><a href="${brandLink(brand)}">${brand}</a></h2>`}
-    <div class="news-list">${families.map(s=>{
-      const vs=familyVersions(s);
-      return `<article><a class="news-row text-only" href="${modelLink(s)}">
-        <div><p class="news-row-meta">${styleLabel(s)}</p><h3>${s.family}</h3><p class="news-row-desc">${vs.length>1?`${vs[0].year}–${vs.at(-1).year} · ${vs.length} versiones`:`${s.year} · 1 versión`}</p></div>
-        <span class="news-row-action" aria-hidden="true">Ver versiones</span>
-      </a></article>`;
-    }).join('')}</div>
-  </section>`;
+function modelCard(s){
+  const vs=familyVersions(s);
+  return `<li><a class="model-card" href="${modelLink(s)}"><span class="model-card-style">${styleLabel(s)}</span><h3>${s.family}</h3><p>${vs.length>1?`${vs[0].year}–${vs.at(-1).year} · ${vs.length} versiones`:`${s.year} · 1 versión`}</p></a></li>`;
 }
+function modelResults(brand){
+  const found=modelMatches(brand);
+  const groups=brands.filter(b=>found.some(s=>s.brand===b));
+  return `<p class="model-count" role="status">${found.length} ${found.length===1?'modelo':'modelos'}</p>${groups.map(b=>`<section class="model-group"><h2>${brand?b:`<a href="${brandLink(b)}">${b}</a>`}</h2><ul class="model-grid">${found.filter(s=>s.brand===b).map(modelCard).join('')}</ul></section>`).join('')||'<p class="empty">No hay modelos con esa combinación. Prueba otra palabra, otro estilo u otra marca.</p>'}`;
+}
+function modelLibrary(brand){
+  const used=new Set(modelFamilies(brand).flatMap(stylesOf));
+  if(modelFilter.style!=='all'&&!used.has(Number(modelFilter.style))) modelFilter.style='all';
+  // Una búsqueda anterior nunca deja vacía la página de una marca al llegar desde el menú.
+  if(!modelMatches(brand).length){modelFilter.q='';modelFilter.style='all';}
+  const styleButton=(value,label)=>`<button type="button" data-model-style="${value}" aria-pressed="${modelFilter.style===String(value)}">${label}</button>`;
+  return `<div class="wrap compact-page models-page" data-brand="${brand||''}">
+    <header class="models-hero"><p class="kicker">Biblioteca técnica</p><h1>${brand||'Modelos'}</h1><p>${brand?`Busca un modelo de ${brand} y compara sus versiones.`:`${shoes.length+older.length} fichas de ${brands.length} marcas. Busca la tuya y compara sus versiones.`}</p>
+      <label class="sr-only" for="model-q">Buscar por marca, modelo o espuma</label><input id="model-q" class="input" type="search" autocomplete="off" placeholder="Marca, modelo o espuma" value="${escapeHtml(modelFilter.q)}"></header>
+    <div class="model-tools"><div class="model-styles" role="group" aria-label="Filtrar por estilo">${styleButton('all','Todos')}${segmentNames.map((n,i)=>used.has(i)?styleButton(i,n):'').join('')}</div>
+      <label class="sr-only" for="model-brand">Marca</label><select id="model-brand"><option value="#modelos">Todas las marcas</option>${brands.map(b=>`<option value="${brandLink(b)}"${b===brand?' selected':''}>${b}</option>`).join('')}</select></div>
+    <div id="model-results">${modelResults(brand)}</div>
+  </div>`;
+}
+function refreshModels(){
+  const page=document.querySelector('.models-page');
+  if(!page) return;
+  page.querySelectorAll('[data-model-style]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.modelStyle===modelFilter.style)));
+  page.querySelector('#model-results').innerHTML=modelResults(page.dataset.brand||undefined);
+}
+document.addEventListener('input',event=>{if(event.target.id==='model-q'){modelFilter.q=event.target.value;refreshModels();}});
+document.addEventListener('change',event=>{if(event.target.id==='model-brand') location.hash=event.target.value;});
+document.addEventListener('click',event=>{const b=event.target.closest('[data-model-style]');if(b){modelFilter.style=b.dataset.modelStyle;refreshModels();}});
 function originSection(current){
   const o=typeof origins!=='undefined'&&origins[current.family];
   if(!o) return '';
@@ -426,10 +447,7 @@ function models(param){
   const current=shoes.find(x=>x.id===param);
   if(!current){
     const brand=brands.find(value=>brandId(value)===param);
-    const visibleBrands=brand?[brand]:brands;
-    return `<div class="wrap compact-page">${compactHeading('Biblioteca técnica',brand||'Modelos por marca','Explora las familias de zapatillas y compara sus versiones.')}
-      ${brandNav(brand)}${visibleBrands.map(value=>brandCollection(value,brand)).join('')}
-    </div>`;
+    return modelLibrary(brand);
   }
   const previous=previousOf(current);
   return `<div class="wrap compact-page">
@@ -1223,6 +1241,8 @@ function render(focus=false){
   if(changed){
     const shoe=[...shoes,...older].find(s=>s.id===param);
     main.innerHTML=foamParam?foamDetail(foamParam):groupParam?foamFamilyPage(groupParam):page==='ficha'?(shoe?detail(shoe):pageHeading('Biblioteca','Ficha no encontrada','Puedes explorar los modelos disponibles en la biblioteca de Sueleando.')+'<div class="wrap"><a class="button primary" href="#modelos">Ver biblioteca</a></div>'):screens[page](param);
+    // El buscador de la cabecera funciona en todas las pantallas.
+    if(!main.querySelector('#sm-finder')&&window.SueleandoInicio?.finder) main.insertAdjacentHTML('beforeend',SueleandoInicio.finder(allShoes()));
     main.dataset.page=page;
     main.dataset.param=param||'';
     document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(foamParam?foamParam.name+' · Ficha de espuma':groupParam?'Espumas · '+groupParam.label:page==='ficha'&&shoe?shoe.name:page==='post'&&publishedPosts.find(p=>p.slug===param)?publishedPosts.find(p=>p.slug===param).titulo:(page==='pieza'||page==='salud')&&NS.piezas.find(p=>p.id===param)?NS.piezas.find(p=>p.id===param).titulo:routes[page])+' · Sueleando';

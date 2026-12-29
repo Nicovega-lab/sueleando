@@ -2,57 +2,57 @@
    Todas las reglas de página quedan bajo .sm-home o el estado de Inicio.
    No sustituye style.css, daylight.css ni las hojas del resto del sitio. */
 .sm-header-search{display:none}
-body:has(#contenido .sm-home,#contenido .sm2-page){background:#f4f4eb;color:#183329}
-body:has(#contenido .sm-home,#contenido .sm2-page) .top{
+body:has(#contenido){background:#f4f4eb;color:#183329}
+body:has(#contenido) .top{
   background:#f4f4eb;border-color:#d6dcd0;color:#183329;
   --bg:#f4f4eb;--panel:#fbfcf4;--alt:#e8eee1;--line:#d6dcd0;--ink:#183329;--muted:#4b5c53;--warm:#386146;
 }
-body:has(#contenido .sm-home,#contenido .sm2-page) .top-inner{width:min(1360px,100% - 88px);min-height:64px;gap:12px}
-body:has(#contenido .sm-home,#contenido .sm2-page) .top .brand{font-size:1.67rem;letter-spacing:-.07em;gap:7px;line-height:1;color:#183329}
-body:has(#contenido .sm-home,#contenido .sm2-page) .top .brand img{width:31px;height:31px}
-body:has(#contenido .sm-home,#contenido .sm2-page) .top .brand .accent{color:#ff6a3d}
-body:has(#contenido .sm-home,#contenido .sm2-page) .sm-header-search{
+body:has(#contenido) .top-inner{width:min(1360px,100% - 88px);min-height:64px;gap:12px}
+body:has(#contenido) .top .brand{font-size:1.67rem;letter-spacing:-.07em;gap:7px;line-height:1;color:#183329}
+body:has(#contenido) .top .brand img{width:31px;height:31px}
+body:has(#contenido) .top .brand .accent{color:#ff6a3d}
+body:has(#contenido) .sm-header-search{
   order:4;display:grid;place-items:center;min-width:42px;min-height:42px;padding:8px;
   border:1px solid #d6dcd0;background:transparent;color:#183329;border-radius:5px;cursor:pointer
 }
 .sm-header-search svg{width:21px;height:21px}
-body:has(#contenido .sm-home,#contenido .sm2-page) .top .me-btn{border-radius:5px;margin-left:0;background:transparent;font-size:var(--t-ui);min-height:42px;padding:8px 10px}
-body:has(#contenido .sm-home,#contenido .sm2-page) .top .menu{border:1px solid #d6dcd0;border-radius:5px;margin-left:0;color:#183329;background:transparent}
-body:has(#contenido .sm-home,#contenido .sm2-page) .top .menu span{color:#183329}
-body:has(#contenido .sm-home,#contenido .sm2-page) .top nav>a[aria-current]{color:#183329}
+body:has(#contenido) .top .me-btn{border-radius:5px;margin-left:0;background:transparent;font-size:var(--t-ui);min-height:42px;padding:8px 10px}
+body:has(#contenido) .top .menu{border:1px solid #d6dcd0;border-radius:5px;margin-left:0;color:#183329;background:transparent}
+body:has(#contenido) .top .menu span{color:#183329}
+body:has(#contenido) .top nav>a[aria-current]{color:#183329}
 @media(min-width:800px){
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top nav{order:2;margin-inline:auto;gap:clamp(7px,1vw,15px);align-items:center}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top nav>a,
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .nav-drop-btn{font-size:var(--t-ui);font-weight:700;white-space:nowrap;padding:10px 4px;line-height:1.25;color:#4b5c53}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top nav>a[aria-current]{box-shadow:0 2px #577b44;color:#183329}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .me-btn:not(.me-on) svg{display:none}
+  body:has(#contenido) .top nav{order:2;margin-inline:auto;gap:clamp(7px,1vw,15px);align-items:center}
+  body:has(#contenido) .top nav>a,
+  body:has(#contenido) .top .nav-drop-btn{font-size:var(--t-ui);font-weight:700;white-space:nowrap;padding:10px 4px;line-height:1.25;color:#4b5c53}
+  body:has(#contenido) .top nav>a[aria-current]{box-shadow:0 2px #577b44;color:#183329}
+  body:has(#contenido) .top .me-btn:not(.me-on) svg{display:none}
 }
 @media(max-width:1120px){
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top-inner{width:calc(100% - 52px);gap:8px}
+  body:has(#contenido) .top-inner{width:calc(100% - 52px);gap:8px}
 }
 @media(min-width:800px) and (max-width:980px){
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top-inner{width:calc(100% - 30px);gap:7px}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .brand{font-size:1.43rem}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top nav{gap:4px}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top nav>a,
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .nav-drop-btn{font-size:var(--t-ui);padding-inline:3px}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .me-btn svg{display:block!important}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .me-btn-txt{display:none}
+  body:has(#contenido) .top-inner{width:calc(100% - 30px);gap:7px}
+  body:has(#contenido) .top .brand{font-size:1.43rem}
+  body:has(#contenido) .top nav{gap:4px}
+  body:has(#contenido) .top nav>a,
+  body:has(#contenido) .top .nav-drop-btn{font-size:var(--t-ui);padding-inline:3px}
+  body:has(#contenido) .top .me-btn svg{display:block!important}
+  body:has(#contenido) .top .me-btn-txt{display:none}
 }
 @media(max-width:799px){
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top-inner{min-height:55px;width:calc(100% - 24px);gap:6px}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .brand{font-size:1.43rem;margin-right:auto}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .brand img{width:28px;height:28px}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .menu{font-size:0;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .menu span{font-size:1.1rem;margin:0}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .me-btn{width:40px;min-height:40px;justify-content:center;padding:0}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .me-btn-txt{display:none}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .sm-header-search{min-width:40px;min-height:40px}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top nav{order:7}
+  body:has(#contenido) .top-inner{min-height:55px;width:calc(100% - 24px);gap:6px}
+  body:has(#contenido) .top .brand{font-size:1.43rem;margin-right:auto}
+  body:has(#contenido) .top .brand img{width:28px;height:28px}
+  body:has(#contenido) .top .menu{font-size:0;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center}
+  body:has(#contenido) .top .menu span{font-size:1.1rem;margin:0}
+  body:has(#contenido) .top .me-btn{width:40px;min-height:40px;justify-content:center;padding:0}
+  body:has(#contenido) .top .me-btn-txt{display:none}
+  body:has(#contenido) .sm-header-search{min-width:40px;min-height:40px}
+  body:has(#contenido) .top nav{order:7}
 }
 @media(max-width:350px){
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .brand{font-size:1.3rem;gap:5px}
-  body:has(#contenido .sm-home,#contenido .sm2-page) .top .brand img{width:26px;height:26px}
+  body:has(#contenido) .top .brand{font-size:1.3rem;gap:5px}
+  body:has(#contenido) .top .brand img{width:26px;height:26px}
 }
 
 .sm-home{
@@ -160,7 +160,7 @@ body:has(#contenido .sm-home,#contenido .sm2-page) .top nav>a[aria-current]{colo
 .sm-more .side-nl-body{border-radius:6px}
 .sm-more .side-nl-body .button.primary{background:#dff279;border-color:#dff279;color:#183329}
 @media(min-width:900px){.sm-more .side-nl-body{background:#193e2f;border-color:#193e2f}.sm-more .side-nl-body :is(.kicker,a){color:#dff279}}
-/* Buscador accesible: solo se monta dentro de Inicio. */
+/* Buscador accesible: se monta en todas las pantallas (render() en app.js). */
 .sm-finder{max-width:min(550px,calc(100vw - 24px));width:100%;max-height:min(690px,calc(100dvh - 26px));margin:auto;border-radius:9px;padding:21px;border:1px solid #c8d0d0;color:#223234;background:#fffdf9;box-shadow:0 15px 50px #12262e48;overflow-y:auto}
 .sm-finder::backdrop{background:#08191cb4}
 .sm-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:17px}

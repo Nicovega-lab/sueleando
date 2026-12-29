@@ -10,6 +10,7 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | `app.js` | Pantallas de Inicio, Novedades, Modelos, Espumas y Aprende de Running. |
 | `inicio-meta.js`, `inicio-meta.css` | Portada «Meta en el horizonte» (28-12-2026): cabecera de Inicio, próximas carreras, selector «¿Qué te mueve hoy?» y buscador. Usa los datos de `data.js` y `carreras.js`. Sus imágenes están en `media/inicio-meta/`. Si se quita, `app.js` vuelve a mostrar el Inicio anterior. |
 | `secciones-meta.js`, `secciones-meta.css` | Diseño «Meta en el horizonte» de Novedades y Calendario (28-12-2026): portada, filtros, filas de fichas, agenda mensual y lista de carreras. Usa los datos y filtros de `app.js`. Si se quita, `app.js` vuelve a mostrar las pantallas anteriores. |
+| `tema-meta.css` | Lleva los colores y formas de «Meta en el horizonte» al resto de pantallas y da estilo a la biblioteca de Modelos (rediseño, paso 2, 29-12-2026). Se carga la última. |
 | `data.js` | Fichas de zapatillas, versiones, espumas y enlaces a fuentes. |
 | `espumas.js` | Catálogo de espumas: nombre, marca y cómo se reconoce cada una en las fichas. Cada espuma tiene su ficha (`#espumas/<id>`), calculada con los datos de las zapatillas que la llevan. |
 | `fotos.js` | Vacío desde el 13-12-2026: las fotos de producto se retiraron por no tener permiso escrito. Las fichas enseñan la ilustración de su segmento. |
