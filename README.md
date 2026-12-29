@@ -53,7 +53,7 @@ Hasta tener la afiliación, las fichas se publican sin fotos de producto y sin e
 
 ## Inicio y buscador
 
-La portada (`#inicio`) muestra las tres próximas fechas con carrera (una por día, con un «+N más ese día» que lleva al Calendario si hay más), el selector «¿Qué te mueve hoy?», las noticias de la semana, las fichas nuevas, la Comunidad, Aprende de Running, las espumas y la newsletter. La lupa de la cabecera y el botón **Buscar zapatilla** abren un buscador por modelo, marca, espuma o estilo, y cada resultado lleva a su ficha.
+La portada (`#inicio`) muestra las tres próximas fechas con carrera (una por día, con un «+N más ese día» que lleva al Calendario si hay más), los accesos a Modelos y Espumas, las noticias de la semana, tres fichas nuevas (por orden alfabético de marca), Aprende de Running y la newsletter cuando esté activa. La lupa de la cabecera y el botón **Buscar zapatilla** abren un buscador por modelo, marca, espuma o estilo, y cada resultado lleva a su ficha.
 
 El menú **Modelos** es desplegable: reúne la biblioteca, las marcas y las espumas agrupadas por familia de material.
 
