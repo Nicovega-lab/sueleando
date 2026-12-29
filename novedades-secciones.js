@@ -14,6 +14,8 @@
 // Cómo añadir una noticia: copia una de la lista, cambia el id (sin espacios ni tildes), la fecha
 // (día en que sale, AAAA-MM-DD) y los textos. Mientras «borrador» sea true, sale con la etiqueta
 // «Borrador». Para que no se vea ningún borrador en la web, cambia mostrarBorradores a false.
+// Si trata de algo que ya salió en otra noticia, enlázala en «enlaces» con '#pieza/<id>' ('#salud/<id>' si es
+// un estudio): la web la enseña en «Noticias relacionadas», con su título y su fecha, y solo si ya está publicada.
 // Textos propios: de cada fuente solo se toman datos sueltos, y cada dato lleva su fuente.
 const novedadesSecciones = {
   mostrarBorradores: true,
@@ -89,7 +91,7 @@ const novedadesSecciones = {
         ['Un arranque a lo grande','Se estrenó con pocas unidades en el maratón de Nueva York de 1982 y llegó a las tiendas a principios de 1983. Nike vendió más de 35.000 pares hasta diciembre de 1982 y unos 2,5 millones hasta 1985.'],
         ['Lo que muestra la biblioteca','En Sueleando seguimos la saga desde la 36 (2019), que llevaba una cámara Zoom Air de longitud completa. La 37 pasó a espuma React, la 39 añadió una segunda unidad en el talón y la 41 estrenó ReactX. La 42 recupera la cámara de punta a talón: cuarenta años después, el aire sigue siendo el hilo de la familia.']
       ],
-      enlaces:[['Línea de tiempo de la Pegasus','#modelos/nike-pegasus-42'],['La versión original, en la ficha','#ficha/nike-pegasus-42/original']],
+      enlaces:[['Línea de tiempo de la Pegasus','#modelos/nike-pegasus-42'],['La versión original, en la ficha','#ficha/nike-pegasus-42/original'],['Qué cambió de la Pegasus 41 a la 42','#pieza/pegasus-41-a-42']],
       fuentes:[
         ['https://about.nike.com/en/magazine/how-nike-created-the-pegasus-running-shoe','Nike · Cómo nació la Pegasus'],
         ['https://www.solereview.com/nike-air-zoom-pegasus-36-review/','Solereview · Pegasus 36']

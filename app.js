@@ -1127,6 +1127,15 @@ function pieceComments(p){
   ${p.pregunta?`<p class="piece-question"><b>Para abrir el hilo:</b> ${p.pregunta}</p>`:''}
   <div class="comment-gate"><p><b>Los comentarios se abrirán con la Comunidad.</b> Cada noticia tendrá su propio hilo, que seguirá abierto cuando pase al archivo.</p><p class="small">Antes de preguntar, lee las <a href="#legal/normas">normas de la Comunidad</a>. No respondemos consultas clínicas personales.</p></div></section>`;
 }
+// Noticias relacionadas (Nico, 29-12-2026): las que cada noticia enlaza en «enlaces» con #pieza/<id> o #salud/<id>.
+// Solo salen las que ya están publicadas, para no llevar a un borrador ni a una página vacía. Un estudio solo enlaza a otros estudios.
+const isPieceLink = h => /^#(pieza|salud)\//.test(h);
+function relatedNews(p){
+  const ids=(p.enlaces||[]).map(([,h])=>h).filter(isPieceLink).map(h=>h.split('/')[1]), today=isoDay(madridToday());
+  const items=visiblePieces().filter(x=>ids.includes(x.id)&&x!==p&&!x.borrador&&x.fecha<=today&&(!isHealth(p)||isHealth(x)));
+  if(!items.length) return '';
+  return `<section class="related-news" aria-labelledby="related-title"><h2 id="related-title">Noticias relacionadas</h2><ul class="archive-list">${items.map(x=>`<li><a href="${pieceLink(x)}"><span class="piece-meta"><span class="piece-type">${NS.tipos[x.tipo].nombre}</span> · ${shortDate.format(raceDate(x.fecha))}</span><strong>${x.titulo}</strong></a></li>`).join('')}</ul></section>`;
+}
 function piecePage(id,health){
   const p=visiblePieces().find(x=>x.id===id&&isHealth(x)===health);
   if(!p) return pageHeading(health?'Salud':'Noticias','Noticia no encontrada','Puede que todavía sea un borrador o que haya cambiado de dirección.')+'<div class="wrap"><a class="button primary" href="#comunidad/archivo">Ver el archivo</a></div>';
@@ -1135,7 +1144,7 @@ function piecePage(id,health){
   const versions=pair&&pair.every(Boolean)?`<h2>Las dos versiones, cara a cara</h2><p>${versionChange(pair[0],pair[1])}</p>${compare(pair[0],pair[1],{highlightLatest:true})}<p class="small">Mediciones de laboratorio de RunRepeat, las mismas que usan las fichas.</p>`:'';
   const data=p.datos?`<div class="table-scroll"><table class="piece-data"><caption class="sr-only">Datos de la noticia</caption><thead><tr><th scope="col">Dato</th><th scope="col">Valor</th></tr></thead><tbody>${p.datos.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div>`:'';
   // Páginas de salud: sin fichas ni tiendas, y ningún modelo presentado como solución (CLAUDE.md).
-  const links=health?[]:(p.enlaces||[]);
+  const links=health?[]:(p.enlaces||[]).filter(([,h])=>!isPieceLink(h));
   return `<article class="wrap compact-page post-page piece-page">
     <p class="breadcrumbs"><a href="${health?'#aprende':'#comunidad/archivo'}">${health?'Salud':'Noticias'}</a> / ${t.nombre}</p>
     <header class="compact-heading"><p class="kicker">${health?'Salud · ':''}${t.nombre}</p><h1>${p.titulo}</h1><p class="post-byline">${longDay.format(raceDate(p.fecha))} · Sueleando ${pieceTags(p)}</p></header>
@@ -1145,6 +1154,7 @@ function piecePage(id,health){
       ${data}
       ${(p.cuerpo||[]).map(([h,x])=>`<h2>${h}</h2><p>${x}</p>`).join('')}
       ${versions}
+      ${relatedNews(p)}
       <h2>Fuentes</h2><ul class="refs">${(p.fuentes||[]).map(([u,l])=>`<li>${outbound(u,l)}</li>`).join('')}</ul>
       ${p.datos?`<p><b>De dónde sale cada dato</b></p><ul class="refs">${p.datos.map(([a,,c])=>`<li><b>${a}:</b> ${c}.</li>`).join('')}</ul>`:''}
       <p class="small">Texto propio de Sueleando. De cada fuente solo tomamos datos sueltos, y todas están en esta lista.</p>
