@@ -85,7 +85,7 @@ function formPerfil(p){
         <label class="me-check"><input type="checkbox" id="me-usaTP" ${v.usaTP?'checked':''}> Trabajo con TrainingPeaks</label><span class="me-help">Así te mostraremos primero las herramientas pensadas para TrainingPeaks.</span>
       </div>
     </div>
-    <div class="actions"><button class="button primary" type="submit">${p?'Guardar cambios':'Crear perfil'}</button>${p?'<button class="button" type="button" id="me-del">Borrar mis datos de este dispositivo</button>':''}<span class="me-status" id="me-status" role="status"></span></div>
+    <div class="actions"><button class="button primary" type="submit">${p?'Guardar cambios':'Crear perfil'}</button><span class="me-status" id="me-status" role="status"></span></div>
   </form>${zonasPerfil(v)}</section>`;
 }
 function zonasPerfil(v){
@@ -99,19 +99,78 @@ function comoFunciona(p){
   <li><b>Abre una herramienta.</b> Las herramientas gratuitas usan los datos de tu perfil para no pedírtelos cada vez; las de pago se activarán cuando Sueleando tenga cuentas.</li>
   <li><b>Tus datos son tuyos.</b> Se guardan en este navegador y los borras con el botón «Borrar mis datos de este dispositivo».</li></ol></details>`;
 }
-function resumen(){
-  const p=Almacen.leer();
-  return `<div class="wrap me">${cabecera()}${aviso()}${comoFunciona(p)}<div class="me-layout">${formPerfil(p)}${tarjetas(p)}</div>${favoritas()}${copia()}</div>`;
+/* ---------- Mi espacio · Mis resultados ---------- */
+const CLAVE_HIST='sueleando:historial:v1', CLAVE_ESTADOS='sueleando:plan-estados:v1';
+const mpGet=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch(e){return fallback}};
+const mpSave=(key,value)=>{try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){return false}};
+const mpId=v=>typeof v==='string'&&/^[a-z0-9-]{1,100}$/.test(v);
+function mpHoy(){const p=new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>p.find(x=>x.type===k).value).join('-')}
+function mpFechaOk(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v}
+const mpFecha=v=>mpFechaOk(v)?new Intl.DateTimeFormat('es-ES',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(v+'T00:00:00Z')).replace(/\./g,''):'Fecha por confirmar';
+const mpKm=d=>new Intl.NumberFormat('es-ES',{maximumFractionDigits:2}).format(d)+' km';
+function mpDist(d){return d===21.1?21.0975:d===42.2?42.195:d}
+function mpTiempo(s){const h=Math.floor(s/3600),m=Math.floor(s%3600/60),ss=s%60;return (h?h+':':'')+String(m).padStart(2,'0')+':'+String(ss).padStart(2,'0')}
+function mpParseTime(s){s=String(s).trim();if(!/^\d{1,3}:\d{2}(:\d{2})?$/.test(s))return null;const p=s.split(':').map(Number);if(p.slice(1).some(n=>n>=60))return null;const t=p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1];return t>0&&t<360000?t:null}
+function mpValidResult(r){return r&&mpId(r.id)&&typeof r.nombre==='string'&&r.nombre.trim()&&r.nombre.length<=100&&typeof r.ciudad==='string'&&r.ciudad.length<=100&&mpFechaOk(r.fecha)&&r.fecha<=mpHoy()&&typeof r.distancia==='number'&&r.distancia>=.1&&r.distancia<=500&&Number.isInteger(r.segundos)&&r.segundos>0&&r.segundos<360000}
+function mpSanitizeHistory(list){if(!Array.isArray(list))return [];const seen=new Set();return list.filter(r=>mpValidResult(r)&&!seen.has(r.id)&&seen.add(r.id)).slice(0,1000).map(r=>({id:r.id,nombre:r.nombre,ciudad:r.ciudad,fecha:r.fecha,distancia:mpDist(r.distancia),segundos:r.segundos,...(mpId(r.carreraId)?{carreraId:r.carreraId}:{})}))}
+const mpHistory=()=>mpSanitizeHistory(mpGet(CLAVE_HIST,[])).sort((a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||''))||a.nombre.localeCompare(b.nombre,'es'));
+function mpSanitizeStates(o){return Object.fromEntries(Object.entries(o&&typeof o==='object'&&!Array.isArray(o)?o:{}).filter(([id,val])=>mpId(id)&&['inscrito','interesa'].includes(val)))}
+const mpStates=()=>mpSanitizeStates(mpGet(CLAVE_ESTADOS,{}));
+const mpCalendar=()=>{try{return Array.isArray(calendario.carreras)?calendario.carreras:[]}catch(e){return[]}};
+function mpPlan(){const lookup=new Map(mpCalendar().map(r=>[r.id,r])),states=mpStates(),today=mpHoy();return [...new Set(leerPlan().filter(mpId))].map(id=>{const r=lookup.get(id);return {...r,id,nombre:r?.nombre||'Carrera del calendario (no disponible)',status:states[id]||'interesa',known:!!r,past:!!r&&(mpFechaOk(r.fecha)?r.fecha<today:!!r.mes_aprox&&r.mes_aprox<today.slice(0,7))}}).sort((a,b)=>(a.fecha||a.mes_aprox||'9999').localeCompare(b.fecha||b.mes_aprox||'9999'))}
+const mpUpcoming=()=>mpPlan().filter(r=>r.known&&!r.past);
+const mpBest=(list,d)=>list.filter(r=>Math.abs(mpDist(r.distancia)-d)<.005).sort((a,b)=>a.segundos-b.segundos)[0];
+const mpDistances=[5,10,21.0975,42.195];
+const mpDistLabel=d=>d===21.0975?'21,1 km':d===42.195?'42,2 km':mpKm(d);
+const mpIcons={resumen:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',datos:'<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',favoritos:'<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/>',historial:'<path d="M8 3h8v8a4 4 0 0 1-8 0zM8 5H3v2a4 4 0 0 0 5 4m8-6h5v2a4 4 0 0 1-5 4M12 15v5M7 21h10"/>',ajustes:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2"/>',carga:'<path d="M3 19V5m0 14h18M7 15l4-5 4 2 6-7"/>',muelle:'<path d="M2 12h4l3-7 5 14 3-7h5"/>',sesiones:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2v4m6-4v4M9 11h6m-6 4h6"/>',arrow:'<path d="m10 6 6 6-6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const mpIcon=k=>'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(mpIcons[k]||mpIcons.arrow)+'</svg>';
+const mpTabs=[['resumen','Resumen'],['datos','Mis datos'],['favoritos','Favoritos'],['historial','Historial'],['ajustes','Ajustes']];
+const mpHref=k=>k==='resumen'?'#mi-espacio':'#mi-espacio/'+k;
+const mpPage=p=>['datos','favoritos','historial','ajustes','plan'].includes(p)?p:'resumen';
+function mpSidebar(p,tab){const name=(p?.nombre||'Mi perfil').trim()||'Mi perfil';return '<aside class="mp-sidebar"><div class="mp-profile"><span class="mp-avatar">'+esc(name.slice(0,1).toUpperCase())+'</span><div><strong>'+esc(name)+'</strong><small>'+(p?.rol==='entrenador'?'Entrenador':'Corredor')+' · Perfil local</small></div></div><nav aria-label="Mi espacio">'+mpTabs.map(([k,label])=>'<a href="'+mpHref(k)+'" '+(k===tab?'aria-current="page"':'')+'>'+mpIcon(k)+'<span>'+label+'</span></a>').join('')+'</nav><div class="mp-local">Datos de este dispositivo</div></aside>'}
+const mpLink=(k,label)=>'<a class="mp-link" href="'+mpHref(k)+'">'+label+mpIcon('arrow')+'</a>';
+const mpHead=(title,extra='')=>'<div class="mp-card-head"><h2>'+title+'</h2>'+extra+'</div>';
+const mpCard=(title,body,extra='',cls='')=>'<section class="mp-card '+cls+'">'+mpHead(title,extra)+body+'</section>';
+const mpEmpty=(t,action='')=>'<div class="mp-empty">'+t+(action?'<div>'+action+'</div>':'')+'</div>';
+function mpStats(p){p=p||perfilVacio();const f=Favoritos.leer(),stats=p.rol==='entrenador'?[['Club',p.club||'—',''],['TrainingPeaks',p.usaTP?'Sí':'No',''],['Zapatillas',f.zapatillas.length,''],['Marcas',f.marcas.length,'']]:[['FC máx.',p.fcMax||'—','ppm'],['FC umbral',p.fcUmbral||'—','ppm'],['Ritmo umbral',p.ritmoUmbral||'—','min/km'],['Forma (CTL)',p.ctl||'—','']];return mpCard('Datos de entrenamiento','<div class="mp-stats" aria-label="Datos de entrenamiento">'+stats.map(([l,v,u],i)=>'<div><span class="mp-row-icon">'+mpIcon(['muelle','muelle','historial','carga'][i])+'</span><div><span>'+l+'</span><strong>'+esc(v)+(u&&v!=='—'?' <small>'+u+'</small>':'')+'</strong></div></div>').join('')+'</div>',mpLink('datos','Ver datos'),'mp-stat-card')}
+function mpRaceRow(r,full=false){const day=mpFechaOk(r.fecha)?Number(r.fecha.slice(8)):'—',month=mpFechaOk(r.fecha)?new Intl.DateTimeFormat('es-ES',{month:'short',timeZone:'UTC'}).format(new Date(r.fecha+'T00:00:00Z')).replace('.',''):r.mes_aprox&&/^\d{4}-\d{2}$/.test(r.mes_aprox)?r.mes_aprox.slice(5)+'/ '+r.mes_aprox.slice(0,4):'Pend.';const d=Array.isArray(r.distancias_km)?r.distancias_km.map(mpKm).join(' / '):'';return '<div class="mp-race"><span class="mp-date"><strong>'+day+'</strong><small>'+esc(month)+'</small></span><div class="mp-copy"><strong>'+esc(r.nombre)+'</strong><small>'+[r.ciudad,d,r.fecha_confirmada?mpFecha(r.fecha):r.fecha?'Fecha pendiente de confirmar: '+mpFecha(r.fecha):'Fecha por confirmar'].filter(Boolean).map(esc).join(' · ')+'</small></div>'+(r.past&&r.status!=='inscrito'?'':'<span class="mp-status '+(r.status==='inscrito'?'is-reg':'is-wish')+'">'+(r.status==='inscrito'?'Inscrito':'Por inscribirse')+'</span>')+(full?'<div class="mp-race-actions">'+(r.known?(r.past?'<button class="mp-btn" type="button" data-mp-register="'+esc(r.id)+'">Registrar tiempo</button>':'<button class="mp-btn" type="button" data-mp-plan-status="'+esc(r.id)+'">'+(r.status==='inscrito'?'Cambiar estado':'Marcar inscrito')+'</button>'):'')+'<button class="mp-btn mp-quiet" type="button" data-mp-plan-remove="'+esc(r.id)+'">Quitar</button></div>':'')+'</div>'}
+function mpPlanPreview(up){return mpCard('Mi plan','<div class="mp-card-body">'+(up.length?up.slice(0,3).map(r=>mpRaceRow(r)).join(''):mpEmpty('Todavía no tienes próximas carreras guardadas.','<a class="mp-btn" href="#calendario">Explorar calendario</a>'))+'</div><div class="mp-foot"><span>'+up.length+(up.length===1?' próxima · ':' próximas · ')+(n=>n+(n===1?' inscrita':' inscritas'))(up.filter(r=>r.status==='inscrito').length)+'</span><a class="mp-link" href="#calendario">Calendario'+mpIcon('arrow')+'</a></div>',mpLink('plan','Ver mi plan'),'mp-plan')}
+function mpBests(hist,full=false){return '<div class="mp-bests">'+mpDistances.slice(0,full?4:3).map(d=>'<div><span>'+mpDistLabel(d)+'</span><strong>'+(mpBest(hist,d)?mpTiempo(mpBest(hist,d).segundos):'—')+'</strong></div>').join('')+'</div>'}
+function mpResult(r,hist,full=false){const best=mpDistances.some(d=>mpBest(hist,d)?.id===r.id);return '<div class="mp-result"><span class="mp-row-icon">'+mpIcon('historial')+'</span><div class="mp-copy"><strong>'+esc(r.nombre)+'</strong><small>'+esc([mpFecha(r.fecha),r.ciudad,mpDistLabel(r.distancia)].filter(Boolean).join(' · '))+'</small></div>'+(best?'<span class="mp-pb" title="Marca personal">MP</span>':'')+'<div class="mp-time"><strong>'+mpTiempo(r.segundos)+'</strong><small>'+mpTiempo(Math.round(r.segundos/r.distancia)).replace(/^0/,'')+' /km</small></div>'+(full?'<div class="mp-race-actions"><button type="button" class="mp-btn" data-mp-edit="'+esc(r.id)+'">Editar</button><button type="button" class="mp-btn mp-quiet" data-mp-delete="'+esc(r.id)+'">Eliminar</button></div>':'')+'</div>'}
+function mpHistPreview(hist){return mpCard('Historial',mpBests(hist)+'<div class="mp-card-body">'+(hist.length?hist.slice(0,3).map(r=>mpResult(r,hist)).join(''):mpEmpty('Aún no has registrado resultados.'))+'</div><div class="mp-foot"><span>'+hist.length+(hist.length===1?' carrera completada':' carreras completadas')+'</span><button class="mp-link" type="button" data-mp-add>'+mpIcon('plus')+'Registrar tiempo</button></div>',mpLink('historial','Ver historial'),'mp-history')}
+function mpTools(){return mpCard('Herramientas','<div class="mp-card-body">'+HERRAMIENTAS.map(h=>'<div class="mp-tool"><span class="mp-row-icon '+(h.estado==='Disponible'?'mp-live-icon':'')+'">'+mpIcon(h.id)+'</span><div class="mp-copy"><strong>'+esc(h.nombre)+'</strong><small>'+esc(h.precio+' · '+h.estado)+'</small></div>'+(h.estado==='Disponible'?'<a class="mp-btn mp-primary" href="#mi-espacio/carga">Abrir'+mpIcon('arrow')+'</a>':'<span class="mp-soon" aria-hidden="true"></span>')+'</div>').join('')+'</div>','','mp-tools')}
+function mpFavPreview(){const f=Favoritos.leer(),lookup=new Map(catalogo().map(z=>[z.id,z]));return mpCard('Favoritos','<div class="mp-card-body">'+(f.zapatillas.length?f.zapatillas.slice(-3).reverse().map(x=>{const z=lookup.get(x.id);return '<div class="mp-tool"><span class="mp-row-icon">'+mpIcon('favoritos')+'</span><div class="mp-copy"><strong>'+(z?'<a href="'+esc(window.fichaUrl?window.fichaUrl(z.id):'#ficha/'+z.id)+'">'+esc(z.brand+' '+z.name)+'</a>':esc(x.id))+'</strong><small>Guardada · '+esc(mpFecha(x.fecha))+'</small></div></div>'}).join(''):mpEmpty('Ninguna zapatilla guardada.','<a class="mp-link" href="#modelos">Ver modelos'+mpIcon('arrow')+'</a>'))+(f.marcas.length?'<div class="mp-brands">'+f.marcas.map(m=>'<span>'+esc(m)+'</span>').join('')+'</div>':'')+'</div>',mpLink('favoritos','Ver todos'),'mp-favorite')}
+let mpFilter='all';
+function mpHistoryPage(hist){const list=hist.filter(r=>mpFilter==='all'||mpFilter==='other'&&!mpDistances.some(d=>Math.abs(r.distancia-d)<.005)||mpFilter!=='other'&&Math.abs(r.distancia-Number(mpFilter))<.005);return mpBests(hist,true)+mpCard('Carreras completadas','<div class="mp-history-actions"><label>Distancia <select data-mp-filter><option value="all">Todas</option>'+mpDistances.map(d=>'<option value="'+d+'" '+(mpFilter===String(d)?'selected':'')+'>'+mpDistLabel(d)+'</option>').join('')+'<option value="other" '+(mpFilter==='other'?'selected':'')+'>Otras distancias</option></select></label><button class="mp-btn mp-primary" type="button" data-mp-add>'+mpIcon('plus')+'Registrar tiempo</button></div><div class="mp-card-body">'+(list.length?list.map(r=>mpResult(r,hist,true)).join(''):mpEmpty(hist.length?'No hay resultados para esta distancia.':'Registra tu primera carrera y su tiempo de llegada.'))+'</div>')}
+function mpPlanPage(){const all=mpPlan(),up=all.filter(r=>r.known&&!r.past),past=all.filter(r=>r.past||!r.known);return mpCard('Próximas carreras','<div class="mp-card-body">'+(up.length?up.map(r=>mpRaceRow(r,true)).join(''):mpEmpty('No tienes próximas carreras guardadas.'))+'</div><div class="mp-foot"><span>El estado de inscripción lo indicas tú.</span><a class="mp-link" href="#calendario">Calendario'+mpIcon('arrow')+'</a></div>','<a class="mp-btn mp-primary" href="#calendario">'+mpIcon('plus')+'Añadir carrera</a>')+(past.length?mpCard('Carreras pasadas o no disponibles','<div class="mp-card-body">'+past.map(r=>mpRaceRow(r,true)).join('')+'</div>'):'')}
+function dashboard(param){const tab=mpPage(param),p=Almacen.leer(),hist=mpHistory(),up=mpUpcoming();let body=tab==='resumen'?mpStats(p)+'<div class="mp-columns"><div class="mp-main-col">'+mpPlanPreview(up)+mpHistPreview(hist)+'</div><aside class="mp-side-col" aria-label="Herramientas y favoritos">'+mpTools()+mpFavPreview()+'</aside></div>':tab==='datos'?formPerfil(p):tab==='favoritos'?favoritas():tab==='plan'?mpPlanPage():tab==='historial'?mpHistoryPage(hist):copia()+mpCard('Privacidad','<div class="mp-card-body"><p>Tu perfil, favoritos, plan y resultados se guardan en este navegador. No se envían a Sueleando.</p><button class="mp-btn mp-danger" type="button" data-mp-clear>Borrar mis datos de este dispositivo</button></div>');return '<div class="wrap me me-dashboard">'+mpSidebar(p,tab)+'<div class="mp-content"><header class="mp-title"><div><h1>'+({'resumen':'Resumen','plan':'Mi plan',...Object.fromEntries(mpTabs.filter(t=>t[0]!=='resumen'))}[tab])+'</h1><p>'+(tab==='historial'?'Tus carreras y mejores marcas.':tab==='plan'?'Gestiona las carreras de tu calendario.':'')+'</p></div>'+(tab==='plan'?mpLink('resumen','Volver al resumen'):tab==='resumen'?mpLink('datos',p?'Editar perfil':'Crear perfil'):'')+'</header><p class="mp-notice" role="status" aria-live="polite"></p>'+body+'</div><dialog class="mp-dialog" aria-labelledby="mp-dialog-title"></dialog></div>'}
+function mpResultForm(root,r={},race=null){const dlg=root.querySelector('.mp-dialog'),name=r.nombre||race?.nombre||'',city=r.ciudad||race?.ciudad||'',date=r.fecha||race?.fecha||'',distance=r.distancia??(race?.distancias_km?.length===1?race.distancias_km[0]:'');dlg.innerHTML='<h2 id="mp-dialog-title">'+(r.id?'Editar resultado':'Registrar resultado')+'</h2><form data-mp-form data-id="'+esc(r.id||'')+'" data-race="'+esc(r.carreraId||race?.id||'')+'"><label>Carrera<input name="nombre" required maxlength="100" value="'+esc(name)+'"></label><label>Ciudad<input name="ciudad" maxlength="100" value="'+esc(city)+'"></label><div class="mp-pair"><label>Fecha<input name="fecha" type="date" required max="'+mpHoy()+'" value="'+esc(date)+'"></label><label>Distancia (km)<input name="distancia" type="number" step="any" min="0.1" max="500" required value="'+esc(distance)+'"></label></div><label>Tiempo de llegada<input name="tiempo" required placeholder="43:54 o 1:39:56" value="'+esc(r.segundos?mpTiempo(r.segundos):'')+'"><small>Minutos:segundos u horas:minutos:segundos</small></label><p class="mp-form-error" role="alert"></p><div class="mp-dialog-actions"><button class="mp-btn" type="button" data-mp-close>Cancelar</button><button class="mp-btn mp-primary" type="submit">Guardar resultado</button></div></form>';dlg.showModal()}
+function mpRefresh(param,message='',focusSelector=''){const old=document.querySelector('#contenido .me-dashboard');if(!old)return;const wrap=document.createElement('div');wrap.innerHTML=dashboard(param);const next=wrap.firstElementChild;old.replaceWith(next);mpMount(next,param);if(message)next.querySelector('.mp-notice').textContent=message;const focus=next.querySelector(focusSelector||'.mp-title h1');if(focus){if(!focusSelector)focus.tabIndex=-1;focus.focus({preventScroll:true})}}
+function mpMount(root,param){const note=message=>{root.querySelector('.mp-notice').textContent=message};const refresh=(message,focus)=>mpRefresh(param,message,focus);const failure='No se han podido guardar los cambios en este navegador.';
+  montarResumen(root);montarFavoritas(root);montarCopia(root);
+  root.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+    if('mpAdd' in d){mpResultForm(root);return}
+    if('mpClose' in d){root.querySelector('.mp-dialog').close();return}
+    if(d.mpEdit){const r=mpHistory().find(x=>x.id===d.mpEdit);if(r)mpResultForm(root,r);return}
+    if(d.mpRegister){const race=mpPlan().find(x=>x.id===d.mpRegister);if(race)mpResultForm(root,{},race);return}
+    if(d.mpDelete){if(confirm('¿Eliminar este resultado de tu historial?')){if(!mpSave(CLAVE_HIST,mpHistory().filter(r=>r.id!==d.mpDelete)))note(failure);else refresh('Resultado eliminado.','[data-mp-add]')}return}
+    if(d.mpPlanStatus){const s=mpStates();s[d.mpPlanStatus]=s[d.mpPlanStatus]==='inscrito'?'interesa':'inscrito';if(mpSave(CLAVE_ESTADOS,s))refresh('Estado de inscripción actualizado.');else note(failure);return}
+    if(d.mpPlanRemove){if(!confirm('¿Quitar esta carrera de Mi plan?'))return;const ids=leerPlan().filter(id=>id!==d.mpPlanRemove);if(!mpSave(CLAVE_PLAN,ids)){note(failure);return}window.dispatchEvent(new Event('sueleando:plan-actualizado'));const s=mpStates();delete s[d.mpPlanRemove];mpSave(CLAVE_ESTADOS,s);refresh('Carrera quitada de Mi plan.');return}
+    if('mpClear' in d){if(!confirm('¿Borrar tu perfil, favoritos, plan y todos tus resultados de este dispositivo? Descarga una copia primero si quieres conservarlos.'))return;try{[CLAVE,CLAVE_FAV,CLAVE_PLAN,CLAVE_HIST,CLAVE_ESTADOS].forEach(k=>localStorage.removeItem(k));window.dispatchEvent(new Event('sueleando:plan-actualizado'));actualizarBoton();refresh('Datos borrados de este dispositivo.')}catch(e){note('No se han podido borrar todos los datos.')}return}
+  });
+  root.addEventListener('change',e=>{if(e.target.hasAttribute('data-mp-filter')){mpFilter=e.target.value;refresh('', '[data-mp-filter]')}});
+  root.addEventListener('submit',e=>{const f=e.target;if(!f.hasAttribute('data-mp-form'))return;e.preventDefault();const d=new FormData(f),r={id:f.dataset.id||'resultado-'+(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)),nombre:String(d.get('nombre')).trim(),ciudad:String(d.get('ciudad')).trim(),fecha:String(d.get('fecha')),distancia:mpDist(Number(d.get('distancia'))),segundos:mpParseTime(d.get('tiempo')),...(mpId(f.dataset.race)?{carreraId:f.dataset.race}:{})};const err=f.querySelector('.mp-form-error');if(!mpValidResult(r)){err.textContent='Revisa la fecha, la distancia y el tiempo de llegada.';return}const hist=mpHistory();const i=hist.findIndex(x=>x.id===r.id);if(i>=0)hist[i]=r;else if(hist.length>=1000){err.textContent='Has alcanzado el límite de 1000 resultados.';return}else hist.push(r);if(!mpSave(CLAVE_HIST,hist)){err.textContent=failure;return}root.querySelector('.mp-dialog').close();mpFilter='all';refresh('Resultado guardado.',mpPage(param)==='historial'||mpPage(param)==='resumen'?'[data-mp-add]':'')});
 }
+
 /* ---------- favoritas ---------- */
 const AVISO_NEUTRAL='<p class="me-note me-neutral"><b>Sueleando no recomienda zapatillas.</b> Esta lista es solo tuya: la haces tú y la ordenas tú, por fecha o por marca. Sueleando no destaca ni ordena modelos por ningún otro criterio, tampoco por ventas ni comisiones.</p>';
 function favoritas(orden){
   const f=Favoritos.leer(),cat=catalogo(),porId=new Map(cat.map(z=>[z.id,z]));
-  const marcas=[...new Set(cat.map(z=>z.brand))].sort((a,b)=>a.localeCompare(b,'es'));
+  const marcas=[...new Set(cat.map(z=>z.brand).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
   const lista=f.zapatillas.map(x=>({...x,z:porId.get(x.id)})).filter(x=>x.z);
   orden=orden||'fecha';
-  lista.sort(orden==='marca'?(a,b)=>a.z.brand.localeCompare(b.z.brand,'es')||a.z.name.localeCompare(b.z.name,'es'):(a,b)=>b.fecha.localeCompare(a.fecha));
-  const fechaTxt=d=>d.split('-').reverse().join('-');
+  lista.sort(orden==='marca'?(a,b)=>a.z.brand.localeCompare(b.z.brand,'es')||a.z.name.localeCompare(b.z.name,'es'):(a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||'')));
+  const fechaTxt=d=>mpFecha(d);
   return `<section class="panel me-favs" aria-labelledby="me-favs-t" data-orden="${orden}"><h2 id="me-favs-t">Tus marcas y zapatillas favoritas</h2>${AVISO_NEUTRAL}
   <fieldset class="me-marcas"><legend class="input-label">Tus marcas</legend><p class="me-help">Pulsa las marcas que te interesan. Novedades te mostrará aparte lo nuevo de estas marcas.</p>
   <div class="chips">${marcas.map(m=>`<button type="button" class="chip" data-marca="${esc(m)}" aria-pressed="${f.marcas.includes(m)}">${esc(m)}</button>`).join('')}</div></fieldset>
@@ -141,28 +200,28 @@ function montarFavoritas(root){
 const CLAVE_PLAN='sueleando-plan';
 const CAMPOS_PERFIL=['rol','nombre','fcMax','fcUmbral','ritmoUmbral','peso','altura','ctl','club','creado'];
 function leerPlan(){try{const d=JSON.parse(localStorage.getItem(CLAVE_PLAN));return Array.isArray(d)?d:[]}catch(e){return[]}}
-function crearCopia(){return{app:'sueleando',tipo:'mi-espacio',version:1,fecha:new Date().toISOString().slice(0,10),datos:{perfil:Almacen.leer(),favoritos:Favoritos.leer(),plan:leerPlan()}}}
+function crearCopia(){return{app:'sueleando',tipo:'mi-espacio',version:2,fecha:mpHoy(),datos:{perfil:Almacen.leer(),favoritos:Favoritos.leer(),plan:leerPlan(),historial:mpHistory(),estados:mpStates()}}}
 function validarCopia(o){
-  if(!o||o.app!=='sueleando'||o.tipo!=='mi-espacio'||o.version!==1||!o.datos||typeof o.datos!=='object')return null;
+  if(!o||o.app!=='sueleando'||o.tipo!=='mi-espacio'||![1,2].includes(o.version)||!o.datos||typeof o.datos!=='object')return null;
   const txt=(v,n=80)=>typeof v==='string'||typeof v==='number'?String(v).slice(0,n):'';
   const fechaOk=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v);
   const idOk=v=>typeof v==='string'&&/^[a-z0-9-]{1,80}$/.test(v);
-  const d=o.datos;let perfil=null;
+  const d=o.datos;let perfil=null;if(o.version===2&&(!Array.isArray(d.historial)||!d.estados||typeof d.estados!=='object'||Array.isArray(d.estados)))return null;
   if(d.perfil&&typeof d.perfil==='object'){perfil=perfilVacio();CAMPOS_PERFIL.forEach(k=>{if(k in d.perfil)perfil[k]=txt(d.perfil[k])});perfil.rol=perfil.rol==='entrenador'?'entrenador':'corredor';perfil.usaTP=d.perfil.usaTP===true;if(!fechaOk(perfil.creado))perfil.creado=new Date().toISOString().slice(0,10)}
   const fz=d.favoritos&&Array.isArray(d.favoritos.zapatillas)?d.favoritos.zapatillas:[];
-  const favoritos={zapatillas:fz.filter(z=>z&&idOk(z.id)).map(z=>({id:z.id,fecha:fechaOk(z.fecha)?z.fecha:o.fecha||''})).slice(0,200),
+  const favoritos={zapatillas:fz.filter(z=>z&&idOk(z.id)).map(z=>({id:z.id,fecha:fechaOk(z.fecha)?z.fecha:fechaOk(o.fecha)?o.fecha:''})).slice(0,200),
     marcas:(d.favoritos&&Array.isArray(d.favoritos.marcas)?d.favoritos.marcas:[]).filter(m=>typeof m==='string'&&m.length<=40).slice(0,60)};
   const plan=(Array.isArray(d.plan)?d.plan:[]).filter(idOk).slice(0,200);
-  return{fecha:fechaOk(o.fecha)?o.fecha:'',perfil,favoritos,plan};
+  return{fecha:fechaOk(o.fecha)?o.fecha:'',perfil,favoritos,plan,version:o.version,historial:o.version===2?mpSanitizeHistory(d.historial):mpHistory(),estados:Object.fromEntries(Object.entries(o.version===2?mpSanitizeStates(d.estados):mpStates()).filter(([id])=>plan.includes(id)))};
 }
 function resumenCopia(c){
   const p=c.perfil,n=x=>x===1?'':'s';
-  return `${p?`Perfil de <b>${esc(p.nombre||'sin nombre')}</b> (${p.rol==='entrenador'?'perfil de entrenador':'perfil de corredor'})`:'Sin perfil'} · ${c.favoritos.zapatillas.length} zapatilla${n(c.favoritos.zapatillas.length)} guardada${n(c.favoritos.zapatillas.length)} · ${c.favoritos.marcas.length} marca${n(c.favoritos.marcas.length)} · ${c.plan.length} carrera${n(c.plan.length)} en «Mi plan»${c.fecha?` · copia del ${c.fecha.split('-').reverse().join('-')}`:''}`;
+  return `${p?`Perfil de <b>${esc(p.nombre||'sin nombre')}</b> (${p.rol==='entrenador'?'perfil de entrenador':'perfil de corredor'})`:'Sin perfil'} · ${c.favoritos.zapatillas.length} zapatilla${n(c.favoritos.zapatillas.length)} guardada${n(c.favoritos.zapatillas.length)} · ${c.favoritos.marcas.length} marca${n(c.favoritos.marcas.length)} · ${c.plan.length} carrera${n(c.plan.length)} en «Mi plan»${c.fecha?` · copia del ${c.fecha.split('-').reverse().join('-')}`:''} · ${c.historial.length} resultado${n(c.historial.length)}${c.version===1?' (se conserva el historial local; copia antigua)':''}`;
 }
 function copia(){
   return `<section class="panel me-copia" aria-labelledby="me-copia-t"><h2 id="me-copia-t">Copia de seguridad</h2>
   <p>Tus datos solo están en este navegador. Si borras el historial o cambias de móvil, se pierden. Descarga una copia y guárdala; después puedes cargarla aquí o en otro dispositivo.</p>
-  <p class="me-help">La copia incluye tu perfil, tus marcas y zapatillas favoritas y las carreras de «Mi plan» del Calendario. Es un archivo de texto (.json) que no se envía a ningún sitio.</p>
+  <p class="me-help">La copia incluye tu perfil, tus marcas y zapatillas favoritas, las carreras de «Mi plan» del Calendario con su estado y tu historial de resultados. Es un archivo de texto (.json) que no se envía a ningún sitio.</p>
   <div class="me-copia-acciones"><button type="button" class="button primary" id="me-copia-bajar">Descargar copia</button>
   <label class="button me-copia-cargar">Cargar una copia<input type="file" id="me-copia-archivo" accept=".json,application/json" class="sr-only"></label></div>
   <div id="me-copia-previa" hidden></div>
@@ -179,7 +238,7 @@ function montarCopia(root){
   });
   sec.querySelector('#me-copia-archivo').addEventListener('change',e=>{
     const f=e.target.files&&e.target.files[0];e.target.value='';previa.hidden=true;if(!f)return;
-    if(f.size>200000){estado.textContent='Ese archivo es demasiado grande para ser una copia de Mi espacio.';return}
+    if(f.size>1000000){estado.textContent='Ese archivo es demasiado grande para ser una copia de Mi espacio.';return}
     const r=new FileReader();
     r.onload=()=>{let c=null;try{c=validarCopia(JSON.parse(r.result))}catch(err){}
       if(!c){estado.textContent='Ese archivo no es una copia de Mi espacio de Sueleando.';return}
@@ -187,7 +246,7 @@ function montarCopia(root){
       previa.innerHTML=`<p class="me-note"><b>Esta copia contiene:</b> ${resumenCopia(c)}.</p><p>Si la cargas, <b>reemplazará</b> lo que tienes ahora en este navegador.</p><div class="me-copia-acciones"><button type="button" class="button primary" id="me-copia-ok">Reemplazar mis datos por esta copia</button><button type="button" class="button" id="me-copia-no">Cancelar</button></div>`;
       previa.querySelector('#me-copia-no').addEventListener('click',()=>{previa.hidden=true;previa.innerHTML='';estado.textContent='No se ha cambiado nada.'});
       previa.querySelector('#me-copia-ok').addEventListener('click',()=>{
-        try{if(c.perfil)Almacen.guardar(c.perfil);else Almacen.borrar();Favoritos.guardar(c.favoritos);localStorage.setItem(CLAVE_PLAN,JSON.stringify(c.plan))}catch(err){estado.textContent='Este navegador no deja guardar datos (quizá estás en modo privado).';return}
+        try{const entries=[[CLAVE,c.perfil],[CLAVE_FAV,c.favoritos],[CLAVE_PLAN,c.plan],[CLAVE_HIST,c.historial],[CLAVE_ESTADOS,c.estados]];const prior=entries.map(([key])=>[key,localStorage.getItem(key)]);try{entries.forEach(([key,value])=>value===null?localStorage.removeItem(key):localStorage.setItem(key,JSON.stringify(value)))}catch(e){prior.forEach(([key,value])=>{try{value===null?localStorage.removeItem(key):localStorage.setItem(key,value)}catch(err){}});throw e}}catch(err){estado.textContent='Este navegador no deja guardar datos (quizá estás en modo privado).';return}
         try{sessionStorage.setItem('sueleando:copia-cargada','1')}catch(err){}
         location.reload();
       });
@@ -204,7 +263,7 @@ function montarCopia(root){
 function bloqueNovedades(semana,fila){
   const f=Favoritos.leer(),cat=catalogo(),porId=new Map(cat.map(z=>[z.id,z]));
   const guardadas=new Set(f.zapatillas.map(z=>z.id));
-  if(!f.marcas.length&&!guardadas.size)return `<aside class="me-news me-news-empty" aria-label="Mi espacio"><p><b>¿Te interesan unas marcas concretas?</b> Elígelas en <a href="#mi-espacio">Mi espacio</a> y aquí verás aparte lo nuevo de esas marcas. El informe completo seguirá igual debajo.</p></aside>`;
+  if(!f.marcas.length&&!guardadas.size)return `<aside class="me-news me-news-empty" aria-label="Mi espacio"><p><b>¿Te interesan unas marcas concretas?</b> Elígelas en <a href="#mi-espacio/favoritos">Mi espacio</a> y aquí verás aparte lo nuevo de esas marcas. El informe completo seguirá igual debajo.</p></aside>`;
   const neutra=(a,b)=>a.brand.localeCompare(b.brand,'es')||a.name.localeCompare(b.name,'es');
   const deMarcas=semana.filter(z=>f.marcas.includes(z.brand)).sort(neutra);
   const nuevas=cat.filter(z=>z.prev&&guardadas.has(z.prev)&&!guardadas.has(z.id)&&shoes.includes(z)).sort(neutra);
@@ -215,11 +274,11 @@ function bloqueNovedades(semana,fila){
     if(!grupos.has(motivo))grupos.set(motivo,[]);
     grupos.get(motivo).push(z);
   });
-  const vacio=f.marcas.length?'Esta semana no hay novedades de tus marcas.':'Todavía no has elegido marcas. Puedes hacerlo en <a href="#mi-espacio">Mi espacio</a>.';
+  const vacio=f.marcas.length?'Esta semana no hay novedades de tus marcas.':'Todavía no has elegido marcas. Puedes hacerlo en <a href="#mi-espacio/favoritos">Mi espacio</a>.';
   return `<section class="me-news panel" aria-labelledby="me-news-t">
   <h2 id="me-news-t">Mi espacio</h2>
   ${grupos.size?[...grupos].map(([motivo,lista])=>`<h3 class="me-news-why">Porque elegiste <b>${esc(motivo)}</b></h3><div class="news-list">${lista.map(z=>fila(z)).join('')}</div>`).join(''):`<p class="me-empty">${vacio}</p>`}
-  <p class="me-news-edit"><a class="text-link" href="#mi-espacio">Cambiar mis marcas</a></p>
+  <p class="me-news-edit"><a class="text-link" href="#mi-espacio/favoritos">Cambiar mis marcas</a></p>
   <p class="me-news-note"><b>Sueleando no recomienda zapatillas:</b> aquí solo ves lo nuevo de lo que elegiste. El informe completo sigue debajo.</p>
   </section>`;
 }
@@ -429,14 +488,14 @@ function montarResumen(root){
     del.dataset.ok='1';del.textContent='Pulsa otra vez para borrar';del.classList.add('me-danger');
   });
 }
-function render(){const m=document.querySelector('#contenido');if(!m)return;m.innerHTML=html('');montar(m,'')}
+function render(){mpRefresh(document.querySelector('#contenido')?.dataset.param||'datos')}
 function actualizarBoton(){
   const b=document.querySelector('.me-btn');if(!b)return;const p=Almacen.leer();
   b.querySelector('.me-btn-txt').textContent=p&&p.nombre?p.nombre:'Mi espacio';
   b.classList.toggle('me-on',!!p);
 }
-function html(param){return param==='carga'?carga():resumen()}
-function montar(root,param){if(param==='carga')montarCarga(root);else{montarResumen(root);montarFavoritas(root);montarCopia(root)}}
+function html(param){return param==='carga'?carga():dashboard(param)}
+function montar(root,param){if(param==='carga')montarCarga(root.querySelector('.me')||root);else{const d=root.querySelector('.me-dashboard');if(d)mpMount(d,param)}}
 window.MiEspacio={html,montar,montarFicha,bloqueNovedades,actualizarBoton,Almacen,Favoritos};
 document.addEventListener('DOMContentLoaded',actualizarBoton);
 })();
