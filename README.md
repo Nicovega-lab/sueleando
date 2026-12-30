@@ -8,7 +8,7 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | --- | --- |
 | `index.html` | Página de inicio y estructura de navegación. |
 | `app.js` | Pantallas de Inicio, Novedades, Modelos, Espumas y Aprende de Running. |
-| `inicio-meta.js`, `inicio-meta.css` | Portada «Meta en el horizonte» (28-12-2026): cabecera de Inicio, próximas carreras, buscador y accesos a Modelos y Espumas (recortada el 30-12-2026, rediseño, paso 3). Usa los datos de `data.js` y `carreras.js`. Sus imágenes están en `media/inicio-meta/`. Si se quita, `app.js` vuelve a mostrar el Inicio anterior. |
+| `inicio-meta.js`, `inicio-meta.css` | Portada con el tablero comparador (30-12-2026), lo último, próximas carreras y el buscador. La hoja de estilos incluye también la cabecera común. Usa los datos de `data.js` y `carreras.js`. Si se quita, `app.js` vuelve a mostrar el Inicio anterior. |
 | `secciones-meta.js`, `secciones-meta.css` | Diseño «Meta en el horizonte» de Novedades y Calendario (28-12-2026): portada, filtros, filas de fichas, agenda mensual y lista de carreras. Usa los datos y filtros de `app.js`. Si se quita, `app.js` vuelve a mostrar las pantallas anteriores. |
 | `tema-meta.css` | Lleva los colores y formas de «Meta en el horizonte» al resto de pantallas y da estilo a la biblioteca de Modelos (rediseño, paso 2, 29-12-2026). Se carga la última. |
 | `cabecera.js` | Cabecera y pie comunes de los programas de Aprende (`biomecanica.html`, `pronacion.html`, `lesiones.html`, `zonas-fc.html`, `masa-muelle.html`, `atlas-zapatilla.html`). Si cambia el menú o el pie de `index.html`, se cambia también aquí. |
@@ -65,7 +65,7 @@ Cada ficha vive en `zapatillas/<id>/`, por ejemplo `zapatillas/nike-pegasus-42/`
 
 ## Inicio y buscador
 
-La portada (`#inicio`) muestra las tres próximas fechas con carrera (una por día, con un «+N más ese día» que lleva al Calendario si hay más), los accesos a Modelos y Espumas, las noticias de la semana, tres fichas nuevas (por orden alfabético de marca), Aprende de Running y la newsletter cuando esté activa. La lupa de la cabecera y el botón **Buscar zapatilla** abren un buscador por modelo, marca, espuma o estilo, y cada resultado lleva a su ficha.
+La portada (`#inicio`) empieza con el tablero: compara dos zapatillas con la altura de su suela a escala, el peso, el drop medido, la absorción y el retorno. Solo se pueden elegir las que tienen todas esas medidas (`lab` en `data.js`); no declara ganadora. Debajo van Aprende de Running, lo último (tres fichas nuevas por orden alfabético de marca y las noticias en curso) y las tres próximas fechas con carrera (una por día, con un «+N más ese día» que lleva al Calendario si hay más), y la newsletter cuando esté activa. La lupa de la cabecera y el botón **Buscar zapatilla** abren un buscador por modelo, marca, espuma o estilo, y cada resultado lleva a su ficha.
 
 El menú **Modelos** es desplegable: reúne la biblioteca, las marcas y las espumas agrupadas por familia de material.
 

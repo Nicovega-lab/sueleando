@@ -873,15 +873,16 @@ function frontNewsletter(){
     <p class="nl-status small" role="status"></p></form></div></section>`;
 }
 function home(){
-  // Inicio · Meta en el horizonte. El resto de rutas conserva su código original.
+  // Inicio · tablero comparador (inicio-meta.js). El resto de rutas conserva su código original.
   if(window.SueleandoInicio && typeof window.SueleandoInicio.render==='function'){
     const weekly=shoes.filter(s=>issue.ids.includes(s.id)).sort((a,b)=>a.brand.localeCompare(b.brand,'es')||a.name.localeCompare(b.name,'es'));
     return window.SueleandoInicio.render({
       races, today:madridToday(), models:allShoes(),
       // Tres fichas por orden alfabético de marca; el resto, en Novedades.
       weekly:weekly.slice(0,3), weeklyTotal:weekly.length,
-      edition:lastUpdate?issue.name:'Edición de muestra · modelos de archivo',
-      news:homeNews(), education:frontEducation(), newsletter:frontNewsletter()
+      // Del estudio no se cuenta el resultado en Inicio: solo que se abre en Salud.
+      news:currentNews().items.map(p=>({href:pieceLink(p),type:NS.tipos[p.tipo].nombre,title:p.titulo,note:isHealth(p)?'Divulgación de salud, en página aparte':''})),
+      newsletter:frontNewsletter()
     });
   }
   return `<div class="wrap front2"><aside class="front2-side" aria-label="Buscador y newsletter">${finderPanel()}${frontNewsletter()}</aside><div class="front2-main home-main" id="home-main" tabindex="-1">${homeFeed()}</div></div>`;
