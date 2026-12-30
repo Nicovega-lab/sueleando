@@ -16,7 +16,7 @@
   const norm = s=>String(s??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const distance = r=>(r.distancias_km||[]).filter(n=>Number.isFinite(n)).map(n=>numberFormat.format(n)).join(' / ')+' km';
   const allowedURL = value => { try { const u=new URL(value);return u.protocol==='https:'||u.protocol==='http:'?u.href:''; } catch(e){return '';} };
-  const idLink = id => '#ficha/'+encodeURIComponent(String(id));
+  const idLink = id => window.fichaUrl?window.fichaUrl(String(id)):'#ficha/'+encodeURIComponent(String(id));
   let context=null, selectedRace=null;
   let previousFocus=null;
 
