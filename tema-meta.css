@@ -55,6 +55,8 @@ footer{background:#e8eee1}
 .ficha-v2 .eyebrow{color:var(--warm)}.ficha-v2 .eyebrow::before{background:var(--accent)}
 .model-switcher select,.metric-box,.t-card{background-color:#fff}
 .me-chart svg{background:#fff}
+/* Con perfil creado, el botón de la cabecera va en verde: inicio-meta.css le quitaba el fondo y el nombre quedaba en blanco sobre claro */
+body:has(#contenido) .top .me-btn.me-on{background:#225138}
 
 /* Biblioteca de modelos */
 .models-page{padding-top:24px}

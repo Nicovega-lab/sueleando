@@ -691,6 +691,15 @@ const escapeHtml = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&
 const planKey = 'sueleando-plan';
 const plan = new Set((()=>{try{return JSON.parse(localStorage.getItem(planKey))||[];}catch(e){return [];}})());
 function savePlan(){try{localStorage.setItem(planKey,JSON.stringify([...plan]));}catch(e){}}
+// Sincroniza el conjunto en memoria cuando Mi espacio quita carreras o borra los datos.
+window.addEventListener('sueleando:plan-actualizado',()=>{
+  try{
+    const ids=JSON.parse(localStorage.getItem(planKey))||[];
+    if(!Array.isArray(ids))return;
+    plan.clear();ids.forEach(id=>plan.add(id));
+  }catch(e){}
+});
+
 const raceMonth = r => (r.fecha||r.mes_aprox||'').slice(0,7);
 const monthChip = ym => {const m=new Intl.DateTimeFormat('es-ES',{month:'short',year:'numeric',timeZone:'UTC'}).format(raceDate(ym+'-01')).replace('.','');return m[0].toUpperCase()+m.slice(1);};
 const upcomingRaces = () => {const today=madridToday();return races.filter(r=>!r.fecha||raceDate(r.fecha)>=today);};
@@ -1042,7 +1051,7 @@ function newsletterPage(){
 // corchetes, revisarlo con un abogado y cambiar false por true a la vez que se activa la newsletter.
 const privacidadConAlta = false;
 function legal(){
-  const espacio='<li><b>Mi espacio:</b> el perfil, tus marcas y zapatillas favoritas y los datos de las calculadoras (por ejemplo, tu frecuencia cardíaca o tu peso) se guardan solo en tu navegador. No llegan a Sueleando ni a nadie, y los borras con el botón «Borrar mis datos de este dispositivo». Los archivos que abres en las calculadoras se leen en tu navegador y no se suben.</li>';
+  const espacio='<li><b>Mi espacio:</b> el perfil, tus marcas y zapatillas favoritas, las carreras de tu plan, tus resultados y los datos de las calculadoras (por ejemplo, tu frecuencia cardíaca o tu peso) se guardan solo en tu navegador. No llegan a Sueleando ni a nadie, y los borras en Mi espacio, en «Ajustes», con el botón «Borrar mis datos de este dispositivo». Los archivos que abres en las calculadoras se leen en tu navegador y no se suben.</li>';
   const owner='<span class="placeholder-text">[nombre y apellidos o razón social] · [email de contacto]</span>';
   return `<div class="wrap compact-page legal-page prose">
     ${compactHeading('Información legal','Avisos y normas','Qué es Sueleando, qué datos guarda y cómo se financia.')}
