@@ -60,6 +60,11 @@ body.biomechanics-page { font-family: var(--body); }
 .biomechanics-page .scroll table { min-width: 430px; }
 .biomechanics-page #sty { min-width: 620px; }
 .biomechanics-page :focus-visible { outline: 2px solid var(--rust); outline-offset: 3px; }
+/* En pantallas estrechas las pestañas pasan a otra fila en vez de montarse unas sobre otras. */
+@media (max-width: 760px) {
+  .biomechanics-page .tabs { flex-wrap: wrap; }
+  .biomechanics-page .tabs button { flex: 0 0 auto; min-height: 44px; }
+}
 @media (max-width: 560px) {
   .biomechanics-page .ctl { gap: .55rem; }
   .biomechanics-page .ctl button,

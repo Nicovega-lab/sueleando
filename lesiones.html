@@ -80,7 +80,13 @@ td .dot{width:13px;height:13px}
 .carga-sum{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .carga-sum>div{background:#f7f5f0;border-radius:10px;padding:10px 12px}
 .carga-sum p{margin:0;font-size:16px}
-@media (max-width:620px){.carga-sum{grid-template-columns:1fr}.carga{min-width:560px}}
+@media (max-width:620px){.carga-sum{grid-template-columns:1fr}
+/* Las tablas caben desde unos 375 px de ancho: la fuente baja a su propia línea y «Hiperpronador» se parte. */
+.carga tr:not(.grp){display:grid;grid-template-columns:1fr 1.15fr 1.15fr;border-bottom:1px solid var(--line)}
+.carga tr:not(.grp)>*{border-bottom:0;min-width:0;overflow-wrap:break-word}
+.carga thead th:last-child{display:none}.carga tr.grp,.carga tr.grp td{display:block}
+.carga tr:not(.grp) td:last-child{grid-column:1/-1;padding-top:0}.carga tr:not(.grp) td:last-child::before{content:"Fuente: "}
+#cmp th,#cmp td{padding-inline:2px}#cmp thead th{text-transform:none;letter-spacing:0}}
 @media (max-width:880px){.layout{grid-template-columns:1fr}.legend{margin-left:0}}
 @media (max-width:520px){th,td{padding:6px 4px}thead th{letter-spacing:0}.seg button{padding:7px 10px;}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -328,7 +334,7 @@ const M=[
  ["Rodilla medial (pata de ganso)",[-1,-1,1,-1]],
  ["Fascitis plantar",[-1,-1,0,-1]]
 ];
-const KEYS=["rfs","ffs","pro","cav"],NAMES=["Retropié","Antepié","Hiperpronador","Pie cavo"];
+const KEYS=["rfs","ffs","pro","cav"],NAMES=["Retropié","Antepié","Hiper&shy;pronador","Pie cavo"];
 
 const S={p:"rfs",hl:null};
 const svg=document.getElementById("leg");
