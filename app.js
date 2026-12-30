@@ -3,7 +3,7 @@ const main = document.querySelector('main');
 const nav = document.querySelector('#nav');
 const menu = document.querySelector('.menu');
 const learnTitle = 'Aprende de Running';
-const routes = {'mi-espacio':'Mi espacio',inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',espumas:'Biblioteca de espumas',aprende:learnTitle,calendario:'Calendario de carreras',podios:'Podios de maratón',comunidad:'Comunidad',post:'Vídeo',pieza:'Noticias',salud:'Salud',newsletter:'Newsletter','legal':'Avisos y normas','quien-soy':'Quién soy',diseno:'Sistema de diseño'};
+const routes = {'mi-espacio':'Mi espacio',inicio:'Inicio',novedades:'Novedades',ficha:'Ficha de zapatilla',modelos:'Biblioteca de modelos',fichas:'Todas las fichas de zapatillas',espumas:'Biblioteca de espumas',aprende:learnTitle,calendario:'Calendario de carreras',podios:'Podios de maratón',comunidad:'Comunidad',post:'Vídeo',pieza:'Noticias',salud:'Salud',newsletter:'Newsletter','legal':'Avisos y normas','quien-soy':'Quién soy',diseno:'Sistema de diseño'};
 const views = [['Inicio','inicio'],['Novedades','novedades'],['Ficha','ficha/nike-pegasus-42'],['Modelos','modelos'],['Espumas','espumas'],[learnTitle,'aprende'],['Calendario','calendario'],['Comunidad','comunidad'],['Vídeo','post/espumas-eva-tpu-peba'],['Newsletter','newsletter']];
 // Bloques «Dónde comprar» apagados (Nico, 13-12-2026): no hay afiliación ni respuesta del colegio.
 // Las fichas son solo informativas. Para volver a enseñarlos, cambia false por true.
@@ -27,7 +27,15 @@ const dropText = s => brandDrop(s)==null?'—':fmt(brandDrop(s),'mm')+(measuredD
 const brands = [...new Set(shoes.map(s => s.brand))].sort((a,b) => a.localeCompare(b,'es'));
 const brandId = brand => 'marca-' + brand.toLowerCase().replace(/\s+/g,'-');
 const brandLink = brand => '#modelos/' + brandId(brand);
-const detailLink = s => '#ficha/' + s.id;
+// Cada ficha tiene su propia página (zapatillas/<id>/), creada con scripts/generar-paginas.mjs para que Google la encuentre.
+// Si una ficha todavía no tiene página, o la web se abre como archivo en el ordenador, se usa la dirección antigua (#ficha/<id>).
+const paginas = typeof paginasFicha!=='undefined'&&location.protocol!=='file:'?new Set(paginasFicha):new Set();
+const fichaUrl = id => paginas.has(id)?`zapatillas/${id}/`:'#ficha/'+id;
+window.fichaUrl = fichaUrl;
+const detailLink = s => fichaUrl(s.id);
+const detailAnchor = (s,part) => detailLink(s)+(paginas.has(s.id)?'#':'/')+part;
+// Página con dirección propia: su ruta va escrita en <html data-ruta="ficha/...">.
+const rutaPropia = document.documentElement.dataset.ruta||'';
 const outbound = (url,label,rel='noopener noreferrer') => `<a href="${url}" target="_blank" rel="${rel}">${label}</a>`;
 const pageHeading = (label,title,desc) => `<header class="wrap page-head"><p class="kicker">${label}</p><h1>${title}</h1><p class="lead">${desc}</p></header>`;
 const chip = (label,css='') => `<span class="chip ${css}">${label}</span>`;
@@ -340,7 +348,7 @@ function fichaTimeline(s){
   const shown=steps.slice(-3);
   return `<section class="panel timeline-panel" id="version"><h2 class="panel-title">Evolución por hitos</h2>
     <div class="timeline-row">${shown.map((st,k)=>`${k?'<div class="t-arrow" aria-hidden="true">→</div>':''}<article class="t-card${st.current?' current':''}"><h3 class="t-year">${st.href?`<a href="${st.href}">${st.year}</a>`:st.year}</h3>${st.meta.length?`<div class="t-meta">${st.meta.map(x=>`<span>${x}</span>`).join('')}</div>`:''}${st.desc?`<p class="t-desc">${st.desc}</p>`:''}</article>`).join('')}</div>
-    <div class="lab-footer"><a class="lab-btn" href="${modelLink(family)}">Ver la línea de tiempo completa</a><a class="lab-btn" href="${detailLink(s)}/fuentes">Ver los datos de laboratorio y las fuentes</a></div>
+    <div class="lab-footer"><a class="lab-btn" href="${modelLink(family)}">Ver la línea de tiempo completa</a><a class="lab-btn" href="${detailAnchor(s,'fuentes')}">Ver los datos de laboratorio y las fuentes</a></div>
   </section>`;
 }
 function detail(s){
@@ -367,9 +375,9 @@ function detail(s){
     ${fichaGeometry(s,previous)}${fichaParts(s)}
     ${fichaTimeline(s)}
     <nav class="shoe-jump" aria-label="Más de esta ficha">
-      <a href="${detailLink(s)}/criterio">Criterio</a><a href="${detailLink(s)}/duracion">Vida útil</a>
-      <a href="${detailLink(s)}/sensaciones">Ajuste</a>${materialDetails?`<a href="${detailLink(s)}/materiales">Materiales</a>`:''}
-      <a href="${detailLink(s)}/laboratorio">Laboratorio</a><a href="${detailLink(s)}/fuentes">Fuentes</a>
+      <a href="${detailAnchor(s,'criterio')}">Criterio</a><a href="${detailAnchor(s,'duracion')}">Vida útil</a>
+      <a href="${detailAnchor(s,'sensaciones')}">Ajuste</a>${materialDetails?`<a href="${detailAnchor(s,'materiales')}">Materiales</a>`:''}
+      <a href="${detailAnchor(s,'laboratorio')}">Laboratorio</a><a href="${detailAnchor(s,'fuentes')}">Fuentes</a>
     </nav>
     <div class="shoe-analysis">
       <div class="shoe-pair">
@@ -423,6 +431,13 @@ function modelLibrary(brand){
     <div id="model-results">${modelResults(brand)}</div>
   </div>`;
 }
+// Lista completa de fichas, por marca y nombre (zapatillas/). Google llega desde aquí a cada una.
+function allSheets(){
+  const list=allShoes();
+  return `<div class="wrap compact-page all-sheets"><p class="breadcrumbs"><a href="#modelos">Modelos</a> / Todas las fichas</p>
+    ${compactHeading('Biblioteca técnica','Todas las fichas',`${list.length} fichas de ${brands.length} marcas, por orden alfabético.`)}
+    ${brands.map(b=>`<section><h2>${b}</h2><ul>${list.filter(s=>s.brand===b).sort((x,y)=>x.name.localeCompare(y.name,'es',{numeric:true})).map(s=>`<li><a href="${detailLink(s)}">${s.name}</a> <span>${s.year}</span></li>`).join('')}</ul></section>`).join('')}</div>`;
+}
 function refreshModels(){
   const page=document.querySelector('.models-page');
   if(!page) return;
@@ -457,7 +472,7 @@ function models(param){
       <section class="flat-section shoe-versions"><h2>Versiones cara a cara</h2><p>${current.change}</p>
         ${previous?compare(previous,current,{highlightLatest:true}):''}
         ${previous&&!previous.lab?'<p class="small">El guion indica que el dato de la versión anterior no está en la biblioteca.</p>':''}
-        <a class="text-link small" href="${detailLink(current)}/fuentes">Ver fuentes de la comparación</a>
+        <a class="text-link small" href="${detailAnchor(current,'fuentes')}">Ver fuentes de la comparación</a>
       </section>
       ${originSection(current)}
       <section class="flat-section"><h2>Línea de tiempo</h2>
@@ -1235,12 +1250,14 @@ function podiosPage(param){
     ${podiumDisclaimer}
   </div>`;
 }
-const screens = {'mi-espacio':p=>window.MiEspacio?MiEspacio.html(p):'',inicio:home,novedades:news,modelos:models,espumas:foamPage,aprende:learn,calendario:calendar,podios:podiosPage,comunidad:community,post,pieza:piece,salud:healthPiece,newsletter:newsletterPage,legal,'quien-soy':profile,diseno:design};
+const screens = {'mi-espacio':p=>window.MiEspacio?MiEspacio.html(p):'',inicio:home,novedades:news,modelos:models,fichas:allSheets,espumas:foamPage,aprende:learn,calendario:calendar,podios:podiosPage,comunidad:community,post,pieza:piece,salud:healthPiece,newsletter:newsletterPage,legal,'quien-soy':profile,diseno:design};
 const embedded = new URLSearchParams(location.search).has('vista');
 if(embedded) document.body.classList.add('embedded');
 function render(focus=false){
-  const [requested,param,anchor] = (location.hash.slice(1)||'inicio').split('/');
-  if(requested==='contenido'){main.focus();return;}
+  if(location.hash==='#contenido'){main.focus();return;}
+  const [requested,param,anchor] = rutaPropia?[...rutaPropia.split('/').concat('').slice(0,2),location.hash.slice(1)]:(location.hash.slice(1)||'inicio').split('/');
+  // Las direcciones antiguas (#ficha/...) llevan a la página propia de la ficha.
+  if(!rutaPropia&&!embedded&&requested==='ficha'&&paginas.has(param)){location.replace(fichaUrl(param)+(anchor?'#'+anchor:''));return;}
   if(requested==='aprende'&&param==='metodo'){location.replace('#espumas/metodo');return;}
   const page=Object.hasOwn(routes,requested)?requested:'inicio';
   if(embedded && page==='diseno'){location.replace('#inicio');return;}
@@ -1257,14 +1274,14 @@ function render(focus=false){
     if(!main.querySelector('#sm-finder')&&window.SueleandoInicio?.finder) main.insertAdjacentHTML('beforeend',SueleandoInicio.finder(allShoes()));
     main.dataset.page=page;
     main.dataset.param=param||'';
-    document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(foamParam?foamParam.name+' · Ficha de espuma':groupParam?'Espumas · '+groupParam.label:page==='ficha'&&shoe?shoe.name:page==='post'&&publishedPosts.find(p=>p.slug===param)?publishedPosts.find(p=>p.slug===param).titulo:(page==='pieza'||page==='salud')&&NS.piezas.find(p=>p.id===param)?NS.piezas.find(p=>p.id===param).titulo:routes[page])+' · Sueleando';
+    document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(foamParam?foamParam.name+' · Ficha de espuma':groupParam?'Espumas · '+groupParam.label:page==='ficha'&&shoe?`${shoe.brand} ${shoe.name}: peso, drop y espuma`:page==='post'&&publishedPosts.find(p=>p.slug===param)?publishedPosts.find(p=>p.slug===param).titulo:(page==='pieza'||page==='salud')&&NS.piezas.find(p=>p.id===param)?NS.piezas.find(p=>p.id===param).titulo:routes[page])+' · Sueleando';
     if(page==='novedades') showResults();
     if(page==='calendario') showRaces();
     if(page==='mi-espacio'&&window.MiEspacio) MiEspacio.montar(main,param||'');
     if(page==='ficha'&&shoe&&window.MiEspacio&&MiEspacio.montarFicha) MiEspacio.montarFicha(main,shoe.id);
   }
   if(page==='inicio') updateArrows();
-  if(page==='modelos'||page==='espumas'||page==='ficha') dropBtn.setAttribute('aria-current','page');
+  if(page==='modelos'||page==='fichas'||page==='espumas'||page==='ficha') dropBtn.setAttribute('aria-current','page');
   else dropBtn.removeAttribute('aria-current');
   nav.querySelectorAll(':scope > a').forEach(a=>{
     const active=a.hash==='#'+(['post','pieza'].includes(page)?'comunidad':page);
@@ -1290,7 +1307,7 @@ const mega=document.querySelector('#nav-modelos');
 function megaMenu(){
   const col=(title,links,extra='')=>`<div class="mega-col"><p class="mega-title">${title}</p><ul>${links.map(([href,label])=>`<li><a href="${href}">${label}</a></li>`).join('')}</ul>${extra}</div>`;
   return `<div class="wrap mega-inner">
-    ${col('Biblioteca',[['#modelos','Todos los modelos'],['#podios','Podios de las Majors'],['#espumas/metodo','Cómo estimamos los km']])}
+    ${col('Biblioteca',[['#modelos','Todos los modelos'],[paginas.size?'zapatillas/':'#fichas','Todas las fichas'],['#podios','Podios de las Majors'],['#espumas/metodo','Cómo estimamos los km']])}
     ${col('Marcas',brands.map(b=>[brandLink(b),b]))}
     ${col('Espumas',[...foamsByGroup().map(g=>[groupLink(g.id),`${g.label} <small>${g.items.length}</small>`]),['#espumas','Todas las espumas']])}
   </div>`;
@@ -1313,7 +1330,7 @@ nav.addEventListener('click',event=>{if(event.target.closest('a')) closeMenu();}
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&nav.classList.contains('open')){closeMenu();menu.focus();}});
 window.addEventListener('hashchange',()=>{closeMenu();render(true);});
 main.addEventListener('change',event=>{
-  if(event.target.matches('[data-model-switch]')){location.hash='ficha/'+event.target.value;return;}
+  if(event.target.matches('[data-model-switch]')){location.href=fichaUrl(event.target.value);return;}
   if(event.target.id==='brand-filter'){state.brand=event.target.value;showResults();}
   if(event.target.id==='race-region'){state.region=event.target.value;showRaces();}
 });

@@ -13,6 +13,9 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | `tema-meta.css` | Lleva los colores y formas de «Meta en el horizonte» al resto de pantallas y da estilo a la biblioteca de Modelos (rediseño, paso 2, 29-12-2026). Se carga la última. |
 | `cabecera.js` | Cabecera y pie comunes de los programas de Aprende (`biomecanica.html`, `pronacion.html`, `lesiones.html`, `zonas-fc.html`, `masa-muelle.html`, `atlas-zapatilla.html`). Si cambia el menú o el pie de `index.html`, se cambia también aquí. |
 | `aprende-tema.css` | Colores y letra de «Meta en el horizonte» en esos programas. No toca los colores de los esquemas. |
+| `zapatillas/` | Una página con dirección propia para cada ficha (`zapatillas/<id>/`) y la lista de todas (`zapatillas/`), para que Google las encuentre. Las crea `scripts/generar-paginas.mjs`: no se editan a mano. |
+| `fichas-paginas.js`, `sitemap.xml` | Lista de fichas con página propia y mapa del sitio para Google. Los crea el mismo programa. |
+| `scripts/generar-paginas.mjs` | Crea o actualiza lo anterior (`node scripts/generar-paginas.mjs`). |
 | `data.js` | Fichas de zapatillas, versiones, espumas y enlaces a fuentes. |
 | `espumas.js` | Catálogo de espumas: nombre, marca y cómo se reconoce cada una en las fichas. Cada espuma tiene su ficha (`#espumas/<id>`), calculada con los datos de las zapatillas que la llevan. |
 | `fotos.js` | Vacío desde el 13-12-2026: las fotos de producto se retiraron por no tener permiso escrito. Las fichas enseñan la ilustración de su segmento. |
@@ -50,6 +53,15 @@ El informe semanal conserva la edición de muestra del prototipo. Las fichas enl
 ## Fichas solo informativas (desde el 13-12-2026)
 
 Hasta tener la afiliación, las fichas se publican sin fotos de producto y sin el bloque «Dónde comprar». Las fichas, las filas de Novedades y Modelos y las tarjetas de Inicio tampoco llevan ilustraciones: solo título y texto. Una foto solo vuelve a salir si tiene fecha de permiso escrito en `fotos.js`. Para volver a enseñar ese bloque, cambia `compraActiva` a `true` al principio de `app.js` (solo cuando el colegio lo confirme). Las fotos retiradas siguen en el historial de este repositorio público.
+
+## Dirección propia de cada ficha (desde el 30-12-2026)
+
+Cada ficha vive en `zapatillas/<id>/`, por ejemplo `zapatillas/nike-pegasus-42/`. Las direcciones antiguas (`#ficha/<id>`) siguen funcionando: llevan a la nueva.
+
+- Después de cambiar fichas, espumas, podios, `app.js` o `index.html`, ejecuta `node scripts/generar-paginas.mjs` y sube el resultado en la misma pull request. Con `--comprobar` solo avisa si falta hacerlo.
+- Si se olvida, la web no se rompe: el lector ve siempre los datos actuales y una ficha nueva se abre con la dirección antigua. Solo se queda atrasado el texto que lee Google.
+- Al abrir `index.html` como archivo en el ordenador se usan las direcciones antiguas.
+- Al comprar el dominio, cambia `WEB` en ese programa y la línea `canonical` de `index.html`, y vuelve a ejecutarlo. Después, da de alta `sitemap.xml` en Google Search Console.
 
 ## Inicio y buscador
 
