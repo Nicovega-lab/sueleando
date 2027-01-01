@@ -44,7 +44,7 @@ const script = f => new vm.Script(read(f), {filename:f});
 const plantilla = read('index.html');
 // Los mismos archivos de datos que carga index.html, en su orden.
 const cargados = [...plantilla.matchAll(/<script defer src="([^"]+)"/g)].map(m => m[1]);
-const sinPantalla = ['mi-espacio.js','inicio-meta.js','secciones-meta.js','fichas-paginas.js','app.js'];
+const sinPantalla = ['mi-espacio-zapatillas.js','mi-espacio.js','inicio-meta.js','secciones-meta.js','fichas-paginas.js','app.js'];
 const codigo = cargados.filter(f => !sinPantalla.includes(f)).map(script);
 const app = script('app.js');
 
