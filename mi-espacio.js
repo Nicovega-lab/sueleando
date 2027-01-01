@@ -175,6 +175,7 @@ function favoritas(orden){
   <fieldset class="me-marcas"><legend class="input-label">Tus marcas</legend><p class="me-help">Pulsa las marcas que te interesan. Se guardan en este dispositivo.</p>
   <div class="chips">${marcas.map(m=>`<button type="button" class="chip" data-marca="${esc(m)}" aria-pressed="${f.marcas.includes(m)}">${esc(m)}</button>`).join('')}</div></fieldset>
   <h3 class="me-favs-sub">Zapatillas guardadas <span class="me-count">(${lista.length})</span></h3>
+  <p class="me-help">Si la actualización de la semana trae una versión nueva de una zapatilla guardada, la verás en <a href="#novedades">Novedades</a>, en «En detalle».</p>
   ${lista.length?`<div class="chips me-orden" role="group" aria-label="Ordenar"><button type="button" class="chip" data-orden="fecha" aria-pressed="${orden==='fecha'}">Por fecha</button><button type="button" class="chip" data-orden="marca" aria-pressed="${orden==='marca'}">Por marca</button></div>
   <ul class="me-favlist">${lista.map(x=>`<li><a href="${window.fichaUrl?window.fichaUrl(x.z.id):'#ficha/'+esc(x.z.id)}"><span class="me-fav-brand">${esc(x.z.brand)}</span> ${esc(x.z.name)}</a><span class="me-fav-date">Guardada el ${fechaTxt(x.fecha)}</span><button type="button" class="button me-fav-del" data-quitar="${esc(x.z.id)}" aria-label="Quitar ${esc(x.z.brand+' '+x.z.name)} de tus favoritas">Quitar</button></li>`).join('')}</ul>`
   :`<p class="me-empty">Todavía no has guardado ninguna. Abre cualquier ficha de la <a href="#modelos">biblioteca de modelos</a> y pulsa <b>☆ Guardar</b>.</p>`}

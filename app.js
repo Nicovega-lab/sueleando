@@ -101,12 +101,27 @@ function sectionHero(key,label,title,desc){
   const src=(layer)=>`srcset="media/secciones/${key}-${layer}-800.webp 800w, media/secciones/${key}-${layer}-1280.webp 1280w" sizes="(min-width:1100px) 1060px, 100vw" src="media/secciones/${key}-${layer}-1280.webp"`;
   return `<div class="section-hero section-hero-${key}"><div class="section-hero-media"><img class="section-hero-bg" ${src('fondo')} alt="${alt}" width="1280" height="720"><img class="section-hero-fg" ${src('primer-plano')} alt="" width="1280" height="720"></div>${compactHeading(label,title,desc)}</div>`;
 }
+// Versiones nuevas de las zapatillas que el lector tiene guardadas: [{s: la nueva, de: la guardada}].
+// Solo la última de cada familia, y nunca una que ya esté guardada.
+function newVersions(){
+  const saved=new Set((window.MiEspacio?.Favoritos?.leer().zapatillas||[]).map(z=>z.id));
+  if(!saved.size) return [];
+  const all=[...shoes,...older];
+  // De la más reciente a la más antigua. «prev» enlaza también las familias que cambian de nombre.
+  const earlier=(s,seen=new Set([s]))=>{
+    const versions=familyVersions(s), before=versions.slice(0,Math.max(0,versions.indexOf(s))).reverse(), prev=s.prev&&all.find(x=>x.id===s.prev);
+    return (prev?[prev,...before]:before).flatMap(x=>{if(seen.has(x))return [];seen.add(x);return [x,...earlier(x,seen)];});
+  };
+  const found=shoes.filter(s=>!saved.has(s.id)).map(s=>({s,old:earlier(s)})).map(x=>({...x,de:x.old.find(o=>saved.has(o.id))})).filter(x=>x.de);
+  return found.filter(x=>!found.some(y=>y.old.includes(x.s))).map(({s,de})=>({s,de}));
+}
 function news(){
   // Novedades · presentación nueva, con los datos y filtros originales.
   if(window.SueleandoSecciones){
     return window.SueleandoSecciones.news({
       state, segmentNames, segmentGroups, issueBrands, brandDrop, styleLabel, stylesOf, detailLink,
       edition: lastUpdate ? issue.name : 'Edición de muestra · modelos de archivo',
+      newVersions, issueIds:new Set(issue.ids),
       noticias:weeklyNews(), finder:window.SueleandoInicio?.finder(allShoes())||''
     });
   }

@@ -201,6 +201,11 @@
 .sm2-personal-line a{margin-left:auto}
 .sm2-hybrid{display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.72fr);gap:16px}
 .sm2-feature{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:18px;padding:24px;border-radius:11px;background:#193e2f;color:#fff}
+.sm2-features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:18px}
+.sm2-features.sm2-by3,.sm2-shoes.sm2-by3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sm2-page .sm2-feature-why{margin:-8px 0 14px;font-size:var(--t-ui);line-height:1.35;color:#ecf2e9}
+.sm2-page .sm2-earlier{margin-top:8px;font-size:var(--t-ui);line-height:1.5;color:#4b5c53}
+.sm2-earlier a{color:#315c43;font-weight:700;text-decoration:underline;text-underline-offset:2px}
 .sm2-many .sm2-feature{align-self:start;position:sticky;top:84px;min-height:440px}
 .sm2-track{position:absolute;inset:0;z-index:-1;pointer-events:none}
 .sm2-track i{position:absolute;border:1px solid #dff27921;border-radius:50%;transform:rotate(-30deg);width:430px;height:510px;right:-210px;top:-205px}
@@ -262,13 +267,14 @@
 .sm2-foam-cta{margin-left:auto;font-size:var(--t-ui);font-weight:700;color:#315c43;white-space:nowrap}
 @media(max-width:1120px){.sm2-hybrid{gap:12px}.sm2-feature{padding:19px}}
 @media(min-width:871px) and (max-width:1120px){.sm2-shoe dl{grid-template-columns:auto 1fr}.sm2-shoe .sm2-foam{grid-column:1/-1;padding:6px 0 0;border-left:0;border-top:1px solid #cfd8c9}}
-@media(max-width:870px){.sm2-hybrid{grid-template-columns:minmax(0,1fr)}.sm2-many .sm2-feature{position:relative;top:0;min-height:0}.sm2-shoes{grid-auto-rows:auto}}
+@media(min-width:691px) and (max-width:870px){.sm2-features>:last-child:nth-child(odd){grid-column:1/-1}}
+@media(max-width:870px){.sm2-features.sm2-by3,.sm2-shoes.sm2-by3{grid-template-columns:repeat(2,minmax(0,1fr))}.sm2-hybrid{grid-template-columns:minmax(0,1fr)}.sm2-many .sm2-feature{position:relative;top:0;min-height:0}.sm2-shoes{grid-auto-rows:auto}}
 @media(max-width:690px){
   .sm2-news{padding-top:12px}
   .sm2-news-hero{display:flex}
   .sm2-news-hero .sm2-section-hero-copy{padding:16px 12px}
   .sm2-news-hero h1{font-size:1.9rem}
-  .sm2-shoes{grid-template-columns:minmax(0,1fr)}
+  .sm2-features,.sm2-features.sm2-by3,.sm2-shoes,.sm2-shoes.sm2-by3{grid-template-columns:minmax(0,1fr)}
   .sm2-feature{padding:18px}
   .sm2-foam-link{gap:10px}
   .sm2-foam-link img{width:84px}
