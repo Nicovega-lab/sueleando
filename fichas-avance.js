@@ -4,11 +4,13 @@
 // Conviven con la versión actual (que conserva su ficha con mediciones) hasta que haya laboratorio.
 // Cuando RunRepeat la mida: node scripts/generar-fichas.mjs <slug>, y se borra de aquí.
 // avance = cuándo sale a la venta. lab: null = la web no muestra ninguna medición. El id es el slug previsto de RunRepeat.
+// corto = resumen de una línea para las tarjetas de Novedades (opcional: si falta, sale desc).
 // km = rango de la familia de espuma sin factor de suela (×1), porque nadie ha medido todavía el grosor de la goma.
 const previewShoes = [
   {id:'asics-gel-nimbus-29',brand:'ASICS',name:'GEL-NIMBUS 29',family:'GEL-NIMBUS',year:2026,segment:1,styles:[1,0],surface:'Asfalto',
     foam:'FF LUXE PLUS + PureGEL en el talón',plate:'Sin placa',lab:null,extra:null,spec:{w:279,drop:8,heel:43.5,fore:35.5},sr:null,
     avance:'A la venta desde el 1 de diciembre de 2026, según Runnea.',auto:'2026-12-21',
+    corto:'Nueva espuma; mantiene altura y drop.',
     desc:'La Nimbus cambia de espuma por primera vez en varias versiones y mantiene la altura y el drop.',
     feel:'La marca presenta la FF LUXE PLUS como más blanda que la espuma anterior. La base tiene un dibujo ondulado por debajo para que la espuma se comprima más. Falta medirlo en laboratorio.',
     fit:'Malla técnica en lugar del tejido de punto de la 28, con lengüeta de punto y cuello acolchado. No hay medidas de la puntera: pruébala con el pie en carga.',
@@ -23,6 +25,7 @@ const previewShoes = [
   {id:'brooks-glycerin-24',brand:'Brooks',name:'Glycerin 24',family:'Glycerin',year:2027,segment:1,styles:[1,0],surface:'Asfalto',
     foam:'DNA Rise Tuned',plate:'Sin placa',lab:null,extra:null,spec:{w:306,drop:10,heel:38,fore:28},sr:null,
     avance:'Lanzamiento previsto: 1 de febrero de 2027. La fecha en España está por confirmar.',auto:'2026-12-21',
+    corto:'Nueva espuma, vuelve a 10 mm de drop y estrecha la base.',
     desc:'La Glycerin estrena espuma, vuelve a los 10 mm de drop y estrecha la base.',
     feel:'Dos tamaños de celda en la misma espuma: más grandes en el talón, para un tacto blando, y más pequeñas en el antepié, para una respuesta más firme. Falta medirla en laboratorio.',
     fit:'Malla blanda con cuello muy acolchado y contrafuerte rígido. Habrá versión ancha y extraancha en algunos colores. No hay medidas de la puntera.',
@@ -37,6 +40,7 @@ const previewShoes = [
   {id:'new-balance-rebel-run-v6',brand:'New Balance',name:'Rebel Run v6',family:'Rebel',year:2027,segment:3,styles:[3,0],surface:'Asfalto',
     foam:'Infinion A-TPU',plate:'Sin placa',lab:null,extra:null,spec:{w:null,wRange:[185,225],drop:6,heel:35,fore:29},sr:null,
     avance:'Lanzamiento previsto: 4 de febrero de 2027, según Runnea y GearJunkie.',auto:'2026-12-21',
+    corto:'Nuevo nombre y espuma; mantiene altura y drop.',
     desc:'La Rebel cambia de nombre y de espuma, y mantiene la altura y el drop.',
     feel:'Quienes la han probado la describen como blanda y con más rebote que la v5. No lleva placa y la goma es fina, así que se nota el suelo. Falta medirla en laboratorio.',
     fit:'Malla técnica ligera con cuello acolchado. Dos de los tres probadores de RoadTrailRun la notan pequeña: prueba también media talla más. No hay medidas de la puntera.',
@@ -52,6 +56,7 @@ const previewShoes = [
   {id:'saucony-guide-20',brand:'Saucony',name:'Guide 20',family:'Guide',year:2027,segment:2,styles:[2,0],surface:'Asfalto',
     foam:'PWRRUN',plate:'Sin placa',lab:null,extra:null,spec:{w:295,drop:6,heel:39,fore:33},sr:null,
     avance:'Lanzamiento previsto: marzo de 2027.',auto:'2026-12-21',
+    corto:'Misma espuma y drop, más altura y peso anunciados.',
     desc:'La Guide mantiene la espuma y el drop, y suma altura y peso en los datos anunciados.',
     feel:'Misma espuma PWRRUN que la 19, con el pie encajado entre paredes laterales altas. La estabilidad viene de la forma de la base, sin piezas duras. Falta medirla en laboratorio.',
     fit:'Empeine de entrenamiento convencional y contrafuerte rígido en el talón. Comprueba que el borde no te roce. No hay medidas de la puntera.',
@@ -66,6 +71,7 @@ const previewShoes = [
   {id:'salomon-s-lab-slr-max',brand:'Salomon',name:'S/Lab SLR Max',family:'S/Lab SLR Max',year:2027,segment:1,styles:[1],surface:'Asfalto',
     foam:'eTPU supercrítica',plate:'Sin placa',lab:null,extra:null,spec:{w:293,drop:8,heel:59,fore:51},sr:null,
     avance:'Lanzamiento previsto: mediados de enero de 2027.',auto:'2026-12-21',
+    corto:'59 mm en talón y huecos en la suela.',
     desc:'59 mm de espuma en el talón y huecos en la suela para una zapatilla de tirada larga.',
     feel:'Muchísima altura con espuma de perlas de TPU. Los huecos de la base (Relieve Spheres) buscan que una zapatilla tan alta se doble y ruede mejor. Falta medirla en laboratorio.',
     fit:'Malla fina que no cede y lengüeta elástica con fuelle. El pie va encajado dentro de la mediasuela. No hay medidas de la puntera.',
