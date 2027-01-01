@@ -169,7 +169,7 @@
    const updated=data.updated?data.dateFormatter.format(data.raceDate(data.updated)):'';
    return `<div class="sm2-page sm2-calendar">
      <section class="sm2-section-hero sm2-cal-hero">
-       <div class="sm2-cal-hero-visual"><div class="sm2-section-hero-copy"><p class="sm2-eyebrow">CALENDARIO DE CARRERAS · ESPAÑA</p><h1>TU PRÓXIMA<br><em>META.</em></h1><p class="sm2-lead">Encuentra tu próxima carrera, elige la distancia y organiza tu temporada.</p>${scrollButton('Explorar carreras','agenda-carreras')}</div></div>
+       <div class="sm2-cal-hero-visual">${photo('marathon','Grupo de corredores populares en una carrera al aire libre',true)}<div class="sm2-section-hero-copy"><p class="sm2-eyebrow">CALENDARIO DE CARRERAS · ESPAÑA</p><h1>TU PRÓXIMA<br><em>META.</em></h1><p class="sm2-lead">Encuentra tu próxima carrera, elige la distancia y organiza tu temporada.</p>${scrollButton('Explorar carreras','agenda-carreras')}</div></div>
        <img class="portada-img portada-calendario" src="media/portadas/calendario.webp" alt="" width="840" height="668" decoding="async"><div class="sm2-cal-hero-panel"><section class="sm2-mini-calendar" aria-label="Calendario mensual interactivo" data-sm2-mini>${miniCalendar()}</section></div>
      </section>
      <section class="sm2-list-section" id="agenda-carreras" aria-labelledby="sm2-cal-heading">

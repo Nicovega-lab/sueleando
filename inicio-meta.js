@@ -70,7 +70,7 @@
     context=data;
     return `<div class="sm-home" id="sm-home">
       <section class="sm-hero">
-        <div class="sm-hero-visual">
+        <div class="sm-hero-visual">${image('track','Corredores populares entrenando al aire libre',true)}
           <div class="sm-hero-body"><p class="sm-eyebrow">RUNNING CON CRITERIO</p><h1>ENTIENDE<br>TUS <em>ZAPATILLAS.</em></h1>
             <p class="sm-lead">${(data.models||[]).length} fichas con datos y fuentes, espumas y biomecánica. Sin marketing.</p><button type="button" class="sm-btn" data-sm-find>${searchIcon} Buscar zapatilla</button>
           </div>

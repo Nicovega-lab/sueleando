@@ -112,7 +112,8 @@ body:has(#contenido) .top .me-btn.me-on{background:#225138}
 /* Inicio y Calendario: texto, panel de carreras e ilustración */
 .sm-hero,.sm2-cal-hero{display:grid;grid-template:"texto panel arte" minmax(0,1fr)/minmax(0,1.16fr) minmax(0,1fr) 33%}
 .sm-hero-visual,.sm2-cal-hero-visual{grid-area:texto;align-items:center}
-.sm-hero-visual::after,.sm2-cal-hero-visual:after{display:none}
+/* La foto se queda detrás del título y se funde con el verde hacia la derecha */
+.sm-hero-visual::after,.sm2-cal-hero-visual:after{background:linear-gradient(90deg,#10382ae0 0%,#143c2db8 45%,#163d2e80 72%,#193e2f 100%),linear-gradient(0deg,#173b2b66,transparent 55%)}
 .sm-hero-calendar,.sm2-cal-hero-panel{grid-area:panel;padding-inline:0}
 .sm-hero .portada-img,.sm2-cal-hero .portada-img{grid-area:arte;position:absolute;inset:0;padding:16px 18px}
 .sm-hero{position:relative}
