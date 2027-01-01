@@ -962,7 +962,7 @@ function commentsSection(p){
 }
 function community(){
   if(!publishedPosts.length) return `<div class="wrap compact-page community-page">
-    ${compactHeading('Comunidad','Noticias anteriores','Todas las noticias de Sueleando, ordenadas por fecha.')}
+    <header class="compact-heading arc-heading"><div><h1>Comunidad</h1><p class="compact-intro">El archivo editorial de Sueleando.</p></div><a class="text-link" href="#novedades">Ver novedades</a></header>
     ${newsArchive()}
   </div>`;
   const featured=publishedPosts.find(p=>p.slug===C.pregunta.post)||publishedPosts[0];
@@ -1217,13 +1217,71 @@ function piecePage(id,health){
 }
 const piece = id => piecePage(id,false);
 const healthPiece = id => piecePage(id,true);
-function newsArchive(){
-  const today=isoDay(madridToday()), current=currentNews().items;
-  const items=visiblePieces().filter(p=>p.fecha<=today);
-  const months=[...new Set(items.map(p=>p.fecha.slice(0,7)))];
-  const body=items.length?months.map(m=>`<section class="archive-month"><h3>${monthName.format(raceDate(m+'-01'))}</h3><ul class="archive-list">${items.filter(p=>p.fecha.startsWith(m)).map(p=>`<li><a href="${pieceLink(p)}"><span class="piece-meta"><span class="piece-type">${NS.tipos[p.tipo].nombre}</span> · ${shortDate.format(raceDate(p.fecha))}${current.includes(p)?' · <span class="archive-now">Ahora en Inicio</span>':''}</span><strong>${p.titulo}</strong></a>${p.borrador?'<span class="tag sample-tag">Borrador</span>':''}</li>`).join('')}</ul></section>`).join(''):'<p class="empty">Aquí se guardarán las noticias cuando salgan.</p>';
-  return `<section class="flat-section news-archive" id="archivo" aria-labelledby="archivo-title"><div class="front-section-head"><h2 id="archivo-title">Archivo de Noticias</h2><a class="text-link" href="#novedades">Ir a Novedades</a></div><p class="small">Todas las noticias se guardan aquí.</p>${body}</section>`;
+// ——— Archivo de Noticias en Comunidad (diseño de Nico, 01-01-2027) ———
+// Lista por fecha con resumen o solo titulares, buscador y filtros por tema y por mes. Temas y dibujos: «tipos» en novedades-secciones.js.
+const archiveFilter={q:'',tema:'',mes:'',titulares:false};
+const archiveMonth=m=>{const t=monthName.format(raceDate(m+'-01'));return t[0].toUpperCase()+t.slice(1);};
+const archivePieces=()=>{const today=isoDay(madridToday());return visiblePieces().filter(p=>p.fecha<=today);};
+const pieceTopic=p=>NS.tipos[p.tipo].grupo||NS.tipos[p.tipo].nombre;
+// El estudio se busca solo por su título y su tema: sus resultados se cuentan en la página de Salud.
+const pieceText=p=>plain([p.titulo,NS.tipos[p.tipo].nombre,pieceTopic(p),...(isHealth(p)?[]:[p.entradilla,...(p.cuerpo||[]).flat()])].join(' ').replace(/<[^>]*>/g,' '));
+function archiveRow(p,current){
+  const t=NS.tipos[p.tipo];
+  const art=t.dibujo?`<span class="arc-art"><img src="media/archivo/${t.dibujo}.webp" alt="" width="240" height="180" loading="lazy" decoding="async"></span>`:'<span class="arc-art arc-rules" aria-hidden="true">REGLAS</span>';
+  return `<li><a class="arc-story" href="${pieceLink(p)}"><span class="arc-text"><span class="piece-meta"><span class="piece-type">${t.nombre}</span>${current.includes(p)?'<span class="archive-now">Ahora en Inicio</span>':''}${p.borrador?'<span class="tag sample-tag">Borrador</span>':''}</span><strong>${p.titulo}</strong><span class="arc-summary">${isHealth(p)?healthTeaser:p.entradilla}</span></span>${art}</a></li>`;
 }
+function archiveResults(){
+  const f=archiveFilter, words=plain(f.q).split(/\s+/).filter(Boolean), current=currentNews().items;
+  const items=archivePieces().filter(p=>(!f.tema||pieceTopic(p)===f.tema)&&(!f.mes||p.fecha.startsWith(f.mes))&&words.every(w=>pieceText(p).includes(w)));
+  const html=items.length?[...new Set(items.map(p=>p.fecha.slice(0,7)))].map((m,i)=>{
+    const ofMonth=items.filter(p=>p.fecha.startsWith(m));
+    return `<section class="arc-month"><div class="arc-month-head"><h3>${archiveMonth(m)}</h3>${i?'':'<span>Más recientes primero</span>'}</div>${[...new Set(ofMonth.map(p=>p.fecha))].map(d=>{
+      const [day,mon]=shortDate.format(raceDate(d)).split(' ');
+      return `<div class="arc-day"><time datetime="${d}"><b>${day}</b> <span>${mon.replace('.','')}</span></time><ul>${ofMonth.filter(p=>p.fecha===d).map(p=>archiveRow(p,current)).join('')}</ul></div>`;
+    }).join('')}</section>`;
+  }).join(''):archivePieces().length?'<div class="empty"><p>No hay noticias con esa búsqueda.</p><button type="button" class="button" data-arc-reset>Ver todas</button></div>':'<p class="empty">Aquí se guardarán las noticias cuando salgan.</p>';
+  return {html,count:items.length===1?'1 noticia':items.length+' noticias'};
+}
+function newsArchive(){
+  const all=archivePieces(), f=archiveFilter, {html,count}=archiveResults();
+  const topics=[...new Set([...Object.values(NS.tipos).map(t=>t.grupo||t.nombre)])].filter(g=>all.some(p=>pieceTopic(p)===g));
+  const months=[...new Set(all.map(p=>p.fecha.slice(0,7)))];
+  const option=(kind,value,label,n)=>`<button type="button" data-arc-${kind}="${value}" aria-pressed="${f[kind]===value}"><span>${label}</span><span class="arc-n">${n}</span></button>`;
+  const view=(value,label)=>`<button type="button" data-arc-view="${value}" aria-pressed="${f.titulares===(value==='titulares')}">${label}</button>`;
+  return `<section class="news-archive" id="archivo" aria-labelledby="archivo-title">
+    <div class="arc-bar"><div class="arc-title"><h2 id="archivo-title">Archivo de Noticias</h2><span id="arc-count" role="status">${count}</span></div>
+      <div class="arc-tools"><label class="sr-only" for="arc-q">Buscar en el archivo</label><input id="arc-q" class="input" type="search" autocomplete="off" placeholder="Buscar noticias" value="${escapeHtml(f.q)}">
+      <div class="arc-view" role="group" aria-label="Formato de la lista">${view('resumen','Resumen')}${view('titulares','Titulares')}</div></div></div>
+    <div class="arc-layout"><aside class="arc-side" aria-label="Filtros del archivo">
+      <section class="arc-box"><h3>Explorar por tema</h3><div class="arc-options">${option('tema','','Todos',all.length)}${topics.map(g=>option('tema',g,g,all.filter(p=>pieceTopic(p)===g).length)).join('')}</div></section>
+      <section class="arc-box${months.length<2?' arc-one':''}"><h3>Archivo por mes</h3><div class="arc-options">${months.length>1?option('mes','','Todos los meses',all.length)+months.map(m=>option('mes',m,archiveMonth(m).replace(' de ',' '),all.filter(p=>p.fecha.startsWith(m)).length)).join(''):months.map(m=>`<p class="arc-only"><span>${archiveMonth(m).replace(' de ',' ')}</span><span class="arc-n">${all.length}</span></p>`).join('')}</div></section>
+      <a class="arc-latest" href="#novedades"><span>Consulta la edición actual</span><strong>Novedades</strong></a></aside>
+      <div id="arc-list" class="arc-list${f.titulares?' arc-compact':''}">${html}</div></div>
+    <p class="arc-foot">Los dibujos son ilustraciones de cada tema hechas con IA: no muestran el modelo ni el atleta de la noticia.</p></section>`;
+}
+function refreshArchive(){
+  const root=document.querySelector('.news-archive');
+  if(!root) return;
+  const f=archiveFilter, {html,count}=archiveResults();
+  root.querySelectorAll('[data-arc-tema]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arcTema===f.tema)));
+  root.querySelectorAll('[data-arc-mes]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.arcMes===f.mes)));
+  root.querySelectorAll('[data-arc-view]').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.arcView==='titulares')===f.titulares)));
+  root.querySelector('#arc-count').textContent=count;
+  const list=root.querySelector('#arc-list');
+  list.classList.toggle('arc-compact',f.titulares);
+  list.innerHTML=html;
+}
+document.addEventListener('input',event=>{if(event.target.id==='arc-q'){archiveFilter.q=event.target.value;refreshArchive();}});
+document.addEventListener('click',event=>{
+  const b=event.target.closest('.news-archive button');
+  if(!b) return;
+  const f=archiveFilter, d=b.dataset;
+  if('arcTema' in d) f.tema=d.arcTema;
+  else if('arcMes' in d) f.mes=f.mes===d.arcMes?'':d.arcMes;
+  else if('arcView' in d) f.titulares=d.arcView==='titulares';
+  else if('arcReset' in d){Object.assign(f,{q:'',tema:'',mes:''});const q=document.querySelector('#arc-q');q.value='';q.focus();}
+  refreshArchive();
+});
 // ——— Podios de las World Marathon Majors (Nico, 16-12-2026) ———
 // Datos en podios.js. Solo informativo: no ordena ni destaca zapatillas por victorias.
 const podiumRaces=['Tokio','Boston','Londres','Sídney','Berlín','Chicago','Nueva York'];

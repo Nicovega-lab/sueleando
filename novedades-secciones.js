@@ -22,19 +22,20 @@ const novedadesSecciones = {
   // Lunes de una semana A. Las semanas se alternan desde aquí: A, B, A, B...
   semanaA: '2026-12-14',
   // Los tipos sin tanda ni día pueden salir cualquier semana. «prioridad» los pone los primeros.
+  // «grupo»: tema del archivo de Comunidad (un tema sin noticias no sale). «dibujo»: ilustración de media/archivo/; sin ella sale «REGLAS».
   tipos: {
-    carrera:   {nombre:'Carreras', prioridad:true},
-    espuma:    {nombre:'Espuma nueva',         tanda:'A', dia:'lunes'},
-    version:   {nombre:'Cambio de versión',    tanda:'A', dia:'lunes'},
-    record:    {nombre:'Récord con zapatilla', tanda:'B', dia:'lunes'},
-    normativa: {nombre:'Normativa',            tanda:'B', dia:'lunes'},
-    historia:  {nombre:'Historia',             tanda:'A', dia:'jueves'},
-    estudio:   {nombre:'Estudio científico',   tanda:'B', dia:'jueves', salud:true},
-    pista:     {nombre:'Pistas'},
-    corredor:  {nombre:'Corredores'},
-    marca:     {nombre:'Marcas'},
-    modelo:    {nombre:'Modelos'},
-    entreno:   {nombre:'Entrenamiento'}
+    carrera:   {nombre:'Carreras', prioridad:true, grupo:'Carreras', dibujo:'calendario'},
+    espuma:    {nombre:'Espuma nueva',         tanda:'A', dia:'lunes', grupo:'Calzado', dibujo:'espumas'},
+    version:   {nombre:'Cambio de versión',    tanda:'A', dia:'lunes', grupo:'Calzado', dibujo:'novedades'},
+    record:    {nombre:'Récord con zapatilla', tanda:'B', dia:'lunes', grupo:'Carreras', dibujo:'calendario'},
+    normativa: {nombre:'Normativa',            tanda:'B', dia:'lunes', grupo:'Normativa'},
+    historia:  {nombre:'Historia',             tanda:'A', dia:'jueves', grupo:'Historia', dibujo:'fichas'},
+    estudio:   {nombre:'Estudio científico',   tanda:'B', dia:'jueves', salud:true, grupo:'Ciencia', dibujo:'aprende'},
+    pista:     {nombre:'Pistas', grupo:'Historia', dibujo:'calendario'},
+    corredor:  {nombre:'Corredores', grupo:'Historia', dibujo:'calendario'},
+    marca:     {nombre:'Marcas', grupo:'Historia', dibujo:'fichas'},
+    modelo:    {nombre:'Modelos', grupo:'Calzado', dibujo:'novedades'},
+    entreno:   {nombre:'Entrenamiento', grupo:'Entrenamiento', dibujo:'mi-espacio'}
   },
   piezas: [
     {
