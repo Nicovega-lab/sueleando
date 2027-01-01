@@ -121,13 +121,24 @@
  function paintModels(){
    if(!shown.length){el('#results').innerHTML='<p class="sm2-empty-state">No hay zapatillas con esa combinación. Prueba otro estilo o marca.</p>';return;}
    const current=shown.find(s=>s.id===picked)||shown[0];
-   el('#results').innerHTML=`<div class="sm2-hybrid${shown.length>6?' sm2-many':''}">${feature(current)}<section class="sm2-chooser" aria-labelledby="sm2-chooser-t"><div class="sm2-chooser-head"><h3 id="sm2-chooser-t">Nuevos modelos</h3><p>Selecciona uno para destacarlo</p></div><div class="sm2-shoes">${shown.map(s=>shoeCard(s,s===current)).join('')}</div></section></div><p class="sm2-data-note">${esc(dataNote(shown))}</p>`;
+   el('#results').innerHTML=`<div class="sm2-hybrid${shown.length>6?' sm2-many':''}">${feature(current)}<section class="sm2-chooser" aria-labelledby="sm2-chooser-t"><div class="sm2-chooser-head"><h3 id="sm2-chooser-t">Nuevos modelos</h3><p>Pulsa uno para destacarlo; dos veces, para abrir su ficha</p></div><div class="sm2-shoes">${shown.map(s=>shoeCard(s,s===current)).join('')}</div></section></div><p class="sm2-data-note">${esc(dataNote(shown))}</p>`;
+ }
+ // Doble clic o doble toque en una tarjeta: abre su ficha (Nico, 01-01-2027). Se mide aquí porque el primer
+ // clic vuelve a pintar las tarjetas y el «dblclick» del navegador no es fiable en pantallas táctiles.
+ let lastClick={id:null,time:0}, scrollTimer=0;
+ function clickModel(id,event){
+   const double=event.detail>0&&lastClick.id===id&&event.timeStamp-lastClick.time<500;
+   lastClick=double||!event.detail?{id:null,time:0}:{id,time:event.timeStamp};
+   const shoe=double&&shown.find(s=>s.id===id);
+   if(shoe){clearTimeout(scrollTimer);location.assign(newsCtx.detailLink(shoe));}
+   else pickModel(id);
  }
  function pickModel(id){
    picked=id;try{localStorage.setItem(CLAVE_DESTACADO,id);}catch(e){}
    paintModels();
    // En una sola columna la zapatilla destacada queda arriba: se lleva allí la vista.
-   if(matchMedia('(max-width:870px)').matches){el('#modelo-destacado').focus({preventScroll:true});scrollTo('modelo-destacado');}
+   // Espera un momento por si llega el segundo toque que abre la ficha.
+   if(matchMedia('(max-width:870px)').matches){el(`[data-sm2-model="${CSS.escape(id)}"]`)?.focus({preventScroll:true});clearTimeout(scrollTimer);scrollTimer=setTimeout(()=>{el('#modelo-destacado')?.focus({preventScroll:true});scrollTo('modelo-destacado');},350);}
    else el(`[data-sm2-model="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
  }
  function changeMonth(ym,delta){
@@ -228,7 +239,7 @@
    const b=event.target.closest('button');
    if(!b||!b.closest('.sm2-page'))return;
    if(b.dataset.sm2Scroll){scrollTo(b.dataset.sm2Scroll);return;}
-   if(b.dataset.sm2Model){pickModel(b.dataset.sm2Model);return;}
+   if(b.dataset.sm2Model){clickModel(b.dataset.sm2Model,event);return;}
    if(!calCtx||!b.closest('.sm2-calendar'))return;
    const {state,refresh}=calCtx;
    if(b.dataset.sm2Shift!==undefined){
