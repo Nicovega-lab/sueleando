@@ -102,3 +102,59 @@ body:has(#contenido) .top .me-btn.me-on{background:#225138}
 .all-sheets li,.all-sheets li+li{margin:0;padding:0;border:0;font-size:var(--t-text)}
 .all-sheets li a{display:inline-block;padding:9px 0;font-weight:600}
 .all-sheets li span{font-size:var(--t-ui);color:var(--muted)}
+
+/* ——— Ilustraciones de las portadas (Nico, 01-01-2027) ———
+   Una por sección, en media/portadas/. Ocupan el 33 % derecho y son transparentes: se ve el color de fondo de cada portada.
+   Aquí se ajusta solo lo que cambia por la ilustración; el resto de cada portada sigue en su archivo. */
+.portada-img{display:block;width:100%;height:100%;min-width:0;min-height:0;object-fit:contain;object-position:center}
+.sm-hero .portada-img,.sm2-section-hero .portada-img,.models-hero .portada-img{filter:drop-shadow(0 0 1px #f4f4eb8c) drop-shadow(0 0 16px #a9c9a038)}
+
+/* Inicio y Calendario: texto, panel de carreras e ilustración */
+.sm-hero,.sm2-cal-hero{display:grid;grid-template:"texto panel arte" minmax(0,1fr)/minmax(0,1.16fr) minmax(0,1fr) 33%}
+.sm-hero-visual,.sm2-cal-hero-visual{grid-area:texto;align-items:center}
+.sm-hero-visual::after,.sm2-cal-hero-visual:after{display:none}
+.sm-hero-calendar,.sm2-cal-hero-panel{grid-area:panel;padding-inline:0}
+.sm-hero .portada-img,.sm2-cal-hero .portada-img{grid-area:arte;position:absolute;inset:0;padding:16px 18px}
+.sm-hero{position:relative}
+.sm-hero-body{padding:24px clamp(18px,2vw,30px)}
+.sm-hero .sm-hero-body h1,.sm2-cal-hero .sm2-section-hero-copy h1{font-size:clamp(2.6rem,4vw,3.7rem)}
+.sm2-cal-hero .sm2-section-hero-copy{padding-inline:clamp(18px,2vw,30px)}
+
+/* Novedades, Modelos, Comunidad y Mi espacio: la ilustración va pegada a la derecha */
+.sm2-news-hero,.models-hero,.portada-clara,.mp-portada{position:relative}
+.sm2-news-hero .portada-img,.models-hero .portada-img,.portada-clara .portada-img,.mp-portada .portada-img{position:absolute;inset:0 0 0 auto;width:33%}
+.sm2-news-hero{min-height:220px}
+.sm2-news-hero .sm2-section-hero-copy{max-width:67%}
+.sm2-news-hero .portada-img,.models-hero .portada-img{padding:12px 18px}
+.models-hero{padding-right:calc(33% + 20px)}
+.portada-clara{display:flex;align-items:center;min-height:220px;margin-bottom:.85rem;padding-right:calc(33% + 20px)}
+.portada-clara .compact-heading{margin:0}
+.mp-portada{min-height:190px;padding-right:calc(33% + 12px);justify-content:flex-start;flex-wrap:wrap;align-content:center;gap:4px 20px}
+.mp-portada h1{font-size:clamp(2rem,3.4vw,2.8rem)}
+.mp-portada .portada-img{object-position:center bottom}
+
+@media(max-width:1120px){
+  .sm-hero,.sm2-cal-hero{grid-template:"texto arte" auto "panel panel" auto/minmax(0,1fr) 33%}
+  .sm-hero-visual,.sm2-cal-hero-visual{min-height:260px}
+  .sm-hero-calendar,.sm2-cal-hero-panel{align-self:auto;padding:0 14px 14px}
+  .sm-hero .sm-hero-body h1,.sm2-cal-hero .sm2-section-hero-copy h1{font-size:clamp(2.1rem,6vw,3.7rem)}
+}
+@media(max-width:690px){
+  .sm-hero-calendar,.sm2-cal-hero-panel{padding:0 8px 8px}
+  .sm-hero-visual,.sm2-cal-hero-visual{min-height:220px}
+  .sm-hero-body{padding:18px 4px 18px 15px}
+  .sm2-cal-hero .sm2-section-hero-copy{padding:18px 4px 18px 15px}
+  .sm-hero .portada-img,.sm2-cal-hero .portada-img{padding:10px 8px 10px 0}
+  /* Los botones y el buscador usan todo el ancho; la ilustración queda encima */
+  .sm2-news-hero .sm2-section-hero-copy{max-width:100%}
+  .sm2-news-hero .sm2-section-hero-copy :is(.sm2-eyebrow,h1,.sm2-lead){max-width:66%}
+  .models-hero{padding-right:clamp(22px,2.9vw,39px)}
+  .models-hero :is(.kicker,h1,p){max-width:66%}
+  .sm2-news-hero .portada-img,.models-hero .portada-img{bottom:72px;height:calc(100% - 72px);padding:10px 8px 0 0}
+  .portada-clara{min-height:170px;padding-right:calc(33% + 8px)}
+  .mp-portada{min-height:130px}
+}
+@media(max-width:360px){
+  .sm-hero .sm-hero-body h1{font-size:1.85rem}
+  .models-hero h1{font-size:2.1rem}
+}
