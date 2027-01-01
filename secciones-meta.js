@@ -13,19 +13,7 @@
  const scrollButton=(name,id)=>`<button class="sm-btn" type="button" data-sm2-scroll="${id}">${name} <span aria-hidden="true">↓</span></button>`;
  const chip=(key,value,label,selected)=>`<button class="sm2-filter-chip" type="button" data-${key}="${esc(value)}" aria-pressed="${selected}">${esc(label)}</button>`;
  let newsCtx=null, calCtx=null, calendarMonth='', selectedDay=null;
- function newsRow(s){
-   const weight=s.lab?.[0],announcedWeight=s.spec?.w;
-   const weightValue=weight!=null?weight:announcedWeight;
-   const range=weight==null&&announcedWeight==null&&Array.isArray(s.spec?.wRange)?s.spec.wRange:null;
-   const weightLabel=weight!=null?'Peso medido':announcedWeight!=null||range?'Peso anunciado':'Peso';
-   const weightText=range?range.map(v=>number.format(v)).join('–')+' g':fmt(weightValue,'g');
-   const drop=newsCtx.brandDrop(s), href=esc(newsCtx.detailLink(s));
-   return `<article class="sm2-news-row">
-     <div class="sm2-news-main"><p class="sm2-row-kicker">${esc(s.brand)} <span>·</span> ${esc(s.year)} <span>·</span> ${esc(newsCtx.styleLabel(s))}</p><h4><a href="${href}">${esc(s.name)}</a></h4><p class="sm2-row-description">${esc(s.desc)}</p></div>
-     <dl class="sm2-news-data"><div><dt>${weightLabel}</dt><dd>${esc(weightText)}</dd></div><div><dt>Drop anunciado</dt><dd>${fmt(drop,'mm')}</dd></div><div class="sm2-foam-data"><dt>Espuma</dt><dd>${esc(s.foam||'—')}</dd></div></dl>
-     <a class="sm2-row-action" href="${href}" aria-label="Ver ficha de ${esc(s.brand+' '+s.name)}">Ver ficha ${arrow}</a>
-   </article>`;
- }
+
  // ——— Novedades · portada completa (diseño de Nico, 01-01-2027) ———
  const CLAVE_DESTACADO='sueleando-modelo-destacado';
  const styleClass=['daily','max','stability','tempo','race','trail'];
@@ -80,11 +68,9 @@
    newsCtx=data;
    const {state,segmentNames,issueBrands,edition,noticias}=data;
    if(state.brand!=='all'&&!issueBrands.includes(state.brand))state.brand='all';
-   const personal=data.personalized(newsRow), hasPersonal=personal&&!personal.includes('me-news-empty');
    return `<div class="sm2-page sm2-news">
      <section class="sm2-section-hero sm2-news-hero">
        <div class="sm2-section-hero-copy"><p class="sm2-eyebrow">INFORME SEMANAL · CADA LUNES</p><h1>NOVEDADES <em>EN RUNNING.</em></h1><p class="sm2-lead">Lanzamientos, tecnología y actualidad del corredor.</p><div class="sm2-hero-actions">${scrollButton('Explorar fichas','fichas-semana')}${noticias.items.length?scrollButton('Leer noticias','ultimas-noticias'):''}</div></div>
-       <img class="portada-img portada-novedades" src="media/portadas/novedades.webp" alt="" width="840" height="580" decoding="async">
      </section>
      <section class="sm2-list-section" id="ultimas-noticias" aria-labelledby="ultimas-noticias-t">
        <div class="sm2-list-heading"><div><h2 id="ultimas-noticias-t">${esc(noticias.title.toUpperCase())}</h2><p>${publishedRange(noticias.items)}</p></div>${link('Archivo de noticias','comunidad/archivo')}</div>
@@ -100,7 +86,6 @@
          <p id="result-count" aria-live="polite"></p>
        </div>
        <div class="sm2-personal-line"><span>Tu selección no cambia el orden del informe.</span><button class="sm2-text-link" id="reset-filter" type="button" hidden>Restablecer filtros</button>${link('Mis marcas y favoritos','mi-espacio/favoritos')}</div>
-       ${hasPersonal?`<div class="sm2-personal">${personal}</div>`:''}
        <div id="results"></div>
      </section>
      <section class="sm2-list-section sm2-divided" aria-labelledby="sm2-more-heading"><div class="sm2-list-heading"><h2 id="sm2-more-heading">MÁS ALLÁ DE LA NOVEDAD</h2></div>
@@ -170,7 +155,7 @@
    return `<div class="sm2-page sm2-calendar">
      <section class="sm2-section-hero sm2-cal-hero">
        <div class="sm2-cal-hero-visual">${photo('marathon','Grupo de corredores populares en una carrera al aire libre',true)}<div class="sm2-section-hero-copy"><p class="sm2-eyebrow">CALENDARIO DE CARRERAS · ESPAÑA</p><h1>TU PRÓXIMA<br><em>META.</em></h1><p class="sm2-lead">Encuentra tu próxima carrera, elige la distancia y organiza tu temporada.</p>${scrollButton('Explorar carreras','agenda-carreras')}</div></div>
-       <img class="portada-img portada-calendario" src="media/portadas/calendario.webp" alt="" width="840" height="668" decoding="async"><div class="sm2-cal-hero-panel"><section class="sm2-mini-calendar" aria-label="Calendario mensual interactivo" data-sm2-mini>${miniCalendar()}</section></div>
+       <div class="sm2-cal-hero-panel"><section class="sm2-mini-calendar" aria-label="Calendario mensual interactivo" data-sm2-mini>${miniCalendar()}</section></div>
      </section>
      <section class="sm2-list-section" id="agenda-carreras" aria-labelledby="sm2-cal-heading">
        <div class="sm2-list-heading"><div><h2 id="sm2-cal-heading">PRÓXIMAS CARRERAS</h2><p>Consulta las fechas y accede al organizador oficial.</p></div><button class="sm2-plan-toggle" type="button" data-plan-only aria-pressed="${state.plan}"><span aria-hidden="true">☆</span> Mi plan <b id="plan-count">${plan.size}</b></button></div>

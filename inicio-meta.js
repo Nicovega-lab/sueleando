@@ -74,7 +74,7 @@
           <div class="sm-hero-body"><p class="sm-eyebrow">RUNNING CON CRITERIO</p><h1>ENTIENDE<br>TUS <em>ZAPATILLAS.</em></h1>
             <p class="sm-lead">${(data.models||[]).length} fichas con datos y fuentes, espumas y biomecánica. Sin marketing.</p><button type="button" class="sm-btn" data-sm-find>${searchIcon} Buscar zapatilla</button>
           </div>
-        </div><img class="portada-img portada-inicio" src="media/portadas/inicio.webp" alt="" width="753" height="680" decoding="async"><div class="sm-hero-calendar" data-sm-calendar>${racePanel()}</div>
+        </div><div class="sm-hero-calendar" data-sm-calendar>${racePanel()}</div>
       </section>
       <section class="sm-library" aria-labelledby="sm-library-title"><div class="sm-section-head"><h2 id="sm-library-title">ELIGE CON CRITERIO</h2></div>${library()}</section>
       <div class="sm-more">
