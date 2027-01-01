@@ -136,7 +136,7 @@ function montar(root,h,refrescar){
   const buscar=id=>leer().pares.find(p=>p.id===id);
   const fin=(ok,msg,foco)=>{if(ok){if(dlg.open)dlg.close();refrescar(msg,foco)}else{const e=dlg.open&&dlg.querySelector('.mp-form-error');if(e)e.textContent=FALLO;else root.querySelector('.mp-notice').textContent=FALLO}};
   let tocado=false;
-  dlg.addEventListener('close',()=>{if(tocado){tocado=false;refrescar('Apunte quitado.')}});
+  dlg.addEventListener('close',()=>{if(tocado){tocado=false;if(root.isConnected)refrescar('Apunte quitado.')}});
   root.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;const k=b.dataset,id=b.closest('[data-par]')?.dataset.par;
     if('mzNuevo' in k)formPar(dlg,h,null);
@@ -166,5 +166,5 @@ function montar(root,h,refrescar){
     d.pares.push({id:nuevoId('par'),...datos,alta:h.hoy(),retirada:'',sumas:[]});fin(guardar(d),'Par añadido.','[data-mz-nuevo]');
   });
 }
-window.MisZapatillas={CLAVE,CLAVE_COPIA,leer,sanear,html,resumen,montar,boton,kmDe,rangoModelo};
+window.MisZapatillas={CLAVE,CLAVE_COPIA,MAX_SUMAS,util:{fechaOk,idOk,numero,nuevoId,kmTxt},leer,guardar,sanear,html,resumen,montar,boton,kmDe,rangoModelo};
 })();

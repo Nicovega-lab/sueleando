@@ -1064,7 +1064,7 @@ function newsletterPage(){
 // corchetes, revisarlo con un abogado y cambiar false por true a la vez que se activa la newsletter.
 const privacidadConAlta = false;
 function legal(){
-  const espacio='<li><b>Mi espacio:</b> el perfil, tus zapatillas con sus kilómetros, tus marcas y zapatillas favoritas, las carreras de tu plan, tus resultados, la zapatilla que destacas en Novedades y los datos de las calculadoras (por ejemplo, tu frecuencia cardíaca o tu peso) se guardan solo en tu navegador. No llegan a Sueleando ni a nadie, y los borras en Mi espacio, en «Ajustes», con el botón «Borrar mis datos de este dispositivo». Los archivos que abres en las calculadoras se leen en tu navegador y no se suben.</li>';
+  const espacio='<li><b>Mi espacio:</b> el perfil, tus zapatillas con sus kilómetros, tus entrenos, tus marcas y zapatillas favoritas, las carreras de tu plan, tus resultados, la zapatilla que destacas en Novedades y los datos de las calculadoras (por ejemplo, tu frecuencia cardíaca o tu peso) se guardan solo en tu navegador. No llegan a Sueleando ni a nadie, y los borras en Mi espacio, en «Ajustes», con el botón «Borrar mis datos de este dispositivo». Los archivos que abres en las calculadoras se leen en tu navegador y no se suben.</li>';
   const owner='<span class="placeholder-text">[nombre y apellidos o razón social] · [email de contacto]</span>';
   return `<div class="wrap compact-page legal-page prose">
     ${compactHeading('Información legal','Avisos y normas','Qué es Sueleando, qué datos guarda y cómo se financia.')}
