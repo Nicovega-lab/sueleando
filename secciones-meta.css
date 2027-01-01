@@ -178,7 +178,7 @@
   .sm2-mini-head h2{font-size:1.04rem}
   .sm2-mini-grid>*{min-height:28px}
   .sm2-mini-grid .sm2-event-day{min-height:31px}
-  .sm2-month-nav button{width:34px;height:34px}
+  .sm2-month-nav button{width:44px;height:44px}
   .sm2-list-section{margin-top:16px}
   .sm2-list-heading{align-items:flex-start;margin-bottom:9px}
   .sm2-list-heading h2{font-size:1.3rem}
@@ -187,8 +187,8 @@
   .sm2-filter-bar{gap:5px}
   .sm2-chip-group{gap:4px}
   .sm2-news-chips{flex-basis:100%}
-  .sm2-filter-chip{min-height:36px;padding:7px 8px}
-  .sm2-select-wrap select{min-height:37px;padding-left:8px}
+  .sm2-filter-chip{min-height:44px;min-width:44px;padding:7px 8px}
+  .sm2-select-wrap select{min-height:44px;padding-left:8px}
   .sm2-news-filters .sm2-select-wrap{flex:1}
   .sm2-result-meta{min-height:29px}
   .sm2-news-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px 5px;padding:11px 9px}
@@ -198,20 +198,20 @@
   .sm2-news-data{grid-column:1/-1;grid-row:auto;padding:7px 0 0;border-top:1px solid #e0e5d7;grid-template-columns:.75fr .85fr 1.4fr;gap:5px}
   .sm2-news-data>div:first-child{border-left:0;padding-left:0}
   .sm2-news-data dd{font-size:1.05rem}
-  .sm2-news-row .sm2-row-action{grid-row:auto;grid-column:1/-1;justify-self:stretch;min-height:36px}
+  .sm2-news-row .sm2-row-action{grid-row:auto;grid-column:1/-1;justify-self:stretch;min-height:44px}
   .sm2-more-grid{grid-template-columns:1fr;gap:5px}
   .sm2-more-grid .sm2-discover-card{grid-template-columns:92px minmax(0,1fr) 10px;min-height:75px}
   .sm2-more-grid .sm2-tile-visual{min-height:75px}
   .sm2-more-grid .sm2-discover-card h2{font-size:1rem}
   .sm2-calendar-filters .sm2-chip-group .sm2-filter-chip{padding-inline:7px}
-  .sm2-calendar-filters .sm2-select-wrap{flex:1 1 172px}
-  .sm2-plan-toggle{min-height:35px;padding:7px 8px}
+  .sm2-calendar-filters .sm2-select-wrap{flex:1 1 100%}
+  .sm2-plan-toggle{min-height:44px;padding:7px 8px}
   .sm2-calendar-row{grid-template-columns:43px minmax(0,1fr);gap:10px;padding:10px 9px}
   .sm2-calendar-date{padding-right:7px;align-self:start;padding-block:7px}
   .sm2-calendar-date b{font-size:2.2rem}
   .sm2-calendar-body h3{font-size:1.19rem}
   .sm2-calendar-actions{grid-column:2;flex-direction:row;align-items:center;gap:5px;flex-wrap:wrap}
-  .sm2-calendar-actions .sm2-row-action,.sm2-calendar-actions .sm2-save-race{flex:1 1 auto;min-height:36px;padding:7px 6px}
+  .sm2-calendar-actions .sm2-row-action,.sm2-calendar-actions .sm2-save-race{flex:1 1 auto;min-height:44px;padding:7px 6px}
   .sm2-race-tags{margin-top:5px}
 }
 @media(max-width:350px){

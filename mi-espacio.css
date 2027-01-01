@@ -188,7 +188,7 @@
 .mp-brands span{font-size:var(--t-label);background:var(--mp-alt);padding:3px 7px;border-radius:5px}
 .mp-history-actions{padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--mp-line)}
 .mp-history-actions label{display:flex;align-items:center;gap:8px;font-size:var(--t-ui);font-weight:650}
-.mp-history-actions select,.mp-dialog input{color:var(--mp-ink);border:1px solid #ccd7c7;border-radius:5px;background:#fff;padding:7px 9px;min-height:40px;font-size:var(--t-text);min-width:0}
+.mp-history-actions select,.mp-dialog input{color:var(--mp-ink);border:1px solid #ccd7c7;border-radius:5px;background-color:#fff;padding:7px 9px;min-height:40px;font-size:var(--t-text);min-width:0}
 .me-dashboard .me-profile,.me-dashboard .me-favs,.me-dashboard .me-copia{padding:16px}
 .me-dashboard .me-profile h2,.me-dashboard .me-favs h2,.me-dashboard .me-copia h2{margin:0 0 13px}
 .mp-dialog{width:min(450px,calc(100% - 30px));max-height:90vh;overflow:auto;background:white;border:1px solid var(--mp-line);border-radius:10px;color:var(--mp-ink);padding:19px}
@@ -196,6 +196,7 @@
 .mp-dialog h2{font:750 19px/1.2 var(--head,sans-serif);margin:0 0 14px}
 .mp-dialog form{display:grid;gap:11px}
 .mp-dialog label{display:grid;gap:4px;font-size:var(--t-ui);font-weight:600;min-width:0}
+.mp-history-actions select{min-height:44px;padding-right:2.1rem}
 .mp-dialog input{min-height:40px;width:100%}
 .mp-dialog small{font-size:var(--t-ui);color:var(--mp-muted);font-weight:400}
 .mp-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}

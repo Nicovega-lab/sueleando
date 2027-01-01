@@ -640,7 +640,7 @@ a.cw-card:hover strong { color:var(--warm); }
 .ficha-v2 .ficha-topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.5rem 1rem; margin-bottom:.6rem; }
 .ficha-v2 .ficha-topbar .breadcrumbs { margin:0; }
 .model-switcher { white-space:nowrap; display:inline-flex; align-items:center; gap:.5rem; font-size:var(--t-ui); font-weight:600; color:var(--f-muted); }
-.model-switcher select { min-height:40px; max-width:15rem; padding:.3rem .6rem; border-radius:7px; border:1px solid var(--f-border); background:#FAF8F5; color:var(--ink); font-size:var(--t-text); font-weight:600; cursor:pointer; }
+.model-switcher select { min-height:44px; max-width:15rem; padding:.3rem 2.1rem .3rem .6rem; border-radius:7px; border:1px solid var(--f-border); background-color:#FAF8F5; color:var(--ink); font-size:var(--t-text); font-weight:600; cursor:pointer; }
 .ficha-v2 .shoe-heading { border-bottom:0; padding-bottom:.4rem; }
 .ficha-v2 .eyebrow { display:flex; align-items:center; gap:8px; margin:0 0 .4rem; font-size:var(--t-label); font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--f-orange-ink); }
 .ficha-v2 .eyebrow::before { content:""; width:14px; height:2px; background:var(--f-orange); flex:none; }

@@ -36,7 +36,7 @@
     @media(max-width:799px){
       .wrap{width:calc(100% - 24px)}.in{min-height:55px;gap:6px}
       .brand{font-size:1.43rem;margin-right:auto}.brand img{width:28px;height:28px}
-      .btn{width:40px;min-width:40px;min-height:40px;padding:0}.menu{display:inline-flex;font-size:1.1rem}
+      .btn{width:44px;min-width:44px;min-height:44px;padding:0}.menu{display:inline-flex;font-size:1.1rem}
       nav{display:none;order:7;flex-basis:100%;flex-direction:column;align-items:stretch;gap:0;padding-bottom:10px}
       nav.open{display:flex}nav a{display:flex;align-items:center;min-height:44px;padding:0 4px;border-top:1px solid #d6dcd0}
       nav a[aria-current]{box-shadow:none}

@@ -43,11 +43,11 @@ body:has(#contenido) .top nav>a[aria-current]{color:#183329}
   body:has(#contenido) .top-inner{min-height:55px;width:calc(100% - 24px);gap:6px}
   body:has(#contenido) .top .brand{font-size:1.43rem;margin-right:auto}
   body:has(#contenido) .top .brand img{width:28px;height:28px}
-  body:has(#contenido) .top .menu{font-size:0;width:40px;height:40px;min-height:40px;padding:0;display:grid;place-items:center}
+  body:has(#contenido) .top .menu{font-size:0;width:44px;height:44px;min-height:44px;padding:0;display:grid;place-items:center}
   body:has(#contenido) .top .menu span{font-size:1.1rem;margin:0}
-  body:has(#contenido) .top .me-btn{width:40px;min-height:40px;justify-content:center;padding:0}
+  body:has(#contenido) .top .me-btn{width:44px;min-height:44px;justify-content:center;padding:0}
   body:has(#contenido) .top .me-btn-txt{display:none}
-  body:has(#contenido) .sm-header-search{min-width:40px;min-height:40px}
+  body:has(#contenido) .sm-header-search{min-width:44px;min-height:44px}
   body:has(#contenido) .top nav{order:7}
 }
 @media(max-width:350px){
@@ -173,7 +173,7 @@ body:has(#contenido) .top nav>a[aria-current]{color:#183329}
 }
 @media(max-width:690px){
   .sm-home{width:calc(100% - 24px);padding-top:12px;padding-bottom:16px}
-  .sm-btn{min-height:41px;padding:8px 10px}
+  .sm-btn{min-height:44px;padding:8px 10px}
   .sm-race-card{padding:11px}
   .sm-race-head{padding-bottom:8px}
   .sm-race-head h2{font-size:1.04rem}
