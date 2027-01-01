@@ -26,30 +26,85 @@
      <a class="sm2-row-action" href="${href}" aria-label="Ver ficha de ${esc(s.brand+' '+s.name)}">Ver ficha ${arrow}</a>
    </article>`;
  }
+ // ——— Novedades · portada completa (diseño de Nico, 01-01-2027) ———
+ const CLAVE_DESTACADO='sueleando-modelo-destacado';
+ const styleClass=['daily','max','stability','tempo','race','trail'];
+ const shortStyle=i=>i===1?'Amortiguación':newsCtx.segmentNames[i];
+ const svg=(path,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
+ const starIcon=svg('m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z','sm2-star'), checkIcon=svg('m5 12 4 4L19 6');
+ const day=iso=>new Date(iso+'T12:00:00Z');
+ const newsDate=opts=>new Intl.DateTimeFormat('es-ES',{...opts,timeZone:'UTC'});
+ let picked=null, shown=[];
+ try{picked=localStorage.getItem(CLAVE_DESTACADO);}catch(e){}
+ // «Publicadas del 21 al 24 de diciembre de 2026»
+ function publishedRange(items){
+   const dates=items.map(p=>p.fecha).sort(), from=dates[0], to=dates.at(-1), full=newsDate({day:'numeric',month:'long',year:'numeric'});
+   if(!from)return '';
+   if(from===to)return 'Publicadas el '+full.format(day(to));
+   const start=from.slice(0,7)===to.slice(0,7)?newsDate({day:'numeric'}):from.slice(0,4)===to.slice(0,4)?newsDate({day:'numeric',month:'long'}):full;
+   return 'Publicadas del '+start.format(day(from))+' al '+full.format(day(to));
+ }
+ const topicClass=p=>p.salud?'health':['carrera','record'].includes(p.tipo)?'record':['historia','pista','corredor'].includes(p.tipo)?'history':'rules';
+ const newsCard=p=>`<article class="sm2-article sm2-topic-${topicClass(p)}"><a href="${esc(p.href)}">
+     <div class="sm2-article-meta"><span class="sm2-tag">${esc(p.tema)}</span>${p.etiquetas}<time datetime="${esc(p.fecha)}">${newsDate({day:'numeric',month:'short'}).format(day(p.fecha))}</time></div>
+     <h3>${esc(p.titulo)}</h3><p>${esc(p.texto)}</p><span class="sm2-read" aria-hidden="true">${p.salud?'Leer en Salud':'Leer noticia'} ${arrow}</span></a></article>`;
+ // Peso medido si lo hay; si no, el que anuncia la marca (o el rango, si las fuentes no coinciden).
+ function shoeData(s){
+   const measured=s.lab?.[0]!=null, range=!measured&&s.spec?.w==null&&Array.isArray(s.spec?.wRange)?s.spec.wRange:null;
+   return {measured,weight:range?range.map(v=>number.format(v)).join('–')+' g':fmt(measured?s.lab[0]:s.spec?.w,'g'),drop:fmt(newsCtx.brandDrop(s),'mm'),foam:s.foam||'—'};
+ }
+ const styleTag=(s,full)=>`<span class="sm2-tag">${esc(full?newsCtx.segmentNames[s.segment]:shortStyle(s.segment))}</span>`;
+ function feature(s){
+   const d=shoeData(s), others=newsCtx.stylesOf(s).filter(i=>i!==s.segment).map(i=>newsCtx.segmentNames[i]).join(' · ');
+   return `<article class="sm2-feature" id="modelo-destacado" tabindex="-1" aria-labelledby="modelo-destacado-t"><div class="sm2-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+     <div><p class="sm2-feature-kicker">${s.id===picked?starIcon+' Tu modelo destacado':'En detalle'}</p>
+       <p class="sm2-shoe-meta"><span>${esc(s.brand)} · ${esc(s.year)}</span>${styleTag(s,true)}${others?`<span>· ${esc(others)}</span>`:''}</p>
+       <h3 id="modelo-destacado-t">${esc(s.name)}</h3><p class="sm2-feature-use">${esc(newsCtx.segmentGroups[s.segment])}</p>
+       <p class="sm2-feature-label">${s.prev?'Qué cambia':'Cómo es'}</p><p class="sm2-feature-desc">${esc(s.desc)}</p></div>
+     <div><dl><div><dt>${d.measured?'Peso medido':'Peso anunciado'}</dt><dd>${esc(d.weight)}</dd></div><div><dt>Drop anunciado</dt><dd>${esc(d.drop)}</dd></div><div class="sm2-foam"><dt>Espuma</dt><dd>${esc(d.foam)}</dd></div></dl>
+       <a class="sm2-feature-link" href="${esc(newsCtx.detailLink(s))}">Ver ficha completa ${svg('M6 18 18 6M8 6h10v10')}</a></div></article>`;
+ }
+ function shoeCard(s,active){
+   const d=shoeData(s);
+   return `<article class="sm2-shoe sm2-style-${styleClass[s.segment]}${active?' is-active':''}"><p class="sm2-shoe-meta"><span>${esc(s.brand)} · ${esc(s.year)}</span>${styleTag(s)}</p>
+     <h4>${esc(s.name)}</h4><p class="sm2-shoe-summary">${esc(s.corto||s.desc)}</p>
+     <dl><div><dt><span aria-hidden="true">${d.measured?'Peso med.':'Peso an.'}</span><span class="sr-only">${d.measured?'Peso medido':'Peso anunciado'}</span></dt><dd>${esc(d.weight)}</dd></div><div><dt><span aria-hidden="true">Drop an.</span><span class="sr-only">Drop anunciado</span></dt><dd>${esc(d.drop)}</dd></div><div class="sm2-foam"><dt>Espuma</dt><dd>${esc(d.foam)}</dd></div></dl>
+     <button type="button" data-sm2-model="${esc(s.id)}" aria-pressed="${active}" aria-label="Destacar ${esc(s.brand+' '+s.name)}"><span>${active?checkIcon:starIcon}</span></button></article>`;
+ }
+ function dataNote(rows){
+   const measured=rows.filter(s=>shoeData(s).measured), announced=rows.filter(s=>!shoeData(s).measured), names=list=>list.map(s=>s.name).join(', ');
+   const weight=!measured.length?'Peso anunciado por la marca':!announced.length?'Peso medido en laboratorio':measured.length<=announced.length?`Peso anunciado, excepto ${names(measured)} (medido)`:`Peso medido, excepto ${names(announced)} (anunciado)`;
+   return weight+'. Drop anunciado en todos los modelos.';
+ }
  function news(data){
    newsCtx=data;
-   const {state,segmentNames,issueBrands,edition}=data;
+   const {state,segmentNames,issueBrands,edition,noticias}=data;
    if(state.brand!=='all'&&!issueBrands.includes(state.brand))state.brand='all';
+   const personal=data.personalized(newsRow), hasPersonal=personal&&!personal.includes('me-news-empty');
    return `<div class="sm2-page sm2-news">
      <section class="sm2-section-hero sm2-news-hero">
-       <div class="sm2-section-hero-copy"><p class="sm2-eyebrow">INFORME SEMANAL · CADA LUNES</p><h1>NOVEDADES<br><em>EN RUNNING.</em></h1><p class="sm2-lead">Descubre lo que cambia en las zapatillas: materiales, sensaciones y uso. Sin marketing.</p>${scrollButton('Explorar fichas','fichas-semana')}</div>
+       <div class="sm2-section-hero-copy"><p class="sm2-eyebrow">INFORME SEMANAL · CADA LUNES</p><h1>NOVEDADES <em>EN RUNNING.</em></h1><p class="sm2-lead">Lanzamientos, tecnología y actualidad del corredor.</p><div class="sm2-hero-actions">${scrollButton('Explorar fichas','fichas-semana')}${noticias.items.length?scrollButton('Leer noticias','ultimas-noticias'):''}</div></div>
        <div class="sm2-news-hero-art" role="img" aria-label="Periódico Sueleando News con una zapatilla ilustrativa sobre una mesa metálica clara">${photo('news-bg','',true)}${photo('news-fg','',true)}</div>
      </section>
-     <div class="sm2-personal">${data.personalized(newsRow)}</div>
-     <section class="sm2-list-section" id="fichas-semana" aria-labelledby="fichas-semana-title">
+     <section class="sm2-list-section" id="ultimas-noticias" aria-labelledby="ultimas-noticias-t">
+       <div class="sm2-list-heading"><div><h2 id="ultimas-noticias-t">${esc(noticias.title.toUpperCase())}</h2><p>${publishedRange(noticias.items)}</p></div>${link('Archivo de noticias','comunidad/archivo')}</div>
+       ${noticias.items.length?`<div class="sm2-articles">${noticias.items.map(newsCard).join('')}</div>`:'<p class="sm2-empty-state">Todavía no hay noticias publicadas.</p>'}
+       ${noticias.upcoming.length?`<h3 class="sm2-month-heading sm2-upcoming">EN PREPARACIÓN · SOLO BORRADORES</h3><div class="sm2-articles">${noticias.upcoming.map(newsCard).join('')}</div>`:''}
+       ${noticias.rotation}
+     </section>
+     <section class="sm2-list-section sm2-divided" id="fichas-semana" aria-labelledby="fichas-semana-title">
        <div class="sm2-list-heading"><div><h2 id="fichas-semana-title">FICHAS DE LA SEMANA</h2><p>${esc(edition)} · Las fichas anteriores están en Modelos.</p></div>${link('Biblioteca de modelos','modelos')}</div>
-       <div class="sm2-filter-bar sm2-news-filters" aria-label="Filtros de novedades">
+       <div class="sm2-filter-bar sm2-news-filters" role="group" aria-label="Filtros de novedades">
          <div class="sm2-chip-group sm2-news-chips" role="group" aria-label="Estilo">${[['all','Todos'],...segmentNames.map((x,i)=>[i,x])].map(([value,label])=>chip('segment',value,label,state.segment===String(value))).join('')}</div>
          <label class="sm2-select-wrap"><span class="sr-only">Marca</span><select id="brand-filter"><option value="all">Todas las marcas</option>${issueBrands.map(b=>`<option value="${esc(b)}" ${state.brand===b?'selected':''}>${esc(b)}</option>`).join('')}</select></label>
+         <p id="result-count" aria-live="polite"></p>
        </div>
-       <div class="sm2-result-meta"><p id="result-count" aria-live="polite"></p><button class="sm2-text-link" id="reset-filter" type="button" hidden>Restablecer filtros</button></div>
+       <div class="sm2-personal-line"><span>Tu selección no cambia el orden del informe.</span><button class="sm2-text-link" id="reset-filter" type="button" hidden>Restablecer filtros</button>${link('Mis marcas y favoritos','mi-espacio/favoritos')}</div>
+       ${hasPersonal?`<div class="sm2-personal">${personal}</div>`:''}
        <div id="results"></div>
      </section>
-     <div class="sm2-editorial">${data.editorial||''}</div>
-     <section class="sm2-list-section sm2-explore-more" aria-labelledby="sm2-more-heading"><div class="sm2-list-heading"><h2 id="sm2-more-heading">MÁS ALLÁ DE LA NOVEDAD</h2></div>
-       <div class="sm2-more-grid">
-         <a class="sm2-discover-card" href="#espumas"><span class="sm2-tile-visual">${photo('foam')}</span><div><h2>ESPUMAS Y MATERIALES</h2><p>Entiende de qué está hecha tu zapatilla.</p></div>${arrow}</a>
-       </div>
+     <section class="sm2-list-section sm2-divided" aria-labelledby="sm2-more-heading"><div class="sm2-list-heading"><h2 id="sm2-more-heading">MÁS ALLÁ DE LA NOVEDAD</h2></div>
+       <a class="sm2-foam-link" href="#espumas">${photo('foam')}<span><strong>Espumas y materiales</strong><span>Entiende de qué está hecha tu zapatilla.</span></span><span class="sm2-foam-cta"><span>Explorar biblioteca</span> ${arrow}</span></a>
      </section>${data.finder||''}
    </div>`;
  }
@@ -58,13 +113,22 @@
    const reset=el('#reset-filter');
    if(reset.contains(document.activeElement)&&state.segment==='all'&&state.brand==='all')el('[data-segment="all"]').focus();
    reset.hidden=state.segment==='all'&&state.brand==='all';
-   el('#result-count').textContent=selected.length===1?'1 zapatilla':selected.length+' zapatillas';
-   // Agrupadas por estilo (Nico, 28-12-2026). Sin filtro, cada zapatilla sale una vez, en su estilo principal.
-   const groups=newsCtx.segmentGroups.map((label,i)=>{
-     const rows=state.segment==='all'?selected.filter(s=>s.segment===i):String(i)===state.segment?selected:[];
-     return rows.length?`<section class="sm2-style-group"><h3 class="sm2-month-heading">${esc(label)}</h3><div class="sm2-rows">${rows.map(newsRow).join('')}</div></section>`:'';
-   }).join('');
-   el('#results').innerHTML=selected.length?groups:'<p class="sm2-empty-state">No hay zapatillas con esa combinación. Prueba otro estilo o marca.</p>';
+   el('#result-count').innerHTML=`<b>${selected.length}</b> ${selected.length===1?'zapatilla':'zapatillas'}`;
+   // Orden neutro: estilo principal, marca y nombre. La zapatilla destacada no se mueve de su sitio.
+   shown=[...selected].sort((a,b)=>a.segment-b.segment||a.brand.localeCompare(b.brand,'es')||a.name.localeCompare(b.name,'es'));
+   paintModels();
+ }
+ function paintModels(){
+   if(!shown.length){el('#results').innerHTML='<p class="sm2-empty-state">No hay zapatillas con esa combinación. Prueba otro estilo o marca.</p>';return;}
+   const current=shown.find(s=>s.id===picked)||shown[0];
+   el('#results').innerHTML=`<div class="sm2-hybrid${shown.length>6?' sm2-many':''}">${feature(current)}<section class="sm2-chooser" aria-labelledby="sm2-chooser-t"><div class="sm2-chooser-head"><h3 id="sm2-chooser-t">Nuevos modelos</h3><p>Selecciona uno para destacarlo</p></div><div class="sm2-shoes">${shown.map(s=>shoeCard(s,s===current)).join('')}</div></section></div><p class="sm2-data-note">${esc(dataNote(shown))}</p>`;
+ }
+ function pickModel(id){
+   picked=id;try{localStorage.setItem(CLAVE_DESTACADO,id);}catch(e){}
+   paintModels();
+   // En una sola columna la zapatilla destacada queda arriba: se lleva allí la vista.
+   if(matchMedia('(max-width:870px)').matches){el('#modelo-destacado').focus({preventScroll:true});scrollTo('modelo-destacado');}
+   else el(`[data-sm2-model="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
  }
  function changeMonth(ym,delta){
    const [y,m]=ym.split('-').map(Number);return new Date(Date.UTC(y,m-1+delta,1)).toISOString().slice(0,7);
@@ -164,6 +228,7 @@
    const b=event.target.closest('button');
    if(!b||!b.closest('.sm2-page'))return;
    if(b.dataset.sm2Scroll){scrollTo(b.dataset.sm2Scroll);return;}
+   if(b.dataset.sm2Model){pickModel(b.dataset.sm2Model);return;}
    if(!calCtx||!b.closest('.sm2-calendar'))return;
    const {state,refresh}=calCtx;
    if(b.dataset.sm2Shift!==undefined){

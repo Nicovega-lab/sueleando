@@ -228,6 +228,7 @@ const autoShoes = [
    12.6,
    2
   ],
+  "corto": "Competición y ritmo; 39,7 mm en talón.",
   "desc": "Zapatilla de competición que también encaja en ritmo, con Hyper Burst Pro y 39,7 mm de altura en el talón.",
   "feel": "Mediasuela de dureza media según el durómetro (36,5 AC; media 35,5). Retorno de energía alto para su categoría. Al doblarla resulta de flexión media.",
   "fit": "Puntera estrecha según las mediciones (66,8 mm; media 73,2 mm). Pruébala con el pie en carga y comprueba la holgura de los dedos.",

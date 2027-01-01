@@ -105,10 +105,10 @@ function news(){
   // Novedades · presentación nueva, con los datos y filtros originales.
   if(window.SueleandoSecciones){
     return window.SueleandoSecciones.news({
-      state, segmentNames, segmentGroups, issueBrands, brandDrop, styleLabel, detailLink,
+      state, segmentNames, segmentGroups, issueBrands, brandDrop, styleLabel, stylesOf, detailLink,
       edition: lastUpdate ? issue.name : 'Edición de muestra · modelos de archivo',
       personalized: row => window.MiEspacio&&MiEspacio.bloqueNovedades ? MiEspacio.bloqueNovedades(shoes.filter(s=>issue.ids.includes(s.id)),row) : '',
-      editorial:weeklySections(), finder:window.SueleandoInicio?.finder(allShoes())||''
+      noticias:weeklyNews(), finder:window.SueleandoInicio?.finder(allShoes())||''
     });
   }
   return `<div class="wrap compact-page">
@@ -1051,7 +1051,7 @@ function newsletterPage(){
 // corchetes, revisarlo con un abogado y cambiar false por true a la vez que se activa la newsletter.
 const privacidadConAlta = false;
 function legal(){
-  const espacio='<li><b>Mi espacio:</b> el perfil, tus marcas y zapatillas favoritas, las carreras de tu plan, tus resultados y los datos de las calculadoras (por ejemplo, tu frecuencia cardíaca o tu peso) se guardan solo en tu navegador. No llegan a Sueleando ni a nadie, y los borras en Mi espacio, en «Ajustes», con el botón «Borrar mis datos de este dispositivo». Los archivos que abres en las calculadoras se leen en tu navegador y no se suben.</li>';
+  const espacio='<li><b>Mi espacio:</b> el perfil, tus marcas y zapatillas favoritas, las carreras de tu plan, tus resultados, la zapatilla que destacas en Novedades y los datos de las calculadoras (por ejemplo, tu frecuencia cardíaca o tu peso) se guardan solo en tu navegador. No llegan a Sueleando ni a nadie, y los borras en Mi espacio, en «Ajustes», con el botón «Borrar mis datos de este dispositivo». Los archivos que abres en las calculadoras se leen en tu navegador y no se suben.</li>';
   const owner='<span class="placeholder-text">[nombre y apellidos o razón social] · [email de contacto]</span>';
   return `<div class="wrap compact-page legal-page prose">
     ${compactHeading('Información legal','Avisos y normas','Qué es Sueleando, qué datos guarda y cómo se financia.')}
@@ -1103,10 +1103,11 @@ const pieceLink = p => (isHealth(p)?'#salud/':'#pieza/')+p.id;
 const tandaOf = monday => {const weeks=Math.round((raceDate(monday)-raceDate(NS.semanaA))/864e5/7);return ((weeks%2)+2)%2===0?'A':'B';};
 const longDay = new Intl.DateTimeFormat('es-ES',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 const pieceTags = p => (p.borrador?'<span class="tag sample-tag">Borrador</span>':'')+(p.fecha>isoDay(madridToday())?`<span class="tag sample-tag">Sale el ${longDay.format(raceDate(p.fecha))}</span>`:'');
+const healthTeaser='Divulgación de salud. Se abre en una página aparte, sin fichas de zapatillas ni enlaces de compra.';
 function pieceCard(p){
   const t=NS.tipos[p.tipo];
   // El estudio no se resume en Inicio ni en Novedades: sus resultados solo se cuentan en la página de Salud.
-  const desc=isHealth(p)?'Divulgación de salud. Se abre en una página aparte, sin fichas de zapatillas ni enlaces de compra.':p.entradilla;
+  const desc=isHealth(p)?healthTeaser:p.entradilla;
   return `<article class="piece-card${isHealth(p)?' piece-health':''}"><a href="${pieceLink(p)}"><p class="piece-meta"><span class="piece-type">${t.nombre}</span>${pieceTags(p)}</p><h3>${p.titulo}</h3><p>${desc}</p><span class="piece-action" aria-hidden="true">${isHealth(p)?'Leer en Salud':'Leer'}</span></a></article>`;
 }
 function rotationPlan(){
@@ -1135,6 +1136,14 @@ function homeNews(){
   return `<section class="front-shelf home-news" aria-labelledby="home-news-title">
     <div class="front-section-head"><h2 id="home-news-title">${title}</h2><a class="text-link" href="#comunidad/archivo">Noticias anteriores</a></div>
     <div class="piece-grid">${items.map(pieceCard).join('')}</div></section>`;
+}
+// Noticias para el diseño de Novedades (secciones-meta.js): las de la semana, las que están en preparación y el calendario.
+function weeklyNews(){
+  const today=isoDay(madridToday()), {items,title}=currentNews();
+  const card=p=>({tipo:p.tipo,tema:NS.tipos[p.tipo].nombre,salud:isHealth(p),fecha:p.fecha,titulo:p.titulo,href:pieceLink(p),etiquetas:pieceTags(p),
+    // El estudio no se resume aquí: sus resultados solo se cuentan en la página de Salud.
+    texto:isHealth(p)?healthTeaser:p.entradilla});
+  return {title, items:items.map(card), rotation:rotationPlan(), upcoming:NS.mostrarBorradores?visiblePieces().filter(p=>p.fecha>today).sort(oldestFirst).map(card):[]};
 }
 function weeklySections(){
   const pieces=visiblePieces(), today=isoDay(madridToday());
