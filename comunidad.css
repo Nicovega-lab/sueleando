@@ -131,7 +131,6 @@
 .piece-data td:last-child{font-size:var(--t-ui)}
 .piece-question{padding:.7rem .9rem;border-left:3px solid var(--orange);background:var(--panel);border-radius:0 8px 8px 0;color:var(--ink)}
 .piece-page .health-note{margin:0 0 1.2rem}
-.news-archive .archive-month h3{font-size:1rem;text-transform:capitalize;margin:1rem 0 .4rem}
 .archive-list{list-style:none;padding:0;margin:0}
 .archive-list li{margin:0;padding:.6rem 0;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem}
 .archive-list a{display:grid;gap:.15rem;color:var(--ink)}
@@ -215,4 +214,84 @@
   .nl-sep,.nl-sep-pista,.nl-lanes{padding-inline:2rem}
   .nl-health,.nl-question{margin-inline:2rem}
   .nl-cards{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+/* Archivo de Noticias en Comunidad (diseño de Nico, 01-01-2027): lista por fecha a la izquierda y filtros a la derecha */
+.arc-heading{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:.5rem 1rem;padding-bottom:1rem;border-bottom:1px solid var(--line)}
+.arc-heading .compact-intro{margin-bottom:0}
+.arc-heading>div{flex:1 1 11rem}
+.arc-heading .text-link{flex:none}
+.news-archive{scroll-margin-top:80px}
+.arc-bar,.arc-title,.arc-tools{display:flex;align-items:center;flex-wrap:wrap;gap:.5rem .75rem}
+.arc-bar{justify-content:space-between;margin:.9rem 0 .75rem}
+.arc-title h2{margin:0;font-family:inherit;font-size:var(--t-text);font-weight:800;letter-spacing:.03em;text-transform:uppercase}
+.arc-title span{padding-left:.75rem;border-left:1px solid var(--line);font-size:var(--t-ui);color:var(--muted)}
+.arc-tools .input{width:15.5rem;min-height:44px;padding:.4rem .7rem;font-size:var(--t-text)}
+.arc-view{display:flex;gap:2px;padding:2px;border:1px solid #92a496;border-radius:5px;background:var(--panel)}
+.arc-view button{min-height:38px;padding:0 .7rem;border:0;border-radius:3px;background:none;color:var(--muted);font:inherit;font-size:var(--t-ui);font-weight:700;cursor:pointer}
+.arc-view button[aria-pressed=true]{background:var(--ink);color:#fff}
+.arc-layout{display:grid;grid-template-columns:minmax(0,1fr) 15rem;gap:.9rem;align-items:start}
+.arc-side{grid-area:1/2;display:grid;gap:.7rem}
+.arc-list{grid-area:1/1;min-width:0}
+.arc-box{padding:.85rem;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.arc-box h3{margin:0 0 .5rem;font-size:var(--t-text)}
+.arc-options{display:grid;gap:2px}
+.arc-options button{display:flex;align-items:center;justify-content:space-between;gap:.5rem;min-height:38px;padding:.3rem .55rem;border:0;border-radius:4px;background:none;color:var(--muted);font:inherit;font-size:var(--t-ui);text-align:left;cursor:pointer}
+.arc-options button:hover{background:#eaf0e5}
+.arc-options button[aria-pressed=true]{background:#e0e9d2;color:var(--ink);font-weight:800}
+.arc-n{font-size:var(--t-label);font-weight:700}
+.arc-only{display:flex;justify-content:space-between;margin:0;padding:.5rem .55rem;border-radius:4px;background:#e0e9d2;color:var(--ink);font-size:var(--t-ui);font-weight:700}
+.arc-latest{display:grid;gap:.15rem;padding:.8rem .9rem;border-radius:8px;background:#193e2f;color:#fff;font-size:var(--t-ui)}
+.arc-latest strong{color:#dff279;font-size:var(--t-text)}
+.arc-latest:hover{color:#fff}.arc-latest:hover strong{text-decoration:underline}
+.arc-month{overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+.arc-month+.arc-month{margin-top:.9rem}
+.arc-month-head{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.6rem .95rem;background:#e6ecdf}
+.arc-month-head h3{margin:0;font-size:var(--t-text)}
+.arc-month-head span{font-size:var(--t-ui);color:var(--muted)}
+.arc-day{display:grid;grid-template-columns:4.6rem minmax(0,1fr);padding:0 .95rem;border-top:1px solid var(--line)}
+.arc-day time{padding-top:.85rem;color:var(--ink);white-space:nowrap}
+.arc-day time b{font-size:1.7rem;font-weight:900;line-height:1;letter-spacing:-.04em}
+.arc-day time span{font-size:var(--t-label);font-weight:800;text-transform:uppercase;color:var(--muted)}
+.arc-day ul{list-style:none;margin:0;padding:0 0 0 .95rem;border-left:1px solid #e0e5da}
+.arc-day li{margin:0;padding:0}
+.arc-day li+li{border-top:1px solid #e5e9df}
+.arc-story{display:grid;grid-template-columns:minmax(0,1fr) 6.5rem;gap:.9rem;align-items:center;padding:.8rem 0;color:var(--ink)}
+.arc-text{display:grid;gap:.2rem}
+.arc-text strong{font-family:var(--head);font-size:1.1rem;line-height:1.25;letter-spacing:-.015em}
+.arc-story:hover{color:var(--ink)}.arc-story:hover strong{color:var(--warm);text-decoration:underline;text-underline-offset:.16em}
+.arc-summary{font-size:var(--t-text);line-height:1.45;color:var(--muted)}
+.arc-art{position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:4/3;border-radius:5px;background:linear-gradient(135deg,#dfe9df,#f0e8d6)}
+.arc-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.arc-rules{font-weight:900;font-size:1.1rem;letter-spacing:-.03em;color:#2c5946;background:#e3e8d6}
+.arc-compact .arc-story{grid-template-columns:minmax(0,1fr);min-height:44px}
+.arc-compact :is(.arc-summary,.arc-art){display:none}
+.arc-foot{margin:.8rem 0 0;font-size:var(--t-ui);color:var(--muted)}
+.arc-layout:has(.arc-compact)+.arc-foot{display:none}
+.news-archive .empty .button{margin-top:.6rem}
+/* Sin sitio para dos columnas, los filtros pasan encima de la lista en forma de botones */
+@media(max-width:960px){
+  .arc-layout{grid-template-columns:minmax(0,1fr)}
+  .arc-side,.arc-list{grid-area:auto}
+  .arc-box{padding:0;border:0;background:none}
+  .arc-box h3{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .arc-options{display:flex;flex-wrap:wrap;gap:6px}
+  .arc-options button{min-height:44px;padding:0 .8rem;border:1px solid var(--line);border-radius:22px;background:var(--panel);color:var(--ink);font-weight:700}
+  .arc-options button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#fff}
+  /* Los meses crecen sin parar: en una sola fila que se desliza */
+  .arc-box+.arc-box .arc-options{flex-wrap:nowrap;overflow-x:auto}
+  .arc-box+.arc-box .arc-options button{flex:none}
+  .arc-side{min-width:0;grid-template-columns:minmax(0,1fr)}
+  .arc-one,.arc-latest{display:none}
+}
+@media(max-width:560px){
+  .arc-tools{width:100%;flex-wrap:nowrap}
+  .arc-tools .input{flex:1;width:auto;min-width:0}
+  .arc-view button{padding:0 .5rem}
+  .arc-day{grid-template-columns:2.6rem minmax(0,1fr);padding:0 .65rem}
+  .arc-day time b{display:block;font-size:1.4rem}
+  .arc-day ul{padding-left:.65rem}
+  .arc-story{grid-template-columns:minmax(0,1fr) 4.6rem;gap:.6rem}
+  .arc-rules{font-size:var(--t-label)}
+  .arc-summary{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
 }
