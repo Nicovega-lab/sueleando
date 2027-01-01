@@ -1284,7 +1284,7 @@ function podiosPage(param){
 const screens = {'mi-espacio':p=>window.MiEspacio?MiEspacio.html(p):'',inicio:home,novedades:news,modelos:models,fichas:allSheets,espumas:foamPage,aprende:learn,calendario:calendar,podios:podiosPage,comunidad:community,post,pieza:piece,salud:healthPiece,newsletter:newsletterPage,legal,'quien-soy':profile,diseno:design};
 const embedded = new URLSearchParams(location.search).has('vista');
 if(embedded) document.body.classList.add('embedded');
-const fondos=new Set(['inicio','novedades','calendario','modelos','fichas','comunidad','mi-espacio']);
+const fondos=new Set(['inicio','novedades','calendario','modelos','fichas','comunidad','mi-espacio','aprende']);
 function render(focus=false){
   if(location.hash==='#contenido'){main.focus();return;}
   const [requested,param,anchor] = rutaPropia?[...rutaPropia.split('/').concat('').slice(0,2),location.hash.slice(1)]:(location.hash.slice(1)||'inicio').split('/');
