@@ -114,6 +114,7 @@ html:is([data-fondo=modelos],[data-fondo=fichas]){--fondo:url(media/fondos/ficha
 html[data-fondo=comunidad]{--fondo:url(media/fondos/comunidad.webp);--fondo-x:90%}
 html[data-fondo=mi-espacio]{--fondo:url(media/fondos/mi-espacio.webp);--fondo-x:60%}
 html[data-fondo=aprende]{--fondo:url(media/fondos/aprende.webp);--fondo-x:100%}
+html[data-fondo=espumas]{--fondo:url(media/fondos/espumas.webp);--fondo-x:100%}
 /* El pie baja hasta el final de la ventana: en páginas cortas no asoma la ilustración por debajo */
 html[data-fondo] body{isolation:isolate;display:flex;flex-direction:column;min-height:100vh}
 html[data-fondo] #contenido{flex:1 0 auto;width:100%;min-width:0}
@@ -130,8 +131,8 @@ html[data-fondo] body::after{background:var(--fondo) center/contain no-repeat}
   html[data-fondo] body::after{background-size:auto 106%;opacity:.87;-webkit-mask-image:linear-gradient(90deg,transparent 8%,#00000026 30%,#00000026 52%,#000 64%);mask-image:linear-gradient(90deg,transparent 8%,#00000026 30%,#00000026 52%,#000 64%)}
   html[data-fondo] #contenido>:not(dialog){width:80vw;max-width:none;margin-left:clamp(28px,2.7vw,54px);margin-right:auto}
 }
-/* La de Aprende es vertical: se ajusta al ancho para que la huella y el corredor entren en la franja derecha */
-@media(min-width:851px){html[data-fondo=aprende] body::after{background-size:31vw auto}}
+/* Las de Aprende y Espumas son verticales: se ajustan al ancho para que lo principal entre en la franja derecha */
+@media(min-width:851px){html:is([data-fondo=aprende],[data-fondo=espumas]) body::after{background-size:31vw auto}}
 /* Las tarjetas de Aprende ocupaban tres cuartos de la columna: ahora llegan al 80 %, con el mismo alto de antes */
 @media(min-width:1280px){html[data-fondo=aprende] .learn-tiles{grid-template-columns:minmax(0,1fr)}html[data-fondo=aprende] .learn-tile{aspect-ratio:5.4/1}}
 @media(min-width:1280px){

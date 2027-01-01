@@ -1284,7 +1284,7 @@ function podiosPage(param){
 const screens = {'mi-espacio':p=>window.MiEspacio?MiEspacio.html(p):'',inicio:home,novedades:news,modelos:models,fichas:allSheets,espumas:foamPage,aprende:learn,calendario:calendar,podios:podiosPage,comunidad:community,post,pieza:piece,salud:healthPiece,newsletter:newsletterPage,legal,'quien-soy':profile,diseno:design};
 const embedded = new URLSearchParams(location.search).has('vista');
 if(embedded) document.body.classList.add('embedded');
-const fondos=new Set(['inicio','novedades','calendario','modelos','fichas','comunidad','mi-espacio','aprende']);
+const fondos=new Set(['inicio','novedades','calendario','modelos','fichas','comunidad','mi-espacio','aprende','espumas']);
 function render(focus=false){
   if(location.hash==='#contenido'){main.focus();return;}
   const [requested,param,anchor] = rutaPropia?[...rutaPropia.split('/').concat('').slice(0,2),location.hash.slice(1)]:(location.hash.slice(1)||'inicio').split('/');
@@ -1306,8 +1306,8 @@ function render(focus=false){
     if(!main.querySelector('#sm-finder')&&window.SueleandoInicio?.finder) main.insertAdjacentHTML('beforeend',SueleandoInicio.finder(allShoes()));
     main.dataset.page=page;
     main.dataset.param=param||'';
-    // Ilustración de fondo de la sección (tema-meta.css).
-    if(fondos.has(page)) document.documentElement.dataset.fondo=page; else delete document.documentElement.dataset.fondo;
+    // Ilustración de fondo de la sección (tema-meta.css). En las familias y fichas de espuma no sale: las burbujas del dibujo no son las de ningún material.
+    if(fondos.has(page)&&!foamParam&&!groupParam) document.documentElement.dataset.fondo=page; else delete document.documentElement.dataset.fondo;
     document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(foamParam?foamParam.name+' · Ficha de espuma':groupParam?'Espumas · '+groupParam.label:page==='ficha'&&shoe?`${shoe.brand} ${shoe.name}: peso, drop y espuma`:page==='post'&&publishedPosts.find(p=>p.slug===param)?publishedPosts.find(p=>p.slug===param).titulo:(page==='pieza'||page==='salud')&&NS.piezas.find(p=>p.id===param)?NS.piezas.find(p=>p.id===param).titulo:routes[page])+' · Sueleando';
     if(page==='novedades') showResults();
     if(page==='calendario') showRaces();
