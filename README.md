@@ -89,7 +89,7 @@ Cada ficha toma datos técnicos sueltos, nunca textos: mediciones de laboratorio
 
 ## Fichas automáticas y estilos
 
-Cada zapatilla puede tener varios estilos (Diario, Máxima amortiguación, Estabilidad, Ritmo, Competición, Trail). El primero es el principal. En Novedades, el filtro de estilo muestra todas las zapatillas que tienen ese estilo, y sin filtro cada una sale una sola vez, ordenada por su estilo principal y su marca. La tarjeta enseña `corto`, un resumen de una línea; si la ficha no lo tiene, sale `desc`. La zapatilla que el lector destaca se guarda solo en su navegador y no cambia el orden.
+Cada zapatilla puede tener varios estilos (Diario, Máxima amortiguación, Estabilidad, Ritmo, Competición, Trail). El primero es el principal. En Novedades, el filtro de estilo muestra todas las zapatillas que tienen ese estilo, y sin filtro cada una sale una sola vez, ordenada por su estilo principal y su marca. La tarjeta enseña `corto`, un resumen de una línea; si la ficha no lo tiene, sale `desc`. La zapatilla que el lector destaca se guarda solo en su navegador y no cambia el orden. Con doble clic (o doble toque) en una tarjeta se abre su ficha.
 
 `scripts/generar-fichas.mjs` crea fichas nuevas a partir del nombre de RunRepeat del modelo (el final de su dirección):
 

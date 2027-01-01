@@ -249,7 +249,7 @@
 .sm2-shoe dd{margin:0;font:800 1.05rem/1.1 var(--display);letter-spacing:-.02em;white-space:nowrap}
 .sm2-shoe .sm2-foam dd{font:700 var(--t-ui)/1.22 var(--body,Inter,Arial,sans-serif);letter-spacing:0;white-space:normal;overflow-wrap:anywhere}
 /* El botón cubre la tarjeta entera: se puede pulsar en cualquier punto. */
-.sm2-shoe button{position:absolute;inset:0;padding:0;border:0;border-radius:6px;background:none}
+.sm2-shoe button{position:absolute;inset:0;padding:0;border:0;border-radius:6px;background:none;touch-action:manipulation}
 .sm2-shoe button span{position:absolute;top:8px;right:9px;display:grid;place-items:center;width:26px;height:26px;border:1px solid #d1dacd;border-radius:50%;color:#5d6e61}
 .sm2-shoe button svg{width:15px;height:15px}
 .sm2-shoe.is-active button span{background:#193e2f;border-color:#193e2f;color:#dff279}
