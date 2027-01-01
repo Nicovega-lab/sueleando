@@ -81,7 +81,14 @@
 .me-fav{margin:.2rem 0 .9rem}
 .me-fav[aria-pressed=true]{background:#ffe5d9;color:#752713;border-color:#e89880}
 
-/* Bloque «Mi espacio» en Novedades */
+/* Aviso con lo nuevo de las marcas elegidas */
+.me-aviso{margin:0 0 1rem;padding:.8rem 1rem;border-left:4px solid var(--accent,#577b44);border-radius:0 8px 8px 0;background:#eef3e4}
+.me-aviso p{margin:0;font-size:var(--t-text)}
+.me-aviso ul{list-style:none;margin:.3rem 0 0;padding:0}
+.me-aviso li{margin:0;padding:0;border:0}
+.me-aviso li a{display:inline-block;padding:.55rem 0;font-size:var(--t-text);font-weight:750}
+.me-dashboard .mp-aviso{margin:0;padding:10px 0;border-top:1px solid #e6ebe2;font-size:var(--t-ui)}
+.mp-aviso a{font-weight:700;text-decoration:underline!important;text-underline-offset:2px}
 
 /* Copia de seguridad */
 .me-copia{margin-top:1.4rem}

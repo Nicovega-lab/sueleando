@@ -139,7 +139,7 @@ function mpBests(hist,full=false){return '<div class="mp-bests">'+mpDistances.sl
 function mpResult(r,hist,full=false){const best=mpDistances.some(d=>mpBest(hist,d)?.id===r.id);return '<div class="mp-result"><span class="mp-row-icon">'+mpIcon('historial')+'</span><div class="mp-copy"><strong>'+esc(r.nombre)+'</strong><small>'+esc([mpFecha(r.fecha),r.ciudad,mpDistLabel(r.distancia)].filter(Boolean).join(' · '))+'</small></div>'+(best?'<span class="mp-pb" title="Marca personal">MP</span>':'')+'<div class="mp-time"><strong>'+mpTiempo(r.segundos)+'</strong><small>'+mpTiempo(Math.round(r.segundos/r.distancia)).replace(/^0/,'')+' /km</small></div>'+(full?'<div class="mp-race-actions"><button type="button" class="mp-btn" data-mp-edit="'+esc(r.id)+'">Editar</button><button type="button" class="mp-btn mp-quiet" data-mp-delete="'+esc(r.id)+'">Eliminar</button></div>':'')+'</div>'}
 function mpHistPreview(hist){return mpCard('Historial',mpBests(hist)+'<div class="mp-card-body">'+(hist.length?hist.slice(0,3).map(r=>mpResult(r,hist)).join(''):mpEmpty('Aún no has registrado resultados.'))+'</div><div class="mp-foot"><span>'+hist.length+(hist.length===1?' carrera completada':' carreras completadas')+'</span><button class="mp-link" type="button" data-mp-add>'+mpIcon('plus')+'Registrar tiempo</button></div>',mpLink('historial','Ver historial'),'mp-history')}
 function mpTools(){return mpCard('Herramientas','<div class="mp-card-body">'+HERRAMIENTAS.map(h=>'<div class="mp-tool"><span class="mp-row-icon '+(h.estado==='Disponible'?'mp-live-icon':'')+'">'+mpIcon(h.id)+'</span><div class="mp-copy"><strong>'+esc(h.nombre)+'</strong><small>'+esc(h.precio+' · '+h.estado)+'</small></div>'+(h.estado==='Disponible'?'<a class="mp-btn mp-primary" href="#mi-espacio/carga">Abrir'+mpIcon('arrow')+'</a>':'<span class="mp-soon" aria-hidden="true"></span>')+'</div>').join('')+'</div>','','mp-tools')}
-function mpFavPreview(){const f=Favoritos.leer(),lookup=new Map(catalogo().map(z=>[z.id,z]));return mpCard('Favoritos','<div class="mp-card-body">'+(f.zapatillas.length?f.zapatillas.slice(-3).reverse().map(x=>{const z=lookup.get(x.id);return '<div class="mp-tool"><span class="mp-row-icon">'+mpIcon('favoritos')+'</span><div class="mp-copy"><strong>'+(z?'<a href="'+esc(window.fichaUrl?window.fichaUrl(z.id):'#ficha/'+z.id)+'">'+esc(z.brand+' '+z.name)+'</a>':esc(x.id))+'</strong><small>Guardada · '+esc(mpFecha(x.fecha))+'</small></div></div>'}).join(''):mpEmpty('Ninguna zapatilla guardada.','<a class="mp-link" href="#modelos">Ver modelos'+mpIcon('arrow')+'</a>'))+(f.marcas.length?'<div class="mp-brands">'+f.marcas.map(m=>'<span>'+esc(m)+'</span>').join('')+'</div>':'')+'</div>',mpLink('favoritos','Ver todos'),'mp-favorite')}
+function mpFavPreview(){const f=Favoritos.leer(),lookup=new Map(catalogo().map(z=>[z.id,z]));return mpCard('Favoritos','<div class="mp-card-body">'+(f.zapatillas.length?f.zapatillas.slice(-3).reverse().map(x=>{const z=lookup.get(x.id);return '<div class="mp-tool"><span class="mp-row-icon">'+mpIcon('favoritos')+'</span><div class="mp-copy"><strong>'+(z?'<a href="'+esc(window.fichaUrl?window.fichaUrl(z.id):'#ficha/'+z.id)+'">'+esc(z.brand+' '+z.name)+'</a>':esc(x.id))+'</strong><small>Guardada · '+esc(mpFecha(x.fecha))+'</small></div></div>'}).join(''):mpEmpty('Ninguna zapatilla guardada.','<a class="mp-link" href="#modelos">Ver modelos'+mpIcon('arrow')+'</a>'))+(n=>n?'<p class="mp-aviso"><a href="#mi-espacio/favoritos">'+(n===1?'1 zapatilla nueva':n+' zapatillas nuevas')+' de tus marcas</a></p>':'')(novedadesMarcas().nuevas.length)+(f.marcas.length?'<div class="mp-brands">'+f.marcas.map(m=>'<span>'+esc(m)+'</span>').join('')+'</div>':'')+'</div>',mpLink('favoritos','Ver todos'),'mp-favorite')}
 let mpFilter='all';
 function mpHistoryPage(hist){const list=hist.filter(r=>mpFilter==='all'||mpFilter==='other'&&!mpDistances.some(d=>Math.abs(r.distancia-d)<.005)||mpFilter!=='other'&&Math.abs(r.distancia-Number(mpFilter))<.005);return mpBests(hist,true)+mpCard('Carreras completadas','<div class="mp-history-actions"><label>Distancia <select data-mp-filter><option value="all">Todas</option>'+mpDistances.map(d=>'<option value="'+d+'" '+(mpFilter===String(d)?'selected':'')+'>'+mpDistLabel(d)+'</option>').join('')+'<option value="other" '+(mpFilter==='other'?'selected':'')+'>Otras distancias</option></select></label><button class="mp-btn mp-primary" type="button" data-mp-add>'+mpIcon('plus')+'Registrar tiempo</button></div><div class="mp-card-body">'+(list.length?list.map(r=>mpResult(r,hist,true)).join(''):mpEmpty(hist.length?'No hay resultados para esta distancia.':'Registra tu primera carrera y su tiempo de llegada.'))+'</div>')}
 function mpPlanPage(){const all=mpPlan(),up=all.filter(r=>r.known&&!r.past),past=all.filter(r=>r.past||!r.known);return mpCard('Próximas carreras','<div class="mp-card-body">'+(up.length?up.map(r=>mpRaceRow(r,true)).join(''):mpEmpty('No tienes próximas carreras guardadas.'))+'</div><div class="mp-foot"><span>El estado de inscripción lo indicas tú.</span><a class="mp-link" href="#calendario">Calendario'+mpIcon('arrow')+'</a></div>','<a class="mp-btn mp-primary" href="#calendario">'+mpIcon('plus')+'Añadir carrera</a>')+(past.length?mpCard('Carreras pasadas o no disponibles','<div class="mp-card-body">'+past.map(r=>mpRaceRow(r,true)).join('')+'</div>'):'')}
@@ -164,6 +164,18 @@ function mpMount(root,param){const note=message=>{root.querySelector('.mp-notice
 
 /* ---------- favoritas ---------- */
 const AVISO_NEUTRAL='<p class="me-note me-neutral"><b>Sueleando no recomienda zapatillas.</b> Esta lista es solo tuya: la haces tú y la ordenas tú, por fecha o por marca. Sueleando no destaca ni ordena modelos por ningún otro criterio, tampoco por ventas ni comisiones.</p>';
+/* Aviso de las marcas elegidas: qué fichas suyas trae la última actualización de Novedades. Orden neutro: marca y nombre. */
+function novedadesMarcas(){
+  const marcas=Favoritos.leer().marcas;let lista=[];try{lista=shoes}catch(e){}
+  const fecha=lista.reduce((d,z)=>z.auto&&z.auto>d?z.auto:d,'');
+  return{marcas,fecha,nuevas:fecha?lista.filter(z=>z.auto===fecha&&marcas.includes(z.brand)).sort((a,b)=>a.brand.localeCompare(b.brand,'es')||a.name.localeCompare(b.name,'es')):[]};
+}
+function avisoMarcas(){
+  const {marcas,fecha,nuevas}=novedadesMarcas();
+  if(!marcas.length||!fecha)return '';
+  if(!nuevas.length)return `<p class="me-help">Nada nuevo de tus marcas en la actualización del ${mpFecha(fecha)}.</p>`;
+  return `<div class="me-aviso"><p><b>${nuevas.length===1?'1 zapatilla nueva':nuevas.length+' zapatillas nuevas'} de tus marcas</b> · ${mpFecha(fecha)}</p><ul>${nuevas.map(z=>`<li><a href="${esc(window.fichaUrl?window.fichaUrl(z.id):'#ficha/'+z.id)}"><span class="me-fav-brand">${esc(z.brand)}</span> ${esc(z.name)}</a></li>`).join('')}</ul></div>`;
+}
 function favoritas(orden){
   const f=Favoritos.leer(),cat=catalogo(),porId=new Map(cat.map(z=>[z.id,z]));
   const marcas=[...new Set(cat.map(z=>z.brand).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
@@ -172,8 +184,9 @@ function favoritas(orden){
   lista.sort(orden==='marca'?(a,b)=>a.z.brand.localeCompare(b.z.brand,'es')||a.z.name.localeCompare(b.z.name,'es'):(a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||'')));
   const fechaTxt=d=>mpFecha(d);
   return `<section class="panel me-favs" aria-labelledby="me-favs-t" data-orden="${orden}"><h2 id="me-favs-t">Tus marcas y zapatillas favoritas</h2>${AVISO_NEUTRAL}
-  <fieldset class="me-marcas"><legend class="input-label">Tus marcas</legend><p class="me-help">Pulsa las marcas que te interesan. Se guardan en este dispositivo.</p>
+  <fieldset class="me-marcas"><legend class="input-label">Tus marcas</legend><p class="me-help">Pulsa las marcas que te interesan y aquí verás las zapatillas suyas que trae la última actualización de Novedades. Se guardan en este dispositivo.</p>
   <div class="chips">${marcas.map(m=>`<button type="button" class="chip" data-marca="${esc(m)}" aria-pressed="${f.marcas.includes(m)}">${esc(m)}</button>`).join('')}</div></fieldset>
+  <div id="me-aviso-marcas" role="status">${avisoMarcas()}</div>
   <h3 class="me-favs-sub">Zapatillas guardadas <span class="me-count">(${lista.length})</span></h3>
   <p class="me-help">Si la actualización de la semana trae una versión nueva de una zapatilla guardada, la verás en <a href="#novedades">Novedades</a>, en «En detalle».</p>
   ${lista.length?`<div class="chips me-orden" role="group" aria-label="Ordenar"><button type="button" class="chip" data-orden="fecha" aria-pressed="${orden==='fecha'}">Por fecha</button><button type="button" class="chip" data-orden="marca" aria-pressed="${orden==='marca'}">Por marca</button></div>
@@ -185,7 +198,7 @@ function montarFavoritas(root){
   const sec=root.querySelector('.me-favs');if(!sec)return;
   sec.addEventListener('click',e=>{
     const b=e.target.closest('button');if(!b)return;
-    if(b.dataset.marca){const f=Favoritos.leer(),m=b.dataset.marca,i=f.marcas.indexOf(m);if(i>=0)f.marcas.splice(i,1);else f.marcas.push(m);Favoritos.guardar(f);b.setAttribute('aria-pressed',i<0);return}
+    if(b.dataset.marca){const f=Favoritos.leer(),m=b.dataset.marca,i=f.marcas.indexOf(m);if(i>=0)f.marcas.splice(i,1);else f.marcas.push(m);Favoritos.guardar(f);b.setAttribute('aria-pressed',i<0);sec.querySelector('#me-aviso-marcas').innerHTML=avisoMarcas();return}
     if(b.dataset.orden){redibujar(b.dataset.orden);return}
     if(b.dataset.quitar){Favoritos.alternar(b.dataset.quitar);redibujar(sec.dataset.orden,true)}
   });
