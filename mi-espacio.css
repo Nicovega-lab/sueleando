@@ -240,3 +240,22 @@
 .mz-lista{list-style:none;margin:0;padding:0}
 .mz-lista li{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;border-top:1px solid #e6ebe2;font-size:var(--t-ui)}
 @media(max-width:780px){.mz-grupos{columns:1}}
+
+/* Mi espacio · Entrenos */
+.mt-ses{display:grid;grid-template-columns:43px minmax(0,1fr) minmax(0,1.2fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #e6ebe2}
+.mt-ses select,.mt-hab select{width:100%;min-width:0;min-height:44px;border:1px solid #ccd7c7;border-radius:5px;background-color:#fff;color:var(--mp-ink);padding:7px 2.1rem 7px 9px;font-size:var(--t-text);text-overflow:ellipsis}
+.mt-acc{display:flex;align-items:center;justify-content:flex-end;gap:4px;min-width:226px}
+.mt-ok{font-size:var(--t-ui);font-weight:700;color:#3b6535;background:#e7f1df;border-radius:5px;padding:8px 10px;white-space:nowrap}
+.mt-nav{display:flex;gap:5px}
+.mt-nav .mp-btn{min-width:40px}
+.mt-nav .mp-btn:disabled{opacity:.4;cursor:default}
+.mt-hab{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:12px 0 2px}
+.mt-hab label{display:grid;gap:4px;align-content:end;font-size:var(--t-ui);font-weight:600;min-width:0}
+.mp-dialog .mt-check{display:flex;align-items:center;gap:9px;min-height:44px;font-size:var(--t-text)}
+.mp-dialog .mt-check input{width:20px;height:20px;min-height:0;flex:none}
+.mt-lista{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mt-lista li{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0;padding-bottom:10px;border-bottom:1px solid #e6ebe2}
+.mt-km{display:flex;align-items:center;gap:7px;font-size:var(--t-ui);font-weight:600}
+@media(max-width:1120px){.mt-ses{grid-template-columns:43px minmax(0,1fr) auto}.mt-ses select{grid-column:2/-1;grid-row:2}}
+@media(max-width:650px){.mt-ses{grid-template-columns:43px minmax(0,1fr)}.mt-ses select,.mt-acc{grid-column:2;grid-row:auto}.mt-acc{justify-content:flex-start}}
+@media(max-width:480px){.mt-hab{grid-template-columns:minmax(0,1fr)}}
