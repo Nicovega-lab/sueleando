@@ -22,7 +22,8 @@
  const starIcon=svg('m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z','sm2-star'), checkIcon=svg('m5 12 4 4L19 6');
  const day=iso=>new Date(iso+'T12:00:00Z');
  const newsDate=opts=>new Intl.DateTimeFormat('es-ES',{...opts,timeZone:'UTC'});
- let picked=null, shown=[];
+ // versions: id → zapatilla guardada a la que sustituye. swapped: la que el lector pulsa cuando hay versiones nuevas suyas.
+ let picked=null, swapped=null, shown=[], versions=new Map();
  try{picked=localStorage.getItem(CLAVE_DESTACADO);}catch(e){}
  // «Publicadas del 21 al 24 de diciembre de 2026»
  function publishedRange(items){
@@ -44,10 +45,11 @@
  const styleTag=(s,full)=>`<span class="sm2-tag">${esc(full?newsCtx.segmentNames[s.segment]:shortStyle(s.segment))}</span>`;
  function feature(s){
    const d=shoeData(s), others=newsCtx.stylesOf(s).filter(i=>i!==s.segment).map(i=>newsCtx.segmentNames[i]).join(' · ');
-   return `<article class="sm2-feature" id="modelo-destacado" tabindex="-1" aria-labelledby="modelo-destacado-t"><div class="sm2-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-     <div><p class="sm2-feature-kicker">${s.id===picked?starIcon+' Tu modelo destacado':'En detalle'}</p>
+   return `<article class="sm2-feature" id="detalle-${esc(s.id)}" tabindex="-1" aria-labelledby="detalle-${esc(s.id)}-t"><div class="sm2-track" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+     <div><p class="sm2-feature-kicker">${s.id===(versions.size?swapped:picked)?starIcon+' Tu modelo destacado':'En detalle'}</p>
+       ${versions.has(s.id)?`<p class="sm2-feature-why">Versión nueva de ${esc(versions.get(s.id).name)}, que tienes guardada</p>`:''}
        <p class="sm2-shoe-meta"><span>${esc(s.brand)} · ${esc(s.year)}</span>${styleTag(s,true)}${others?`<span>· ${esc(others)}</span>`:''}</p>
-       <h3 id="modelo-destacado-t">${esc(s.name)}</h3><p class="sm2-feature-use">${esc(newsCtx.segmentGroups[s.segment])}</p>
+       <h3 id="detalle-${esc(s.id)}-t">${esc(s.name)}</h3><p class="sm2-feature-use">${esc(newsCtx.segmentGroups[s.segment])}</p>
        <p class="sm2-feature-label">${s.prev?'Qué cambia':'Cómo es'}</p><p class="sm2-feature-desc">${esc(s.desc)}</p></div>
      <div><dl><div><dt>${d.measured?'Peso medido':'Peso anunciado'}</dt><dd>${esc(d.weight)}</dd></div><div><dt>Drop anunciado</dt><dd>${esc(d.drop)}</dd></div><div class="sm2-foam"><dt>Espuma</dt><dd>${esc(d.foam)}</dd></div></dl>
        <a class="sm2-feature-link" href="${esc(newsCtx.detailLink(s))}">Ver ficha completa ${svg('M6 18 18 6M8 6h10v10')}</a></div></article>`;
@@ -65,7 +67,7 @@
    return weight+'. Drop anunciado en todos los modelos.';
  }
  function news(data){
-   newsCtx=data;
+   newsCtx=data;swapped=null;
    const {state,segmentNames,issueBrands,edition,noticias}=data;
    if(state.brand!=='all'&&!issueBrands.includes(state.brand))state.brand='all';
    return `<div class="sm2-page sm2-news">
@@ -101,19 +103,52 @@
    el('#result-count').innerHTML=`<b>${selected.length}</b> ${selected.length===1?'zapatilla':'zapatillas'}`;
    // Orden neutro: estilo principal, marca y nombre. La zapatilla destacada no se mueve de su sitio.
    shown=[...selected].sort((a,b)=>a.segment-b.segment||a.brand.localeCompare(b.brand,'es')||a.name.localeCompare(b.name,'es'));
+   versions=new Map(newsCtx.newVersions().map(({s,de})=>[s.id,de]));
    paintModels();
+ }
+ // Qué va en los recuadros verdes (Nico, 01-01-2027): las versiones nuevas de las zapatillas guardadas, una por recuadro.
+ // Si no hay ninguna, uno solo con la que eligió el lector o la primera. Al pulsar otra tarjeta, ocupa el último recuadro.
+ function featured(){
+   const mine=shown.filter(s=>versions.has(s.id));
+   if(!mine.length)return [shown.find(s=>s.id===(swapped||picked))||shown[0]];
+   const other=shown.find(s=>s.id===swapped);
+   return other&&!mine.includes(other)?[...mine.slice(0,-1),other]:mine;
+ }
+ // Las versiones nuevas que salieron en semanas anteriores van en una línea, no en un recuadro.
+ function earlierVersions(){
+   const list=newsCtx.newVersions().filter(({s})=>!newsCtx.issueIds.has(s.id));
+   return list.length?`<p class="sm2-earlier"><b>También tienen versión nueva, de otras semanas:</b> ${list.map(({s,de})=>`<a href="${esc(newsCtx.detailLink(s))}">${esc(s.brand+' '+s.name)}</a> (guardaste ${esc(de.name)})`).join(' · ')}</p>`:'';
  }
  function paintModels(){
-   if(!shown.length){el('#results').innerHTML='<p class="sm2-empty-state">No hay zapatillas con esa combinación. Prueba otro estilo o marca.</p>';return;}
-   const current=shown.find(s=>s.id===picked)||shown[0];
-   el('#results').innerHTML=`<div class="sm2-hybrid${shown.length>6?' sm2-many':''}">${feature(current)}<section class="sm2-chooser" aria-labelledby="sm2-chooser-t"><div class="sm2-chooser-head"><h3 id="sm2-chooser-t">Nuevos modelos</h3><p>Selecciona uno para destacarlo</p></div><div class="sm2-shoes">${shown.map(s=>shoeCard(s,s===current)).join('')}</div></section></div><p class="sm2-data-note">${esc(dataNote(shown))}</p>`;
+   if(!shown.length){el('#results').innerHTML='<p class="sm2-empty-state">No hay zapatillas con esa combinación. Prueba otro estilo o marca.</p>'+earlierVersions();return;}
+   const top=featured(), several=top.length>1, rest=several?shown.filter(s=>!top.includes(s)):shown;
+   const chooser=rest.length?`<section class="sm2-chooser" aria-labelledby="sm2-chooser-t"><div class="sm2-chooser-head"><h3 id="sm2-chooser-t">${several?'Más modelos nuevos':'Nuevos modelos'}</h3><p>Pulsa uno para destacarlo; con doble clic se abre su ficha</p></div><div class="sm2-shoes${several&&rest.length%3===0?' sm2-by3':''}">${rest.map(s=>shoeCard(s,top.includes(s))).join('')}</div></section>`:'';
+   el('#results').innerHTML=(several?`<div class="sm2-features${top.length%2?' sm2-by3':''}">${top.map(feature).join('')}</div>${chooser}`:`<div class="sm2-hybrid${shown.length>6?' sm2-many':''}">${feature(top[0])}${chooser}</div>`)+`<p class="sm2-data-note">${esc(dataNote(shown))}</p>`+earlierVersions();
  }
- function pickModel(id){
-   picked=id;try{localStorage.setItem(CLAVE_DESTACADO,id);}catch(e){}
+ // Doble clic o doble toque en una tarjeta: abre su ficha (Nico, 01-01-2027). Se mide aquí porque el primer
+ // clic vuelve a pintar las tarjetas y el «dblclick» del navegador no es fiable en pantallas táctiles.
+ // Con varios recuadros la tarjeta pulsada cambia de sitio: por eso vale también el segundo clic en el mismo punto.
+ let lastClick={id:null,time:0,x:0,y:0}, scrollTimer=0;
+ function secondClick(event,id){
+   if(!event.detail||!lastClick.id||event.timeStamp-lastClick.time>=500)return false;
+   if(id!==lastClick.id&&Math.hypot(event.clientX-lastClick.x,event.clientY-lastClick.y)>12)return false;
+   const shoe=shown.find(s=>s.id===lastClick.id);lastClick.id=null;
+   if(!shoe)return false;
+   clearTimeout(scrollTimer);event.preventDefault();location.assign(newsCtx.detailLink(shoe));
+   return true;
+ }
+ function pickModel(id,event){
+   lastClick={id:event.detail?id:null,time:event.timeStamp,x:event.clientX,y:event.clientY};
+   swapped=id;
+   // Solo se recuerda para otra visita cuando no hay versiones nuevas que enseñar en su lugar.
+   if(!shown.some(s=>versions.has(s.id))){picked=id;try{localStorage.setItem(CLAVE_DESTACADO,id);}catch(e){}}
    paintModels();
-   // En una sola columna la zapatilla destacada queda arriba: se lleva allí la vista.
-   if(matchMedia('(max-width:870px)').matches){el('#modelo-destacado').focus({preventScroll:true});scrollTo('modelo-destacado');}
-   else el(`[data-sm2-model="${CSS.escape(id)}"]`)?.focus({preventScroll:true});
+   const box='detalle-'+id, card=el(`[data-sm2-model="${CSS.escape(id)}"]`);
+   (card||document.getElementById(box))?.focus({preventScroll:true});
+   // Si el recuadro queda fuera de la vista se lleva allí, tras esperar por si llega el segundo toque que abre la ficha.
+   const small=matchMedia('(max-width:870px)').matches;
+   clearTimeout(scrollTimer);
+   if(small||!card)scrollTimer=setTimeout(()=>{const b=document.getElementById(box);if(!b||!small&&b.getBoundingClientRect().top>=70)return;b.focus({preventScroll:true});scrollTo(box);},500);
  }
  function changeMonth(ym,delta){
    const [y,m]=ym.split('-').map(Number);return new Date(Date.UTC(y,m-1+delta,1)).toISOString().slice(0,7);
@@ -211,9 +246,10 @@
  }
  document.addEventListener('click',event=>{
    const b=event.target.closest('button');
+   if(event.target.closest('.sm2-news')&&secondClick(event,b?.dataset.sm2Model))return;
    if(!b||!b.closest('.sm2-page'))return;
    if(b.dataset.sm2Scroll){scrollTo(b.dataset.sm2Scroll);return;}
-   if(b.dataset.sm2Model){pickModel(b.dataset.sm2Model);return;}
+   if(b.dataset.sm2Model){pickModel(b.dataset.sm2Model,event);return;}
    if(!calCtx||!b.closest('.sm2-calendar'))return;
    const {state,refresh}=calCtx;
    if(b.dataset.sm2Shift!==undefined){

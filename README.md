@@ -9,7 +9,7 @@ Sitio estático sobre zapatillas para correr y biomecánica de la carrera. Usa H
 | `index.html` | Página de inicio y estructura de navegación. |
 | `app.js` | Pantallas de Inicio, Novedades, Modelos, Espumas y Aprende de Running. |
 | `inicio-meta.js`, `inicio-meta.css` | Portada «Meta en el horizonte» (28-12-2026): cabecera de Inicio, próximas carreras, buscador y accesos a Modelos y Espumas (recortada el 30-12-2026, rediseño, paso 3). Usa los datos de `data.js` y `carreras.js`. Sus imágenes están en `media/inicio-meta/`. Si se quita, `app.js` vuelve a mostrar el Inicio anterior. |
-| `secciones-meta.js`, `secciones-meta.css` | Diseño de Novedades (01-01-2027: noticias, zapatilla destacada y tarjetas de modelos) y del Calendario (28-12-2026: agenda mensual y lista de carreras). Usa los datos y filtros de `app.js`. Si se quita, `app.js` vuelve a mostrar las pantallas anteriores. |
+| `secciones-meta.js`, `secciones-meta.css` | Diseño de Novedades (01-01-2027: noticias, zapatilla destacada y tarjetas de modelos) y del Calendario (28-12-2026: agenda mensual y lista de carreras). Los recuadros «En detalle» de Novedades muestran las versiones nuevas de las zapatillas guardadas en Mi espacio (`newVersions` en `app.js`), una por recuadro; las de semanas anteriores van en una línea debajo. Usa los datos y filtros de `app.js`. Si se quita, `app.js` vuelve a mostrar las pantallas anteriores. |
 | `tema-meta.css` | Lleva los colores y formas de «Meta en el horizonte» al resto de pantallas y da estilo a la biblioteca de Modelos (rediseño, paso 2, 29-12-2026). Se carga la última. |
 | `cabecera.js` | Cabecera y pie comunes de los programas de Aprende (`biomecanica.html`, `pronacion.html`, `lesiones.html`, `zonas-fc.html`, `masa-muelle.html`, `atlas-zapatilla.html`). Si cambia el menú o el pie de `index.html`, se cambia también aquí. |
 | `aprende-tema.css` | Colores y letra de «Meta en el horizonte» en esos programas. No toca los colores de los esquemas. |
@@ -89,7 +89,7 @@ Cada ficha toma datos técnicos sueltos, nunca textos: mediciones de laboratorio
 
 ## Fichas automáticas y estilos
 
-Cada zapatilla puede tener varios estilos (Diario, Máxima amortiguación, Estabilidad, Ritmo, Competición, Trail). El primero es el principal. En Novedades, el filtro de estilo muestra todas las zapatillas que tienen ese estilo, y sin filtro cada una sale una sola vez, ordenada por su estilo principal y su marca. La tarjeta enseña `corto`, un resumen de una línea; si la ficha no lo tiene, sale `desc`. La zapatilla que el lector destaca se guarda solo en su navegador y no cambia el orden.
+Cada zapatilla puede tener varios estilos (Diario, Máxima amortiguación, Estabilidad, Ritmo, Competición, Trail). El primero es el principal. En Novedades, el filtro de estilo muestra todas las zapatillas que tienen ese estilo, y sin filtro cada una sale una sola vez, ordenada por su estilo principal y su marca. La tarjeta enseña `corto`, un resumen de una línea; si la ficha no lo tiene, sale `desc`. La zapatilla que el lector destaca se guarda solo en su navegador y no cambia el orden. Con doble clic (o doble toque) en una tarjeta se abre su ficha.
 
 `scripts/generar-fichas.mjs` crea fichas nuevas a partir del nombre de RunRepeat del modelo (el final de su dirección):
 
