@@ -84,7 +84,7 @@
    return `<div class="sm2-page sm2-news">
      <section class="sm2-section-hero sm2-news-hero">
        <div class="sm2-section-hero-copy"><p class="sm2-eyebrow">INFORME SEMANAL · CADA LUNES</p><h1>NOVEDADES <em>EN RUNNING.</em></h1><p class="sm2-lead">Lanzamientos, tecnología y actualidad del corredor.</p><div class="sm2-hero-actions">${scrollButton('Explorar fichas','fichas-semana')}${noticias.items.length?scrollButton('Leer noticias','ultimas-noticias'):''}</div></div>
-       <div class="sm2-news-hero-art" role="img" aria-label="Periódico Sueleando News con una zapatilla ilustrativa sobre una mesa metálica clara">${photo('news-bg','',true)}${photo('news-fg','',true)}</div>
+       <img class="portada-img portada-novedades" src="media/portadas/novedades.webp" alt="" width="840" height="580" decoding="async">
      </section>
      <section class="sm2-list-section" id="ultimas-noticias" aria-labelledby="ultimas-noticias-t">
        <div class="sm2-list-heading"><div><h2 id="ultimas-noticias-t">${esc(noticias.title.toUpperCase())}</h2><p>${publishedRange(noticias.items)}</p></div>${link('Archivo de noticias','comunidad/archivo')}</div>
@@ -170,7 +170,7 @@
    return `<div class="sm2-page sm2-calendar">
      <section class="sm2-section-hero sm2-cal-hero">
        <div class="sm2-cal-hero-visual">${photo('marathon','Grupo de corredores populares en una carrera al aire libre',true)}<div class="sm2-section-hero-copy"><p class="sm2-eyebrow">CALENDARIO DE CARRERAS · ESPAÑA</p><h1>TU PRÓXIMA<br><em>META.</em></h1><p class="sm2-lead">Encuentra tu próxima carrera, elige la distancia y organiza tu temporada.</p>${scrollButton('Explorar carreras','agenda-carreras')}</div></div>
-       <div class="sm2-cal-hero-panel"><section class="sm2-mini-calendar" aria-label="Calendario mensual interactivo" data-sm2-mini>${miniCalendar()}</section></div>
+       <img class="portada-img portada-calendario" src="media/portadas/calendario.webp" alt="" width="840" height="668" decoding="async"><div class="sm2-cal-hero-panel"><section class="sm2-mini-calendar" aria-label="Calendario mensual interactivo" data-sm2-mini>${miniCalendar()}</section></div>
      </section>
      <section class="sm2-list-section" id="agenda-carreras" aria-labelledby="sm2-cal-heading">
        <div class="sm2-list-heading"><div><h2 id="sm2-cal-heading">PRÓXIMAS CARRERAS</h2><p>Consulta las fechas y accede al organizador oficial.</p></div><button class="sm2-plan-toggle" type="button" data-plan-only aria-pressed="${state.plan}"><span aria-hidden="true">☆</span> Mi plan <b id="plan-count">${plan.size}</b></button></div>

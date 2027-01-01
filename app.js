@@ -425,7 +425,7 @@ function modelLibrary(brand){
   const styleButton=(value,label)=>`<button type="button" data-model-style="${value}" aria-pressed="${modelFilter.style===String(value)}">${label}</button>`;
   return `<div class="wrap compact-page models-page" data-brand="${brand||''}">
     <header class="models-hero"><p class="kicker">Biblioteca técnica</p><h1>${brand||'Modelos'}</h1><p>${brand?`Busca un modelo de ${brand} y compara sus versiones.`:`${shoes.length+older.length} fichas de ${brands.length} marcas. Busca la tuya y compara sus versiones.`}</p>
-      <label class="sr-only" for="model-q">Buscar por marca, modelo o espuma</label><input id="model-q" class="input" type="search" autocomplete="off" placeholder="Marca, modelo o espuma" value="${escapeHtml(modelFilter.q)}"></header>
+      <label class="sr-only" for="model-q">Buscar por marca, modelo o espuma</label><input id="model-q" class="input" type="search" autocomplete="off" placeholder="Marca, modelo o espuma" value="${escapeHtml(modelFilter.q)}"><img class="portada-img portada-fichas" src="media/portadas/fichas.webp" alt="" width="840" height="612" decoding="async"></header>
     <div class="model-tools"><div class="model-styles" role="group" aria-label="Filtrar por estilo">${styleButton('all','Todos')}${segmentNames.map((n,i)=>used.has(i)?styleButton(i,n):'').join('')}</div>
       <label class="sr-only" for="model-brand">Marca</label><select id="model-brand"><option value="#modelos">Todas las marcas</option>${brands.map(b=>`<option value="${brandLink(b)}"${b===brand?' selected':''}>${b}</option>`).join('')}</select></div>
     <div id="model-results">${modelResults(brand)}</div>
@@ -949,12 +949,12 @@ function commentsSection(p){
 }
 function community(){
   if(!publishedPosts.length) return `<div class="wrap compact-page community-page">
-    ${compactHeading('Comunidad','Noticias anteriores','Todas las noticias de Sueleando, ordenadas por fecha.')}
+    <div class="portada-clara">${compactHeading('Comunidad','Noticias anteriores','Todas las noticias de Sueleando, ordenadas por fecha.')}<img class="portada-img portada-comunidad" src="media/portadas/comunidad.webp" alt="" width="840" height="643" decoding="async"></div>
     ${newsArchive()}
   </div>`;
   const featured=publishedPosts.find(p=>p.slug===C.pregunta.post)||publishedPosts[0];
   return `<div class="wrap compact-page community-page">
-    ${compactHeading('Comunidad','Vídeos y preguntas','Un vídeo cada semana sobre lo que explica la biblioteca y un espacio para preguntar. Aquí no recomendamos zapatillas: explicamos sus características y con qué necesidades encajan.')}
+    <div class="portada-clara">${compactHeading('Comunidad','Vídeos y preguntas','Un vídeo cada semana sobre lo que explica la biblioteca y un espacio para preguntar. Aquí no recomendamos zapatillas: explicamos sus características y con qué necesidades encajan.')}<img class="portada-img portada-comunidad" src="media/portadas/comunidad.webp" alt="" width="840" height="643" decoding="async"></div>
     <section class="week-question" aria-labelledby="pregunta-title"><p class="kicker">Pregunta de la semana</p><h2 id="pregunta-title">${C.pregunta.texto||''}</h2><a class="button primary" href="${featured?postLink(featured)+'/comentarios':'#comunidad'}">Responder en la Comunidad</a></section>
     ${newsArchive()}
     <section class="flat-section" aria-labelledby="videos-title"><div class="front-section-head"><h2 id="videos-title">Vídeos</h2></div><div class="post-grid">${publishedPosts.map(postCard).join('')}</div></section>
