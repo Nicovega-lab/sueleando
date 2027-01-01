@@ -206,3 +206,37 @@
 @media(max-width:900px){.me.me-dashboard{grid-template-columns:minmax(0,1fr);gap:14px;padding-top:14px}.me-dashboard .mp-sidebar{position:static;padding:0 9px 9px}.mp-sidebar nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}.mp-sidebar nav a{flex:1;justify-content:center;white-space:nowrap;padding:7px 9px;min-height:39px}.mp-sidebar nav svg{width:16px;height:16px}.mp-local{display:none}.mp-profile{padding:10px 4px}.mp-avatar{width:34px;height:34px;font-size:18px}.mp-stats .mp-row-icon{display:grid}}
 @media(max-width:650px){.mp-columns{grid-template-columns:minmax(0,1fr)}.mp-main-col,.mp-side-col{display:contents}.mp-plan{order:1}.mp-tools{order:2}.mp-history{order:3}.mp-favorite{order:4}.mp-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mp-stats>div:nth-child(odd){border-left:0}.mp-stats>div:nth-child(n+3){border-top:1px solid var(--mp-line)}.mp-stats>div{padding:11px 12px}.mp-title h1{font-size:22px}.mp-race,.mp-result{flex-wrap:wrap;gap:8px}.mp-race-actions{flex-basis:100%}.mp-btn,.mp-link{min-height:38px}.mp-race .mp-copy{min-width:110px}.mp-bests strong{font-size:19px}.mp-bests>div{padding:10px 9px}.mp-bests:has(>div:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}.mp-bests:has(>div:nth-child(4))>div:nth-child(3){border-left:0}.mp-bests:has(>div:nth-child(4))>div:nth-child(n+3){border-top:1px solid var(--mp-line)}}
 @media(max-width:360px){.mp-card-head,.mp-card-body,.mp-foot{padding-inline:10px}.mp-sidebar nav a{flex:1 1 27%}.mp-stats .mp-row-icon{display:none}.mp-time strong{font-size:17px}.mp-bests strong{font-size:17px}}
+
+/* Mi espacio · Mis zapatillas */
+.mz-grupos{columns:2;column-gap:12px}
+.mz-grupos>.mp-card{break-inside:avoid;margin-bottom:12px}
+.mz-par{padding:13px 0 10px;border-top:1px solid #e6ebe2}
+.mz-top{display:flex;align-items:baseline;gap:10px}
+.mz-apodo{font-weight:500;color:var(--mp-muted);font-size:var(--t-ui)}
+.mz-total{font-size:var(--t-ui);color:var(--mp-muted);white-space:nowrap;flex:none}
+.mz-total strong{font:800 23px/1 var(--head,sans-serif);letter-spacing:-.03em;color:var(--mp-ink);font-variant-numeric:tabular-nums}
+.mz-bar{position:relative;height:12px;border-radius:6px;background:var(--mp-alt);margin:10px 0 7px;overflow:hidden}
+.mz-bar i{position:absolute;top:0;bottom:0}
+.mz-rango{background:repeating-linear-gradient(135deg,#b9cba0 0 4px,#dfe9d0 4px 8px)}
+.mz-bar .mz-km{left:0;top:3px;bottom:3px;border-radius:3px;background:var(--mp-forest)}
+.mz-txt,.mz-nota{font-size:var(--t-ui);line-height:1.45;color:var(--mp-muted);margin:8px 0 9px}
+.mz-txt:empty{display:none}
+.mz-txt b,.mz-nota b{color:var(--mp-ink)}
+.mz-txt span{white-space:nowrap}
+.mz-nota{margin:0;padding:10px 14px;background:var(--mp-panel);border:1px solid var(--mp-line);border-radius:8px}
+.mz-nota.mz-ojo,.mz-aviso{background:#f3f8d8;border-color:#d5e29a}
+.me-dashboard .mz-nota a{text-decoration:underline;font-weight:650}
+.mz-acc{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.mz-ret,.mz-n{font-size:var(--t-ui);color:var(--mp-muted)}
+.mz-ret{margin-right:6px}
+.mz-aviso{border:1px solid #d5e29a;border-radius:8px;padding:12px 14px;display:flex;gap:10px 14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.mz-aviso p{margin:0;flex:1 1 280px;font-size:var(--t-text);line-height:1.4;color:var(--mp-ink)}
+.mz-vacio{padding:2px 0 10px}
+.mz-retiradas summary{padding:12px 14px;min-height:44px;font-weight:750;cursor:pointer}
+.mp-dialog select{width:100%;min-height:44px;border:1px solid #ccd7c7;border-radius:5px;background-color:#fff;color:var(--mp-ink);padding:7px 2.1rem 7px 9px;font-size:var(--t-text)}
+.mp-dialog [data-mz-espuma][hidden],.mp-dialog small:empty{display:none}
+.mz-quien{margin:-6px 0 12px;font-size:var(--t-text);color:var(--mp-muted)}
+.mp-dialog .mz-ult{font:750 16px/1.3 var(--head,sans-serif);letter-spacing:0;margin:16px 0 4px}
+.mz-lista{list-style:none;margin:0;padding:0}
+.mz-lista li{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0;border-top:1px solid #e6ebe2;font-size:var(--t-ui)}
+@media(max-width:780px){.mz-grupos{columns:1}}
