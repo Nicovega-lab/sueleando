@@ -82,13 +82,6 @@
 .me-fav[aria-pressed=true]{background:#ffe5d9;color:#752713;border-color:#e89880}
 
 /* Bloque «Mi espacio» en Novedades */
-.me-news{margin:0 0 1.6rem}
-.me-news h2{font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.1;margin:0 0 .6rem}
-.me-news .me-news-why{font:400 var(--t-text)/1.4 var(--body);letter-spacing:0;margin:.9rem 0 .5rem}
-.me-news-note{margin:.6rem 0 0;font-size:var(--t-ui);line-height:1.45;color:var(--muted)}
-.me-news-edit{margin:.8rem 0 0}
-.me-news-empty{margin:0 0 1.4rem;padding:.75rem 1rem;border:1px dashed var(--line);border-radius:10px;font-size:var(--t-text)}
-.me-news-empty p{margin:0}
 
 /* Copia de seguridad */
 .me-copia{margin-top:1.4rem}

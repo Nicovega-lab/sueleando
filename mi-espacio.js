@@ -143,7 +143,7 @@ function mpFavPreview(){const f=Favoritos.leer(),lookup=new Map(catalogo().map(z
 let mpFilter='all';
 function mpHistoryPage(hist){const list=hist.filter(r=>mpFilter==='all'||mpFilter==='other'&&!mpDistances.some(d=>Math.abs(r.distancia-d)<.005)||mpFilter!=='other'&&Math.abs(r.distancia-Number(mpFilter))<.005);return mpBests(hist,true)+mpCard('Carreras completadas','<div class="mp-history-actions"><label>Distancia <select data-mp-filter><option value="all">Todas</option>'+mpDistances.map(d=>'<option value="'+d+'" '+(mpFilter===String(d)?'selected':'')+'>'+mpDistLabel(d)+'</option>').join('')+'<option value="other" '+(mpFilter==='other'?'selected':'')+'>Otras distancias</option></select></label><button class="mp-btn mp-primary" type="button" data-mp-add>'+mpIcon('plus')+'Registrar tiempo</button></div><div class="mp-card-body">'+(list.length?list.map(r=>mpResult(r,hist,true)).join(''):mpEmpty(hist.length?'No hay resultados para esta distancia.':'Registra tu primera carrera y su tiempo de llegada.'))+'</div>')}
 function mpPlanPage(){const all=mpPlan(),up=all.filter(r=>r.known&&!r.past),past=all.filter(r=>r.past||!r.known);return mpCard('Próximas carreras','<div class="mp-card-body">'+(up.length?up.map(r=>mpRaceRow(r,true)).join(''):mpEmpty('No tienes próximas carreras guardadas.'))+'</div><div class="mp-foot"><span>El estado de inscripción lo indicas tú.</span><a class="mp-link" href="#calendario">Calendario'+mpIcon('arrow')+'</a></div>','<a class="mp-btn mp-primary" href="#calendario">'+mpIcon('plus')+'Añadir carrera</a>')+(past.length?mpCard('Carreras pasadas o no disponibles','<div class="mp-card-body">'+past.map(r=>mpRaceRow(r,true)).join('')+'</div>'):'')}
-function dashboard(param){const tab=mpPage(param),p=Almacen.leer(),hist=mpHistory(),up=mpUpcoming();let body=tab==='resumen'?mpStats(p)+'<div class="mp-columns"><div class="mp-main-col">'+mpPlanPreview(up)+mpHistPreview(hist)+'</div><aside class="mp-side-col" aria-label="Herramientas y favoritos">'+mpTools()+mpFavPreview()+'</aside></div>':tab==='datos'?formPerfil(p):tab==='favoritos'?favoritas():tab==='plan'?mpPlanPage():tab==='historial'?mpHistoryPage(hist):copia()+mpCard('Privacidad','<div class="mp-card-body"><p>Tu perfil, favoritos, plan y resultados se guardan en este navegador. No se envían a Sueleando.</p><button class="mp-btn mp-danger" type="button" data-mp-clear>Borrar mis datos de este dispositivo</button></div>');return '<div class="wrap me me-dashboard">'+mpSidebar(p,tab)+'<div class="mp-content"><header class="mp-title'+(tab==='resumen'?' mp-portada':'')+'"><div><h1>'+({'resumen':'Resumen','plan':'Mi plan',...Object.fromEntries(mpTabs.filter(t=>t[0]!=='resumen'))}[tab])+'</h1><p>'+(tab==='historial'?'Tus carreras y mejores marcas.':tab==='plan'?'Gestiona las carreras de tu calendario.':'')+'</p></div>'+(tab==='plan'?mpLink('resumen','Volver al resumen'):tab==='resumen'?mpLink('datos',p?'Editar perfil':'Crear perfil')+'<img class="portada-img portada-mi-espacio" src="media/portadas/mi-espacio.webp" alt="" width="755" height="680" decoding="async">':'')+'</header><p class="mp-notice" role="status" aria-live="polite"></p>'+body+'</div><dialog class="mp-dialog" aria-labelledby="mp-dialog-title"></dialog></div>'}
+function dashboard(param){const tab=mpPage(param),p=Almacen.leer(),hist=mpHistory(),up=mpUpcoming();let body=tab==='resumen'?mpStats(p)+'<div class="mp-columns"><div class="mp-main-col">'+mpPlanPreview(up)+mpHistPreview(hist)+'</div><aside class="mp-side-col" aria-label="Herramientas y favoritos">'+mpTools()+mpFavPreview()+'</aside></div>':tab==='datos'?formPerfil(p):tab==='favoritos'?favoritas():tab==='plan'?mpPlanPage():tab==='historial'?mpHistoryPage(hist):copia()+mpCard('Privacidad','<div class="mp-card-body"><p>Tu perfil, favoritos, plan y resultados se guardan en este navegador. No se envían a Sueleando.</p><button class="mp-btn mp-danger" type="button" data-mp-clear>Borrar mis datos de este dispositivo</button></div>');return '<div class="wrap me me-dashboard">'+mpSidebar(p,tab)+'<div class="mp-content"><header class="mp-title"><div><h1>'+({'resumen':'Resumen','plan':'Mi plan',...Object.fromEntries(mpTabs.filter(t=>t[0]!=='resumen'))}[tab])+'</h1><p>'+(tab==='historial'?'Tus carreras y mejores marcas.':tab==='plan'?'Gestiona las carreras de tu calendario.':'')+'</p></div>'+(tab==='plan'?mpLink('resumen','Volver al resumen'):tab==='resumen'?mpLink('datos',p?'Editar perfil':'Crear perfil'):'')+'</header><p class="mp-notice" role="status" aria-live="polite"></p>'+body+'</div><dialog class="mp-dialog" aria-labelledby="mp-dialog-title"></dialog></div>'}
 function mpResultForm(root,r={},race=null){const dlg=root.querySelector('.mp-dialog'),name=r.nombre||race?.nombre||'',city=r.ciudad||race?.ciudad||'',date=r.fecha||race?.fecha||'',distance=r.distancia??(race?.distancias_km?.length===1?race.distancias_km[0]:'');dlg.innerHTML='<h2 id="mp-dialog-title">'+(r.id?'Editar resultado':'Registrar resultado')+'</h2><form data-mp-form data-id="'+esc(r.id||'')+'" data-race="'+esc(r.carreraId||race?.id||'')+'"><label>Carrera<input name="nombre" required maxlength="100" value="'+esc(name)+'"></label><label>Ciudad<input name="ciudad" maxlength="100" value="'+esc(city)+'"></label><div class="mp-pair"><label>Fecha<input name="fecha" type="date" required max="'+mpHoy()+'" value="'+esc(date)+'"></label><label>Distancia (km)<input name="distancia" type="number" step="any" min="0.1" max="500" required value="'+esc(distance)+'"></label></div><label>Tiempo de llegada<input name="tiempo" required placeholder="43:54 o 1:39:56" value="'+esc(r.segundos?mpTiempo(r.segundos):'')+'"><small>Minutos:segundos u horas:minutos:segundos</small></label><p class="mp-form-error" role="alert"></p><div class="mp-dialog-actions"><button class="mp-btn" type="button" data-mp-close>Cancelar</button><button class="mp-btn mp-primary" type="submit">Guardar resultado</button></div></form>';dlg.showModal()}
 function mpRefresh(param,message='',focusSelector=''){const old=document.querySelector('#contenido .me-dashboard');if(!old)return;const wrap=document.createElement('div');wrap.innerHTML=dashboard(param);const next=wrap.firstElementChild;old.replaceWith(next);mpMount(next,param);if(message)next.querySelector('.mp-notice').textContent=message;const focus=next.querySelector(focusSelector||'.mp-title h1');if(focus){if(!focusSelector)focus.tabIndex=-1;focus.focus({preventScroll:true})}}
 function mpMount(root,param){const note=message=>{root.querySelector('.mp-notice').textContent=message};const refresh=(message,focus)=>mpRefresh(param,message,focus);const failure='No se han podido guardar los cambios en este navegador.';
@@ -172,7 +172,7 @@ function favoritas(orden){
   lista.sort(orden==='marca'?(a,b)=>a.z.brand.localeCompare(b.z.brand,'es')||a.z.name.localeCompare(b.z.name,'es'):(a,b)=>String(b.fecha||'').localeCompare(String(a.fecha||'')));
   const fechaTxt=d=>mpFecha(d);
   return `<section class="panel me-favs" aria-labelledby="me-favs-t" data-orden="${orden}"><h2 id="me-favs-t">Tus marcas y zapatillas favoritas</h2>${AVISO_NEUTRAL}
-  <fieldset class="me-marcas"><legend class="input-label">Tus marcas</legend><p class="me-help">Pulsa las marcas que te interesan. Novedades te mostrará aparte lo nuevo de estas marcas.</p>
+  <fieldset class="me-marcas"><legend class="input-label">Tus marcas</legend><p class="me-help">Pulsa las marcas que te interesan. Se guardan en este dispositivo.</p>
   <div class="chips">${marcas.map(m=>`<button type="button" class="chip" data-marca="${esc(m)}" aria-pressed="${f.marcas.includes(m)}">${esc(m)}</button>`).join('')}</div></fieldset>
   <h3 class="me-favs-sub">Zapatillas guardadas <span class="me-count">(${lista.length})</span></h3>
   ${lista.length?`<div class="chips me-orden" role="group" aria-label="Ordenar"><button type="button" class="chip" data-orden="fecha" aria-pressed="${orden==='fecha'}">Por fecha</button><button type="button" class="chip" data-orden="marca" aria-pressed="${orden==='marca'}">Por marca</button></div>
@@ -256,31 +256,6 @@ function montarCopia(root){
     r.readAsText(f);
   });
   try{if(sessionStorage.getItem('sueleando:copia-cargada')){sessionStorage.removeItem('sueleando:copia-cargada');estado.textContent='Copia cargada. Tus datos ya están en este navegador.'}}catch(err){}
-}
-/* Bloque «Mi espacio» en Novedades: filtra la semana por las marcas elegidas y añade la versión
-   nueva de las zapatillas guardadas. Cada grupo dice por qué sale («Porque elegiste…»).
-   No reordena ni quita nada del informe, que sigue igual para todos. */
-function bloqueNovedades(semana,fila){
-  const f=Favoritos.leer(),cat=catalogo(),porId=new Map(cat.map(z=>[z.id,z]));
-  const guardadas=new Set(f.zapatillas.map(z=>z.id));
-  if(!f.marcas.length&&!guardadas.size)return `<aside class="me-news me-news-empty" aria-label="Mi espacio"><p><b>¿Te interesan unas marcas concretas?</b> Elígelas en <a href="#mi-espacio/favoritos">Mi espacio</a> y aquí verás aparte lo nuevo de esas marcas. El informe completo seguirá igual debajo.</p></aside>`;
-  const neutra=(a,b)=>a.brand.localeCompare(b.brand,'es')||a.name.localeCompare(b.name,'es');
-  const deMarcas=semana.filter(z=>f.marcas.includes(z.brand)).sort(neutra);
-  const nuevas=cat.filter(z=>z.prev&&guardadas.has(z.prev)&&!guardadas.has(z.id)&&shoes.includes(z)).sort(neutra);
-  // Si sale por una zapatilla guardada, el motivo es ese modelo; si no, la marca.
-  const grupos=new Map();
-  [...new Set([...nuevas,...deMarcas])].sort(neutra).forEach(z=>{
-    const a=nuevas.includes(z)&&porId.get(z.prev),motivo=a?a.brand+' '+a.name:z.brand;
-    if(!grupos.has(motivo))grupos.set(motivo,[]);
-    grupos.get(motivo).push(z);
-  });
-  const vacio=f.marcas.length?'Esta semana no hay novedades de tus marcas.':'Todavía no has elegido marcas. Puedes hacerlo en <a href="#mi-espacio/favoritos">Mi espacio</a>.';
-  return `<section class="me-news panel" aria-labelledby="me-news-t">
-  <h2 id="me-news-t">Mi espacio</h2>
-  ${grupos.size?[...grupos].map(([motivo,lista])=>`<h3 class="me-news-why">Porque elegiste <b>${esc(motivo)}</b></h3><div class="news-list">${lista.map(z=>fila(z)).join('')}</div>`).join(''):`<p class="me-empty">${vacio}</p>`}
-  <p class="me-news-edit"><a class="text-link" href="#mi-espacio/favoritos">Cambiar mis marcas</a></p>
-  <p class="me-news-note"><b>Sueleando no recomienda zapatillas:</b> aquí solo ves lo nuevo de lo que elegiste. El informe completo sigue debajo.</p>
-  </section>`;
 }
 /* Botón «Guardar» en la cabecera de cada ficha. */
 function montarFicha(root,id){
@@ -496,6 +471,6 @@ function actualizarBoton(){
 }
 function html(param){return param==='carga'?carga():dashboard(param)}
 function montar(root,param){if(param==='carga')montarCarga(root.querySelector('.me')||root);else{const d=root.querySelector('.me-dashboard');if(d)mpMount(d,param)}}
-window.MiEspacio={html,montar,montarFicha,bloqueNovedades,actualizarBoton,Almacen,Favoritos};
+window.MiEspacio={html,montar,montarFicha,actualizarBoton,Almacen,Favoritos};
 document.addEventListener('DOMContentLoaded',actualizarBoton);
 })();

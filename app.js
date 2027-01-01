@@ -107,13 +107,11 @@ function news(){
     return window.SueleandoSecciones.news({
       state, segmentNames, segmentGroups, issueBrands, brandDrop, styleLabel, stylesOf, detailLink,
       edition: lastUpdate ? issue.name : 'Edición de muestra · modelos de archivo',
-      personalized: row => window.MiEspacio&&MiEspacio.bloqueNovedades ? MiEspacio.bloqueNovedades(shoes.filter(s=>issue.ids.includes(s.id)),row) : '',
       noticias:weeklyNews(), finder:window.SueleandoInicio?.finder(allShoes())||''
     });
   }
   return `<div class="wrap compact-page">
     ${sectionHero('novedades','Informe semanal','Novedades',lastUpdate?`<b>${issue.name}</b> · Las zapatillas anteriores están en <a href="#modelos">Modelos</a>`:`<b>${issue.name}</b> · Lunes ${madridMonday()} · Modelos de archivo`)}
-    ${window.MiEspacio&&MiEspacio.bloqueNovedades?MiEspacio.bloqueNovedades(shoes.filter(s=>issue.ids.includes(s.id)),newsRow):''}
     ${weeklySections()}
     <section aria-labelledby="fichas-semana-title">
       <h2 class="weekly-title" id="fichas-semana-title">Fichas de la semana</h2>
@@ -425,7 +423,7 @@ function modelLibrary(brand){
   const styleButton=(value,label)=>`<button type="button" data-model-style="${value}" aria-pressed="${modelFilter.style===String(value)}">${label}</button>`;
   return `<div class="wrap compact-page models-page" data-brand="${brand||''}">
     <header class="models-hero"><p class="kicker">Biblioteca técnica</p><h1>${brand||'Modelos'}</h1><p>${brand?`Busca un modelo de ${brand} y compara sus versiones.`:`${shoes.length+older.length} fichas de ${brands.length} marcas. Busca la tuya y compara sus versiones.`}</p>
-      <label class="sr-only" for="model-q">Buscar por marca, modelo o espuma</label><input id="model-q" class="input" type="search" autocomplete="off" placeholder="Marca, modelo o espuma" value="${escapeHtml(modelFilter.q)}"><img class="portada-img portada-fichas" src="media/portadas/fichas.webp" alt="" width="840" height="612" decoding="async"></header>
+      <label class="sr-only" for="model-q">Buscar por marca, modelo o espuma</label><input id="model-q" class="input" type="search" autocomplete="off" placeholder="Marca, modelo o espuma" value="${escapeHtml(modelFilter.q)}"></header>
     <div class="model-tools"><div class="model-styles" role="group" aria-label="Filtrar por estilo">${styleButton('all','Todos')}${segmentNames.map((n,i)=>used.has(i)?styleButton(i,n):'').join('')}</div>
       <label class="sr-only" for="model-brand">Marca</label><select id="model-brand"><option value="#modelos">Todas las marcas</option>${brands.map(b=>`<option value="${brandLink(b)}"${b===brand?' selected':''}>${b}</option>`).join('')}</select></div>
     <div id="model-results">${modelResults(brand)}</div>
@@ -949,12 +947,12 @@ function commentsSection(p){
 }
 function community(){
   if(!publishedPosts.length) return `<div class="wrap compact-page community-page">
-    <div class="portada-clara">${compactHeading('Comunidad','Noticias anteriores','Todas las noticias de Sueleando, ordenadas por fecha.')}<img class="portada-img portada-comunidad" src="media/portadas/comunidad.webp" alt="" width="840" height="643" decoding="async"></div>
+    ${compactHeading('Comunidad','Noticias anteriores','Todas las noticias de Sueleando, ordenadas por fecha.')}
     ${newsArchive()}
   </div>`;
   const featured=publishedPosts.find(p=>p.slug===C.pregunta.post)||publishedPosts[0];
   return `<div class="wrap compact-page community-page">
-    <div class="portada-clara">${compactHeading('Comunidad','Vídeos y preguntas','Un vídeo cada semana sobre lo que explica la biblioteca y un espacio para preguntar. Aquí no recomendamos zapatillas: explicamos sus características y con qué necesidades encajan.')}<img class="portada-img portada-comunidad" src="media/portadas/comunidad.webp" alt="" width="840" height="643" decoding="async"></div>
+    ${compactHeading('Comunidad','Vídeos y preguntas','Un vídeo cada semana sobre lo que explica la biblioteca y un espacio para preguntar. Aquí no recomendamos zapatillas: explicamos sus características y con qué necesidades encajan.')}
     <section class="week-question" aria-labelledby="pregunta-title"><p class="kicker">Pregunta de la semana</p><h2 id="pregunta-title">${C.pregunta.texto||''}</h2><a class="button primary" href="${featured?postLink(featured)+'/comentarios':'#comunidad'}">Responder en la Comunidad</a></section>
     ${newsArchive()}
     <section class="flat-section" aria-labelledby="videos-title"><div class="front-section-head"><h2 id="videos-title">Vídeos</h2></div><div class="post-grid">${publishedPosts.map(postCard).join('')}</div></section>
@@ -1271,6 +1269,7 @@ function podiosPage(param){
 const screens = {'mi-espacio':p=>window.MiEspacio?MiEspacio.html(p):'',inicio:home,novedades:news,modelos:models,fichas:allSheets,espumas:foamPage,aprende:learn,calendario:calendar,podios:podiosPage,comunidad:community,post,pieza:piece,salud:healthPiece,newsletter:newsletterPage,legal,'quien-soy':profile,diseno:design};
 const embedded = new URLSearchParams(location.search).has('vista');
 if(embedded) document.body.classList.add('embedded');
+const fondos=new Set(['inicio','novedades','calendario','modelos','fichas','comunidad','mi-espacio']);
 function render(focus=false){
   if(location.hash==='#contenido'){main.focus();return;}
   const [requested,param,anchor] = rutaPropia?[...rutaPropia.split('/').concat('').slice(0,2),location.hash.slice(1)]:(location.hash.slice(1)||'inicio').split('/');
@@ -1292,6 +1291,8 @@ function render(focus=false){
     if(!main.querySelector('#sm-finder')&&window.SueleandoInicio?.finder) main.insertAdjacentHTML('beforeend',SueleandoInicio.finder(allShoes()));
     main.dataset.page=page;
     main.dataset.param=param||'';
+    // Ilustración de fondo de la sección (tema-meta.css).
+    if(fondos.has(page)) document.documentElement.dataset.fondo=page; else delete document.documentElement.dataset.fondo;
     document.title=page==='inicio'?'Sueleando · Zapatillas de running, al detalle':(foamParam?foamParam.name+' · Ficha de espuma':groupParam?'Espumas · '+groupParam.label:page==='ficha'&&shoe?`${shoe.brand} ${shoe.name}: peso, drop y espuma`:page==='post'&&publishedPosts.find(p=>p.slug===param)?publishedPosts.find(p=>p.slug===param).titulo:(page==='pieza'||page==='salud')&&NS.piezas.find(p=>p.id===param)?NS.piezas.find(p=>p.id===param).titulo:routes[page])+' · Sueleando';
     if(page==='novedades') showResults();
     if(page==='calendario') showRaces();
