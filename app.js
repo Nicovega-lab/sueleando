@@ -202,6 +202,7 @@ function shoeSources(s,previous){
     ...(s.more||[]).map(([u,l,use])=>`${outbound(u,l)} · ${use}.`),
     s.runnea&&`${outbound(s.runnea,'Runnea · '+s.brand+' '+s.name)} · peso y drop que indica, y su clasificación por uso, superficie, ritmo y distancia (ayuda a asignar los estilos).`,
     s.sr&&`${outbound(solereviewList,'Solereview · lista de análisis')} · peso y drop de su análisis.`,
+    guideOf(s)&&`${outbound(labBase+s.id,'RunRepeat · tabla de laboratorio')} · medias de las zapatillas de diario, de ritmo y de competición, consultadas el 2 de enero de 2027.`,
     previous&&previous.lab&&`${outbound(labBase+previous.id,'RunRepeat · '+previous.name)} · datos de la edición anterior.`,
     ...podiumWins(s.id).map(p=>`${p.src.map(([u,l])=>outbound(u,l)).join(' · ')} · victoria en ${p.c} ${p.a}.`)
   ].filter(Boolean);
@@ -259,7 +260,7 @@ function materialsSection(s){
   const vs=(k,unit)=>L[k]?`${fmt(L[k][0],unit)} <small>(media ${fmt(L[k][1],unit)})</small>`:'—';
   const cmp=(k,lowGood,txtLow,txtHigh,txtMid,tol)=>{if(!L[k])return '';const [v,a]=L[k];return v<a-tol?txtLow:v>a+tol?txtHigh:txtMid;};
   // Mediasuela
-  const soft=cmp('soft',true,'Más blanda que la media de su categoría.','Más firme que la media de su categoría.','Dureza cercana a la media de su categoría.',3);
+  const soft=cmp('soft',true,'Más blanda que la media.','Más firme que la media.','Dureza cercana a la media.',3);
   const mid=`<p>Espuma principal: <strong>${s.foam}</strong>, de la familia ${m.fam.join(' + ')}. ${soft} Con este material, la biblioteca de espumas estima una vida útil de ${n(s.km[0])}–${n(s.km[1])} km.${m.note?' '+m.note+'.':''}</p>`;
   const midRows=[['Material',m.fam.join(' + ')],['Blandura (más bajo = más blanda)',vs('soft','AC')],['Placa o varillas',s.plate]];
   // Suela
@@ -277,9 +278,9 @@ function materialsSection(s){
   const upper=`<p>${m.up?'Tipo de corte: <strong>'+m.up+'</strong>.':'Las fuentes consultadas no detallan el tipo de malla.'} ${br}${toe}${counter}${insole}</p>`;
   const upRows=[['Tipo',m.up||'No detallado'],['Transpirabilidad',L.br?vs('br','BR'):L.brold?`${n(L.brold[0])}/5 <small>(media ${n(L.brold[1])})</small>`:'—'],['Resistencia de la puntera',L.toe?`${n(L.toe[0])}/5 <small>(media ${n(L.toe[1])})</small>`:'—'],['Resistencia del acolchado del talón',L.heel?`${n(L.heel[0])}/5 <small>(media ${n(L.heel[1])})</small>`:'—'],['Rigidez del contrafuerte',L.counter?`${n(L.counter[0])}/5 <small>(media ${n(L.counter[1])})</small>`:'—'],['Lengüeta',`${gus}${L.tongue?', '+fmt(L.tongue[0],'mm')+' de acolchado':''}`],['Plantilla',`${L.insole?fmt(L.insole[0],'mm'):'—'} · ${m.lab.removable?'extraíble':'fija'}${m.tech?' · '+m.tech:''}`]];
   const block=(title,rows,text)=>`<div class="material-layer"><h3>${title}</h3>${text}<div class="table-scroll"><table><tbody>${rows.map(([a,b])=>`<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></div></div>`;
-  return `<section class="panel" id="materiales"><h2>Materiales</h2><p class="small">La media es la de su categoría en el laboratorio. El texto es análisis de Sueleando.</p>
+  return foldable(s,'materiales','Materiales',`<p class="small">La media es la de las zapatillas ${m.avg||(s.segment===5?'de trail':'de asfalto')} medidas en el laboratorio. El texto es análisis de Sueleando.</p>
     ${block('Mediasuela',midRows,mid)}${block('Suela',soleRows,sole)}${block('Corte y malla',upRows,upper)}
-    ${foamsIn(s.foam).map(f=>`<a class="text-link small" href="${foamLink(f)}">Ver la ficha de ${f.name}</a>`).join(' · ')||'<a class="text-link small" href="#espumas">Ver la biblioteca de espumas</a>'}</section>`;
+    ${foamsIn(s.foam).map(f=>`<a class="text-link small" href="${foamLink(f)}">Ver la ficha de ${f.name}</a>`).join(' · ')||'<a class="text-link small" href="#espumas">Ver la biblioteca de espumas</a>'}`);
 }
 function cutawayFigure(){
   return `<figure class="detail-photo cutaway-figure"><img src="media/zapatilla-en-corte.webp" alt="Vista lateral de una zapatilla cortada a lo largo, con el pie dentro y la plantilla, la mediasuela y la suela a la vista" width="1200" height="800" loading="lazy"><figcaption>Ilustración de Sueleando · Corte longitudinal de una zapatilla genérica.</figcaption></figure>`;
@@ -364,6 +365,41 @@ function fichaTimeline(s){
     <div class="lab-footer"><a class="lab-btn" href="${modelLink(family)}">Ver la línea de tiempo completa</a><a class="lab-btn" href="${detailAnchor(s,'fuentes')}">Ver los datos de laboratorio y las fuentes</a></div>
   </section>`;
 }
+// ── Guía (Nico, 02-01-2027): momentos, datos traducidos, prueba en tienda y tablas plegadas. Solo en las fichas que están en `guides` (data.js).
+const guideOf = s => typeof guides!=='undefined'&&guides[s.id];
+// clave, nombre, qué es, valor, unidad, margen que cuenta como «en la media», etiqueta por debajo, etiqueta por encima
+const guideData = [
+  ['drop','Drop','Cuánto más alto queda el talón que los dedos.',s=>s.lab[1],'mm',1.5,'Más bajo que la media','Más alto que la media'],
+  ['stack','Altura: talón / dedos','Lo que hay entre tu pie y el suelo, contando la suela.',s=>s.lab[4],'mm',2,'Menos que la media bajo los dedos','Más que la media bajo los dedos'],
+  ['weight','Peso','Lo que pesa una zapatilla, en talla de hombre.',s=>s.lab[0],'g',10,'Más ligera que la media','Más pesada que la media'],
+  ['soft','Blandura de la espuma','Cuánto cede la espuma al apretarla. Cuanto más bajo el número, más blanda.',s=>s.extra[0],'AC',3,'Más blanda que la media','Más firme que la media'],
+  ['shock','Amortiguación del talón','Cuánto impacto absorbe el talón en una máquina de ensayo.',s=>s.lab[5],'SA',5,'Menos que la media','Más que la media'],
+  ['back','Rebote','Qué parte de la energía devuelve la parte delantera al aplastarla.',s=>s.lab[6],'%',3,'Menos que la media','Más que la media'],
+  ['toe','Anchura de la puntera','El espacio a lo ancho para los dedos.',s=>s.extra[1],'mm',1.5,'Más estrecha que la media','Más ancha que la media'],
+  ['flex','Rigidez al doblarla','La fuerza que hace falta para doblarla por delante.',s=>s.extra[2],'N',2,'Más flexible que la media','Más rígida que la media']
+];
+function foldable(s,id,title,body){
+  return guideOf(s)?`<section class="panel" id="${id}"><details class="ficha-fold"><summary><h2>${title}</h2><span class="fold-hint">Ver las tablas</span></summary>${body}</details></section>`:`<section class="panel" id="${id}"><h2>${title}</h2>${body}</section>`;
+}
+function guideMoments(g){
+  return `<section class="panel" id="momento"><h2 class="panel-title">¿Para qué momento?</h2>
+    <div class="moments-grid">${g.moments.map(([name,level,tag,text])=>`<article class="moment-card level-${level}"><h3 class="part-name">${name}</h3><p class="moment-tag">${tag}</p><p class="part-desc">${text}</p></article>`).join('')}</div></section>`;
+}
+function guideNumbers(s,g){
+  const avg=labAverages[g.avg], n=v=>number.format(v);
+  const cards=guideData.filter(([k])=>g.feel[k]).map(([k,name,what,get,unit,tol,low,high])=>{
+    const v=get(s), a=avg[k==='stack'?'fore':k], tag=v<a-tol?low:v>a+tol?high:'En la media';
+    // El drop que se destaca es el de la marca; el medido va al lado si difiere en más de 2 mm (Nico, 09-12-2026).
+    const value=k==='drop'?dropText(s):k==='stack'?`${n(s.lab[3])} / ${fmt(v,unit)}`:fmt(v,unit);
+    const mean=k==='stack'?`${n(avg.heel)} / ${fmt(a,unit)}`:fmt(a,unit);
+    return `<article class="metric-box data-card"><div class="part-top"><h3 class="part-name">${name}</h3><span class="part-tag">${tag}</span></div><p class="metric-value">${value}</p><p class="data-what">${what} Media: ${mean}.</p><p class="part-desc"><b>Al correr:</b> ${g.feel[k]}</p></article>`;
+  }).join('');
+  return `<section class="panel" id="datos"><h2 class="panel-title">Los datos, traducidos</h2><div class="data-grid">${cards}</div>
+    <p class="small geo-note">Medido en una sola muestra; el drop destacado es el que anuncia la marca. «Media» es la de las zapatillas ${g.avg}. Que un dato sea alto o bajo no lo hace mejor ni peor.</p></section>`;
+}
+function guideTryOn(g){
+  return `<section class="panel criterion" id="criterio"><p class="kicker">Análisis de Sueleando</p><h2>Pruébala así</h2><ol class="try-list">${g.tryOn.map(([a,b])=>`<li><b>${a}.</b> ${b}</li>`).join('')}</ol></section>`;
+}
 function detail(s){
   const previous=previousOf(s);
   const isCurrent=shoes.includes(s);
@@ -381,29 +417,29 @@ function detail(s){
   const lab=s.lab;
   const alternatives=shoes.filter(x=>x.id!==s.id&&(x.segment===5)===(s.segment===5)).sort((a,b)=>Math.abs(a.segment-s.segment)-Math.abs(b.segment-s.segment)).slice(0,2);
   if(!alternatives.length) alternatives.push(shoes[0]);
-  const materialDetails=materialsSection(s);
+  const materialDetails=materialsSection(s), guide=guideOf(s);
   return `<article class="wrap shoe-page ficha-v2">
     ${shoeHeading(s)}
     ${fichaSummary(s,previous)}
-    ${fichaGeometry(s,previous)}${fichaParts(s)}
+    ${guide?guideMoments(guide)+guideNumbers(s,guide):fichaGeometry(s,previous)}${fichaParts(s)}
     ${fichaTimeline(s)}
     <nav class="shoe-jump" aria-label="Más de esta ficha">
-      <a href="${detailAnchor(s,'criterio')}">Criterio</a><a href="${detailAnchor(s,'duracion')}">Vida útil</a>
+      <a href="${detailAnchor(s,'criterio')}">Qué probar</a><a href="${detailAnchor(s,'duracion')}">Vida útil</a>
       <a href="${detailAnchor(s,'sensaciones')}">Ajuste</a>${materialDetails?`<a href="${detailAnchor(s,'materiales')}">Materiales</a>`:''}
       <a href="${detailAnchor(s,'laboratorio')}">Laboratorio</a><a href="${detailAnchor(s,'fuentes')}">Fuentes</a>
     </nav>
     <div class="shoe-analysis">
       <div class="shoe-pair">
-        <section class="panel criterion" id="criterio"><p class="kicker">${s.avance?'Ficha de avance · sin revisar por el kinesiólogo':s.auto?'Criterio automático · sin revisar por el kinesiólogo':'Criterio del kinesiólogo'}</p><h2>Lo que conviene probar</h2><p>${s.criterion}</p></section>
+        ${guide?guideTryOn(guide):`<section class="panel criterion" id="criterio"><p class="kicker">Análisis de Sueleando</p><h2>Lo que conviene probar</h2><p>${s.criterion}</p></section>`}
         <section class="panel" id="duracion"><h2>Vida útil orientativa</h2>${s.km?km(s.km):'<p>Sin estimación: las fuentes consultadas no identifican la espuma.</p>'}</section>
       </div>
       ${victoriesSection(s)}
       <section class="panel" id="sensaciones"><h2>Ajuste, a favor y a tener en cuenta</h2><h3>Ajuste y empeine</h3><p>${s.fit}</p><div class="pros"><div><h3>A favor</h3><ul>${s.pros.map(x=>`<li>${x}</li>`).join('')}</ul></div><div><h3>A tener en cuenta</h3><ul>${s.cons.map(x=>`<li>${x}</li>`).join('')}</ul></div></div></section>
       ${materialDetails}
-      <section class="panel" id="laboratorio"><h2>Datos de laboratorio</h2>${!lab?'<p>Todavía no hay mediciones de laboratorio de esta zapatilla. Las añadiremos cuando se publiquen.</p>':`<p>Mediciones de laboratorio sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
+      ${foldable(s,'laboratorio','Datos de laboratorio',`${!lab?'<p>Todavía no hay mediciones de laboratorio de esta zapatilla. Las añadiremos cuando se publiquen.</p>':`<p>Mediciones de laboratorio sobre una muestra. El retorno describe el ensayo mecánico de la zapatilla completa.</p>
       <div class="table-scroll"><table><caption class="sr-only">Mediciones de laboratorio</caption><thead><tr><th scope="col">Medición</th><th scope="col">Resultado</th></tr></thead><tbody>
       ${[['Absorción de impacto · talón',fmt(lab[5],'SA')],['Retorno de energía · antepié',fmt(lab[6],'%')],['Drop anunciado por la marca',fmt(brandDrop(s),'mm')],...(measuredDiffers(s)?[['Drop medido en la muestra',fmt(lab[1],'mm')]]:[]),['Peso medido',fmt(lab[0],'g')],['Altura medida · talón / antepié',mmText(lab[3])+' / '+mmText(lab[4])],...(s.extra?[['Blandura de la mediasuela (más bajo = más blanda)',fmt(s.extra[0],'AC')],['Ancho de la puntera',fmt(s.extra[1],'mm')],['Rigidez al doblarla',fmt(s.extra[2],'N')],['Rigidez a la torsión',fmt(s.extra[3],'Nm')],['Grosor de la suela',fmt(s.extra[4],'mm')]]:[])].map(([label,value])=>`<tr><th scope="row">${label}</th><td>${value}</td></tr>`).join('')}
-      </tbody></table></div>`}</section>
+      </tbody></table></div>`}`)}
       <div class="shoe-pair">
         <section class="panel"><h2>Alternativas</h2><ul class="refs">${alternatives.map(x=>`<li><a href="${detailLink(x)}">${x.brand} ${x.name}</a> · ${segmentNames[x.segment]}</li>`).join('')}</ul></section>
         ${publishedPosts.length?`<section class="panel"><h2>¿Dudas con esta zapatilla?</h2><p>Pregunta en la Comunidad: Nico responde en público.</p><a class="text-link" href="#comunidad">Ir a la Comunidad</a></section>`:''}
@@ -1398,6 +1434,8 @@ function render(focus=false){
   if(destination && /^[a-z-]+$/.test(destination)){
     const section=document.getElementById(destination);
     if(section){
+      const fold=section.querySelector(':scope > .ficha-fold');
+      if(fold) fold.open=true;
       section.setAttribute('tabindex','-1');
       if(focus)section.focus({preventScroll:true});
       section.scrollIntoView();
