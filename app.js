@@ -1082,7 +1082,7 @@ function profile(){
   const registro=colegiado.numero?`Fisioterapeuta colegiado n.º ${colegiado.numero}${colegiado.colegio?` · ${colegiado.colegio}`:''}`:'Fisioterapeuta colegiado en España';
   return `<div class="wrap compact-page profile-page">
     <div class="profile-intro">
-      <img class="profile-photo" src="media/perfil/nico-768.webp" srcset="media/perfil/nico-480.webp 480w, media/perfil/nico-768.webp 768w" sizes="(min-width:800px) 360px, 240px" width="768" height="960" alt="Nico, con chaqueta negra, sonríe a la cámara">
+      <img class="profile-photo" src="media/perfil/nico-retrato-960.webp" srcset="media/perfil/nico-retrato-480.webp 480w, media/perfil/nico-retrato-960.webp 960w" sizes="(min-width:800px) 360px, 240px" width="960" height="960" alt="Nico, con sudadera gris, sonríe a la cámara">
       <div class="profile-text">
         ${compactHeading('Quién soy','Soy Nico','Fisioterapeuta. Llevo 6 años trabajando con corredores.')}
         <p>Muchos corredores creen que la mejor zapatilla es la más cara, la más popular o la que llevan los atletas de élite. Yo no lo creo.</p>
