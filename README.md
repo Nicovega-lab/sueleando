@@ -122,7 +122,7 @@ Pantallas de diseño para preparar el paso a la plataforma de newsletter y comun
 - `#post/<vídeo>`: plantilla de post con vídeo, resumen, enlaces a la biblioteca, bloque de afiliados, aviso de salud y comentarios solo para suscriptores. `#post/espumas-eva-tpu-peba` es el ejemplo completo.
 - `#newsletter`: alta y estructura de cada edición de «La Suela del Lunes».
 - `#legal/...`: aviso de salud, cómo nos financiamos (afiliados), normas de la Comunidad, privacidad y cookies. Es un borrador para revisar con un abogado. La privacidad describe la web sin alta; al abrir la newsletter, rellena los huecos y cambia `privacidadConAlta` a `true` en `app.js`.
-- `#quien-soy`: oculto hasta tener el texto y la foto de Nico (`perfilActivo` en `app.js`).
+- `#quien-soy`: presentación de Nico (`profile()` en `app.js`, foto en `media/perfil/`). El número de colegiado y el colegio se rellenan en `colegiado`, en `app.js`; mientras estén vacíos, pone «Fisioterapeuta colegiado en España».
 
 Los vídeos de YouTube solo se cargan cuando el lector pulsa, desde `youtube-nocookie.com`.
 
