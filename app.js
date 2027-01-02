@@ -1227,7 +1227,7 @@ const pieceTopic=p=>NS.tipos[p.tipo].grupo||NS.tipos[p.tipo].nombre;
 const pieceText=p=>plain([p.titulo,NS.tipos[p.tipo].nombre,pieceTopic(p),...(isHealth(p)?[]:[p.entradilla,...(p.cuerpo||[]).flat()])].join(' ').replace(/<[^>]*>/g,' '));
 function archiveRow(p,current){
   const t=NS.tipos[p.tipo];
-  const art=t.dibujo?`<span class="arc-art"><img src="media/archivo/${t.dibujo}.webp" alt="" width="240" height="180" loading="lazy" decoding="async"></span>`:'<span class="arc-art arc-rules" aria-hidden="true">REGLAS</span>';
+  const art=t.dibujo?`<span class="arc-art"><img src="media/archivo/${t.dibujo}.webp" alt="" loading="lazy" decoding="async"></span>`:'';
   return `<li><a class="arc-story" href="${pieceLink(p)}"><span class="arc-text"><span class="piece-meta"><span class="piece-type">${t.nombre}</span>${current.includes(p)?'<span class="archive-now">Ahora en Inicio</span>':''}${p.borrador?'<span class="tag sample-tag">Borrador</span>':''}</span><strong>${p.titulo}</strong><span class="arc-summary">${isHealth(p)?healthTeaser:p.entradilla}</span></span>${art}</a></li>`;
 }
 function archiveResults(){
@@ -1257,7 +1257,7 @@ function newsArchive(){
       <section class="arc-box${months.length<2?' arc-one':''}"><h3>Archivo por mes</h3><div class="arc-options">${months.length>1?option('mes','','Todos los meses',all.length)+months.map(m=>option('mes',m,archiveMonth(m).replace(' de ',' '),all.filter(p=>p.fecha.startsWith(m)).length)).join(''):months.map(m=>`<p class="arc-only"><span>${archiveMonth(m).replace(' de ',' ')}</span><span class="arc-n">${all.length}</span></p>`).join('')}</div></section>
       <a class="arc-latest" href="#novedades"><span>Consulta la edición actual</span><strong>Novedades</strong></a></aside>
       <div id="arc-list" class="arc-list${f.titulares?' arc-compact':''}">${html}</div></div>
-    <p class="arc-foot">Los dibujos son ilustraciones de cada tema hechas con IA: no muestran el modelo ni el atleta de la noticia.</p></section>`;
+    <p class="arc-foot">Los iconos son imágenes propias que indican el tema: no muestran el modelo ni el atleta de la noticia.</p></section>`;
 }
 function refreshArchive(){
   const root=document.querySelector('.news-archive');
