@@ -1076,14 +1076,28 @@ function legal(){
     <section class="flat-section" id="cookies"><h2>Cookies</h2><p>La web no usa cookies propias de seguimiento. Los vídeos de YouTube solo se cargan cuando pulsas para verlos, y entonces YouTube puede usar sus propias cookies.</p></section>
   </div>`;
 }
-// «Quién soy» apagado (Nico, 29-12-2026) hasta que Nico pase su texto y su foto. Al completar profile(),
-// cambia false por true y vuelven la página y su enlace del pie.
-const perfilActivo = false;
-if(!perfilActivo){delete routes['quien-soy'];document.querySelector('.footer-links a[href="#quien-soy"]')?.remove();}
+// «Quién soy» (Nico, 02-01-2027). Al rellenar número y colegio, salen solos en la página.
+const colegiado = {numero:'',colegio:''};
 function profile(){
+  const registro=colegiado.numero?`Fisioterapeuta colegiado n.º ${colegiado.numero}${colegiado.colegio?` · ${colegiado.colegio}`:''}`:'Fisioterapeuta colegiado en España';
   return `<div class="wrap compact-page profile-page">
-    ${compactHeading('Quién soy','Nico · Kinesiólogo','Perfil pendiente. Este hueco está reservado para tu presentación.')}
-    <section class="flat-section profile-slots"><div class="profile-photo" aria-hidden="true">Foto</div><ul class="refs"><li>Formación y título homologado</li><li>Número de colegiado</li><li>Experiencia con corredores</li><li>Por qué nace Sueleando</li><li>Enlaces a YouTube y redes</li></ul></section>
+    <div class="profile-intro">
+      <img class="profile-photo" src="media/perfil/nico-retrato-960.webp" srcset="media/perfil/nico-retrato-480.webp 480w, media/perfil/nico-retrato-960.webp 960w" sizes="(min-width:800px) 360px, 240px" width="960" height="960" alt="Nico, con sudadera gris, sonríe a la cámara">
+      <div class="profile-text">
+        ${compactHeading('Quién soy','Soy Nico','Fisioterapeuta. Llevo 6 años trabajando con corredores.')}
+        <p>Muchos corredores creen que la mejor zapatilla es la más cara, la más popular o la que llevan los atletas de élite. Yo no lo creo.</p>
+        <p>La tuya es la que va con tu forma de correr (tu ritmo, tus distancias y el terreno que pisas) y con la que te sientes cómodo. Y casi nunca es una sola: no le pides lo mismo a un rodaje tranquilo que a unas series o a una carrera.</p>
+        <p>Sueleando nace para eso. Aquí te explico cómo está hecha cada zapatilla y qué cambia al correr con ella. Cuando algo no se sabe, también lo digo.</p>
+        <p class="profile-close">Yo te ayudo a entenderla. La eliges tú.</p>
+      </div>
+    </div>
+    <section class="flat-section"><h2>Formación y experiencia</h2><ul class="profile-list">
+      <li><b>Licenciado en Kinesiología y Fisiatría</b><span>Universidad de Buenos Aires</span></li>
+      <li><b>Formación especializada en Podología Deportiva</b><span>World Academy of Podiatric Science (WAPS)</span></li>
+      <li><b>${registro}</b><span>6 años de trabajo con corredores</span></li>
+    </ul></section>
+    <section class="flat-section"><h2>Cómo se financia Sueleando</h2><p>${compraActiva?'Algunos enlaces de la web son de afiliado: si compras desde ellos, cobro una comisión y tú pagas lo mismo. La comisión no cambia el análisis ni el orden de las zapatillas.':'Ahora mismo no cobro comisiones ni hay enlaces de afiliado en la web. Si algún día los activo, lo diré aquí.'} <a href="#legal/afiliados">Cómo nos financiamos</a></p></section>
+    ${healthNotice(true)}
   </div>`;
 }
 function frontCommunity(){

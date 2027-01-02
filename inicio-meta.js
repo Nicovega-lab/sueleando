@@ -71,8 +71,8 @@
     return `<div class="sm-home" id="sm-home">
       <section class="sm-hero">
         <div class="sm-hero-visual">${image('track','Corredores populares entrenando al aire libre',true)}
-          <div class="sm-hero-body"><p class="sm-eyebrow">RUNNING CON CRITERIO</p><h1>ENTIENDE<br>TUS <em>ZAPATILLAS.</em></h1>
-            <p class="sm-lead">${(data.models||[]).length} fichas con datos y fuentes, espumas y biomecánica. Sin marketing.</p><button type="button" class="sm-btn" data-sm-find>${searchIcon} Buscar zapatilla</button>
+          <div class="sm-hero-body"><p class="sm-eyebrow">RUNNING CON CRITERIO</p><h1>LA MEJOR ZAPATILLA NO ES LA MÁS CARA. <em>ES LA QUE VA CONTIGO.</em></h1>
+            <p class="sm-lead">Te explicamos cómo es cada una para que elijas tú: ${(data.models||[]).length} fichas con datos y fuentes.</p><button type="button" class="sm-btn" data-sm-find>${searchIcon} Buscar zapatilla</button>
           </div>
         </div><div class="sm-hero-calendar" data-sm-calendar>${racePanel()}</div>
       </section>
