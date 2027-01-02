@@ -705,3 +705,23 @@ a.cw-card:hover strong { color:var(--warm); }
   .t-arrow { transform:none; }
 }
 .ficha-v2 .panel.criterion { background:var(--teal); border-color:#3e8681; }
+
+/* ── Guía de la ficha (02-01-2027): momentos, datos traducidos, prueba en tienda y tablas plegadas ── */
+.moments-grid, .data-grid { display:grid; gap:12px; }
+.moment-card { padding:15px 17px; border:1px solid var(--f-border); border-top:4px solid #b9c3b6; border-radius:10px; background:#fff; min-width:0; }
+.moment-card.level-2 { border-top-color:#225138; background:#eef3e4; }
+.moment-card.level-1 { border-top-color:#8fa83a; }
+.ficha-v2 .moment-tag { margin:2px 0 8px; font-size:var(--t-ui); font-weight:700; color:#225138; }
+.ficha-v2 .level-0 .moment-tag { color:var(--f-muted); }
+.ficha-v2 .data-card .metric-value small { font-size:var(--t-ui); font-weight:600; color:var(--f-muted); }
+.ficha-v2 .data-what { margin:0 0 8px; font-size:var(--t-ui); line-height:1.45; color:var(--f-muted); }
+.try-list { margin:0; padding-left:1.3rem; display:grid; gap:.7rem; }
+.ficha-fold summary { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.3rem 1rem; min-height:44px; cursor:pointer; list-style:none; }
+.ficha-fold summary::-webkit-details-marker { display:none; }
+.ficha-fold summary h2 { margin:0; }
+.fold-hint { font-size:var(--t-ui); font-weight:700; text-decoration:underline; text-underline-offset:.2em; }
+.ficha-fold[open] .fold-hint { font-size:0; }
+.ficha-fold[open] .fold-hint::after { content:"Ocultar"; font-size:var(--t-ui); }
+.ficha-fold[open] summary { margin-bottom:.8rem; }
+@media (min-width:680px) { .moments-grid, .data-grid { grid-template-columns:1fr 1fr; } }
+@media (min-width:961px) { .moments-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
