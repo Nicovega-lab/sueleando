@@ -22,19 +22,20 @@ const novedadesSecciones = {
   // Lunes de una semana A. Las semanas se alternan desde aquí: A, B, A, B...
   semanaA: '2026-12-14',
   // Los tipos sin tanda ni día pueden salir cualquier semana. «prioridad» los pone los primeros.
-  // «grupo»: tema del archivo de Comunidad (un tema sin noticias no sale). «dibujo»: ilustración de media/archivo/; sin ella sale «REGLAS».
+  // «grupo»: tema del archivo de Comunidad (un tema sin noticias no sale). «dibujo»: icono de ese tema, en media/archivo/.
+  // Entrenamiento usa una ilustración de la web hasta tener su propio icono.
   tipos: {
-    carrera:   {nombre:'Carreras', prioridad:true, grupo:'Carreras', dibujo:'calendario'},
-    espuma:    {nombre:'Espuma nueva',         tanda:'A', dia:'lunes', grupo:'Calzado', dibujo:'espumas'},
-    version:   {nombre:'Cambio de versión',    tanda:'A', dia:'lunes', grupo:'Calzado', dibujo:'novedades'},
-    record:    {nombre:'Récord con zapatilla', tanda:'B', dia:'lunes', grupo:'Carreras', dibujo:'calendario'},
-    normativa: {nombre:'Normativa',            tanda:'B', dia:'lunes', grupo:'Normativa'},
-    historia:  {nombre:'Historia',             tanda:'A', dia:'jueves', grupo:'Historia', dibujo:'fichas'},
-    estudio:   {nombre:'Estudio científico',   tanda:'B', dia:'jueves', salud:true, grupo:'Ciencia', dibujo:'aprende'},
-    pista:     {nombre:'Pistas', grupo:'Historia', dibujo:'calendario'},
-    corredor:  {nombre:'Corredores', grupo:'Historia', dibujo:'calendario'},
-    marca:     {nombre:'Marcas', grupo:'Historia', dibujo:'fichas'},
-    modelo:    {nombre:'Modelos', grupo:'Calzado', dibujo:'novedades'},
+    carrera:   {nombre:'Carreras', prioridad:true, grupo:'Carreras', dibujo:'carreras'},
+    espuma:    {nombre:'Espuma nueva',         tanda:'A', dia:'lunes', grupo:'Calzado', dibujo:'calzado'},
+    version:   {nombre:'Cambio de versión',    tanda:'A', dia:'lunes', grupo:'Calzado', dibujo:'calzado'},
+    record:    {nombre:'Récord con zapatilla', tanda:'B', dia:'lunes', grupo:'Carreras', dibujo:'carreras'},
+    normativa: {nombre:'Normativa',            tanda:'B', dia:'lunes', grupo:'Normativa', dibujo:'normativa'},
+    historia:  {nombre:'Historia',             tanda:'A', dia:'jueves', grupo:'Historia', dibujo:'historia'},
+    estudio:   {nombre:'Estudio científico',   tanda:'B', dia:'jueves', salud:true, grupo:'Ciencia', dibujo:'ciencia'},
+    pista:     {nombre:'Pistas', grupo:'Historia', dibujo:'historia'},
+    corredor:  {nombre:'Corredores', grupo:'Historia', dibujo:'historia'},
+    marca:     {nombre:'Marcas', grupo:'Historia', dibujo:'historia'},
+    modelo:    {nombre:'Modelos', grupo:'Calzado', dibujo:'calzado'},
     entreno:   {nombre:'Entrenamiento', grupo:'Entrenamiento', dibujo:'mi-espacio'}
   },
   piezas: [

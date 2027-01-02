@@ -12,7 +12,7 @@ El README explica qué contiene cada archivo.
 
 Hasta que Nico tenga la afiliación, las fichas, las novedades, la biblioteca y las espumas siguen públicas, pero sin fotos de producto, sin enlaces de compra y sin el bloque «Dónde comprar» (`compraActiva = false` en `app.js`). Tampoco llevan imágenes de ningún tipo, ni ilustraciones de segmento: solo título y texto.
 
-Excepción (diseño de Nico, 01-01-2027): el archivo de noticias de Comunidad lleva junto a cada noticia una miniatura de las ilustraciones propias de Nico, según el tema, con el aviso de que no muestran el modelo ni el atleta de la noticia.
+Excepción (diseño de Nico, 01-01-2027): el archivo de noticias de Comunidad lleva junto a cada noticia un icono propio de Nico, según el tema (02-01-2027), con el aviso de que no muestran el modelo ni el atleta de la noticia.
 
 ## Lo que nunca se hace
 

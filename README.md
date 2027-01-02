@@ -132,7 +132,7 @@ Los vídeos de YouTube solo se cargan cuando el lector pulsa, desde `youtube-noc
 
 - Las de la semana salen en **Inicio** y también en Novedades, junto a las fichas.
 - Cuando se publican las de otra semana, las anteriores dejan Inicio y quedan en **Comunidad → Archivo de Noticias** (`#comunidad/archivo`), sin tocar nada, con su hilo de comentarios (se conectará cuando la Comunidad tenga plataforma).
-- El archivo se ordena por fecha y se puede buscar, filtrar por tema o por mes, y ver con resumen o solo con titulares. El tema y el dibujo de cada noticia salen solos de su tipo (`grupo` y `dibujo` en `tipos`, `novedades-secciones.js`). Los dibujos son copias pequeñas, en `media/archivo/`, de las ilustraciones de `media/fondos/`.
+- El archivo se ordena por fecha y se puede buscar, filtrar por tema o por mes, y ver con resumen o solo con titulares. El tema y el icono de cada noticia salen solos de su tipo (`grupo` y `dibujo` en `tipos`, `novedades-secciones.js`). Hay un icono por tema en `media/archivo/`, imágenes propias de Nico (02-01-2027). Entrenamiento usa una ilustración de la web hasta tener el suyo.
 - Si una semana no hay noticias nuevas, Inicio mantiene las últimas con el título «Últimas noticias».
 - Una noticia con fecha futura no sale en Inicio hasta su día.
 
