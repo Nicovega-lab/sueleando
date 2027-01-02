@@ -1076,10 +1076,8 @@ function legal(){
     <section class="flat-section" id="cookies"><h2>Cookies</h2><p>La web no usa cookies propias de seguimiento. Los vídeos de YouTube solo se cargan cuando pulsas para verlos, y entonces YouTube puede usar sus propias cookies.</p></section>
   </div>`;
 }
-// «Quién soy» (Nico, 02-01-2027). Al rellenar número y colegio, salen solos en la página.
-const colegiado = {numero:'',colegio:''};
+// «Quién soy» (Nico, 02-01-2027). Sin número de colegiado, por decisión de Nico.
 function profile(){
-  const registro=colegiado.numero?`Fisioterapeuta colegiado n.º ${colegiado.numero}${colegiado.colegio?` · ${colegiado.colegio}`:''}`:'Fisioterapeuta colegiado en España';
   return `<div class="wrap compact-page profile-page">
     <div class="profile-intro">
       <img class="profile-photo" src="media/perfil/nico-retrato-960.webp" srcset="media/perfil/nico-retrato-480.webp 480w, media/perfil/nico-retrato-960.webp 960w" sizes="(min-width:800px) 360px, 240px" width="960" height="960" alt="Nico, con sudadera gris, sonríe a la cámara">
@@ -1094,7 +1092,7 @@ function profile(){
     <section class="flat-section"><h2>Formación y experiencia</h2><ul class="profile-list">
       <li><b>Licenciado en Kinesiología y Fisiatría</b><span>Universidad de Buenos Aires</span></li>
       <li><b>Formación especializada en Podología Deportiva</b><span>World Academy of Podiatric Science (WAPS)</span></li>
-      <li><b>${registro}</b><span>6 años de trabajo con corredores</span></li>
+      <li><b>Fisioterapeuta colegiado en España</b><span>6 años de trabajo con corredores</span></li>
     </ul></section>
     <section class="flat-section"><h2>Cómo se financia Sueleando</h2><p>${compraActiva?'Algunos enlaces de la web son de afiliado: si compras desde ellos, cobro una comisión y tú pagas lo mismo. La comisión no cambia el análisis ni el orden de las zapatillas.':'Ahora mismo no cobro comisiones ni hay enlaces de afiliado en la web. Si algún día los activo, lo diré aquí.'} <a href="#legal/afiliados">Cómo nos financiamos</a></p></section>
     ${healthNotice(true)}

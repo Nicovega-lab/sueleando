@@ -48,7 +48,7 @@ Sueleando separa tres capas: el análisis técnico (fichas, espumas, historial),
 - Las páginas de salud no llevan enlaces de compra ni presentan un modelo concreto como solución. Pueden enlazar a las fichas, nunca a una tienda.
 - No se hacen rankings ni sellos de «la mejor». Los listados se ordenan por criterios neutros (fecha, marca, peso).
 - El título profesional de Nico va en «Quién soy», junto a la declaración de que cobra comisiones de afiliado. No se usa como reclamo en las páginas que tienen bloque de compra, ni dentro de ese bloque, mientras el colegio no diga otra cosa.
-- En la publicidad profesional, Nico se identifica como «Fisioterapeuta» con su número de colegiado (art. 76 del código), y solo cuando esté colegiado.
+- Nico se identifica como «Fisioterapeuta colegiado en España». Su número de colegiado no se publica ni se le pide: lo dará él a quien corresponda (decisión de Nico, 02-01-2027).
 
 ## Imágenes
 
